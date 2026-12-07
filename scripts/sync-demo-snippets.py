@@ -174,7 +174,7 @@ def build(tag, demo_src, lang):
             parts.append(textwrap.indent(normalize(e), '  '))
     code = '<template>\n' + '\n'.join(parts) + '\n</template>'
     if decls:
-        code += '\n\n<script setup lang="uts">\n' + '\n\n'.join(decls) + '\n</script>'
+        code += '\n\n<script setup lang="ts">\n' + '\n\n'.join(decls) + '\n</script>'
     return code
 
 def unresolved(code):

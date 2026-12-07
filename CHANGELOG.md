@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 重编并替换 ms-ui 在线 H5 演示与四联预览截图
+  - 基于最新蒸汽模式 TypeScript 代码重新导出 `public/demo/`（含新场景与三档主题）
+  - 重拍 2 倍清晰度（3304×1704）四联截图 `public/readme/uniappx-demo.png`
+  - 示例同步脚本 `scripts/sync-demo-snippets.py` 改为生成 `<script setup lang="ts">`
 - 同步 core 0.3.0 与 ms-ui 零配置默认值及展开自适应文档（中英）
   - core 概述页改用 Maven Central `0.3.0` 安装，新增分布式锁与多语言小节
   - 快速开始去掉本地安装 core 的步骤，版本总览更新 core 0.3.0 与埋点 SDK 0.3.1
