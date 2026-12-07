@@ -5,32 +5,38 @@ demo: pages/demo/basic/tag
 
 # Tag
 
-`ms-tag` is a tag for marking a category or status, with an optional icon and close button.
+`ms-tag` marks a status, category or filter without stretching in column layouts, with optional icon and close button.
 
-With `checkable` on it can be toggled by tapping, which suits filters; bind the state with `v-model:checked`.
+With `checkable` on it toggles on tap out of the box (uncontrolled) or binds via `v-model:checked`; solid colored tags automatically invert the close icon to white.
 
 ## Basic usage
 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Variants -->
-  <ms-tag variant="light" theme="primary">Light</ms-tag>
+  <!-- Out-of-the-box and themes -->
+  <ms-tag>Default</ms-tag>
+  <ms-tag theme="primary">In progress</ms-tag>
+  <ms-tag theme="success">Done</ms-tag>
+  <ms-tag theme="warning">Pending</ms-tag>
+  <ms-tag theme="danger">Overdue</ms-tag>
+
+  <!-- Variants and shapes -->
   <ms-tag variant="solid" theme="primary">Solid</ms-tag>
   <ms-tag variant="outline" theme="primary">Outline</ms-tag>
-  <!-- Themes -->
-  <ms-tag variant="light" theme="default">Default</ms-tag>
-  <ms-tag variant="light" theme="primary">Primary</ms-tag>
-  <ms-tag variant="light" theme="danger">Danger</ms-tag>
-  <!-- Sizes -->
-  <ms-tag size="sm" theme="primary">Small</ms-tag>
-  <ms-tag size="md" theme="primary">Medium</ms-tag>
-  <ms-tag size="lg" theme="primary">Large</ms-tag>
-  <!-- Shapes -->
-  <ms-tag shape="square" theme="primary">Square</ms-tag>
-  <ms-tag shape="round" theme="primary">Round</ms-tag>
-  <ms-tag shape="mark" variant="outline" theme="primary">Mark</ms-tag>
+  <ms-tag variant="light-outline" theme="primary">Light outline</ms-tag>
+  <ms-tag shape="round" theme="primary">Pill</ms-tag>
+
+  <!-- Uncontrolled checkable and closable -->
+  <ms-tag checkable theme="primary">In stock</ms-tag>
+  <ms-tag icon="star-line" variant="solid" theme="primary" closable @close="onClose">Mugsun UI</ms-tag>
 </template>
+
+<script setup lang="ts">
+function onClose(): void {
+  console.log('closed')
+}
+</script>
 ```
 <!-- demo-snippets:end -->
 
@@ -42,10 +48,10 @@ With `checkable` on it can be toggled by tapping, which suits filters; bind the 
 | variant | `'solid' \| 'light' \| 'outline' \| 'light-outline'` | `'light'` | Style: solid / light / outline / light-outline |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |
 | shape | `'square' \| 'round' \| 'mark'` | `'square'` | Shape: square / round / mark |
-| closable | `boolean` | `false` | Whether to show the close button |
+| closable | `boolean` | `false` | Whether to show the close button (auto-inverted on solid colored tags) |
 | disabled | `boolean` | `false` | Whether disabled |
 | icon | `string` | `''` | Icon name |
-| checkable | `boolean` | `false` | Whether it can be toggled by tapping |
+| checkable | `boolean` | `false` | Whether it toggles on tap (supports both uncontrolled and controlled) |
 | checked | `boolean` | `false` | Whether it is checked. Works with `v-model:checked` |
 | maxWidth | `number` | `0` | Maximum text width (px) before truncation; `0` for no limit |
 
@@ -54,7 +60,7 @@ With `checkable` on it can be toggled by tapping, which suits filters; bind the 
 | Event | Arguments | Description |
 | --- | --- | --- |
 | click | — | Fires when the tag is tapped; not fired while disabled |
-| close | — | Fires when the close button is tapped; the tag does not remove itself, so remove it yourself |
+| close | — | Fires when the close button is tapped; remove the tag in your state |
 | update:checked | `value: boolean` | Fires on tap when `checkable` is on; used by `v-model:checked` |
 | change | `value: boolean` | Fires on tap when `checkable` is on; `value` is the new checked state |
 

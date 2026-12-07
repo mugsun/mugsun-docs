@@ -5,48 +5,31 @@ demo: pages/demo/basic/badge
 
 # Badge 徽标
 
-`ms-badge` 是徽标组件，包裹默认插槽里的内容，在右上角显示红点、数字或文字。
+`ms-badge` 是角标组件，包裹头像、图标或按钮时在右上角展示红点、数字或文案。
 
-三种内容同时设置时，`label` 优先于 `dot`，`dot` 优先于 `count`。设置 `standalone` 后徽标单独显示。
+优先级为 `label` > `dot` > `count`。未传默认插槽时自动按独立徽标渲染，无需额外写 `standalone`。
 
 ## 基础用法
 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 红点 -->
-  <ms-badge dot>
-    <view />
+  <!-- 包裹真实组件 -->
+  <ms-badge :count="5">
+    <ms-avatar text="M" />
   </ms-badge>
   <ms-badge dot>
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
+    <ms-icon name="notification-line" size="xl" />
   </ms-badge>
-  <!-- 数字 -->
-  <ms-badge :count="8">
-    <view />
-  </ms-badge>
-  <ms-badge :count="100" :max="99">
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
-  </ms-badge>
-  <!-- 自定义 -->
   <ms-badge label="NEW">
-    <ms-button size="sm" variant="outline" theme="default">按钮</ms-button>
+    <ms-button size="sm" variant="outline">消息中心</ms-button>
   </ms-badge>
-  <!-- 形状 -->
-  <ms-badge :count="2" shape="circle">
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
-  </ms-badge>
-  <ms-badge :count="6" shape="square">
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
-  </ms-badge>
+
+  <!-- 无插槽自动独立展示 -->
+  <ms-badge :count="8" />
+  <ms-badge :count="120" :max="99" />
+  <ms-badge label="HOT" theme="primary" />
+  <ms-badge dot />
 </template>
 ```
 <!-- demo-snippets:end -->
@@ -64,10 +47,10 @@ demo: pages/demo/basic/badge
 | shape | `'circle' \| 'square'` | `'circle'` | 外形 |
 | size | `'sm' \| 'md'` | `'md'` | 尺寸 |
 | offset | `number[]` | `[]` | 相对锚点的 [x,y] 偏移（px） |
-| standalone | `boolean` | `false` | 独立展示徽标（不包裹锚点） |
+| standalone | `boolean` | `false` | 显式声明独立展示（无默认插槽时也会自动独立展示） |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 徽标依附的内容 |
+| default | 徽标依附的内容；不传时自动独立展示 |

@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 同步 ms-ui 基础 6 组件（button / image / cell / tag / badge / link）中英文档与在线演示
+  - 更新开箱即用示例代码为可直接复制粘贴的 `<script setup lang="ts">` 写法
+  - 补齐 `openType`、`ratio`/`preview`、`iconTheme`/`clickable` 与非受控 `checkable` 文档
+  - 重编 `public/demo/` 在线 H5 演示并重拍四联预览截图 `public/readme/uniappx-demo.png`
 - 重编并替换 ms-ui 在线 H5 演示与四联预览截图
   - 基于最新蒸汽模式 TypeScript 代码重新导出 `public/demo/`（含新场景与三档主题）
   - 重拍 2 倍清晰度（3304×1704）四联截图 `public/readme/uniappx-demo.png`

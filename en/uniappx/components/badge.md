@@ -5,48 +5,31 @@ demo: pages/demo/basic/badge
 
 # Badge
 
-`ms-badge` wraps the content in its default slot and shows a dot, a number or text in the top-right corner.
+`ms-badge` wraps an avatar, icon or button to display a dot, number or text badge in the top-right corner.
 
-When more than one is set, `label` wins over `dot`, and `dot` over `count`. With `standalone`, the badge is shown on its own.
+Priority is `label` > `dot` > `count`. When no default slot is provided, it renders inline as a standalone badge automatically without requiring `standalone`.
 
 ## Basic usage
 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Dot -->
-  <ms-badge dot>
-    <view />
+  <!-- Wrapping real components -->
+  <ms-badge :count="5">
+    <ms-avatar text="M" />
   </ms-badge>
   <ms-badge dot>
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
+    <ms-icon name="notification-line" size="xl" />
   </ms-badge>
-  <!-- Count -->
-  <ms-badge :count="8">
-    <view />
-  </ms-badge>
-  <ms-badge :count="100" :max="99">
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
-  </ms-badge>
-  <!-- Custom -->
   <ms-badge label="NEW">
-    <ms-button size="sm" variant="outline" theme="default">Button</ms-button>
+    <ms-button size="sm" variant="outline">Messages</ms-button>
   </ms-badge>
-  <!-- Shapes -->
-  <ms-badge :count="2" shape="circle">
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
-  </ms-badge>
-  <ms-badge :count="6" shape="square">
-    <view>
-      <ms-icon name="notification-line" size="lg" tone="secondary" />
-    </view>
-  </ms-badge>
+
+  <!-- Automatic standalone when no default slot is given -->
+  <ms-badge :count="8" />
+  <ms-badge :count="120" :max="99" />
+  <ms-badge label="HOT" theme="primary" />
+  <ms-badge dot />
 </template>
 ```
 <!-- demo-snippets:end -->
@@ -55,19 +38,19 @@ When more than one is set, `label` wins over `dot`, and `dot` over `count`. With
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| count | `number` | `0` | Numeric badge; the number is not shown when label or dot is set |
-| label | `string` | `''` | Text badge; when not empty, it takes priority over dot and count |
-| dot | `boolean` | `false` | Dot badge; takes priority over count, ignored when label is not empty |
+| count | `number` | `0` | Numeric badge; hidden when label or dot is set |
+| label | `string` | `''` | Text badge; takes priority over dot and count when non-empty |
+| dot | `boolean` | `false` | Dot badge; takes priority over count, ignored when label is non-empty |
 | max | `number` | `99` | Numeric cap; shows max+ when exceeded |
 | showZero | `boolean` | `false` | Whether to still show when count is 0 |
 | theme | `'danger' \| 'primary' \| 'success' \| 'warning'` | `'danger'` | Theme color |
 | shape | `'circle' \| 'square'` | `'circle'` | Shape |
 | size | `'sm' \| 'md'` | `'md'` | Size |
 | offset | `number[]` | `[]` | [x,y] offset from the anchor (px) |
-| standalone | `boolean` | `false` | Standalone badge (does not wrap an anchor) |
+| standalone | `boolean` | `false` | Explicit standalone mode (also automatic when default slot is omitted) |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Content the badge is attached to |
+| default | Anchor content; renders standalone automatically when omitted |

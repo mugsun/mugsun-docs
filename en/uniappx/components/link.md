@@ -5,30 +5,41 @@ demo: pages/demo/basic/link
 
 # Link
 
-`ms-link` is a text link. Set the text with `content` or the default slot; an underline and prefix and suffix icons are optional.
+`ms-link` is a text link with primary theme by default, optional underline, prefix/suffix icons and vertical centering in inline rows.
 
-With `href` set, a tap navigates to a page in the app using `openType`. `http(s)` URLs are not opened; handle them in the `click` event.
+With `href` set, a tap navigates to an in-app page using `openType`; on Web, external `http(s)://` URLs open automatically in a new tab.
 
 ## Basic usage
 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Themes -->
+  <!-- Out-of-the-box -->
+  <ms-link @click="onTap">View details</ms-link>
+  <ms-link content="Via content prop" />
+
+  <!-- Themes, underline and icons -->
   <ms-link theme="default">Default</ms-link>
-  <ms-link theme="primary">Primary</ms-link>
+  <ms-link theme="success">Success</ms-link>
   <ms-link theme="danger">Danger</ms-link>
-  <!-- Underline -->
-  <ms-link theme="primary">No underline</ms-link>
-  <ms-link theme="primary" :underline="true">Underline</ms-link>
-  <!-- Icon -->
-  <ms-link theme="primary" icon="links-line">Prefix</ms-link>
-  <ms-link theme="primary" suffix-icon="arrow-right-s-line">Suffix</ms-link>
-  <!-- Sizes -->
-  <ms-link size="sm" theme="primary">Small</ms-link>
-  <ms-link size="md" theme="primary">Medium</ms-link>
-  <ms-link size="lg" theme="primary">Large</ms-link>
+  <ms-link underline>Underlined</ms-link>
+  <ms-link icon="information-line">Help</ms-link>
+  <ms-link suffix-icon="chevron-forward" href="/pages/demo/basic/button">Open button demo</ms-link>
+
+  <!-- Inline with checkbox -->
+  <view style="flex-direction: row; align-items: center;">
+    <ms-checkbox v-model="agreed">I agree to the</ms-checkbox>
+    <ms-link size="sm" @click="onTap">Terms of Service</ms-link>
+  </view>
 </template>
+
+<script setup lang="ts">
+const agreed = ref(true)
+
+function onTap(): void {
+  console.log('link clicked')
+}
+</script>
 ```
 <!-- demo-snippets:end -->
 
@@ -40,7 +51,7 @@ With `href` set, a tap navigates to a page in the app using `openType`. `http(s)
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |
 | underline | `boolean` | `false` | Whether to show underline |
 | disabled | `boolean` | `false` | Whether disabled |
-| href | `string` | `''` | Path of a page in the app to navigate to on tap; `http(s)` URLs are not opened |
+| href | `string` | `''` | In-app page path or external URL (external `http(s)://` opens in a new tab on Web) |
 | openType | `'navigate' \| 'redirect' \| 'switchTab' \| 'reLaunch'` | `'navigate'` | Navigation mode: navigate / redirect / switchTab / reLaunch |
 | icon | `string` | `''` | Prefix icon name |
 | suffixIcon | `string` | `''` | Suffix icon name |

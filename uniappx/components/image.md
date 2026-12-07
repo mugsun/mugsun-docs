@@ -5,32 +5,40 @@ demo: pages/demo/basic/image
 
 # Image 图片
 
-`ms-image` 封装原生 `<image>`，在加载中和加载失败时显示占位内容。
+`ms-image` 封装原生 `<image>`，自带加载与失败占位、比例算高与点击大图预览。
 
 ## 基础用法
 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 裁切 -->
-  <ms-image :src="demoSrc" mode="aspectFill" />
-  <ms-image :src="demoSrc" mode="heightFix" />
-  <ms-image :src="demoSrc" mode="scaleToFill" />
-  <!-- 形状 -->
-  <ms-image :src="demoSrc" shape="square" />
-  <ms-image :src="demoSrc" shape="round" />
-  <ms-image :src="demoSrc" shape="circle" />
-  <!-- 状态 -->
-  <ms-image :src="demoSrc" />
-  <ms-image src="https://invalid.ms-ui.example/error.png" />
-  <!-- 组件深度 -->
-  <ms-image :src="demoSrc" width="120px" height="80px" shape="round" />
-  <ms-image :src="demoSrc" :lazy="true" />
-  <ms-image :src="demoSrc" :show-menu-by-longpress="true" />
+  <!-- 开箱即用与点击预览 -->
+  <ms-image :src="coverImg" />
+  <ms-image :src="coverImg" shape="round" preview />
+  <ms-image :src="avatarImg" shape="circle" preview />
+
+  <!-- 通栏 16:9 与固定宽按比例算高 -->
+  <ms-image :src="coverImg" block ratio="16:9" shape="round" preview />
+  <ms-image :src="cropImg" width="120px" ratio="4:3" shape="round" />
+
+  <!-- 多图预览画廊 -->
+  <ms-image
+    v-for="(item, idx) in gallery"
+    :key="idx"
+    :src="item"
+    :preview-urls="gallery"
+    width="88px"
+    height="88px"
+    shape="round"
+    preview
+  />
 </template>
 
-<script setup lang="uts">
-const demoSrc = '/static/demo-crop.png'
+<script setup lang="ts">
+const coverImg = '/static/demo-cover.png'
+const cropImg = '/static/demo-crop.png'
+const avatarImg = '/static/brand/avatar-240.png'
+const gallery = [coverImg, cropImg, avatarImg]
 </script>
 ```
 <!-- demo-snippets:end -->
@@ -43,9 +51,13 @@ const demoSrc = '/static/demo-crop.png'
 | mode | `string` | `'aspectFill'` | 缩放和裁剪模式，同原生 `image` 的 `mode` |
 | shape | `'square' \| 'round' \| 'circle'` | `'square'` | 外形 |
 | width | `string` | `'72px'` | 宽度，带单位的字符串 |
-| height | `string` | `'72px'` | 高度，带单位的字符串 |
+| height | `string` | `'72px'` | 高度，带单位的字符串；传了 `ratio` 时自动换算 |
+| block | `boolean` | `false` | 通栏宽度（等价 `width="100%"`，常配 `ratio` 使用） |
+| ratio | `string` | `''` | 宽高比（如 `'16:9'` / `'4:3'` / `'1:1'`），自动换算高度 |
+| preview | `boolean` | `false` | 点击后自动调用 `uni.previewImage` 预览大图 |
+| previewUrls | `string[]` | `[]` | 多图预览列表；空数组时预览当前 `src` |
 | lazy | `boolean` | `false` | 是否懒加载 |
-| showMenuByLongpress | `boolean` | `false` | 长按图片是否弹出识别小程序码的菜单，仅微信小程序有效 |
+| showMenuByLongpress | `boolean` | `false` | 长按识别小程序码菜单，仅微信小程序有效 |
 
 ## 事件
 

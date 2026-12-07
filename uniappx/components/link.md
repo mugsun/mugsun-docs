@@ -5,30 +5,41 @@ demo: pages/demo/basic/link
 
 # Link 链接
 
-`ms-link` 是文字链接，文字用 `content` 或默认插槽设置，可以带下划线和前后缀图标。
+`ms-link` 是文字链接，默认主色，支持下划线、前后图标与行内混排垂直居中。
 
-设置 `href` 后点击会跳转到应用内页面，方式由 `openType` 决定。`http(s)` 地址不跳转，需要在 `click` 事件里处理。
+设置 `href` 后点击按 `openType` 跳转应用内页面；Web 端外部 `http(s)://` 地址会自动新窗口打开。
 
 ## 基础用法
 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 主题 -->
+  <!-- 开箱即用 -->
+  <ms-link @click="onTap">查看详情</ms-link>
+  <ms-link content="属性传入文案" />
+
+  <!-- 主题、下划线与图标 -->
   <ms-link theme="default">默认</ms-link>
-  <ms-link theme="primary">主色</ms-link>
+  <ms-link theme="success">成功</ms-link>
   <ms-link theme="danger">危险</ms-link>
-  <!-- 下划线 -->
-  <ms-link theme="primary">无下划线</ms-link>
-  <ms-link theme="primary" :underline="true">下划线</ms-link>
-  <!-- 图标 -->
-  <ms-link theme="primary" icon="links-line">前缀</ms-link>
-  <ms-link theme="primary" suffix-icon="arrow-right-s-line">后缀</ms-link>
-  <!-- 尺寸 -->
-  <ms-link size="sm" theme="primary">小号</ms-link>
-  <ms-link size="md" theme="primary">中号</ms-link>
-  <ms-link size="lg" theme="primary">大号</ms-link>
+  <ms-link underline>带下划线</ms-link>
+  <ms-link icon="information-line">帮助说明</ms-link>
+  <ms-link suffix-icon="chevron-forward" href="/pages/demo/basic/button">跳到按钮页</ms-link>
+
+  <!-- 协议勾选行内混排 -->
+  <view style="flex-direction: row; align-items: center;">
+    <ms-checkbox v-model="agreed">我已阅读并同意</ms-checkbox>
+    <ms-link size="sm" @click="onTap">《用户协议》</ms-link>
+  </view>
 </template>
+
+<script setup lang="ts">
+const agreed = ref(true)
+
+function onTap(): void {
+  console.log('link clicked')
+}
+</script>
 ```
 <!-- demo-snippets:end -->
 
@@ -40,7 +51,7 @@ demo: pages/demo/basic/link
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸 |
 | underline | `boolean` | `false` | 是否显示下划线 |
 | disabled | `boolean` | `false` | 是否禁用 |
-| href | `string` | `''` | 应用内页面路径，点击后跳转；`http(s)` 地址不跳转 |
+| href | `string` | `''` | 页面路径或外部链接（Web 端外部 `http(s)://` 自动新窗口打开） |
 | openType | `'navigate' \| 'redirect' \| 'switchTab' \| 'reLaunch'` | `'navigate'` | 跳转方式：navigate / redirect / switchTab / reLaunch |
 | icon | `string` | `''` | 前缀图标名 |
 | suffixIcon | `string` | `''` | 后缀图标名 |
