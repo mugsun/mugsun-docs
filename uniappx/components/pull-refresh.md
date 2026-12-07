@@ -5,7 +5,7 @@ demo: pages/demo/feedback/pull-refresh
 
 # Pull Refresh 下拉刷新
 
-`ms-pull-refresh` 是下拉刷新容器，内部是一个固定高度的 `scroll-view`，使用它自带的下拉刷新。
+`ms-pull-refresh` 是下拉刷新容器，支持用 `height` 设固定高度，或用 `fill` 铺满父容器剩余高度。刷新区不画底色，透出页面背景。
 
 用 `v-model` 绑定是否正在刷新：下拉后变为 `true` 并触发 `refresh`，数据加载完把它设回 `false` 就会收起。
 
@@ -88,8 +88,9 @@ function onLargeRefresh() : void {
 | modelValue | `boolean` | `false` | 是否正在刷新；数据加载完设回 `false` 收起 |
 | disabled | `boolean` | `false` | 是否禁用下拉刷新 |
 | threshold | `number` | `60` | 触发刷新需要下拉的距离（px），也是提示区的高度 |
-| height | `number` | `360` | 容器高度（px） |
-| texts | `UTSJSONObject[]` | `[]` | 自定义各状态的提示文字，每项含 `status` 和 `text`；`status` 可取 pulling / loosing / refreshing / done |
+| height | `number` | `360` | 容器高度（px），`fill` 为 `true` 时不生效 |
+| fill | `boolean` | `false` | 用 `flex: 1` 铺满父容器剩余高度，适合整页列表（父容器需为定高竖向弹性容器） |
+| texts | `Record<string, any>[]` | `[]` | 自定义各状态的提示文字，每项含 `status` 和 `text`；`status` 可取 pulling / loosing / refreshing / done |
 | successDuration | `number` | `500` | 刷新完成的提示停留的时长（ms） |
 
 ## 事件
@@ -100,6 +101,7 @@ function onLargeRefresh() : void {
 | refresh | — | 下拉到触发距离后松手时触发，调用 `start()` 时也会触发；在这里加载数据 |
 | pulling | `dy: number` | 下拉过程中触发，`dy` 是下拉距离（px） |
 | restore | — | 提示区收起后触发 |
+| scroll | `scrollTop: number` | 内容滚动时触发，可用于驱动导航栏底色和标题变化 |
 | scrolltolower | — | 滚动到底部时触发，可用于加载下一页 |
 
 ## 插槽

@@ -5,9 +5,11 @@ demo: pages/demo/form/form
 
 # Form Item
 
-`ms-form-item` is a form field used inside [`ms-form`](./form), made of a label, the input control, help text and an error message.
+`ms-form-item` is a form field used inside [`ms-form`](./form), made of a label, content, help text and an error message.
 
-Pass the current value through `value` to take part in validation, which covers required fields, built-in format rules and length limits.
+You can place input controls in the slot, or use `placeholder`, `text` and `arrow` as a picker row. Inside [`ms-cell-group`](./cell-group), side padding is added and the last divider is removed automatically.
+
+Pass the current value through `value` to take part in validation, covering required fields, built-in rules and length limits. Changing `value` while an error is shown re-validates automatically.
 
 ## Basic usage
 
@@ -77,16 +79,25 @@ const vNick = ref('')
 | max | `number` | `-1` | Maximum number of characters; `-1` for no limit |
 | message | `string` | `''` | Text shown when validation fails; empty uses the default text |
 | help | `string` | `''` | Help text |
-| arrow | `boolean` | `false` | Whether to show a right arrow |
+| arrow | `boolean` | `false` | Whether to show a right arrow; rows with an arrow show a pressed background |
 | labelAlign | `'left' \| 'right' \| 'top' \| ''` | `''` | Label alignment; empty follows `ms-form` |
 | labelWidth | `number` | `-1` | Label width (px); `-1` follows `ms-form` |
-| bordered | `boolean` | `true` | Whether to show border |
+| bordered | `boolean` | `true` | Whether to show the bottom divider |
+| text | `string` | `''` | Display text for picker rows; falls back to `value` when empty |
+| placeholder | `string` | `''` | Placeholder text for picker rows; setting this or `text` renders the value automatically |
+| contentAlign | `'left' \| 'right'` | `'left'` | Content alignment; use `right` to align switches, steppers or ratings to the trailing edge |
+| action | `string` | `''` | Trailing text button label (such as sending a code); aligns right of the label when `labelAlign` is `top` |
+| actionDisabled | `boolean` | `false` | Whether the trailing action button is disabled |
+| errorMessage | `string` | `''` | External error message (for example from an API); non-empty marks the item invalid and clears when emptied |
+| fieldBox | `'' \| 'auto' \| 'show' \| 'hide'` | `''` | Overrides input border visibility inside this item; empty follows `ms-form` |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
 | validate | `message: string` | Fires after this field is validated; `message` is the error text, and an empty string means it passed |
+| click | — | Fires when the row is tapped; not fired when the form is disabled |
+| action | — | Fires when the trailing action button is tapped without also firing `click` |
 
 ## Slots
 

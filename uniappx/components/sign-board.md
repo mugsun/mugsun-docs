@@ -41,6 +41,7 @@ function onStrokeEnd() : void {
 | penType | `string` | `'default'` | 笔迹样式：default / pen / pencil |
 | strokeWidth | `number` | `8` | 笔迹的基准宽度（px） |
 | disabled | `boolean` | `false` | 是否禁用 |
+| placeholder | `string` | `''` | 未落笔时画布中间的提示文字；第一笔落下后收起，`clear()` 后恢复 |
 
 ## 事件
 
@@ -59,4 +60,4 @@ function onStrokeEnd() : void {
 | `clear()` | 清空画布 |
 | `getLineCount(): number` | 返回已写的笔画数 |
 | `isEmpty(): boolean` | 画布是否为空 |
-| `getImage(): UTSJSONObject` | 返回签名图片，含 `src`（PNG 的 data URL）、`width` 和 `height` |
+| `getImage(): Record<string, any>` | 返回签名图片，含 `src`（PNG 的 data URL）、`width` 和 `height` |

@@ -7,6 +7,8 @@ demo: pages/demo/feedback/snackbar
 
 `ms-snackbar` is a message bar at the top or bottom with a light semantic background, an icon and text. It can have a close or action button and closes automatically after a set time.
 
+The text fills the space between the icon and buttons and wraps automatically. On App, taps along the bar's row do not pass through while it is visible so action and close buttons remain clickable.
+
 ## Basic usage
 
 <!-- demo-snippets:start -->

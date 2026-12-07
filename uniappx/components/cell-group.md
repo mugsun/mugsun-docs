@@ -5,7 +5,9 @@ demo: pages/demo/basic/cell
 
 # Cell Group 单元格组
 
-`ms-cell-group` 把多个 [`ms-cell`](./cell) 归为一组，可以加组标题，并在通栏和卡片两种样式之间切换。
+`ms-cell-group` 把多个 [`ms-cell`](./cell) 或 [`ms-form-item`](./form-item) 归为一组，支持组标题和组尾说明，并在通栏和卡片样式间切换。
+
+最后一行的分隔线由分组自动去掉。放入 `ms-form-item` 时，会自动留左右边距并去掉内嵌输入框的外框，也可与 `ms-cell` 混放。
 
 ## 基础用法
 
@@ -32,10 +34,11 @@ demo: pages/demo/basic/cell
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | theme | `'default' \| 'card'` | `'default'` | 样式：`default` 为通栏，`card` 为卡片 |
-| title | `string` | `''` | 组标题 |
+| title | `string` | `''` | 组标题，显示在分组上方 |
+| footer | `string` | `''` | 组尾说明，显示在分组下方，可折行 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 放置 `ms-cell` |
+| default | 放置 `ms-cell` 或 `ms-form-item` |

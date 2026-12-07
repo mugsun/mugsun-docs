@@ -9,6 +9,8 @@ demo: pages/demo/form/input
 
 `status` 显示校验状态，`tips` 是输入框下方的提示文字，`type="password"` 用于输入密码。
 
+放在 `ms-form-item` 中且标签在两侧或在分组卡片内时，默认自动去掉外框和底色；需要保留时设 `field-box="show"`。
+
 ## 基础用法
 
 <!-- demo-snippets:start -->

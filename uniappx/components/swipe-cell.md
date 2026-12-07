@@ -11,6 +11,8 @@ demo: pages/demo/feedback/swipe-cell
 
 组件不会自动收起其他已展开的单元格，需要时在 `open` 事件里自行处理。
 
+长按菜单请监听组件的 `hold` 事件，不要在插槽内容上直接写 `@longpress`。
+
 ## 基础用法
 
 <!-- demo-snippets:start -->
@@ -103,7 +105,8 @@ function onAction(text: string) : void {
 | update:openedLeft | `value: boolean` | 左侧面板展开状态变化时触发，用于 `v-model:openedLeft` |
 | open | `side: string` | 面板展开时触发，`side` 为 `left` 或 `right` |
 | close | — | 面板收起时触发 |
-| click | `area: string` | 面板收起状态下点击内容区时触发，`area` 为 `content`；面板展开时点击内容区只收起面板 |
+| click | `area: string` | 面板收起状态下点击内容区时触发，`area` 为 `content`；面板展开或刚触发 `hold` 后不触发 |
+| hold | `area: string` | 长按内容区时触发，`area` 为 `content`；拖动中或已展开时不触发，触发后松手不触发 `click` |
 | dragstart | — | 手指按下、开始滑动时触发 |
 | dragend | — | 滑动结束时触发 |
 

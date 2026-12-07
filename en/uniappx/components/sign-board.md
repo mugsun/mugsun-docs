@@ -41,6 +41,7 @@ function onStrokeEnd() : void {
 | penType | `string` | `'default'` | Stroke style: default / pen / pencil |
 | strokeWidth | `number` | `8` | Base stroke width (px) |
 | disabled | `boolean` | `false` | Whether disabled |
+| placeholder | `string` | `''` | Centered hint text before the first stroke; hides once drawing starts and returns after `clear()` |
 
 ## Events
 
@@ -59,4 +60,4 @@ Call these through the component's `ref`. See [Calling component methods](/en/un
 | `clear()` | Clears the canvas |
 | `getLineCount(): number` | Returns the number of strokes |
 | `isEmpty(): boolean` | Whether the canvas is empty |
-| `getImage(): UTSJSONObject` | Returns the signature image with `src` (a PNG data URL), `width` and `height` |
+| `getImage(): Record<string, any>` | Returns the signature image with `src` (a PNG data URL), `width` and `height` |

@@ -66,7 +66,7 @@ function onChildChange(values: string[]) : void {
 | modelValue | `string[]` | `[]` | Bound value (v-model) |
 | disabled | `boolean` | `false` | Whether to disable the whole group |
 | max | `number` | `-1` | Maximum number of selections, `-1` for no limit; unselected items are disabled once the cap is reached |
-| horizontal | `boolean` | `false` | Whether to lay items out horizontally |
+| horizontal | `boolean` | `false` | Whether to lay items out horizontally with 20px spacing and wrapping |
 
 ## Events
 

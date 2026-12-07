@@ -5,7 +5,7 @@ demo: pages/demo/feedback/alert
 
 # Alert 警告条
 
-`ms-alert` 是页面内的警告条，支持主题色、浅色和填充两种样式，并可关闭。
+`ms-alert` 是页面内的警告条，支持主题色、浅色和填充两种样式，可带行尾操作按钮和关闭按钮。
 
 ## 基础用法
 
@@ -52,10 +52,11 @@ function onAlertClose() : void {
 | theme | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | 主题色 |
 | variant | `'light' \| 'solid'` | `'light'` | 样式变体 |
 | closable | `boolean` | `true` | 是否可关闭 |
-| icon | `string` | `''` | 图标名（icons.uts） |
+| icon | `string` | `''` | 图标名（`icons.ts`） |
 | showIcon | `boolean` | `true` | 是否显示左侧图标 |
 | title | `string` | `''` | 标题（可选，与默认插槽正文并存） |
 | visible | `boolean` | `true` | 是否显示；配合 update:visible，关闭后可由父页面重新打开 |
+| action | `string` | `''` | 行尾文字按钮（如「清空」「去看看」），排在关闭键前，颜色跟随 `theme` |
 
 ## 事件
 
@@ -64,6 +65,7 @@ function onAlertClose() : void {
 | click | — | 点击警告条时触发 |
 | close | — | 点击关闭按钮时触发 |
 | update:visible | `value: boolean` | 点击关闭按钮后触发，值为 `false`，用于 `v-model:visible` |
+| action | — | 点击行尾文字按钮时触发，不会同时触发 `click` |
 
 ## 插槽
 

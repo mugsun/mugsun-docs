@@ -63,8 +63,9 @@ const vStep = ref(60)
 | max | `number` | `100` | 最大值 |
 | step | `number` | `1` | 步长 |
 | disabled | `boolean` | `false` | 是否禁用 |
-| label | `boolean` | `false` | 是否在右侧显示当前值 |
+| label | `boolean` | `false` | 是否在右侧显示当前值；数值列按最大值位数留宽右对齐，拖动时轨道不伸缩 |
 | showExtremeValue | `boolean` | `false` | 是否显示两端最值 |
+| unit | `string` | `''` | 数值后缀单位（如 `'K'`），右侧当前值、区间和两端最值同步带上 |
 | marks | `number[]` | `[]` | 轨道上刻度标记对应的数值 |
 | theme | `'default' \| 'capsule'` | `'default'` | 轨道样式：default 细轨 / capsule 胶囊轨 |
 

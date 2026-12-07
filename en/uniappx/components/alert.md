@@ -5,7 +5,7 @@ demo: pages/demo/feedback/alert
 
 # Alert
 
-`ms-alert` is an in-page alert bar. It supports theme colors, light and filled styles, and can be closed.
+`ms-alert` is an in-page alert bar. It supports theme colors, light and solid styles, an optional trailing action button and closing.
 
 ## Basic usage
 
@@ -52,10 +52,11 @@ function onAlertClose() : void {
 | theme | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | Theme color |
 | variant | `'light' \| 'solid'` | `'light'` | Style variant |
 | closable | `boolean` | `true` | Whether closable |
-| icon | `string` | `''` | Icon name (icons.uts) |
+| icon | `string` | `''` | Icon name (`icons.ts`) |
 | showIcon | `boolean` | `true` | Whether to show the icon on the left |
 | title | `string` | `''` | Title (optional; can coexist with default slot body) |
 | visible | `boolean` | `true` | Whether visible; pairs with update:visible so the parent page can reopen it |
+| action | `string` | `''` | Trailing text button placed before the close button, colored by `theme` |
 
 ## Events
 
@@ -64,6 +65,7 @@ function onAlertClose() : void {
 | click | — | Fires when the alert is tapped |
 | close | — | Fires when the close button is tapped |
 | update:visible | `value: boolean` | Fires with `false` after the close button is tapped; used by `v-model:visible` |
+| action | — | Fires when the trailing action button is tapped without also firing `click` |
 
 ## Slots
 

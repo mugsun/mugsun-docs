@@ -1,6 +1,6 @@
 # ms-ui（uni-app x）
 
-ms-ui 是 mugsun 的 uni-app x 组件库，用于 App、小程序和 H5。组件用蒸汽模式和 UTS 编写，标签以 `ms-` 开头。
+ms-ui 是 mugsun 的 uni-app x 组件库，面向 App、小程序和 H5，以蒸汽模式和 TypeScript 编写，标签以 `ms-` 开头。
 
 核心库有 111 个组件，另有 8 个可选插件。每个组件一页，列出属性、事件、插槽和方法。
 
@@ -37,21 +37,33 @@ ms-ui 是 mugsun 的 uni-app x 组件库，用于 App、小程序和 H5。组件
   <ms-button variant="outline" size="sm">取消</ms-button>
 </template>
 
-<script setup lang="uts">
-function save() : void {
+<script setup lang="ts">
+function save(): void {
   console.log('save')
 }
 </script>
 ```
 
-主题和图标字体在 `App.uvue` 的样式里引入：
+在 `App.uvue` 里引入主题和图标字体。微信小程序的图标样式按条件编译引入：
 
 ```scss
 @import '@/uni_modules/ms-ui/styles/theme.scss';
-@import '@/uni_modules/ms-ui/styles/remixicon-mp-face.scss';
+/* #ifdef MP-WEIXIN */
+@import '@/uni_modules/ms-ui/styles/ms-icons-mp-face.scss';
+/* #endif */
 ```
 
-第二行是给微信小程序用的图标字体，只在 Web 和 App 上运行时可以不引入。
+App 和 Web 在 `App.uvue` 的 `onLaunch` 里加载字体文件，否则图标不显示：
+
+```ts
+// #ifdef APP || WEB
+let iconFont = "url('/uni_modules/ms-ui/static/web/fonts/ms-icons.woff2')"
+// #ifdef APP
+iconFont = "url('/uni_modules/ms-ui/static/app/fonts/ms-icons.ttf')"
+// #endif
+uni.loadFontFace({ global: true, family: 'ms-icons', source: iconFont })
+// #endif
+```
 
 核心组件的目录是 `uni_modules/ms-ui/components/ms-<名称>`。
 
@@ -71,10 +83,10 @@ ms-ui 采用 MIT 许可，源码仓库暂未公开。它还没有发布到 npm�
   <ms-button @click="onStart">开始</ms-button>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const timer = ref<MsCountdownComponentPublicInstance | null>(null)
 
-function onStart() : void {
+function onStart(): void {
   timer.value?.start()
 }
 </script>
@@ -86,11 +98,77 @@ function onStart() : void {
 
 组件自带的文案默认是中文，比如按钮上的「确定」和「取消」。做其他语言的界面时，用 `confirmText` 这类属性传入自己的文案。
 
+### 主题 {#theme}
+
+组件只读 CSS 变量，默认配色按 iOS 系统色。底色分三层，页面根节点用 `--ms-color-bg-page`。
+
+卡片和栏用 `--ms-color-bg`，搜索框和默认按钮这类控件填充用 `--ms-color-bg-muted`。
+
+App 端有两条限制：变量不能引用另一个变量，同一变量的明暗值要用同一种颜色格式。
+
+#### 只跟随系统
+
+只跟着系统亮暗走时，把 `theme.scss` 换成 `theme-auto.scss`，页面不用加类名：
+
+```scss
+@import '@/uni_modules/ms-ui/styles/theme-auto.scss';
+```
+
+App 端在 `onLaunch` 里调 `uni.setAppTheme({ theme: 'auto' })`。不要与手动切换混用。
+
+#### 跟随系统和手动切换
+
+需要跟随系统、亮色和暗色三档切换时，引入 `common/theme.ts`，在 `onLaunch` 里调 `setupMsTheme()`：
+
+```vue
+<template>
+  <view :class="rootClass">
+    <ms-button theme="primary" @click="toggleMsTheme">切换亮暗</ms-button>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { msThemeClass, syncMsNavBar, toggleMsTheme } from '@/uni_modules/ms-ui/common/theme'
+
+const rootClass = computed((): string => msThemeClass('page'))
+
+onPageShow(() => {
+  syncMsNavBar()
+})
+</script>
+```
+
+| 导出 | 作用 |
+| --- | --- |
+| `setupMsTheme(options)` | 改默认配置并读出上次的选择，不传参数用默认值 |
+| `setMsTheme(mode)` | 切到 `'auto'`、`'light'` 或 `'dark'` 并记住 |
+| `toggleMsTheme()` | 在亮暗之间切换，切完固定在当前模式 |
+| `msThemeClass(base)` | 返回页面根节点类名，暗色时追加 `ms-theme-dark` |
+| `syncMsNavBar()` | 同步原生导航栏和状态栏文字颜色 |
+| `msThemeMode` | 只读，当前选中的模式 |
+| `msThemeDark` | 只读，当前是否显示为暗色 |
+| `msSystemDark` | 只读，系统当前是否为暗色 |
+
+`setupMsTheme` 支持以下可选参数：
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `storageKey` | `'ms-theme-mode'` | 记住选择用的存储键，传空串表示不记录 |
+| `defaultMode` | `'auto'` | 用户未选过时采用的默认模式 |
+| `navBgLight` | `'#f2f2f7'` | 亮色时原生导航栏底色 |
+| `navBgDark` | `'#000000'` | 暗色时原生导航栏底色 |
+
+- 微信小程序要在 `manifest.json` 的 `mp-weixin` 里设 `"darkmode": true`，微信才会同步主题。
+- 原生导航栏初始色建议在 `pages.json` 引用 `theme.json` 变量，Web 端同步开 `"darkmode": true`。
+- 局部换品牌色见 [Config Provider](/uniappx/components/config-provider#brand)。
+- 全局静态换色可用 `theme-vars.scss` 的 `ms-brand-light` 和 `ms-brand-dark`。
+
 ## 平台和版本
 
 | 项目 | 说明 |
 | --- | --- |
-| HBuilderX | 5.23 或更高 |
+| HBuilderX | 5.33 或更高，建议 5.34 以上 |
 | 运行模式 | uni-app x 蒸汽模式 |
 | 已验证的平台 | Web、微信小程序和 iOS |
 | 还没验证的平台 | Android 和鸿蒙 |

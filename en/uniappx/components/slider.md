@@ -63,8 +63,9 @@ const vStep = ref(60)
 | max | `number` | `100` | Maximum |
 | step | `number` | `1` | Step |
 | disabled | `boolean` | `false` | Whether disabled |
-| label | `boolean` | `false` | Whether to show the current value on the right |
+| label | `boolean` | `false` | Whether to show the current value on the right; reserves width for the max digit count so the track does not shift while dragging |
 | showExtremeValue | `boolean` | `false` | Whether to show min/max at both ends |
+| unit | `string` | `''` | Suffix unit for values (such as `'K'`), shown on the right label, range and extreme values |
 | marks | `number[]` | `[]` | Values at which tick marks are drawn on the track |
 | theme | `'default' \| 'capsule'` | `'default'` | Track style: default (thin) / capsule |
 

@@ -14,6 +14,7 @@ The changes below affect existing deployments or integrations. Check them one by
 
 | Date | Change | What to do |
 | --- | --- | --- |
+| 2026-12-07 | `ms-stepper` default style changed to circular gray icon buttons | Pass `theme="plain"` to keep the previous borderless look. See [Stepper](/en/uniappx/components/stepper) |
 | 2026-11-22 | The backend moved to Spring Boot 4 | Projects built on it have to change artifacts and imports. See [Upgrading to Spring Boot 4](/en/guide/upgrade/spring-boot-4) |
 | 2026-11-21 | The backend merged its database migrations into one baseline per database | Rebuild databases created by an earlier main. See [Backend upgrade guide](/en/boot/upgrade#baseline) |
 | 2026-10-21 | The backend removed the legacy digit captcha | Switch the frontend to the behavioral captcha. See [Backend upgrade guide](/en/boot/upgrade#legacy-digit-captcha-removed) |
@@ -26,6 +27,16 @@ The changes below affect existing deployments or integrations. Check them one by
 | 2026-10-13 | The admin console keeps the session in `sessionStorage` | Everyone has to sign in again once after the upgrade |
 | 2026-10-13 | Open APIs no longer trust `X-Forwarded-For` by default | Behind a reverse proxy, list the proxy addresses in `MUGSUN_OPENAPI_TRUSTED_PROXIES` |
 | 2026-10-13 | Analytics SDK 0.2.0 changed two privacy defaults | See [Analytics SDK 0.1.0 → 0.2.0](/en/guide/upgrade/track-web-0-2-0) |
+
+## 2026-12-07
+
+| Area | Change |
+| --- | --- |
+| ms-ui | Added theme runtime `common/theme.ts` (auto, light and dark) and system-only entry `theme-auto.scss`. See [Theme](/en/uniappx/#theme) |
+| ms-ui | `ms-config-provider` no longer clips content, fires `change` on value updates, and pairs with `msBrandVars()`. See [Config Provider](/en/uniappx/components/config-provider#brand) |
+| ms-ui | `ms-form` and `ms-form-item` added picker rows, trailing action buttons, `contentAlign`, `errorMessage`, `fieldBox` and card grouping with `ms-cell-group`. See [Form Item](/en/uniappx/components/form-item) |
+| ms-ui | `ms-pull-refresh` added `fill` and `scroll`; `ms-swipe-cell` added `hold`; `ms-stepper` changed its default look to circular gray buttons (use `theme="plain"` for the previous style) |
+| ms-ui | Added `action` to `ms-alert`, `unit` to `ms-slider`, `block` to `ms-code-input` and `placeholder` to `ms-sign-board` |
 
 ## 2026-11-23
 

@@ -5,7 +5,7 @@ demo: pages/demo/form/stepper
 
 # Stepper
 
-`ms-stepper` is a numeric stepper with filled, outlined and plain styles in three sizes. It supports step, minimum and maximum values, and decimal places.
+`ms-stepper` is a numeric stepper with four styles (circular gray, filled, outlined and plain) in three sizes. It supports step, minimum and maximum values, and decimal places.
 
 ## Basic usage
 
@@ -61,7 +61,7 @@ const vSize = ref(3)
 | max | `number` | `100` | Maximum |
 | step | `number` | `1` | Step |
 | precision | `number` | `0` | Decimal places |
-| theme | `'normal' \| 'filled' \| 'outline'` | `'normal'` | Style: normal (plain) / filled / outline |
+| theme | `'normal' \| 'filled' \| 'outline' \| 'plain'` | `'normal'` | Style: `normal` circular gray buttons (default) / `filled` square filled / `outline` circular outlined / `plain` borderless without background |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |
 | disabled | `boolean` | `false` | Whether disabled |
 | disableInput | `boolean` | `false` | Whether typing in the input is disabled; the buttons still work |

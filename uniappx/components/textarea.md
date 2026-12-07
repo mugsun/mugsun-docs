@@ -7,6 +7,8 @@ demo: pages/demo/form/textarea
 
 `ms-textarea` 是多行输入框，用 `v-model` 绑定文本，可以带标签和字数统计，高度可以随内容自动增加。
 
+放在 `ms-form-item` 中且标签在两侧或在分组卡片内时，默认自动去掉外框和底色；需要保留时设 `field-box="show"`。
+
 ## 基础用法
 
 <!-- demo-snippets:start -->

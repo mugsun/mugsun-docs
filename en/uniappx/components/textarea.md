@@ -7,6 +7,8 @@ demo: pages/demo/form/textarea
 
 `ms-textarea` is a multi-line input bound with `v-model`. It can show a label and a character count, and its height can grow with the content.
 
+Inside `ms-form-item` with side labels or inside a card group, the border and background are hidden automatically. Set `field-box="show"` on the form or item to keep them.
+
 ## Basic usage
 
 <!-- demo-snippets:start -->

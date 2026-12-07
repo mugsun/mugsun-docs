@@ -7,7 +7,7 @@ demo: pages/demo/form/code-input
 
 `ms-code-input` 是验证码输入框，点击任意格子唤起键盘，填满后触发 `complete` 并收起键盘。
 
-格子外观、占位符样式和密码显示都可以配置。
+格子外观、占位符样式和密码显示都可以配置。默认每格 44px，放不下时自动收窄；开启 `block` 后各格平分整行宽度。
 
 ## 基础用法
 
@@ -62,8 +62,9 @@ function onComplete(value: string) : void {
 | --- | --- | --- | --- |
 | modelValue | `string` | `''` | 绑定值（v-model） |
 | length | `number` | `4` | 验证码位数 |
-| skin | `'outline' \| 'fill'` | `'outline'` | 外观：outline / fill |
-| placeShape | `'none' \| 'line' \| 'dot'` | `'dot'` | 未填位占位：none / line / dot |
+| skin | `'fill' \| 'outline'` | `'fill'` | 外观：`fill` 浅灰底（默认）/ `outline` 细描边 |
+| placeShape | `'none' \| 'line' \| 'dot'` | `'none'` | 未填位占位：none / line / dot |
+| block | `boolean` | `false` | 是否让各格平分整行宽度 |
 | password | `boolean` | `false` | 是否密码输入 |
 | disabled | `boolean` | `false` | 是否禁用 |
 | autoFocus | `boolean` | `false` | 是否自动聚焦 |

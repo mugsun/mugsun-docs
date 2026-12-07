@@ -5,7 +5,7 @@ demo: pages/demo/feedback/pull-refresh
 
 # Pull Refresh
 
-`ms-pull-refresh` is a pull-to-refresh container: a fixed-height `scroll-view` that uses its built-in refresher.
+`ms-pull-refresh` is a pull-to-refresh container built on `scroll-view`. Set a fixed `height` or enable `fill` to occupy the remaining height of its parent. The refresher area has no background so the page background shows through.
 
 Bind the refreshing state with `v-model`. Pulling down sets it to `true` and fires `refresh`; set it back to `false` once the data has loaded and the indicator collapses.
 
@@ -88,8 +88,9 @@ function onLargeRefresh() : void {
 | modelValue | `boolean` | `false` | Whether it is refreshing; set back to `false` when the data has loaded |
 | disabled | `boolean` | `false` | Whether to disable pull-to-refresh |
 | threshold | `number` | `60` | Pull distance that triggers a refresh (px); also the height of the indicator area |
-| height | `number` | `360` | Container height (px) |
-| texts | `UTSJSONObject[]` | `[]` | Custom indicator text per state; each item has `status` and `text`, with `status` one of pulling / loosing / refreshing / done |
+| height | `number` | `360` | Container height (px); ignored when `fill` is `true` |
+| fill | `boolean` | `false` | Uses `flex: 1` to fill the parent's remaining height (parent must be a fixed-height vertical flex container) |
+| texts | `Record<string, any>[]` | `[]` | Custom indicator text per state; each item has `status` and `text`, with `status` one of pulling / loosing / refreshing / done |
 | successDuration | `number` | `500` | How long the done message stays (ms) |
 
 ## Events
@@ -100,6 +101,7 @@ function onLargeRefresh() : void {
 | refresh | — | Fires on release after pulling past the threshold, and when `start()` is called; load your data here |
 | pulling | `dy: number` | Fires while pulling; `dy` is the pull distance (px) |
 | restore | — | Fires after the indicator has collapsed |
+| scroll | `scrollTop: number` | Fires as the content scrolls; useful for driving navbar background and title transitions |
 | scrolltolower | — | Fires when scrolled to the bottom; useful for loading the next page |
 
 ## Slots

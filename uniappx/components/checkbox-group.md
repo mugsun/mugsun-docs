@@ -66,7 +66,7 @@ function onChildChange(values: string[]) : void {
 | modelValue | `string[]` | `[]` | 绑定值（v-model） |
 | disabled | `boolean` | `false` | 是否禁用整组 |
 | max | `number` | `-1` | 最多可选数量，`-1` 表示不限制；达到上限后未选项自动禁用 |
-| horizontal | `boolean` | `false` | 是否横向排列 |
+| horizontal | `boolean` | `false` | 是否横向排列，子项自带 20px 间距并自动换行 |
 
 ## 事件
 

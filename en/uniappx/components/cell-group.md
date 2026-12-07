@@ -5,7 +5,9 @@ demo: pages/demo/basic/cell
 
 # Cell Group
 
-`ms-cell-group` groups several [`ms-cell`](./cell) items, with an optional group title and a choice between full-width and card styles.
+`ms-cell-group` groups [`ms-cell`](./cell) or [`ms-form-item`](./form-item) rows with optional header and footer text, in full-width or card styles.
+
+The divider on the last row is removed automatically. When wrapping `ms-form-item` inside a form, side padding is added and inner input borders are hidden; both row types can be mixed.
 
 ## Basic usage
 
@@ -32,10 +34,11 @@ demo: pages/demo/basic/cell
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | theme | `'default' \| 'card'` | `'default'` | Style: `default` is full-width, `card` is a card |
-| title | `string` | `''` | Group title |
+| title | `string` | `''` | Group title shown above the group |
+| footer | `string` | `''` | Footer description shown below the group; wraps across lines |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Place `ms-cell` items here |
+| default | Place `ms-cell` or `ms-form-item` items here |

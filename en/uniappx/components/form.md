@@ -5,7 +5,9 @@ demo: pages/demo/form/form
 
 # Form
 
-`ms-form` is a form container that sets label alignment, label width and the disabled state for the [`ms-form-item`](./form-item) fields inside it.
+`ms-form` is a form container that sets label alignment, label width, input borders and the disabled state for the [`ms-form-item`](./form-item) fields inside it.
+
+You can place [`ms-cell-group`](./cell-group) directly inside a form to turn each group of fields into a rounded card.
 
 Validation needs no method call: increment `validateTick` to validate every field, and increment `resetTick` to clear the errors.
 
@@ -72,6 +74,7 @@ const vNick = ref('')
 | colon | `boolean` | `false` | Whether to show a colon after the label |
 | showErrorMessage | `boolean` | `true` | Whether to show validation error messages |
 | disabled | `boolean` | `false` | Whether to disable the whole form |
+| fieldBox | `'auto' \| 'show' \| 'hide'` | `'auto'` | Input borders inside items: `auto` keeps them only when labels are on top outside a card group; `show` always keeps; `hide` always removes |
 | validateTick | `number` | `0` | Each increment validates every field once |
 | resetTick | `number` | `0` | Each increment clears all error messages |
 
@@ -88,4 +91,4 @@ const vNick = ref('')
 
 | Slot | Description |
 | --- | --- |
-| default | Place `ms-form-item` fields here |
+| default | Place `ms-form-item` or `ms-cell-group` here |

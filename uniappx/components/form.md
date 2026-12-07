@@ -5,7 +5,9 @@ demo: pages/demo/form/form
 
 # Form 表单
 
-`ms-form` 是表单容器，统一设置其中 [`ms-form-item`](./form-item) 的标签对齐方式、标签宽度和禁用状态。
+`ms-form` 是表单容器，统一设置其中 [`ms-form-item`](./form-item) 的标签对齐、标签宽度、输入框外框和禁用状态。
+
+里面可以直接放 [`ms-cell-group`](./cell-group) 再放表单项，每组自动排成一张圆角卡片。
 
 校验不需要调用组件方法，把 `validateTick` 加一就校验全部表单项，把 `resetTick` 加一就清空错误。
 
@@ -72,6 +74,7 @@ const vNick = ref('')
 | colon | `boolean` | `false` | 标签后是否显示冒号 |
 | showErrorMessage | `boolean` | `true` | 是否显示校验错误提示 |
 | disabled | `boolean` | `false` | 是否禁用整个表单 |
+| fieldBox | `'auto' \| 'show' \| 'hide'` | `'auto'` | 表单项里输入框的外框：`auto` 标签在上方且不在分组卡片里时保留，`show` 一直保留，`hide` 一直去掉 |
 | validateTick | `number` | `0` | 每加一触发一次全部表单项的校验 |
 | resetTick | `number` | `0` | 每加一清空一次全部错误提示 |
 
@@ -88,4 +91,4 @@ const vNick = ref('')
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 放置 `ms-form-item` |
+| default | 放置 `ms-form-item` 或 `ms-cell-group` |

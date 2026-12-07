@@ -55,7 +55,7 @@ const uncheckGroup = ref('a')
 | --- | --- | --- | --- |
 | modelValue | `string` | `''` | `value` of the selected option; bind with `v-model` |
 | disabled | `boolean` | `false` | Whether to disable the whole group |
-| horizontal | `boolean` | `false` | Whether to lay options out horizontally, wrapping when needed |
+| horizontal | `boolean` | `false` | Whether to lay options out horizontally with 20px spacing, wrapping when needed |
 | allowUncheck | `boolean` | `false` | Whether tapping the selected option clears it |
 
 ## Events

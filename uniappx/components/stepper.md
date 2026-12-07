@@ -5,7 +5,7 @@ demo: pages/demo/form/stepper
 
 # Stepper 步进
 
-`ms-stepper` 是数字步进器，有填充、描边和朴素三种样式及三种尺寸，支持步长、上下限和小数位数。
+`ms-stepper` 是数字步进器，有默认圆形灰底、填充、描边和无底色四种样式及三种尺寸，支持步长、上下限和小数位数。
 
 ## 基础用法
 
@@ -61,7 +61,7 @@ const vSize = ref(3)
 | max | `number` | `100` | 最大值 |
 | step | `number` | `1` | 步长 |
 | precision | `number` | `0` | 小数位数 |
-| theme | `'normal' \| 'filled' \| 'outline'` | `'normal'` | 样式：normal 朴素 / filled 填充 / outline 描边 |
+| theme | `'normal' \| 'filled' \| 'outline' \| 'plain'` | `'normal'` | 样式：`normal` 圆形灰底按钮（默认）/ `filled` 填充方块 / `outline` 圆形描边 / `plain` 无底色 |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸 |
 | disabled | `boolean` | `false` | 是否禁用 |
 | disableInput | `boolean` | `false` | 是否禁止在输入框里输入，加减按钮仍然可用 |

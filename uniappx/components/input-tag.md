@@ -7,6 +7,8 @@ demo: pages/demo/form/input-tag
 
 `ms-input-tag` 是标签输入框，按回车或点击按钮添加标签，点击标签上的关闭图标删除标签。
 
+放在 `ms-form-item` 中且标签在两侧或在分组卡片内时，默认自动去掉外框和底色；需要保留时设 `field-box="show"`。
+
 ## 基础用法
 
 <!-- demo-snippets:start -->

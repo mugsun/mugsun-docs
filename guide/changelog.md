@@ -14,6 +14,7 @@ pageClass: ms-first-col-nowrap
 
 | 日期 | 变更 | 要做什么 |
 | --- | --- | --- |
+| 2026-12-07 | ms-ui 的 `ms-stepper` 默认外观改为圆形灰底图标按钮 | 要保留原先无底色样式的显式传 `theme="plain"`，见 [Stepper](/uniappx/components/stepper) |
 | 2026-11-22 | 后端升级到 Spring Boot 4 | 二次开发的工程要跟着改构件和 import，见[升级到 Spring Boot 4](/guide/upgrade/spring-boot-4) |
 | 2026-11-21 | 后端的数据库迁移并成每套库一个基线 | 用之前的主干建的库要重建，见[后端升级指南](/boot/upgrade#baseline) |
 | 2026-10-21 | 后端移除了旧的数字图形验证码 | 前端改用行为验证码，见[后端升级指南](/boot/upgrade#移除旧的数字图形验证码) |
@@ -26,6 +27,16 @@ pageClass: ms-first-col-nowrap
 | 2026-10-13 | 管理后台的登录状态改存 `sessionStorage` | 升级后所有人要重新登录一次 |
 | 2026-10-13 | 开放接口默认不信任 `X-Forwarded-For` | 部署在反向代理后面时，把代理地址写进 `MUGSUN_OPENAPI_TRUSTED_PROXIES` |
 | 2026-10-13 | 埋点 SDK 0.2.0 改了两个隐私默认值 | 见[埋点 SDK 0.1.0 → 0.2.0](/guide/upgrade/track-web-0-2-0) |
+
+## 2026-12-07
+
+| 范围 | 变更 |
+| --- | --- |
+| ms-ui | 新增主题运行时 `common/theme.ts`（跟随系统、亮色、暗色）和只跟随系统入口 `theme-auto.scss`，见[主题](/uniappx/#theme) |
+| ms-ui | `ms-config-provider` 不再裁切内容、只换颜色值也触发 `change`，新增 `msBrandVars()` 换品牌色，见 [Config Provider](/uniappx/components/config-provider#brand) |
+| ms-ui | `ms-form` 和 `ms-form-item` 支持点选行、行尾按钮、`contentAlign`、`errorMessage`、`fieldBox` 及直接放进 `ms-cell-group`，见 [Form Item](/uniappx/components/form-item) |
+| ms-ui | `ms-pull-refresh` 新增 `fill` 和 `scroll` 事件，`ms-swipe-cell` 新增 `hold` 长按事件，`ms-stepper` 默认样式改为圆形灰底按钮（原样式改用 `theme="plain"`） |
+| ms-ui | `ms-alert` 新增 `action`、`ms-slider` 新增 `unit`、`ms-code-input` 新增 `block`、`ms-sign-board` 新增 `placeholder` |
 
 ## 2026-11-23
 

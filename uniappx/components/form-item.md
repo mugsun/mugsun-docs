@@ -5,9 +5,11 @@ demo: pages/demo/form/form
 
 # Form Item 表单项
 
-`ms-form-item` 是表单项，放在 [`ms-form`](./form) 里使用，由标签、输入控件、帮助文字和错误提示组成。
+`ms-form-item` 是表单项，放在 [`ms-form`](./form) 里使用，由标签、内容、帮助文字和错误提示组成。
 
-把当前值传给 `value` 就能参与校验，支持必填、内置格式规则和字符长度限制。
+内容区可放输入控件，也可配 `placeholder`、`text` 和 `arrow` 当点选行。放进 [`ms-cell-group`](./cell-group) 自动留边距去尾线。
+
+把当前值传给 `value` 就能参与校验，支持必填、内置规则和长度限制；正在报错时修改 `value` 会自动重校验。
 
 ## 基础用法
 
@@ -77,16 +79,25 @@ const vNick = ref('')
 | max | `number` | `-1` | 最多字符数，`-1` 表示不限制 |
 | message | `string` | `''` | 校验失败时显示的文案，留空使用默认文案 |
 | help | `string` | `''` | 帮助文案 |
-| arrow | `boolean` | `false` | 右侧是否显示箭头 |
+| arrow | `boolean` | `false` | 右侧是否显示箭头，带箭头的行按下有按压底色 |
 | labelAlign | `'left' \| 'right' \| 'top' \| ''` | `''` | 标签对齐，留空时跟随 `ms-form` |
 | labelWidth | `number` | `-1` | 标签宽度（px），`-1` 时跟随 `ms-form` |
-| bordered | `boolean` | `true` | 是否显示边框 |
+| bordered | `boolean` | `true` | 是否显示底部分隔线 |
+| text | `string` | `''` | 点选行显示的文字；不传时显示 `value`，适合值与展示名不同的场景 |
+| placeholder | `string` | `''` | 点选行未选时的占位文字；传了它或 `text` 时组件自动绘制值与占位 |
+| contentAlign | `'left' \| 'right'` | `'left'` | 内容对齐：`right` 适合让开关、步进器、评分贴着行尾 |
+| action | `string` | `''` | 行尾文字按钮，如「获取验证码」；标签在上方时排在标签行右侧 |
+| actionDisabled | `boolean` | `false` | 是否禁用行尾文字按钮，禁用时置灰且不触发 `action` |
+| errorMessage | `string` | `''` | 外部传入的错误文案（如接口返回）；非空时判校验失败，置空后收起 |
+| fieldBox | `'' \| 'auto' \| 'show' \| 'hide'` | `''` | 控制内嵌输入框是否保留外框，留空跟随 `ms-form` |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | validate | `message: string` | 该项校验结束后触发，`message` 是错误文案，空字符串表示通过 |
+| click | — | 点击这一行时触发，整表禁用时不触发 |
+| action | — | 点击行尾文字按钮时触发，不会同时触发 `click` |
 
 ## 插槽
 

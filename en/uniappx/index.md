@@ -1,6 +1,6 @@
 # ms-ui (uni-app x)
 
-ms-ui is the mugsun component library for uni-app x. It targets apps, mini programs and H5. Components are written in vapor mode and UTS, and every tag starts with `ms-`.
+ms-ui is the mugsun component library for uni-app x. It targets apps, mini programs and H5. Components are written in vapor mode and TypeScript, and every tag starts with `ms-`.
 
 The core library has 111 components, and there are 8 optional plugins. Each component has its own page that lists props, events, slots and methods.
 
@@ -37,21 +37,33 @@ The components live in the `uni_modules/ms-ui` directory of your project. easyco
   <ms-button variant="outline" size="sm">Cancel</ms-button>
 </template>
 
-<script setup lang="uts">
-function save() : void {
+<script setup lang="ts">
+function save(): void {
   console.log('save')
 }
 </script>
 ```
 
-Import the theme and the icon font in the styles of `App.uvue`:
+Import the theme and icon font in `App.uvue`. Include the WeChat mini program font style with conditional compilation:
 
 ```scss
 @import '@/uni_modules/ms-ui/styles/theme.scss';
-@import '@/uni_modules/ms-ui/styles/remixicon-mp-face.scss';
+/* #ifdef MP-WEIXIN */
+@import '@/uni_modules/ms-ui/styles/ms-icons-mp-face.scss';
+/* #endif */
 ```
 
-The second line is the icon font for WeChat mini programs. You can leave it out if you only run on Web and App.
+On App and Web, load the icon font file in `onLaunch` of `App.uvue`, or icons will not render:
+
+```ts
+// #ifdef APP || WEB
+let iconFont = "url('/uni_modules/ms-ui/static/web/fonts/ms-icons.woff2')"
+// #ifdef APP
+iconFont = "url('/uni_modules/ms-ui/static/app/fonts/ms-icons.ttf')"
+// #endif
+uni.loadFontFace({ global: true, family: 'ms-icons', source: iconFont })
+// #endif
+```
 
 Core components live in `uni_modules/ms-ui/components/ms-<name>`.
 
@@ -71,10 +83,10 @@ Some component pages have a Methods section. Get the component instance with a `
   <ms-button @click="onStart">Start</ms-button>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const timer = ref<MsCountdownComponentPublicInstance | null>(null)
 
-function onStart() : void {
+function onStart(): void {
   timer.value?.start()
 }
 </script>
@@ -86,11 +98,77 @@ The instance type comes from the tag name: write `ms-countdown` in PascalCase an
 
 Text that ships with the components defaults to Chinese, for example the labels of the confirm and cancel buttons. For other languages, pass your own text through props such as `confirmText`.
 
+### Theme {#theme}
+
+Components only read CSS variables, with default colors matching iOS system colors. Backgrounds have three layers, with `--ms-color-bg-page` on the page root.
+
+Cards and bars use `--ms-color-bg`, while filled controls such as search inputs and default buttons use `--ms-color-bg-muted`.
+
+App has two limits: a variable cannot reference another variable, and light and dark values of the same variable must use the same color format.
+
+#### Follow system only
+
+If you only follow the system appearance without a manual toggle, replace `theme.scss` with `theme-auto.scss`. Pages need no theme class:
+
+```scss
+@import '@/uni_modules/ms-ui/styles/theme-auto.scss';
+```
+
+On App, also call `uni.setAppTheme({ theme: 'auto' })` in `onLaunch`. Do not mix this with `common/theme.ts`.
+
+#### Follow system and manual switching
+
+For three modes (auto, light and dark) with persistence, import `common/theme.ts` and call `setupMsTheme()` in `onLaunch`:
+
+```vue
+<template>
+  <view :class="rootClass">
+    <ms-button theme="primary" @click="toggleMsTheme">Toggle theme</ms-button>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { msThemeClass, syncMsNavBar, toggleMsTheme } from '@/uni_modules/ms-ui/common/theme'
+
+const rootClass = computed((): string => msThemeClass('page'))
+
+onPageShow(() => {
+  syncMsNavBar()
+})
+</script>
+```
+
+| Export | Purpose |
+| --- | --- |
+| `setupMsTheme(options)` | Applies options and restores the saved mode; uses defaults when omitted |
+| `setMsTheme(mode)` | Switches to `'auto'`, `'light'` or `'dark'` and persists the choice |
+| `toggleMsTheme()` | Toggles between light and dark, locking to that mode |
+| `msThemeClass(base)` | Builds the page root class, appending `ms-theme-dark` in dark mode |
+| `syncMsNavBar()` | Syncs the native navigation bar and status bar text color |
+| `msThemeMode` | Read-only ref of the selected mode |
+| `msThemeDark` | Read-only ref of whether dark mode is currently active |
+| `msSystemDark` | Read-only ref of whether the system is currently dark |
+
+`setupMsTheme` accepts these optional settings:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `storageKey` | `'ms-theme-mode'` | Storage key for persisting the choice; empty string disables persistence |
+| `defaultMode` | `'auto'` | Default mode before the user makes a choice |
+| `navBgLight` | `'#f2f2f7'` | Native navigation bar background in light mode |
+| `navBgDark` | `'#000000'` | Native navigation bar background in dark mode |
+
+- For WeChat mini programs, set `"darkmode": true` under `mp-weixin` in `manifest.json` so WeChat reports its theme.
+- Reference `theme.json` variables in `pages.json` for initial native bar colors, and enable `"darkmode": true` under `web` in `manifest.json`.
+- For scoped brand colors, see [Config Provider](/en/uniappx/components/config-provider#brand).
+- For build-time global brand colors, use `ms-brand-light` and `ms-brand-dark` from `theme-vars.scss`.
+
 ## Platforms and versions
 
 | Item | Description |
 | --- | --- |
-| HBuilderX | 5.23 or later |
+| HBuilderX | 5.33 or later (5.34+ recommended) |
 | Runtime mode | uni-app x vapor mode |
 | Verified platforms | Web, WeChat mini programs and iOS |
 | Not verified yet | Android and HarmonyOS |

@@ -7,6 +7,8 @@ demo: pages/demo/form/mention
 
 `ms-mention` opens a suggestion panel when the trigger character (default `@`) is typed and inserts `@name ` on selection. A single Backspace removes the whole mention.
 
+Inside `ms-form-item` with side labels or inside a card group, the border and background are hidden automatically. Set `field-box="show"` on the form or item to keep them.
+
 ## Basic usage
 
 <!-- demo-snippets:start -->

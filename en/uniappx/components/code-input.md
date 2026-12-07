@@ -7,7 +7,7 @@ demo: pages/demo/form/code-input
 
 `ms-code-input` is a verification-code input. Tapping any cell opens the keyboard; once every cell is filled it fires `complete` and dismisses the keyboard.
 
-The cell skin, placeholder shape and password masking are configurable.
+The cell skin, placeholder shape and password masking are configurable. Cells default to 44px and shrink when space is tight; set `block` to fill the row evenly.
 
 ## Basic usage
 
@@ -62,8 +62,9 @@ function onComplete(value: string) : void {
 | --- | --- | --- | --- |
 | modelValue | `string` | `''` | Bound value (v-model) |
 | length | `number` | `4` | Number of digits |
-| skin | `'outline' \| 'fill'` | `'outline'` | Appearance: outline / fill |
-| placeShape | `'none' \| 'line' \| 'dot'` | `'dot'` | Empty-slot placeholder: none / line / dot |
+| skin | `'fill' \| 'outline'` | `'fill'` | Appearance: `fill` light gray (default) / `outline` thin border |
+| placeShape | `'none' \| 'line' \| 'dot'` | `'none'` | Empty-slot placeholder: none / line / dot |
+| block | `boolean` | `false` | Whether cells expand evenly to fill the row |
 | password | `boolean` | `false` | Whether password input |
 | disabled | `boolean` | `false` | Whether disabled |
 | autoFocus | `boolean` | `false` | Whether to auto-focus |

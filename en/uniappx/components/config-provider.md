@@ -7,6 +7,8 @@ demo: pages/demo/basic/config-provider
 
 `ms-config-provider` is a scoped theme container that only affects the content it wraps. Use `themeVars` to override CSS variables inside it, or switch that section to dark mode.
 
+The container adds no border radius and does not clip its content, so shadows, badges and negative margins still render outside. Wrap a dark block in a `view` with `border-radius` and `overflow: hidden` when you want rounded corners.
+
 ## Basic usage
 
 <!-- demo-snippets:start -->
@@ -67,19 +69,43 @@ function onChange(payload: UTSJSONObject) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Brand colors {#brand}
+
+Use `msBrandVars()` from `common/brand.ts` to derive light surface, disabled and foreground text colors from a base color, then pass the result to `themeVars`:
+
+```vue
+<template>
+  <ms-config-provider :theme-vars="brandVars">
+    <ms-button block>Primary button</ms-button>
+    <ms-tag theme="primary">Light tag</ms-tag>
+  </ms-config-provider>
+</template>
+
+<script setup lang="ts">
+import { msBrandVars } from '@/uni_modules/ms-ui/common/brand'
+
+const brandVars: Record<string, any> = msBrandVars({ primary: '#5856d6' })
+</script>
+```
+
+- Supports `primary`, `danger`, `success` and `warning`; pass only the colors you want to replace.
+- Foreground text color picks black or white based on contrast; override `--ms-color-on-primary` to force white.
+- Pass `true` as the second argument in dark mode, for example `msBrandVars(colors, msThemeDark.value)`.
+- On App, text color does not inherit from `view` to native `<text>`. Use `ms-text` or read `var(--ms-color-text)` directly.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| themeVars | `UTSJSONObject \| null` | `null` | CSS variables to override; keys starting with `--` are used as is, others get the `--ms-` prefix |
-| theme | `string` | `'light'` | Theme: light / dark |
-| block | `boolean` | `true` | Whether to take the full width |
+| themeVars | `Record<string, any> \| null` | `null` | CSS variables to override; keys starting with `--` are used as is, others get `--ms-`, and `null` values are ignored |
+| theme | `string` | `'light'` | Theme: `dark` applies dark variables and background; `light` inherits from outside |
+| block | `boolean` | `true` | Whether to take the full width; set `false` inside a horizontal row |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| change | `payload: UTSJSONObject` | Fires on mount and whenever the theme or variables change; `payload` has `count` (number of applied variables) and `theme` |
+| change | `payload: Record<string, any>` | Fires on mount and whenever `theme`, variable keys or values change; `payload` has `count` and `theme` |
 
 ## Slots
 

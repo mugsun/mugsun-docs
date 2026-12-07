@@ -9,7 +9,7 @@ demo: pages/demo/feedback/swipe-cell
 
 Content of the right panel goes in the `actions` slot and its state binds with `v-model:opened`; the left panel uses the `left` slot and `v-model:openedLeft`.
 
-The component does not collapse other open cells for you; do that in the `open` event if you need it.
+The component does not collapse other open cells for you; do that in the `open` event if you need it. For long-press menus, listen to the component's `hold` event instead of putting `@longpress` on slot content.
 
 ## Basic usage
 
@@ -103,7 +103,8 @@ function onAction(text: string) : void {
 | update:openedLeft | `value: boolean` | Fires when the left panel opens or closes; used by `v-model:openedLeft` |
 | open | `side: string` | Fires when a panel opens; `side` is `left` or `right` |
 | close | — | Fires when the panel closes |
-| click | `area: string` | Fires when the content is tapped while the panels are closed, with `area` set to `content`. Tapping the content while a panel is open only closes it |
+| click | `area: string` | Fires when the content is tapped while closed (`area` is `content`); tapping while open only closes it, and releasing after `hold` does not fire `click` |
+| hold | `area: string` | Fires on long-pressing the content (`area` is `content`); suppressed while dragging or open, and does not fire `click` on release |
 | dragstart | — | Fires when a finger touches down and swiping starts |
 | dragend | — | Fires when swiping ends |
 

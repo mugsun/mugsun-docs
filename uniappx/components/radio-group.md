@@ -55,7 +55,7 @@ const uncheckGroup = ref('a')
 | --- | --- | --- | --- |
 | modelValue | `string` | `''` | 选中项的 `value`，用 `v-model` 绑定 |
 | disabled | `boolean` | `false` | 是否禁用整组 |
-| horizontal | `boolean` | `false` | 是否横向排列，放不下时自动换行 |
+| horizontal | `boolean` | `false` | 是否横向排列，子项自带 20px 间距，放不下时自动换行 |
 | allowUncheck | `boolean` | `false` | 再次点击已选中的项是否取消选中 |
 
 ## 事件

@@ -9,6 +9,8 @@ demo: pages/demo/form/input
 
 `status` shows the validation state, `tips` is the hint below the field, and `type="password"` is for passwords.
 
+Inside `ms-form-item` with side labels or inside a card group, the border and background are hidden automatically. Set `field-box="show"` on the form or item to keep them.
+
 ## Basic usage
 
 <!-- demo-snippets:start -->

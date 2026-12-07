@@ -7,6 +7,8 @@ demo: pages/demo/form/input-tag
 
 `ms-input-tag` is a tag input. Press Enter or tap the button to add a tag; tap the close icon on a tag to remove it.
 
+Inside `ms-form-item` with side labels or inside a card group, the border and background are hidden automatically. Set `field-box="show"` on the form or item to keep them.
+
 ## Basic usage
 
 <!-- demo-snippets:start -->

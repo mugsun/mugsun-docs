@@ -7,6 +7,8 @@ demo: pages/demo/form/mention
 
 `ms-mention` 在输入触发符（默认 `@`）时弹出候选面板，选中后插入 `@名字 `；按一次退格键会删除整个提及。
 
+放在 `ms-form-item` 中且标签在两侧或在分组卡片内时，默认自动去掉外框和底色；需要保留时设 `field-box="show"`。
+
 ## 基础用法
 
 <!-- demo-snippets:start -->
