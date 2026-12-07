@@ -206,7 +206,11 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
       '/cloud/': [
         {
           text: '微服务版',
-          items: [{ text: '概述', link: '/cloud/' }],
+          items: [
+            { text: '概述', link: '/cloud/' },
+            { text: '网关与灰度', link: '/cloud/gateway' },
+            { text: '部署与扩展', link: '/cloud/deploy' },
+          ],
         },
       ],
       '/core/': [

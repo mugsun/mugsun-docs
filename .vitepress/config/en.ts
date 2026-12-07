@@ -375,7 +375,11 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
       '/en/cloud/': [
         {
           text: 'Microservice edition',
-          items: [{ text: 'Overview', link: '/en/cloud/' }],
+          items: [
+            { text: 'Overview', link: '/en/cloud/' },
+            { text: 'Gateway & canary', link: '/en/cloud/gateway' },
+            { text: 'Deploy & extend', link: '/en/cloud/deploy' },
+          ],
         },
       ],
       '/en/core/': [
