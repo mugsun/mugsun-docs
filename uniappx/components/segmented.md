@@ -99,7 +99,7 @@ function onStatusChange(index: number) : void {
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | value | `number` | `0` | 选中项的下标，可用 `v-model:value` |
-| options | `UTSJSONObject[]` | `[]` | 选项列表，每项含 `label`，可选 `icon` 和 `disabled` |
+| options | `(string \| Record<string, any>)[]` | `[]` | 选项列表，每项可直接写字符串，或传含 `label`、可选 `icon` 和 `disabled` 的对象 |
 | block | `boolean` | `false` | 是否撑满父容器的宽度并平分各项 |
 | disabled | `boolean` | `false` | 是否禁用整个组件 |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸 |

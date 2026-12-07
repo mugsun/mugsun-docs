@@ -5,7 +5,7 @@ demo: pages/demo/basic/empty
 
 # Empty
 
-`ms-empty` is an empty-state component: an icon or image with a short text, plus an optional action button.
+`ms-empty` is an empty-state component with a default icon and fallback text out of the box, plus an optional action button.
 
 `status` also covers loading, error and no-more states.
 
@@ -55,9 +55,10 @@ function onRetry() : void {
 | status | `'empty' \| 'loading' \| 'error' \| 'more'` | `'empty'` | Display status: empty / loading / error / no more |
 | title | `string` | `''` | Main title (optional for empty/error states) |
 | description | `string` | `''` | Description text |
-| icon | `string` | `'inbox-line'` | Icon name (icons.uts) |
+| icon | `string` | `'inbox-line'` | Icon name (`icons.ts`) |
 | image | `string` | `''` | Image URL |
 | actionText | `string` | `''` | Action button text |
+| emptyText | `string` | `'暂无数据'` | Fallback text when both `title` and `description` are empty (Chinese for "No data"); empty string hides text |
 | errorText | `string` | `'加载出错了'` | Error text; the default is Chinese for "Failed to load" |
 | moreText | `string` | `'没有更多了'` | Text shown when `status` is `more`; the default is Chinese for "No more items" |
 | loadingText | `string` | `'加载中…'` | Loading text; the default is Chinese for "Loading…" |

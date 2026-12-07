@@ -5,9 +5,9 @@ demo: pages/demo/nav/more
 
 # More 更多
 
-`ms-more` 把较长的内容收起到固定高度，点击下方的操作区展开或收起。
+`ms-more` 把超出收起高度的内容折叠起来，点击下方操作区展开或收起。内容不够高时原样显示，不出现展开按钮和遮罩。
 
-展开状态由 `opened` 控制，组件不会自己切换，需要在 `change` 事件里更新它。
+不绑 `opened` 时组件内部自动维护展开状态，也可通过 `v-model:opened` 双向绑定。
 
 ## 基础用法
 
@@ -98,7 +98,7 @@ function onCustomChange(opened: boolean) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| opened | `boolean` | `false` | 是否展开 |
+| opened | `boolean` | `false` | 是否展开，支持 `v-model:opened`；不传时由组件自行维护 |
 | collapsedSize | `'sm' \| 'md' \| 'lg'` | `'md'` | 收起时的可见高度：sm / md / lg |
 | expandText | `string` | `'展开更多'` | 展开文案 |
 | collapseText | `string` | `'收起'` | 收起文案 |
@@ -110,6 +110,7 @@ function onCustomChange(opened: boolean) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
+| update:opened | `opened: boolean` | 展开状态变化时触发，用于 `v-model:opened` |
 | change | `opened: boolean` | 点击操作区时触发，`opened` 是切换后的状态；禁用时不触发 |
 | click | `opened: boolean` | 点击操作区时触发，`opened` 是点击前的状态；禁用时也会触发 |
 
@@ -119,3 +120,11 @@ function onCustomChange(opened: boolean) : void {
 | --- | --- |
 | default | 要收起的内容 |
 | action | 自定义操作区，作用域参数 `opened` 表示是否展开 |
+
+## 方法
+
+通过组件的 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
+
+| 方法 | 说明 |
+| --- | --- |
+| `refresh()` | 重新测量内容高度并更新是否需要收起；内容高度变化时会自动重测 |

@@ -8,26 +8,29 @@ pageClass: ms-first-col-nowrap
 
 ## 各仓的版本情况
 
-下表是 2026-11-21 核对的结果。
+下表是 2026-11-22 核对的结果。
 
 | 仓库 | 已发布版本 | git tag | 主干版本 |
 | --- | --- | --- | --- |
-| mugsun-core | 0.1.0（Maven Central，2026-10-12） | `v0.1.0` | `0.3.0-SNAPSHOT`，未发布 |
-| mugsun-track | 0.1.0（2026-08-19）、0.2.0（2026-10-13）、0.3.0（2026-10-22），均在 npm | `v0.1.0` `v0.2.0` `v0.3.0` | `0.3.0`，已发布 |
+| mugsun-core | 0.1.0（2026-10-12）、0.2.0（2026-11-21）、0.3.0（2026-11-22），均在 Maven Central | `v0.1.0` `v0.2.0` `v0.3.0` | `0.4.0-SNAPSHOT`，未发布 |
+| mugsun-track | 0.1.0（2026-08-19）、0.2.0（2026-10-13）、0.3.0（2026-10-22）、0.3.1（2026-11-21），均在 npm | `v0.1.0` `v0.2.0` `v0.3.0` `v0.3.1` | `0.3.1`，已发布 |
 | mugsun-boot | 无 | 无 | `0.2.0-SNAPSHOT`，CHANGELOG 中 0.1.0 标为开发中 |
 | mugsun-cloud | 无 | 无 | `0.2.0-SNAPSHOT`，CHANGELOG 只有 Unreleased |
 | mugsun-pc | 无 | 无 | CHANGELOG 只有 Unreleased |
 
-2026-11-22 主干升到 Spring Boot 4，mugsun-core 的主干版本改为 `0.3.0-SNAPSHOT`。
+mugsun-core 的 0.2.0 基于 Spring Boot 3.5，0.3.0 起基于 Spring Boot 4.1。
+
+单体版和微服务版的主干依赖 mugsun-core `0.3.0`，构建时从 Maven Central 下载。
 
 mugsun-track 的 CHANGELOG 里还有 0.1.1。这个版本没有发布到 npm，也没有 tag，可以直接从 0.1.0 升到 0.2.0。
 
 ## 各版本的升级说明
 
 - [升级到 Spring Boot 4](./spring-boot-4)：core、单体版和微服务版的主干一起升级，二次开发的工程要跟着改。
-- [core 0.1.0 → 0.2.0](./core-0-2-0)：0.2.0 还没有发布，本篇依据主干的 CHANGELOG，发布前可能还会变化。
+- [core 0.1.0 → 0.2.0](./core-0-2-0)：接口加密改为 SM4-GCM，许可证改为 MIT，前后端要一起升级。
 - [埋点 SDK 0.1.0 → 0.2.0](./track-web-0-2-0)：npm 上最早的两个版本之间的升级。
 - [埋点 SDK 0.2.0 → 0.3.0](/track/privacy#从-0-2-0-升级、保留原来的遮罩)：0.3.0 改了隐私相关的默认值，升级前先看这一节。
+- 埋点 SDK 0.3.0 → 0.3.1：功能和 0.3.0 相同，只更新了 README 和 SDK 上报的版本号，可以直接升级。
 
 boot、cloud 和管理后台还没有发布过版本，所以没有按版本的升级说明。已经部署了 boot 主干的项目，更新到新的主干时请看下面两页：
 
@@ -61,7 +64,7 @@ git ls-remote --tags https://github.com/mugsun/mugsun-core.git
 git ls-remote --tags https://github.com/mugsun/mugsun-boot.git
 ```
 
-core 只返回 `v0.1.0`，boot 不返回任何 tag。
+core 返回 `v0.1.0`、`v0.2.0` 和 `v0.3.0`，boot 不返回任何 tag。
 
 埋点 SDK 在 npm 上的版本和发布时间可以这样查：
 
@@ -69,4 +72,4 @@ core 只返回 `v0.1.0`，boot 不返回任何 tag。
 npm view @mugsun/track-web time --json
 ```
 
-结果里有 `0.1.0`、`0.2.0` 和 `0.3.0` 三个版本。
+结果里有 `0.1.0`、`0.2.0`、`0.3.0` 和 `0.3.1` 四个版本。

@@ -99,7 +99,7 @@ function onStatusChange(index: number) : void {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | value | `number` | `0` | Index of the selected segment. Works with `v-model:value` |
-| options | `UTSJSONObject[]` | `[]` | Segments; each item has `label` and optional `icon` and `disabled` |
+| options | `(string \| Record<string, any>)[]` | `[]` | Segments; each item can be a plain string or an object with `label` and optional `icon` and `disabled` |
 | block | `boolean` | `false` | Whether to fill the parent width and size the segments equally |
 | disabled | `boolean` | `false` | Whether to disable the whole control |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |

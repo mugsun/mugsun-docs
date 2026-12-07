@@ -37,6 +37,8 @@ The changes below affect existing deployments or integrations. Check them one by
 | ms-ui | `ms-form` and `ms-form-item` added picker rows, trailing action buttons, `contentAlign`, `errorMessage`, `fieldBox` and card grouping with `ms-cell-group`. See [Form Item](/en/uniappx/components/form-item) |
 | ms-ui | `ms-pull-refresh` added `fill` and `scroll`; `ms-swipe-cell` added `hold`; `ms-stepper` changed its default look to circular gray buttons (use `theme="plain"` for the previous style) |
 | ms-ui | Added `action` to `ms-alert`, `unit` to `ms-slider`, `block` to `ms-code-input` and `placeholder` to `ms-sign-board` |
+| ms-ui | Added default `emptyText` to `ms-empty`, default placeholder to `ms-search`, string-array `options` to `ms-segmented`, and uncontrolled/auto-measured collapsing to `ms-more` |
+| core | Published `0.3.0` to Maven Central with `mugsun-starter-lock` (distributed lock) and `mugsun-starter-i18n` (internationalization). See [Core overview](/en/core/) |
 
 ## 2026-11-23
 

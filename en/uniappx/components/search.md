@@ -66,8 +66,8 @@ function onSearchAction() : void {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | modelValue | `string` | `''` | Bound value (v-model) |
-| placeholder | `string` | `''` | Placeholder |
-| shape | `'square' \| 'round'` | `'square'` | Shape: square / round |
+| placeholder | `string` | `'搜索'` | Placeholder; the default is Chinese for "Search" |
+| shape | `'round' \| 'square'` | `'round'` | Shape: `round` pill (default) / `square` |
 | action | `string` | `''` | Action label on the right; hidden when empty |
 | center | `boolean` | `false` | Whether the content is centered while not focused |
 | clearable | `boolean` | `true` | Whether to show the clear button |

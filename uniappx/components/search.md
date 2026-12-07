@@ -66,8 +66,8 @@ function onSearchAction() : void {
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | modelValue | `string` | `''` | 绑定值（v-model） |
-| placeholder | `string` | `''` | 占位文案 |
-| shape | `'square' \| 'round'` | `'square'` | 外形：square 方形 / round 圆角 |
+| placeholder | `string` | `'搜索'` | 占位文案 |
+| shape | `'round' \| 'square'` | `'round'` | 外形：`round` 胶囊（默认）/ `square` 方形 |
 | action | `string` | `''` | 右侧操作文字，留空不显示 |
 | center | `boolean` | `false` | 未聚焦时内容是否居中 |
 | clearable | `boolean` | `true` | 是否显示清空按钮 |

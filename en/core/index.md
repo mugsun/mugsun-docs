@@ -1,6 +1,6 @@
 # Core overview
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) holds the shared libraries of the mugsun backend: one BOM, one utility package and two Spring Boot starters.
+[mugsun-core](https://github.com/mugsun/mugsun-core) holds the shared libraries of the mugsun backend: one BOM, one utility package and four Spring Boot starters.
 
 Once you add it, your endpoints get a unified response format, global exception handling and Sa-Token annotation-based authorization.
 
@@ -8,14 +8,9 @@ It is a library and cannot run on its own. The backend that runs is [mugsun-boot
 
 ## Install
 
-The main-branch version is not on Maven Central yet, so install it into your local repository first. You need JDK 21 and Maven 3.9+.
+The latest release is `0.3.0` on Spring Boot 4 and is published to Maven Central, so no local install is needed. You need JDK 21 and Maven 3.9+.
 
-```bash
-git clone https://github.com/mugsun/mugsun-core.git && cd mugsun-core
-mvn -B clean install -DskipTests
-```
-
-Then import the BOM in your own project and declare the starters you need:
+Import the BOM in your own project and declare the starters you need:
 
 ```xml
 <dependencyManagement>
@@ -23,7 +18,7 @@ Then import the BOM in your own project and declare the starters you need:
     <dependency>
       <groupId>com.mugsun</groupId>
       <artifactId>mugsun-bom</artifactId>
-      <version>0.3.0-SNAPSHOT</version>
+      <version>0.3.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -42,11 +37,20 @@ Then import the BOM in your own project and declare the starters you need:
 </dependencies>
 ```
 
-::: warning The old release on Maven Central
-Maven Central only has one old release. Do not use it with the main branch of mugsun-boot.
+Projects still on Spring Boot 3 should use `0.2.0`. See [Stay on Spring Boot 3](/en/guide/upgrade/spring-boot-4#stay-on-3).
 
-Its API encryption is not compatible with the main branch, and it was released under Apache-2.0. For the differences between the two versions, see the [upgrade notes](/en/guide/upgrade/core-0-2-0).
+::: warning Do not use 0.1.0
+`0.1.0` on Maven Central is the earliest release. Its API encryption is incompatible with later versions, and it was published under Apache-2.0.
+
+For what changes when upgrading from `0.1.0`, see the [upgrade notes](/en/guide/upgrade/core-0-2-0).
 :::
+
+To use unreleased code from `main`, install `mugsun-core` into your local repository first and switch the version to the one in its root `pom.xml`:
+
+```bash
+git clone https://github.com/mugsun/mugsun-core.git && cd mugsun-core
+mvn -B clean install -DskipTests
+```
 
 ## Write an endpoint
 
@@ -110,6 +114,8 @@ Uncaught exceptions are also passed to `ErrorLogListener`. Implement this interf
 | `mugsun-core-tool` | The unified response `R`, business exceptions and tree utilities. No Spring dependency |
 | `mugsun-starter-web` | Global exception handling, annotation-based authorization and API encryption, plus big-integer serialization and Excel utilities |
 | `mugsun-starter-mybatis` | MyBatis-Flex and the entity base class `BaseEntity`, plus unique constraint conflict handling |
+| `mugsun-starter-lock` | [Distributed lock](#lock) via annotation or template; uses Redis when present and falls back to a local lock otherwise |
+| `mugsun-starter-i18n` | [Internationalization](#i18n); translates response messages based on the request language without rewriting existing Chinese text |
 
 Every bean a starter registers can be overridden. Declare a bean of the same type and the starter's bean no longer applies.
 
@@ -155,11 +161,79 @@ This is transport obfuscation only. The key is sent to the browser, so it is not
 
 The application starts without a configured key and generates one on first start. With Docker or more than one instance you must configure the key yourself. See [Keys and encryption](/en/boot/crypto-keys#api-transport-key).
 
+## Distributed lock {#lock}
+
+With `mugsun-starter-lock`, only one instance performs a given operation at a time. No extra configuration is required.
+
+```java
+// Only one request pays the same order at once; others wait up to 3s before failing
+@DistributedLock(key = "#orderId", waitTime = 3)
+public void pay(Long orderId) {
+    // ...
+}
+
+// Scheduled task: only one instance runs it while others skip this cycle
+@Scheduled(cron = "0 0 3 * * *")
+@DistributedLock(name = "job:log-clean", onFail = LockFailAction.SKIP)
+public void clean() {
+    // ...
+}
+```
+
+When Redis is available, locks are stored in Redis; otherwise the starter falls back to a local lock with a startup warning.
+
+::: warning Redis is required for multiple instances
+Local locks only coordinate within a single instance. Add `spring-boot-starter-data-redis` when deploying multiple instances.
+
+In production, set `mugsun.lock.type=redis` so startup fails instead of silently falling back to a local lock.
+:::
+
+The annotation works through Spring proxies, so self-invocation inside the same class does not acquire the lock. Inject `LockTemplate` for that case.
+
+For lease time, renewal and all settings, see the repository [README](https://github.com/mugsun/mugsun-core/blob/main/README_EN.md).
+
+## Internationalization {#i18n}
+
+With `mugsun-starter-i18n`, response messages follow the `Accept-Language` request header with no extra configuration.
+
+Existing Chinese messages in your code stay unchanged; add a translation file to support another language.
+
+Create `src/main/resources/i18n/messages_en.properties` mapping the original Chinese message to its translation:
+
+```properties
+用户不存在=User not found
+用户 {0} 不存在=User {0} does not exist
+```
+
+Keep writing code as before:
+
+```java
+// Fixed messages need no code change; English requests get "User not found"
+throw new ServiceException("用户不存在");
+
+// Messages with variables use I18n.get with {0}, {1} placeholders
+throw new ServiceException(I18n.get("用户 {0} 不存在", username));
+```
+
+A few conventions:
+
+- Requests without `Accept-Language`, or with unsupported languages, fall back to the default language (Simplified Chinese).
+- Supported languages need no registration; adding a translation file enables that language.
+- Missing translations never throw; the original text is returned as is.
+- Only `msg` in the unified `R` response is translated; `data` is untouched.
+- Built-in framework messages ship with English translations, such as success and permission errors.
+
+Frontends should send `Accept-Language` on requests. The admin console already sends it and updates automatically when the UI language changes.
+
+For validation annotations, database-backed messages and all settings, see the repository [README](https://github.com/mugsun/mugsun-core/blob/main/README_EN.md).
+
 ## Current limits
 
-- The main-branch version is not on Maven Central. You can only install it locally.
 - It needs Spring Boot 4 and JDK 21. If your project is still on Spring Boot 3, see [Upgrading to Spring Boot 4](/en/guide/upgrade/spring-boot-4#stay-on-3).
+- JSON still uses Jackson 2. See [Upgrading to Spring Boot 4](/en/guide/upgrade/spring-boot-4#jackson) for the reason and caveats.
 - It supports Spring MVC only, not WebFlux.
+- Distributed lock waiting retries on a schedule and does not guarantee strict FIFO order.
+- Internationalization matches whole messages. Strings built with `+` will not match and should use `I18n.get`.
 
 ## Next steps
 
@@ -167,7 +241,7 @@ The application starts without a configured key and generates one on first start
 
 - [Backend overview](/en/boot/) mugsun-boot is the main user of this library.
 - [Architecture](/en/guide/architecture) How the repositories fit together.
-- [Upgrade notes](/en/guide/upgrade/core-0-2-0) What to change when you move off the old Maven Central release.
+- [Upgrade notes](/en/guide/upgrade/core-0-2-0) What to change when upgrading from `0.1.0`.
 - [Keys and encryption](/en/boot/crypto-keys) How to set the API transport key and how the frontend gets it.
 
 </div>

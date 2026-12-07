@@ -37,6 +37,8 @@ pageClass: ms-first-col-nowrap
 | ms-ui | `ms-form` 和 `ms-form-item` 支持点选行、行尾按钮、`contentAlign`、`errorMessage`、`fieldBox` 及直接放进 `ms-cell-group`，见 [Form Item](/uniappx/components/form-item) |
 | ms-ui | `ms-pull-refresh` 新增 `fill` 和 `scroll` 事件，`ms-swipe-cell` 新增 `hold` 长按事件，`ms-stepper` 默认样式改为圆形灰底按钮（原样式改用 `theme="plain"`） |
 | ms-ui | `ms-alert` 新增 `action`、`ms-slider` 新增 `unit`、`ms-code-input` 新增 `block`、`ms-sign-board` 新增 `placeholder` |
+| ms-ui | `ms-empty` 新增默认 `emptyText`、`ms-search` 默认占位为「搜索」、`ms-segmented` 支持字符串数组选项、`ms-more` 支持无绑定展开与自动测高 |
+| core | `0.3.0` 发布到 Maven Central，新增 `mugsun-starter-lock`（分布式锁）与 `mugsun-starter-i18n`（多语言），见 [Core 概述](/core/) |
 
 ## 2026-11-23
 

@@ -5,7 +5,7 @@ demo: pages/demo/basic/empty
 
 # Empty 空状态
 
-`ms-empty` 是空状态组件，用图标或图片加一段文字说明当前没有内容，还可以带一个操作按钮。
+`ms-empty` 是空状态组件，不传属性也自带默认图标和「暂无数据」文案，还可以加操作按钮。
 
 `status` 还支持加载中、出错和没有更多三种状态。
 
@@ -55,9 +55,10 @@ function onRetry() : void {
 | status | `'empty' \| 'loading' \| 'error' \| 'more'` | `'empty'` | 展示态：空 / 加载 / 错误 / 没有更多 |
 | title | `string` | `''` | 主标题（空/错误态可选） |
 | description | `string` | `''` | 描述文案 |
-| icon | `string` | `'inbox-line'` | 图标名（icons.uts） |
+| icon | `string` | `'inbox-line'` | 图标名（`icons.ts`） |
 | image | `string` | `''` | 图片地址 |
 | actionText | `string` | `''` | 操作按钮文字 |
+| emptyText | `string` | `'暂无数据'` | 空态下未传 `title` 和 `description` 时的默认文案，传空串不显示文字 |
 | errorText | `string` | `'加载出错了'` | 错误文案 |
 | moreText | `string` | `'没有更多了'` | `status` 为 `more` 时的文案 |
 | loadingText | `string` | `'加载中…'` | 加载中文案 |

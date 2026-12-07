@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 同步 core 0.3.0 与 ms-ui 零配置默认值及展开自适应文档（中英）
+  - core 概述页改用 Maven Central `0.3.0` 安装，新增分布式锁与多语言小节
+  - 快速开始去掉本地安装 core 的步骤，版本总览更新 core 0.3.0 与埋点 SDK 0.3.1
+  - 补全 `ms-empty`、`ms-more`、`ms-search`、`ms-segmented` 的默认值与新能力
 - 同步 ms-ui 概述页与 18 个组件页（中英）
   - 概述页更新为 TypeScript 写法与新图标字体加载步骤，补充主题运行时说明
   - 主题配置页新增 `msBrandVars()` 换品牌色用法，说明容器不裁切内容

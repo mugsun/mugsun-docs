@@ -5,9 +5,9 @@ demo: pages/demo/nav/more
 
 # More
 
-`ms-more` collapses long content to a fixed height; tap the action area below it to expand or collapse.
+`ms-more` collapses content taller than the collapsed limit and lets users expand or collapse it. Short content renders as is without the action bar or fade mask.
 
-The expanded state is controlled by `opened`. The component does not toggle it by itself, so update it in the `change` event.
+When `opened` is omitted, the component manages its own state; use `v-model:opened` for two-way binding.
 
 ## Basic usage
 
@@ -98,7 +98,7 @@ function onCustomChange(opened: boolean) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| opened | `boolean` | `false` | Whether the content is expanded |
+| opened | `boolean` | `false` | Whether the content is expanded; supports `v-model:opened` and works uncontrolled when omitted |
 | collapsedSize | `'sm' \| 'md' \| 'lg'` | `'md'` | Visible height when collapsed: sm / md / lg |
 | expandText | `string` | `'展开更多'` | Expand label; the default is Chinese for "Show more" |
 | collapseText | `string` | `'收起'` | Collapse label; the default is Chinese for "Collapse" |
@@ -110,6 +110,7 @@ function onCustomChange(opened: boolean) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
+| update:opened | `opened: boolean` | Fires when the expanded state changes; used by `v-model:opened` |
 | change | `opened: boolean` | Fires when the action area is tapped; `opened` is the state after the toggle. Not fired while disabled |
 | click | `opened: boolean` | Fires when the action area is tapped; `opened` is the state before the tap. Also fired while disabled |
 
@@ -119,3 +120,11 @@ function onCustomChange(opened: boolean) : void {
 | --- | --- |
 | default | The content to collapse |
 | action | Custom action area; the scoped value `opened` tells whether it is expanded |
+
+## Methods
+
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
+| Method | Description |
+| --- | --- |
+| `refresh()` | Re-measures content height to decide whether collapsing is needed; runs automatically on size changes |

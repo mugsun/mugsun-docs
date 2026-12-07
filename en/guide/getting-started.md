@@ -59,12 +59,9 @@ You need JDK 21, Maven 3.9+ and Docker. The admin console also needs Node.js 22.
 
 ### Start the backend
 
-The `main` branch depends on a snapshot version of mugsun-core. That version is not on Maven Central, so install it locally first.
+`mugsun-core` is published on Maven Central and downloaded automatically during the build, so no separate install is needed.
 
 ```bash
-git clone https://github.com/mugsun/mugsun-core.git
-cd mugsun-core && mvn -B clean install -DskipTests && cd ..
-
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose up -d    # PostgreSQL 5432, Redis 6379
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
