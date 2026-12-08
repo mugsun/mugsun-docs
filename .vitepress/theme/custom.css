@@ -64,15 +64,16 @@
   }
 }
 
-/* Right-floating phone preview for uni-app x component demos */
+/* Right-docked phone preview for uni-app x component demos */
 .ms-demo-phone {
   position: fixed;
+  top: calc(var(--vp-nav-height, 64px) + 16px);
   right: 20px;
-  bottom: 20px;
   z-index: 40;
   display: flex;
   flex-direction: column;
   width: 375px;
+  height: min(796px, calc(100vh - var(--vp-nav-height, 64px) - 32px));
   max-width: calc(100vw - 24px);
   font-family: var(--vp-font-family-base);
   color: var(--vp-c-text-1);
@@ -86,11 +87,15 @@
 }
 
 .ms-demo-phone--landscape {
+  top: auto;
+  bottom: 20px;
   width: 760px;
+  height: auto;
   max-width: calc(100vw - 24px);
 }
 
 .ms-demo-phone__toolbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,6 +107,7 @@
     var(--vp-c-bg-soft) 0%,
     var(--vp-c-bg-elv) 100%
   );
+  flex-shrink: 0;
 }
 
 .ms-demo-phone__toolbar-left {
@@ -126,7 +132,7 @@
 .ms-demo-phone__toolbar-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
@@ -146,9 +152,14 @@
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
-.ms-demo-phone__tool:hover {
+.ms-demo-phone__tool:hover,
+.ms-demo-phone__tool--active {
   color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
   border-color: color-mix(in srgb, var(--vp-c-brand-1) 25%, transparent);
@@ -160,34 +171,109 @@
   border-color: rgba(225, 29, 72, 0.25);
 }
 
+/* Offline QR code popover anchored below the toolbar */
+.ms-demo-qr {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  z-index: 12;
+  width: 224px;
+  padding: 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  background: var(--vp-c-bg-elv);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.ms-demo-qr__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  margin-bottom: 10px;
+}
+
+.ms-demo-qr__box {
+  display: inline-flex;
+  padding: 8px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.ms-demo-qr__svg {
+  display: block;
+  width: 164px;
+  height: 164px;
+}
+
+.ms-demo-qr__hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--vp-c-text-3);
+}
+
+.ms-demo-qr__footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.ms-demo-qr__url {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-family: var(--vp-font-family-mono);
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.ms-demo-qr__copy {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 35%, transparent);
+  border-radius: 6px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-demo-qr__copy:hover {
+  background: var(--vp-c-brand-1);
+  color: #ffffff;
+}
+
 .ms-demo-phone__bezel {
   position: relative;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 760px;
-  max-height: min(760px, calc(100vh - 96px));
   overflow: hidden;
-  background: #0b1220;
+  background: #f5f6f8;
+}
+
+.ms-demo-phone--dark .ms-demo-phone__bezel {
+  background: #0d0d10;
 }
 
 .ms-demo-phone--landscape .ms-demo-phone__bezel {
+  flex: none;
   height: 375px;
-  max-height: min(375px, calc(100vh - 96px));
+  max-height: min(375px, calc(100vh - 120px));
 }
 
 .ms-demo-phone__notch {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  z-index: 2;
-  width: 96px;
-  height: 8px;
-  margin-left: -48px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  pointer-events: none;
-}
-
-.ms-demo-phone--landscape .ms-demo-phone__notch {
   display: none;
 }
 
@@ -196,7 +282,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: var(--vp-c-bg);
+  background: transparent;
 }
 
 .ms-demo-fab {
@@ -224,20 +310,54 @@
 }
 
 .ms-demo-fab__icon {
-  font-size: 14px;
-  line-height: 1;
+  display: block;
+  flex-shrink: 0;
 }
 
-@media (max-width: 1280px) {
-  .ms-demo-phone {
-    right: 12px;
-    bottom: 12px;
-    transform: scale(0.9);
-    transform-origin: bottom right;
+/* Reserve dedicated right-hand column for the docked portrait phone so doc content never overlaps */
+@media (min-width: 961px) {
+  body:has(.ms-demo-phone--portrait) .VPDoc .aside {
+    display: none !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc {
+    padding-right: 427px !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc .container {
+    max-width: 100% !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc .content {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc .content-container {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1280px) {
+  .ms-demo-phone--portrait {
+    right: 16px;
+    width: 340px;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc {
+    padding-right: 384px !important;
   }
 
   .ms-demo-phone--landscape {
-    transform: scale(0.72);
+    right: 12px;
+    bottom: 12px;
+    transform: scale(0.76);
+    transform-origin: bottom right;
   }
 }
 

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { generateLlmsArtifacts } from './llms'
 import { taskLists } from './task-lists'
 
 /** Site root default for docs.mugsun.com; use DOCS_BASE=/mugsun-docs/ only for github.io project path. */
@@ -20,6 +21,7 @@ export const shared = defineConfig({
   markdown: {
     config: (md) => taskLists(md),
   },
+  buildEnd: generateLlmsArtifacts,
   ignoreDeadLinks: [
     // Local run URLs shown as docs examples (not published routes)
     /^https?:\/\/localhost/,
@@ -30,6 +32,7 @@ export const shared = defineConfig({
     ['link', { rel: 'icon', href: `${base}favicon.ico`, sizes: 'any' }],
     ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }],
     ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
+    ['link', { rel: 'alternate', type: 'text/plain', href: `${base}llms.txt`, title: 'LLMs.txt' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'mugsun' }],
     // Social cards require an absolute image URL
