@@ -5,74 +5,94 @@ demo: pages/demo/basic/empty
 
 # Empty
 
-`ms-empty` is an empty-state component with a default icon and fallback text out of the box, plus an optional action button.
+Placeholder feedback for empty lists, loading states, errors, or end-of-list indicators.
 
-`status` also covers loading, error and no-more states.
+## Basic Usage
 
-## Basic usage
+Renders a default icon and message without props, or customize `icon` and `description`.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Icon -->
-  <ms-empty icon="information-line" description="Empty state with icon" />
-  <!-- Image -->
-  <ms-empty image="/static/empty-illustration.svg" description="Empty state with image" />
-  <!-- Action -->
-  <ms-empty icon="inbox-line" description="Description" action-text="Action" @action="onAction" />
-  <!-- Scenarios -->
+  <ms-empty />
+  <ms-empty icon="search" description="No matching results" />
+</template>
+```
+
+## Multiple States
+
+Switch `status` among `empty`, `loading`, `error`, and `more`.
+
+```vue
+<template>
   <ms-empty
-    :status="sceneStatus"
+    :status="status"
     title="No data yet"
-    description="Pull down or tap the button to retry"
-    error-text="Something went wrong~"
-    more-text="No more data"
-    action-text="Tap to retry"
+    description="Pull down to refresh later"
+    error-text="Network error, please retry"
+    more-text="No more items"
+    action-text="Reload"
     @action="onRetry"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 type EmptyStatus = 'empty' | 'loading' | 'error' | 'more'
 
-const sceneStatus = ref('loading' as EmptyStatus)
+const status = ref('empty' as EmptyStatus)
 
-function onAction() : void {
-  console.log('onAction')
-}
-
-function onRetry() : void {
-  console.log('onRetry')
+function onRetry(): void {
+  status.value = 'loading'
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Illustration and Action
+
+Use `image` for custom illustrations and `action-text` for a primary action button.
+
+```vue
+<template>
+  <ms-empty
+    image="/static/empty-illustration.svg"
+    title="No records"
+    description="Create your first item to get started"
+    action-text="Create now"
+    @action="onCreate"
+  />
+</template>
+
+<script setup lang="ts">
+function onCreate(): void {
+  uni.showToast({ title: 'Create now', icon: 'none' })
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| status | `'empty' \| 'loading' \| 'error' \| 'more'` | `'empty'` | Display status: empty / loading / error / no more |
-| title | `string` | `''` | Main title (optional for empty/error states) |
-| description | `string` | `''` | Description text |
-| icon | `string` | `'inbox-line'` | Icon name (`icons.ts`) |
-| image | `string` | `''` | Image URL |
-| actionText | `string` | `''` | Action button text |
-| emptyText | `string` | `'暂无数据'` | Fallback text when both `title` and `description` are empty (Chinese for "No data"); empty string hides text |
-| errorText | `string` | `'加载出错了'` | Error text; the default is Chinese for "Failed to load" |
-| moreText | `string` | `'没有更多了'` | Text shown when `status` is `more`; the default is Chinese for "No more items" |
-| loadingText | `string` | `'加载中…'` | Loading text; the default is Chinese for "Loading…" |
+| status | `'empty' \| 'loading' \| 'error' \| 'more'` | `'empty'` | Display state |
+| title | `string` | `''` | Optional heading (`empty` / `error`) |
+| description | `string` | `''` | Supporting text |
+| icon | `string` | `'inbox-line'` | Icon name; pass `'none'` to hide |
+| image | `string` | `''` | Illustration path (takes priority over `icon`) |
+| actionText | `string` | `''` | Action button label |
+| emptyText | `string` | `'No data'` | Fallback text when title and description are empty |
+| errorText | `string` | `'Failed to load'` | Fallback text for `status="error"` |
+| moreText | `string` | `'No more data'` | Text for `status="more"` |
+| loadingText | `string` | `'Loading...'` | Text for `status="loading"` |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| action | — | Fires when the action button is tapped |
+| action | — | Emitted when the action button is tapped |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| image | Custom image area; shows the icon or the `image` picture by default |
-| description | Custom text area; shows the title and description by default |
-| action | Custom action area; shows the action button by default |
+| image | Custom icon or illustration area |
+| description | Custom heading and description area |
+| action | Custom trailing action area |

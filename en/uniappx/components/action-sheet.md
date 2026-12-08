@@ -5,102 +5,104 @@ demo: pages/demo/feedback/action-sheet
 
 # Action Sheet
 
-`ms-action-sheet` is a bottom action sheet. Pass menu items through `items`; when the user picks one, the component emits its index and closes automatically.
+A bottom menu of actions that emits the selected index and closes automatically.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Pass options via `items` and handle selection with `@select`.
+
 ```vue
 <template>
+  <ms-button @click="visible = true">Open sheet</ms-button>
   <ms-action-sheet
-    :visible="showRecipeShare"
-    :items="shareItems"
-    description="Share to"
-    @update:visible="onRecipeShareVisible"
-    @select="onRecipeShareSelect"
-  />
-  <ms-action-sheet
-    :visible="showList"
-    :items="plainItems"
-    @update:visible="onListVisible"
-    @select="onSelect"
-  />
-  <ms-action-sheet
-    :visible="showIcon"
-    :items="iconItems"
-    @update:visible="onIconVisible"
+    v-model:visible="visible"
+    :items="items"
     @select="onSelect"
   />
 </template>
 
-<script setup lang="uts">
-const iconItems = ref([
-  { label: 'Share', icon: 'share-line' } as UTSJSONObject,
-  { label: 'Favorite', icon: 'star-line' } as UTSJSONObject,
-  { label: 'Delete', icon: 'delete-bin-line' } as UTSJSONObject,
-] as UTSJSONObject[])
+<script setup lang="ts">
+const visible = ref(false)
+const items: Record<string, any>[] = [
+  { label: 'Take photo' },
+  { label: 'Choose from album' },
+  { label: 'Save image' },
+]
 
-const plainItems = ref([
-  { label: 'Move' } as UTSJSONObject,
-  { label: 'Mark as important' } as UTSJSONObject,
-  { label: 'Unsubscribe' } as UTSJSONObject,
-] as UTSJSONObject[])
-
-const shareItems = ref([
-  { label: 'WeChat friends', icon: 'share-line' } as UTSJSONObject,
-  { label: 'Favorite', icon: 'star-line' } as UTSJSONObject,
-  { label: 'Copy link', icon: 'links-line' } as UTSJSONObject,
-  { label: 'Delete', icon: 'delete-bin-line', tone: 'danger' } as UTSJSONObject,
-] as UTSJSONObject[])
-
-const showIcon = ref(false)
-
-const showList = ref(false)
-
-const showRecipeShare = ref(false)
-
-function onRecipeShareVisible(value: boolean): void {
-  showRecipeShare.value = value
-}
-
-function onRecipeShareSelect(index: number) : void {
-  console.log('onRecipeShareSelect')
-}
-
-function onListVisible(value: boolean): void {
-  showList.value = value
-}
-
-function onSelect(index: number) : void {
-  console.log('onSelect')
-}
-
-function onIconVisible(value: boolean): void {
-  showIcon.value = value
+function onSelect(index: number): void {
+  uni.showToast({ title: items[index]['label'] as string, icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Icons and Grid Layout
+
+Add `icon` to items and set `theme="grid"` for a share-sheet grid.
+
+```vue
+<template>
+  <ms-action-sheet
+    v-model:visible="visible"
+    theme="grid"
+    description="Share to"
+    :items="items"
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+const items: Record<string, any>[] = [
+  { label: 'Share', icon: 'share' },
+  { label: 'Copy', icon: 'copy' },
+  { label: 'Star', icon: 'star' },
+  { label: 'Download', icon: 'download' },
+]
+</script>
+```
+
+## Item States and Descriptions
+
+Items support `tone` (`primary` / `danger`), `disabled`, and `description`.
+
+```vue
+<template>
+  <ms-action-sheet
+    v-model:visible="visible"
+    align="left"
+    description="Choose an action"
+    :items="items"
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+const items: Record<string, any>[] = [
+  { label: 'Pin item', tone: 'primary' },
+  { label: 'Delete', tone: 'danger', description: 'Cannot be undone' },
+  { label: 'Unavailable', disabled: true },
+]
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | Whether visible |
-| items | `UTSJSONObject[]` | `[]` | Menu items; each item has `label` and optional `description` / `icon` / `tone` / `disabled`, with `tone` one of default / primary / danger |
-| theme | `'list' \| 'grid'` | `'list'` | Layout: `list` for rows, `grid` for a grid of icons |
-| align | `'center' \| 'left'` | `'center'` | Alignment of list items |
-| description | `string` | `''` | Description text |
-| showCancel | `boolean` | `true` | Whether to show cancel button |
-| cancelText | `string` | `'取消'` | Cancel button label; the default is Chinese for "Cancel" |
-| closeOnOverlayClick | `boolean` | `true` | Whether clicking the overlay closes |
-| zIndex | `number` | `1000` | z-index |
+| visible | `boolean` | `false` | Controls visibility (`v-model:visible`) |
+| items | `Record<string, any>[]` | `[]` | Menu items (`label`, `description`, `icon`, `tone`, `disabled`) |
+| theme | `'list' \| 'grid'` | `'list'` | List or grid layout |
+| align | `'center' \| 'left'` | `'center'` | Text alignment in list mode |
+| description | `string` | `''` | Header description text |
+| showCancel | `boolean` | `true` | Show bottom cancel button |
+| cancelText | `string` | `'Cancel'` | Cancel button label |
+| closeOnOverlayClick | `boolean` | `true` | Dismiss when tapping backdrop |
+| zIndex | `number` | `1000` | Stacking order |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:visible | `value: boolean` | Fires when the sheet opens or closes; used by `v-model:visible` |
-| select | `index: number` | Fires when an item is tapped; `index` is its position in `items`. Disabled items do not fire it |
-| cancel | — | Fires when the cancel button is tapped |
-| close | — | Fires when the sheet closes, whether by a selection, the cancel button or an overlay tap |
+| update:visible | `(visible: boolean)` | Emitted when visibility changes |
+| select | `(index: number)` | Emitted with item index on selection |
+| cancel | — | Emitted when cancel button is tapped |
+| close | — | Emitted when closed |
