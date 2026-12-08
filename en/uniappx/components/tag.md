@@ -5,67 +5,96 @@ demo: pages/demo/basic/tag
 
 # Tag
 
-`ms-tag` marks a status, category or filter without stretching in column layouts, with optional icon and close button.
+Marks a status, category or filter option.
 
-With `checkable` on it toggles on tap out of the box (uncontrolled) or binds via `v-model:checked`; solid colored tags automatically invert the close icon to white.
+## Themes
 
-## Basic usage
-
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Out-of-the-box and themes -->
   <ms-tag>Default</ms-tag>
-  <ms-tag theme="primary">In progress</ms-tag>
-  <ms-tag theme="success">Done</ms-tag>
-  <ms-tag theme="warning">Pending</ms-tag>
-  <ms-tag theme="danger">Overdue</ms-tag>
+  <ms-tag theme="primary">Primary</ms-tag>
+  <ms-tag theme="success">Success</ms-tag>
+  <ms-tag theme="warning">Warning</ms-tag>
+  <ms-tag theme="danger">Danger</ms-tag>
+</template>
+```
 
-  <!-- Variants and shapes -->
+## Variants
+
+```vue
+<template>
+  <ms-tag variant="light" theme="primary">Light</ms-tag>
   <ms-tag variant="solid" theme="primary">Solid</ms-tag>
   <ms-tag variant="outline" theme="primary">Outline</ms-tag>
   <ms-tag variant="light-outline" theme="primary">Light outline</ms-tag>
-  <ms-tag shape="round" theme="primary">Pill</ms-tag>
+</template>
+```
 
-  <!-- Uncontrolled checkable and closable -->
-  <ms-tag checkable theme="primary">In stock</ms-tag>
-  <ms-tag icon="star-line" variant="solid" theme="primary" closable @close="onClose">Mugsun UI</ms-tag>
+## Size and shape
+
+```vue
+<template>
+  <ms-tag size="sm" theme="primary">Small</ms-tag>
+  <ms-tag size="md" theme="primary">Medium</ms-tag>
+  <ms-tag size="lg" theme="primary">Large</ms-tag>
+
+  <ms-tag shape="square" theme="primary">Square</ms-tag>
+  <ms-tag shape="round" theme="primary">Round</ms-tag>
+  <ms-tag shape="mark" variant="outline" theme="primary">Mark</ms-tag>
+</template>
+```
+
+## Icons, truncation and disabled
+
+```vue
+<template>
+  <ms-tag icon="star" theme="warning">Featured</ms-tag>
+  <ms-tag icon="shield" variant="solid" theme="success">Verified</ms-tag>
+  <ms-tag theme="primary" :max-width="96">Very long tag label</ms-tag>
+  <ms-tag disabled theme="primary">Disabled</ms-tag>
+</template>
+```
+
+## Checkable and closable
+
+```vue
+<template>
+  <ms-tag checkable theme="primary">Checkable</ms-tag>
+  <ms-tag checkable :checked="true" theme="primary">Checked</ms-tag>
+  <ms-tag v-if="show" variant="solid" theme="primary" closable @close="show = false">Closable</ms-tag>
 </template>
 
 <script setup lang="ts">
-function onClose(): void {
-  console.log('closed')
-}
+const show = ref(true)
 </script>
 ```
-<!-- demo-snippets:end -->
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | theme | `'default' \| 'primary' \| 'danger' \| 'success' \| 'warning'` | `'default'` | Theme color |
-| variant | `'solid' \| 'light' \| 'outline' \| 'light-outline'` | `'light'` | Style: solid / light / outline / light-outline |
+| variant | `'solid' \| 'light' \| 'outline' \| 'light-outline'` | `'light'` | Variant: solid / light / outline / light-outline |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |
 | shape | `'square' \| 'round' \| 'mark'` | `'square'` | Shape: square / round / mark |
-| closable | `boolean` | `false` | Whether to show the close button (auto-inverted on solid colored tags) |
-| disabled | `boolean` | `false` | Whether disabled |
-| icon | `string` | `''` | Icon name |
-| checkable | `boolean` | `false` | Whether it toggles on tap (supports both uncontrolled and controlled) |
-| checked | `boolean` | `false` | Whether it is checked. Works with `v-model:checked` |
-| maxWidth | `number` | `0` | Maximum text width (px) before truncation; `0` for no limit |
+| closable | `boolean` | `false` | Show close button (auto-inverted on solid colored tags) |
+| disabled | `boolean` | `false` | Disabled state |
+| icon | `string` | `''` | Leading icon name |
+| checkable | `boolean` | `false` | Toggleable on tap (supports uncontrolled and controlled) |
+| checked | `boolean` | `false` | Checked state; works with `v-model:checked` |
+| maxWidth | `number` | `0` | Max width in px before ellipsis; `0` = unlimited |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| click | — | Fires when the tag is tapped; not fired while disabled |
-| close | — | Fires when the close button is tapped; remove the tag in your state |
-| update:checked | `value: boolean` | Fires on tap when `checkable` is on; used by `v-model:checked` |
-| change | `value: boolean` | Fires on tap when `checkable` is on; `value` is the new checked state |
+| click | — | Fires on tap; ignored when disabled |
+| close | — | Fires when close button is tapped |
+| update:checked | `value: boolean` | Fires when `checkable` is toggled |
+| change | `value: boolean` | Fires when `checkable` is toggled with new state |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Tag text |
+| default | Tag label |

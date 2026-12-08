@@ -5,34 +5,68 @@ demo: pages/demo/basic/badge
 
 # Badge 徽标
 
-`ms-badge` 是角标组件，包裹头像、图标或按钮时在右上角展示红点、数字或文案。
-
-优先级为 `label` > `dot` > `count`。未传默认插槽时自动按独立徽标渲染，无需额外写 `standalone`。
+用于展示消息数量或状态提示。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 包裹真实组件 -->
-  <ms-badge :count="5">
-    <ms-avatar text="M" />
-  </ms-badge>
   <ms-badge dot>
-    <ms-icon name="notification-line" size="xl" />
+    <ms-avatar text="M" shape="round" />
+  </ms-badge>
+  <ms-badge :count="5">
+    <ms-avatar text="M" shape="round" />
   </ms-badge>
   <ms-badge label="NEW">
-    <ms-button size="sm" variant="outline">消息中心</ms-button>
+    <ms-avatar text="M" shape="round" />
   </ms-badge>
+</template>
+```
 
-  <!-- 无插槽自动独立展示 -->
+## 最大值与零值
+
+```vue
+<template>
+  <ms-badge :count="120" :max="99">
+    <ms-avatar text="M" shape="round" />
+  </ms-badge>
+  <ms-badge :count="0" show-zero>
+    <ms-avatar text="M" shape="round" />
+  </ms-badge>
+</template>
+```
+
+## 主题、尺寸与形状
+
+```vue
+<template>
+  <ms-badge theme="primary" :count="8">
+    <ms-avatar text="M" shape="round" />
+  </ms-badge>
+  <ms-badge size="sm" :count="3">
+    <ms-avatar text="M" shape="round" />
+  </ms-badge>
+  <ms-badge shape="square" label="VIP">
+    <ms-avatar text="M" shape="round" />
+  </ms-badge>
+  <ms-badge :count="7" :offset="[6, 6]">
+    <ms-avatar text="M" shape="circle" />
+  </ms-badge>
+</template>
+```
+
+## 独立展示
+
+未传默认插槽时自动独立展示，无需额外传 `standalone`。
+
+```vue
+<template>
   <ms-badge :count="8" />
   <ms-badge :count="120" :max="99" />
-  <ms-badge label="HOT" theme="primary" />
+  <ms-badge label="HOT" />
   <ms-badge dot />
 </template>
 ```
-<!-- demo-snippets:end -->
 
 ## Props
 
@@ -47,7 +81,7 @@ demo: pages/demo/basic/badge
 | shape | `'circle' \| 'square'` | `'circle'` | 外形 |
 | size | `'sm' \| 'md'` | `'md'` | 尺寸 |
 | offset | `number[]` | `[]` | 相对锚点的 [x,y] 偏移（px） |
-| standalone | `boolean` | `false` | 显式声明独立展示（无默认插槽时也会自动独立展示） |
+| standalone | `boolean` | `false` | 独立展示（未传默认插槽时自动开启） |
 
 ## 插槽
 

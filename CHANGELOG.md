@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 同步 ms-ui 切换至 Remix Icon 4.6.0 与 7 个基础组件精简文档和演示（中英）
+  - 更新 `icon` 文档，说明默认线性、`-fill` 实心与自定义图标字体（阿里 iconfont）用法
+  - 重写 `button` / `badge` / `image` / `cell` / `tag` / `link` 文档为分节可复制短代码块
+  - 重编 `public/demo/` 在线 H5 演示并重拍四联预览截图 `public/readme/uniappx-demo.png`
 - 同步 ms-ui 基础 6 组件（button / image / cell / tag / badge / link）中英文档与在线演示
   - 更新开箱即用示例代码为可直接复制粘贴的 `<script setup lang="ts">` 写法
   - 补齐 `openType`、`ratio`/`preview`、`iconTheme`/`clickable` 与非受控 `checkable` 文档

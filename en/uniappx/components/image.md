@@ -5,23 +5,47 @@ demo: pages/demo/basic/image
 
 # Image
 
-`ms-image` wraps the native `<image>` with loading and failure placeholders, aspect-ratio sizing and built-in full-screen preview.
+Displays images with crop modes, aspect-ratio sizing, tap-to-preview and loading/error fallbacks.
 
 ## Basic usage
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Out-of-the-box and tap-to-preview -->
   <ms-image :src="coverImg" />
-  <ms-image :src="coverImg" shape="round" preview />
-  <ms-image :src="avatarImg" shape="circle" preview />
+  <ms-image :src="coverImg" shape="round" />
+  <ms-image :src="avatarImg" shape="circle" />
+</template>
 
-  <!-- Full-width 16:9 and fixed-width aspect ratio -->
-  <ms-image :src="coverImg" block ratio="16:9" shape="round" preview />
+<script setup lang="ts">
+const coverImg = '/static/demo-cover.png'
+const avatarImg = '/static/brand/avatar-240.png'
+</script>
+```
+
+## Crop modes
+
+```vue
+<template>
+  <ms-image :src="coverImg" mode="aspectFill" width="84px" height="84px" shape="round" />
+  <ms-image :src="coverImg" mode="aspectFit" width="84px" height="84px" shape="round" />
+  <ms-image :src="coverImg" mode="scaleToFill" width="84px" height="84px" shape="round" />
+</template>
+```
+
+## Aspect ratio
+
+```vue
+<template>
+  <ms-image :src="coverImg" block ratio="16:9" shape="round" />
   <ms-image :src="cropImg" width="120px" ratio="4:3" shape="round" />
+  <ms-image :src="avatarImg" width="90px" ratio="1:1" shape="round" />
+</template>
+```
 
-  <!-- Multi-image preview gallery -->
+## Tap to preview
+
+```vue
+<template>
   <ms-image
     v-for="(item, idx) in gallery"
     :key="idx"
@@ -35,41 +59,54 @@ demo: pages/demo/basic/image
 </template>
 
 <script setup lang="ts">
-const coverImg = '/static/demo-cover.png'
-const cropImg = '/static/demo-crop.png'
-const avatarImg = '/static/brand/avatar-240.png'
-const gallery = [coverImg, cropImg, avatarImg]
+const gallery = [
+  '/static/demo-cover.png',
+  '/static/demo-crop.png',
+  '/static/brand/avatar-240.png',
+]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Error fallback
+
+```vue
+<template>
+  <ms-image src="" width="84px" height="84px" shape="round" />
+  <ms-image src="" width="84px" height="84px" shape="round">
+    <template #error>
+      <text>Failed</text>
+    </template>
+  </ms-image>
+</template>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | src | `string` | `''` | Image URL |
-| mode | `string` | `'aspectFill'` | Scaling and cropping mode, same as `mode` on the native `image` |
+| mode | `string` | `'aspectFill'` | Native `image` crop mode |
 | shape | `'square' \| 'round' \| 'circle'` | `'square'` | Shape |
-| width | `string` | `'72px'` | Width, a string with a unit |
-| height | `string` | `'72px'` | Height, a string with a unit; calculated automatically when `ratio` is set |
-| block | `boolean` | `false` | Full width (equivalent to `width="100%"`, commonly paired with `ratio`) |
-| ratio | `string` | `''` | Aspect ratio (e.g. `'16:9'` / `'4:3'` / `'1:1'`) to calculate height automatically |
-| preview | `boolean` | `false` | Automatically calls `uni.previewImage` on tap |
-| previewUrls | `string[]` | `[]` | Image list for gallery preview; previews current `src` when empty |
-| lazy | `boolean` | `false` | Whether lazy-load |
-| showMenuByLongpress | `boolean` | `false` | Long-press mini program code menu; WeChat mini program only |
+| width | `string` | `'72px'` | Width string with unit |
+| height | `string` | `'72px'` | Height string with unit; auto-computed when `ratio` is set |
+| block | `boolean` | `false` | Full width (`100%`) |
+| ratio | `string` | `''` | Aspect ratio such as `'16:9'` / `'4:3'` / `'1:1'` |
+| preview | `boolean` | `false` | Calls `uni.previewImage` on tap |
+| previewUrls | `string[]` | `[]` | Image list for gallery preview; falls back to `[src]` |
+| lazy | `boolean` | `false` | Lazy load |
+| showMenuByLongpress | `boolean` | `false` | Long-press mini program code menu (WeChat only) |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| load | `e: UniImageLoadEvent` | Fires when the image has loaded |
-| error | `e: UniImageErrorEvent` | Fires when the image fails to load |
-| click | — | Fires when the image is tapped |
+| load | `e: UniImageLoadEvent` | Fires on load |
+| error | `e: UniImageErrorEvent` | Fires on failure |
+| click | — | Fires on tap |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| loading | Custom placeholder while loading |
-| error | Custom placeholder on failure |
+| loading | Custom loading placeholder |
+| error | Custom error placeholder |

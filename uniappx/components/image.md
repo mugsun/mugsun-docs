@@ -5,23 +5,47 @@ demo: pages/demo/basic/image
 
 # Image 图片
 
-`ms-image` 封装原生 `<image>`，自带加载与失败占位、比例算高与点击大图预览。
+展示图片，支持裁剪模式、比例占位、点击预览与加载兜底。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 开箱即用与点击预览 -->
   <ms-image :src="coverImg" />
-  <ms-image :src="coverImg" shape="round" preview />
-  <ms-image :src="avatarImg" shape="circle" preview />
+  <ms-image :src="coverImg" shape="round" />
+  <ms-image :src="avatarImg" shape="circle" />
+</template>
 
-  <!-- 通栏 16:9 与固定宽按比例算高 -->
-  <ms-image :src="coverImg" block ratio="16:9" shape="round" preview />
+<script setup lang="ts">
+const coverImg = '/static/demo-cover.png'
+const avatarImg = '/static/brand/avatar-240.png'
+</script>
+```
+
+## 裁剪模式
+
+```vue
+<template>
+  <ms-image :src="coverImg" mode="aspectFill" width="84px" height="84px" shape="round" />
+  <ms-image :src="coverImg" mode="aspectFit" width="84px" height="84px" shape="round" />
+  <ms-image :src="coverImg" mode="scaleToFill" width="84px" height="84px" shape="round" />
+</template>
+```
+
+## 比例占位
+
+```vue
+<template>
+  <ms-image :src="coverImg" block ratio="16:9" shape="round" />
   <ms-image :src="cropImg" width="120px" ratio="4:3" shape="round" />
+  <ms-image :src="avatarImg" width="90px" ratio="1:1" shape="round" />
+</template>
+```
 
-  <!-- 多图预览画廊 -->
+## 点击预览
+
+```vue
+<template>
   <ms-image
     v-for="(item, idx) in gallery"
     :key="idx"
@@ -35,26 +59,39 @@ demo: pages/demo/basic/image
 </template>
 
 <script setup lang="ts">
-const coverImg = '/static/demo-cover.png'
-const cropImg = '/static/demo-crop.png'
-const avatarImg = '/static/brand/avatar-240.png'
-const gallery = [coverImg, cropImg, avatarImg]
+const gallery = [
+  '/static/demo-cover.png',
+  '/static/demo-crop.png',
+  '/static/brand/avatar-240.png',
+]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 加载失败
+
+```vue
+<template>
+  <ms-image src="" width="84px" height="84px" shape="round" />
+  <ms-image src="" width="84px" height="84px" shape="round">
+    <template #error>
+      <text>加载失败</text>
+    </template>
+  </ms-image>
+</template>
+```
 
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | src | `string` | `''` | 图片地址 |
-| mode | `string` | `'aspectFill'` | 缩放和裁剪模式，同原生 `image` 的 `mode` |
+| mode | `string` | `'aspectFill'` | 缩放和裁剪模式，同原生 `image` |
 | shape | `'square' \| 'round' \| 'circle'` | `'square'` | 外形 |
 | width | `string` | `'72px'` | 宽度，带单位的字符串 |
-| height | `string` | `'72px'` | 高度，带单位的字符串；传了 `ratio` 时自动换算 |
-| block | `boolean` | `false` | 通栏宽度（等价 `width="100%"`，常配 `ratio` 使用） |
-| ratio | `string` | `''` | 宽高比（如 `'16:9'` / `'4:3'` / `'1:1'`），自动换算高度 |
-| preview | `boolean` | `false` | 点击后自动调用 `uni.previewImage` 预览大图 |
+| height | `string` | `'72px'` | 高度；传了 `ratio` 时自动换算 |
+| block | `boolean` | `false` | 通栏宽度（等价 `width="100%"`） |
+| ratio | `string` | `''` | 宽高比（如 `'16:9'` / `'4:3'` / `'1:1'`） |
+| preview | `boolean` | `false` | 点击调用 `uni.previewImage` 预览大图 |
 | previewUrls | `string[]` | `[]` | 多图预览列表；空数组时预览当前 `src` |
 | lazy | `boolean` | `false` | 是否懒加载 |
 | showMenuByLongpress | `boolean` | `false` | 长按识别小程序码菜单，仅微信小程序有效 |
