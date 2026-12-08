@@ -150,6 +150,32 @@ Every directly served file carries `X-Content-Type-Options: nosniff`:
 - Types a browser might execute, such as HTML and SVG, and PDFs are always sent as attachments to download, never opened in the browser.
 - HTML, SVG and similar types also get `Content-Security-Policy: sandbox`.
 
+## Global inbound XSS protection
+
+The backend includes an optional inbound XSS filter. It is disabled by default so plain text fields stay untouched (rich text fields are sanitized separately by `RichTextSanitizer`).
+
+Enable it in configuration when compliance requires server-side filtering on all inbound parameters:
+
+```yaml
+mugsun:
+  security:
+    xss:
+      enabled: true        # default false
+      mode: CLEAN          # CLEAN (strip scripts) / ESCAPE (HTML-escape) / REJECT (HTTP 400)
+      skip-paths:          # Ant-style paths skipped by the filter
+        - /actuator/**
+        - /v3/api-docs/**
+        - /swagger-ui/**
+        - /doc.html
+        - /system/file/**
+        - /track/collect
+        - /track/replay
+        - /system/gis/layer/*/import
+```
+
+- Covers query strings, form fields and JSON request bodies without mutating the global `ObjectMapper`.
+- Annotate a controller class or method with `@XssIgnore` when an endpoint must accept raw HTML or markup.
+
 ## Operation log exclusions
 
 Every controller write endpoint (POST, PUT, DELETE, PATCH) automatically gets an operation log entry. Its title is this fixed string:
