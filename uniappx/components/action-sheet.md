@@ -5,102 +5,104 @@ demo: pages/demo/feedback/action-sheet
 
 # Action Sheet 动作面板
 
-`ms-action-sheet` 是底部动作面板。通过 `items` 传入菜单项，用户选中后组件返回所选项的下标并自动关闭。
+从底部弹出的一组操作菜单，选中后返回下标并自动关闭。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
+通过 `items` 传入选项数组，监听 `select` 事件获取所选下标。
+
 ```vue
 <template>
+  <ms-button @click="visible = true">打开菜单</ms-button>
   <ms-action-sheet
-    :visible="showRecipeShare"
-    :items="shareItems"
-    description="分享到"
-    @update:visible="onRecipeShareVisible"
-    @select="onRecipeShareSelect"
-  />
-  <ms-action-sheet
-    :visible="showList"
-    :items="plainItems"
-    @update:visible="onListVisible"
-    @select="onSelect"
-  />
-  <ms-action-sheet
-    :visible="showIcon"
-    :items="iconItems"
-    @update:visible="onIconVisible"
+    v-model:visible="visible"
+    :items="items"
     @select="onSelect"
   />
 </template>
 
-<script setup lang="uts">
-const iconItems = ref([
-  { label: '分享', icon: 'share-line' } as UTSJSONObject,
-  { label: '收藏', icon: 'star-line' } as UTSJSONObject,
-  { label: '删除', icon: 'delete-bin-line' } as UTSJSONObject,
-] as UTSJSONObject[])
+<script setup lang="ts">
+const visible = ref(false)
+const items: Record<string, any>[] = [
+  { label: '拍照' },
+  { label: '从相册选择' },
+  { label: '保存图片' },
+]
 
-const plainItems = ref([
-  { label: '移动' } as UTSJSONObject,
-  { label: '标为重要' } as UTSJSONObject,
-  { label: '退订' } as UTSJSONObject,
-] as UTSJSONObject[])
-
-const shareItems = ref([
-  { label: '微信好友', icon: 'share-line' } as UTSJSONObject,
-  { label: '收藏', icon: 'star-line' } as UTSJSONObject,
-  { label: '复制链接', icon: 'links-line' } as UTSJSONObject,
-  { label: '删除', icon: 'delete-bin-line', tone: 'danger' } as UTSJSONObject,
-] as UTSJSONObject[])
-
-const showIcon = ref(false)
-
-const showList = ref(false)
-
-const showRecipeShare = ref(false)
-
-function onRecipeShareVisible(value: boolean): void {
-  showRecipeShare.value = value
-}
-
-function onRecipeShareSelect(index: number) : void {
-  console.log('onRecipeShareSelect')
-}
-
-function onListVisible(value: boolean): void {
-  showList.value = value
-}
-
-function onSelect(index: number) : void {
-  console.log('onSelect')
-}
-
-function onIconVisible(value: boolean): void {
-  showIcon.value = value
+function onSelect(index: number): void {
+  uni.showToast({ title: items[index]['label'] as string, icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 图标与宫格菜单
+
+每项支持 `icon` 图标；设置 `theme="grid"` 切换为宫格分享面板。
+
+```vue
+<template>
+  <ms-action-sheet
+    v-model:visible="visible"
+    theme="grid"
+    description="分享到"
+    :items="items"
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+const items: Record<string, any>[] = [
+  { label: '分享', icon: 'share' },
+  { label: '复制', icon: 'copy' },
+  { label: '收藏', icon: 'star' },
+  { label: '下载', icon: 'download' },
+]
+</script>
+```
+
+## 选项状态与说明
+
+选项支持 `tone`（`primary` / `danger`）、`disabled` 和 `description` 副标题。
+
+```vue
+<template>
+  <ms-action-sheet
+    v-model:visible="visible"
+    align="left"
+    description="选择操作"
+    :items="items"
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+const items: Record<string, any>[] = [
+  { label: '置顶内容', tone: 'primary' },
+  { label: '删除', tone: 'danger', description: '删除后不可恢复' },
+  { label: '暂不可用', disabled: true },
+]
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | 是否显示 |
-| items | `UTSJSONObject[]` | `[]` | 菜单项，每项含 `label`，可选 `description` / `icon` / `tone` / `disabled`；`tone` 可取 default / primary / danger |
-| theme | `'list' \| 'grid'` | `'list'` | 展示形式：`list` 为列表，`grid` 为宫格 |
-| align | `'center' \| 'left'` | `'center'` | 列表项的对齐方式 |
-| description | `string` | `''` | 描述文案 |
-| showCancel | `boolean` | `true` | 是否显示取消按钮 |
-| cancelText | `string` | `'取消'` | 取消按钮文案 |
+| visible | `boolean` | `false` | 是否显示（支持 `v-model:visible`） |
+| items | `Record<string, any>[]` | `[]` | 选项数组，支持 `label` / `description` / `icon` / `tone` / `disabled` |
+| theme | `'list' \| 'grid'` | `'list'` | 列表或宫格排布 |
+| align | `'center' \| 'left'` | `'center'` | 列表项对齐方式 |
+| description | `string` | `''` | 顶部说明文字 |
+| showCancel | `boolean` | `true` | 是否显示底部取消按钮 |
+| cancelText | `string` | `'取消'` | 取消按钮文字 |
 | closeOnOverlayClick | `boolean` | `true` | 点击遮罩是否关闭 |
-| zIndex | `number` | `1000` | 层级 z-index |
+| zIndex | `number` | `1000` | 层级 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| update:visible | `value: boolean` | 显示状态变化时触发，用于 `v-model:visible` |
-| select | `index: number` | 点击菜单项时触发，`index` 是该项在 `items` 中的下标；禁用项不触发 |
+| update:visible | `(visible: boolean)` | 显示状态变化 |
+| select | `(index: number)` | 选中非禁用项时触发，参数为下标 |
 | cancel | — | 点击取消按钮时触发 |
-| close | — | 面板关闭时触发，选择、取消和点击遮罩都会触发 |
+| close | — | 关闭时触发 |

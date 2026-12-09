@@ -5,84 +5,91 @@ demo: pages/demo/feedback/snackbar
 
 # Snackbar
 
-`ms-snackbar` is a message bar at the top or bottom with a light semantic background, an icon and text. It can have a close or action button and closes automatically after a set time.
+A floating top or bottom notification bar with semantic themes, icons, and optional actions.
 
-The text fills the space between the icon and buttons and wraps automatically. On App, taps along the bar's row do not pass through while it is visible so action and close buttons remain clickable.
+## Basic Usage
 
-## Basic usage
+Bind visibility with `v-model:visible` and provide `content`.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
+  <ms-button @click="visible = true">Show snackbar</ms-button>
+  <ms-snackbar v-model:visible="visible" content="Message notification" />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+</script>
+```
+
+## Semantic Themes
+
+Use `theme` to switch between `info`, `success`, `warning`, and `error`.
+
+```vue
+<template>
+  <ms-snackbar v-model:visible="ok" theme="success" content="Saved" />
   <ms-snackbar
-    :visible="showText"
-    content="A text-only notification"
-    :show-icon="false"
-    @update:visible="onTextVisible"
-  />
-  <ms-snackbar
-    :visible="showIcon"
-    content="A notification with an icon"
-    @update:visible="onIconVisible"
-  />
-  <ms-snackbar
-    :visible="showClose"
-    content="A notification with a close button"
-    close-btn
-    :duration="0"
-    @update:visible="onCloseVisible"
-    @close="onClosed"
+    v-model:visible="err"
+    theme="error"
+    content="Network error, please retry"
   />
 </template>
 
-<script setup lang="uts">
-const showClose = ref(false)
+<script setup lang="ts">
+const ok = ref(false)
+const err = ref(false)
+</script>
+```
 
-const showIcon = ref(false)
+## Action Button and Full-Width Bottom
 
-const showText = ref(false)
+Pass `action-text` for a trailing action, `placement="bottom"` for bottom positioning, and `block` for full width.
 
-function onTextVisible(value: boolean): void {
-  showText.value = value
-}
+```vue
+<template>
+  <ms-snackbar
+    v-model:visible="visible"
+    content="Version 2.0 is available"
+    action-text="Update"
+    placement="bottom"
+    block
+    :duration="0"
+    @action="onUpdate"
+  />
+</template>
 
-function onIconVisible(value: boolean): void {
-  showIcon.value = value
-}
+<script setup lang="ts">
+const visible = ref(false)
 
-function onCloseVisible(value: boolean): void {
-  showClose.value = value
-}
-
-function onClosed() : void {
-  console.log('onClosed')
+function onUpdate(): void {
+  visible.value = false
 }
 </script>
 ```
-<!-- demo-snippets:end -->
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | Whether visible |
+| visible | `boolean` | `false` | Controls visibility (`v-model:visible`) |
 | content | `string` | `''` | Message text |
-| theme | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` | Type, which sets the background and the default icon |
-| showIcon | `boolean` | `true` | Whether to show the icon |
-| icon | `string` | `''` | Custom icon name; empty uses the default icon of the type |
-| closeBtn | `boolean` | `false` | Whether to show the close button |
-| actionText | `string` | `''` | Action label on the right; hidden when empty |
-| placement | `'top' \| 'bottom'` | `'top'` | Position: top / bottom |
-| align | `'left' \| 'center'` | `'left'` | Text alignment: left / center |
-| block | `boolean` | `false` | Whether to span the full screen width |
-| duration | `number` | `3000` | Time before it closes automatically (ms); `0` keeps it open |
-| zIndex | `number` | `1200` | z-index |
+| theme | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` | Semantic theme |
+| showIcon | `boolean` | `true` | Show leading icon |
+| icon | `string` | `''` | Custom icon name (falls back to theme icon) |
+| closeBtn | `boolean` | `false` | Show trailing close button |
+| actionText | `string` | `''` | Trailing action button label |
+| placement | `'top' \| 'bottom'` | `'top'` | Vertical position |
+| align | `'left' \| 'center'` | `'left'` | Text alignment |
+| block | `boolean` | `false` | Span full screen width |
+| duration | `number` | `3000` | Auto-dismiss delay in ms (`0` disables auto-close) |
+| zIndex | `number` | `1200` | Stacking order |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:visible | `value: boolean` | Fires when the bar opens or closes; used by `v-model:visible` |
-| close | — | Fires when the bar closes |
-| action | — | Fires when the action label is tapped; the bar then closes |
-| duration-end | — | Fires when `duration` elapses and the bar closes automatically |
+| update:visible | `(visible: boolean)` | Emitted when visibility changes |
+| action | — | Emitted when action button is tapped |
+| close | — | Emitted when close button is tapped |
+| duration-end | — | Emitted when auto-dismissed |

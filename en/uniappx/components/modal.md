@@ -5,109 +5,131 @@ demo: pages/demo/feedback/modal
 
 # Modal
 
-`ms-modal` is a dialog with a centered title and body and one or two buttons at the bottom, which can be stacked vertically. Use `theme="danger"` for destructive actions.
+A centered dialog for important notices and user confirmations.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Renders a single confirm button by default; set `show-cancel` for confirmation dialogs.
+
 ```vue
 <template>
+  <ms-button @click="visible = true">Confirm dialog</ms-button>
   <ms-modal
-    :visible="showRecipeDelete"
-    title="Delete this item?"
-    content="This cannot be undone. Please confirm."
-    theme="danger"
-    confirm-text="Delete"
+    v-model:visible="visible"
+    title="Confirm submission"
+    content="Your changes will enter review. Continue?"
     show-cancel
-    @update:visible="onRecipeDeleteVisible"
-    @confirm="onRecipeDeleteConfirm"
-    @cancel="onRecipeDeleteCancel"
-  />
-  <ms-modal
-    :visible="showFeedback"
-    title="Dialog title"
-    content="Explain the current status, details and how to resolve it; keep the text within three lines"
-    @update:visible="onFeedbackVisible"
-    @confirm="onConfirmTap"
-  />
-  <ms-modal
-    :visible="showConfirm"
-    title="Dialog title"
-    content="Confirmation dialog: Cancel on the left, OK on the right"
-    show-cancel
-    @update:visible="onConfirmVisible"
-    @confirm="onConfirmTap"
-    @cancel="onCancelTap"
+    @confirm="onConfirm"
   />
 </template>
 
-<script setup lang="uts">
-const showConfirm = ref(false)
+<script setup lang="ts">
+const visible = ref(false)
 
-const showFeedback = ref(false)
-
-const showRecipeDelete = ref(false)
-
-function onRecipeDeleteVisible(value: boolean): void {
-  showRecipeDelete.value = value
-}
-
-function onRecipeDeleteConfirm() : void {
-  console.log('onRecipeDeleteConfirm')
-}
-
-function onRecipeDeleteCancel() : void {
-  console.log('onRecipeDeleteCancel')
-}
-
-function onFeedbackVisible(value: boolean): void {
-  showFeedback.value = value
-}
-
-function onConfirmTap() : void {
-  console.log('onConfirmTap')
-}
-
-function onConfirmVisible(value: boolean): void {
-  showConfirm.value = value
-}
-
-function onCancelTap() : void {
-  console.log('onCancelTap')
+function onConfirm(): void {
+  uni.showToast({ title: 'Confirmed', icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Destructive and Vertical Layout
+
+Use `theme="danger"` for destructive actions and `button-layout="vertical"` to stack actions.
+
+```vue
+<template>
+  <ms-modal
+    v-model:visible="visible"
+    title="Delete this record?"
+    content="This action cannot be undone."
+    theme="danger"
+    confirm-text="Delete"
+    show-cancel
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+</script>
+```
+
+## Custom Content
+
+Place inputs or custom nodes inside the default slot.
+
+```vue
+<template>
+  <ms-modal v-model:visible="visible" title="Add note" show-cancel>
+    <ms-input v-model="remark" placeholder="Enter a note" />
+  </ms-modal>
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+const remark = ref('')
+</script>
+```
+
+## Async Confirm
+
+Disable `close-on-confirm` and bind `confirm-loading`, then close manually when finished.
+
+```vue
+<template>
+  <ms-modal
+    v-model:visible="visible"
+    title="Async submit"
+    content="Closes automatically after the request completes."
+    show-cancel
+    :close-on-confirm="false"
+    :confirm-loading="loading"
+    @confirm="onConfirm"
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+const loading = ref(false)
+
+function onConfirm(): void {
+  loading.value = true
+  setTimeout(() => {
+    loading.value = false
+    visible.value = false
+  }, 900)
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | Whether visible |
-| title | `string` | `''` | Title |
-| content | `string` | `''` | Body text; use the default slot for richer content |
-| confirmText | `string` | `'确定'` | Confirm button label; the default is Chinese for "OK" |
-| cancelText | `string` | `'取消'` | Cancel button label; the default is Chinese for "Cancel" |
-| showCancel | `boolean` | `false` | Whether to show cancel button |
-| buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | Button layout: horizontal / vertical |
-| theme | `'default' \| 'danger'` | `'default'` | Confirm button style; `danger` is for destructive actions |
-| closeBtn | `boolean` | `false` | Whether to show the close button |
-| closeOnOverlayClick | `boolean` | `false` | Whether clicking the overlay closes |
-| closeOnConfirm | `boolean` | `true` | Whether to close automatically after confirm |
-| confirmLoading | `boolean` | `false` | Whether the confirm button shows a loading state; taps are ignored while loading |
-| zIndex | `number` | `1000` | z-index |
+| visible | `boolean` | `false` | Controls visibility (`v-model:visible`) |
+| title | `string` | `''` | Dialog title; omit for titleless dialog |
+| content | `string` | `''` | Body message |
+| confirmText | `string` | `'OK'` | Confirm button label |
+| cancelText | `string` | `'Cancel'` | Cancel button label |
+| showCancel | `boolean` | `false` | Show cancel button |
+| buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | Button arrangement |
+| theme | `'default' \| 'danger'` | `'default'` | Confirm button theme |
+| closeBtn | `boolean` | `false` | Show top-right close button |
+| closeOnOverlayClick | `boolean` | `false` | Dismiss when tapping backdrop |
+| closeOnConfirm | `boolean` | `true` | Auto-close after confirm click |
+| confirmLoading | `boolean` | `false` | Loading state on confirm button |
+| zIndex | `number` | `1000` | Stacking order |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:visible | `value: boolean` | Fires when the dialog opens or closes; used by `v-model:visible` |
-| confirm | — | Fires when the confirm button is tapped; not fired while `confirmLoading` is `true` |
-| cancel | — | Fires when the cancel button is tapped |
-| close | — | Fires when the dialog closes |
+| update:visible | `(visible: boolean)` | Emitted when visibility changes |
+| confirm | — | Emitted when confirm is tapped |
+| cancel | — | Emitted when cancel is tapped |
+| close | — | Emitted when closed |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Custom content shown below the body text, such as an input |
+| default | Custom body content below `content` |

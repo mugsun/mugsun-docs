@@ -5,72 +5,83 @@ demo: pages/demo/feedback/toast
 
 # Toast
 
-`ms-toast` is a brief message in text, icon or loading form. It can appear at the top, middle or bottom, with an optional mask.
+Lightweight feedback that automatically dismisses after `duration`.
 
-Bind its visibility with `v-model:visible`; it closes automatically after `duration`.
+## Basic Usage
 
-## Basic usage
+Bind visibility with `v-model:visible` and pass `message`.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
+  <ms-button @click="visible = true">Show toast</ms-button>
+  <ms-toast v-model:visible="visible" message="Saved" />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+</script>
+```
+
+## Status and Loading
+
+`theme` supports `success`, `warning`, `error`, and `loading`. Set `duration` to `0` to close manually.
+
+```vue
+<template>
+  <ms-toast v-model:visible="ok" theme="success" message="Saved" />
   <ms-toast
-    :visible="showPlain"
-    message="Success"
-    @update:visible="onPlainVisible"
-  />
-  <ms-toast
-    :visible="showMultiLine"
-    message="This is a longer message that wraps onto two or three lines at most"
-    @update:visible="onMultiVisible"
-  />
-  <ms-toast
-    :visible="showRowIcon"
-    message="Horizontal icon"
-    icon="star-line"
-    @update:visible="onRowVisible"
+    v-model:visible="loading"
+    theme="loading"
+    direction="vertical"
+    message="Loading..."
+    :duration="0"
   />
 </template>
 
-<script setup lang="uts">
-const showMultiLine = ref(false)
-
-const showPlain = ref(false)
-
-const showRowIcon = ref(false)
-
-function onPlainVisible(value: boolean): void {
-  showPlain.value = value
-}
-
-function onMultiVisible(value: boolean): void {
-  showMultiLine.value = value
-}
-
-function onRowVisible(value: boolean): void {
-  showRowIcon.value = value
-}
+<script setup lang="ts">
+const ok = ref(false)
+const loading = ref(false)
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Icon and Placement
+
+Customize the icon via `icon`, arrangement via `direction`, and position via `placement`.
+
+```vue
+<template>
+  <ms-toast
+    v-model:visible="visible"
+    icon="star"
+    direction="vertical"
+    placement="top"
+    message="Bookmarked"
+    show-overlay
+  />
+</template>
+
+<script setup lang="ts">
+const visible = ref(false)
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | Whether visible |
-| message | `string` | `''` | Message text |
-| theme | `'default' \| 'success' \| 'warning' \| 'error' \| 'loading'` | `'default'` | Type: default (text only) / success / warning / error / loading |
-| icon | `string` | `''` | Custom icon name; optional when the type already has an icon |
-| direction | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout of icon and text: horizontal / vertical |
-| placement | `'top' \| 'middle' \| 'bottom'` | `'middle'` | Position: top / middle / bottom |
-| duration | `number` | `2000` | Time before it closes automatically (ms); `0` keeps it open |
-| showOverlay | `boolean` | `false` | Whether to show a mask that blocks taps on the content underneath |
-| zIndex | `number` | `1100` | z-index |
+| visible | `boolean` | `false` | Controls visibility (`v-model:visible`) |
+| message | `string` | `''` | Toast text |
+| theme | `'default' \| 'success' \| 'warning' \| 'error' \| 'loading'` | `'default'` | Visual theme |
+| icon | `string` | `''` | Custom icon name (overrides theme icon) |
+| direction | `'horizontal' \| 'vertical'` | `'horizontal'` | Icon and text layout |
+| placement | `'top' \| 'middle' \| 'bottom'` | `'middle'` | Vertical position |
+| duration | `number` | `2000` | Auto-dismiss delay in ms (`0` disables auto-close) |
+| showOverlay | `boolean` | `false` | Block background taps while visible |
+| zIndex | `number` | `1100` | Stacking order |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:visible | `value: boolean` | Fires when it closes automatically; used by `v-model:visible` |
-| close | — | Fires when it closes automatically |
+| update:visible | `(visible: boolean)` | Emitted when visibility changes |
+| close | — | Emitted when dismissed |
