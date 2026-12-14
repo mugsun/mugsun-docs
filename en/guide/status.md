@@ -54,10 +54,10 @@ Handoff page after two audit-cleanup rounds. New sessions start here, then follo
 
 ## What comes next
 
-In the order of [Architecture](/en/guide/architecture) "Next on main": item 4, tenant deletion must not silently skip AI cleanup.
+In the order of [Architecture](/en/guide/architecture) "Next on main": item 4, tenant deletion without a silent AI skip, landed on 2026-12-14 (cloud `a203db9`).
 
-Item 5, audit logs must not just drop when in-flight is full. Item 6, no fail-open on empty rules before the system is ready.
+Live-stack verification follows once Docker is back. Next is item 5, audit logs must not just drop when in-flight is full.
 
-Item 8, gateway multi-instance Redis bucket in compose. Item 10, smoke close-out on a larger-memory machine, plus the split-database overlay.
+Item 6, no fail-open on empty rules before the system is ready. Item 8, gateway multi-instance Redis bucket in compose.
 
-Advance from item 4 onward. Status follows each repo's main and this page.
+Item 10, smoke close-out on a larger-memory machine, plus the split-database overlay. Status follows each repo's main and this page.
