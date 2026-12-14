@@ -377,7 +377,7 @@ curl -s http://localhost:8080/v1/chat/completions \
 - 每次调用计入租户的配额，并在「AI 中心 → 账单记录」里留一条记录。
 - 密钥无效、停用、过期，或来源地址不在白名单内，都返回「无效的 API Key」。
 
-这组接口属于 AI 模块，模块停用时不可用，见[选择要用的模块](/guide/architecture#模块装配-两层开关)。
+这组接口属于 AI 模块，模块停用时不可用，见[选择要用的模块](/guide/architecture#可选模块)。
 
 ### IP 白名单
 

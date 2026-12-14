@@ -40,13 +40,11 @@ ms-ui 的文档和 H5 演示已经开放，源码仓库暂时没有公开。
 
 这一组里剩下的问题，都是从源码启动时才会遇到的。
 
-### 从源码启动，为什么要先安装 mugsun-core？
+### 从源码启动，需要装 mugsun-core 吗？
 
-`main` 分支依赖 mugsun-core 的快照版本 `0.3.0-SNAPSHOT`，Maven Central 上没有这个版本。
+不需要。后端 `main` 钉的是 Maven Central 上的发布版 `0.3.0`，直接构建即可。
 
-把 mugsun-core 克隆到同级目录，执行 `mvn -B clean install -DskipTests` 装到本地仓库。
-
-Maven Central 上已发布的版本基于 Spring Boot 3，和现在的 `main` 分支不配套。
+只有改 mugsun-core 源码本身时，才需要先在本地安装它。
 
 ### `docker compose up -d` 会把后端也启动吗？
 
@@ -143,7 +141,7 @@ cp config/application-local.yml.example config/application-local.yml
 - 打包时加 `-Pbasic,'!full'`，产物里就没有这两个模块。
 - 保留完整的包，运行时设 `MUGSUN_GIS_ENABLED=false` 和 `MUGSUN_AI_ENABLED=false`。
 
-两种办法的区别见[架构](/guide/architecture#模块装配-两层开关)。
+两种办法的区别见[架构](/guide/architecture#可选模块)。
 
 ## 管理后台
 

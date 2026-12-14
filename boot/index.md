@@ -64,7 +64,7 @@ java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
 
-其他 Profile 和开关的规则见[架构](/guide/architecture#模块装配-两层开关)。
+其他 Profile 和开关的规则见[架构](/guide/architecture#可选模块)。
 
 ## 数据库和技术栈
 

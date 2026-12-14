@@ -62,7 +62,7 @@ VITE_ENABLE_AI = true
 
 改成 `false` 后重新构建，这个模块的路由和插件就不再注册，`modules/` 下对应的目录也可以删掉。
 
-后端也有对应的开关，见[架构](/guide/architecture#模块装配-两层开关)。
+后端也有对应的开关，见[架构](/guide/architecture#可选模块)。
 
 ## 代码结构
 

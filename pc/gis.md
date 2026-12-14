@@ -367,7 +367,7 @@ RFC 7946 把两个顶点之间的边看成经纬度平面上的直线，这里�
 | `gis:provider:list` | 打开底图页 |
 | `gis:provider:save` 和 `gis:provider:remove` | 保存和清除底图配置 |
 
-开关取值的完整规则见架构页的[两层开关](/guide/architecture#模块装配-两层开关)。
+开关取值的完整规则见架构页的[两层开关](/guide/architecture#可选模块)。
 
 ## 下一步
 

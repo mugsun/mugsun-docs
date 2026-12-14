@@ -233,7 +233,7 @@ AI 中心是管理后台里和大模型有关的一组页面，用来配模型�
 | 系统参数 | 把 `ai.module.enabled` 设为 `false` | 不用重启，效果同上 |
 | 管理后台构建变量 | `VITE_ENABLE_AI=false`，重新构建 | 管理后台不再包含 AI 中心和 AI 助手 |
 
-开关取值的完整规则见架构页的[两层开关](/guide/architecture#模块装配-两层开关)。
+开关取值的完整规则见架构页的[两层开关](/guide/architecture#可选模块)。
 
 ## 下一步
 

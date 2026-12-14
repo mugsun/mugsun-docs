@@ -58,20 +58,53 @@ In the order of [Architecture](/en/guide/architecture) "Next on main": item 4, t
 
 Live-stack verification follows once Docker is back. Item 5, audit logs at full in-flight load, also landed that night (cloud `227eff3`, boot `f57c021`).
 
-At full load, logs spill to synchronous delivery instead of dropping. Item 6, no fail-open on empty rules before the system is ready, followed (cloud `a27e922`, boot `5b3c467`; unloaded indexes deny instead of passing, and a failed fetch never overwrites the last good snapshot).
+At full load, logs spill to synchronous delivery instead of dropping.
 
-Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) followed (item 8's live two-instance Redis check waits for Docker). Item 9, the 0.4.0 dependency-tree audit with a build-time freeze guard on both starters, followed (boot `94ecf2e`, cloud `a938a19`). Only item 10, the smoke close-out, remains in the architecture table.
+Item 6, no fail-open on empty rules before the system is ready, followed (cloud `a27e922`, boot `5b3c467`).
+
+Unloaded indexes deny requests, and a failed fetch never overwrites the last good snapshot.
+
+Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) followed.
+
+Item 8's live two-instance Redis check waits for Docker.
+
+Item 9, the 0.4.0 dependency-tree audit with a build-time freeze guard on both starters, followed (boot `94ecf2e`, cloud `a938a19`).
+
+Only item 10, the smoke close-out, remains in the architecture table.
 
 ## Waiting on Docker recovery (each with its verification recipe)
 
 Accumulated while Docker Desktop is down; work through and check off in order once it is back.
 
-Retry on the evening of 2026-12-14: `open -a Docker` exited 0, but ~3 minutes of 10-second `docker info` polls never connected (`failed to connect to the docker API at unix://~/.docker/run/docker.sock ... no such file or directory`); the backend log shows the freshly started backend exiting seconds later with `monitor exited: exit status 150` — same symptom as the earlier VM-resize attempt. Launching the GUI app from an agent shell does not stick here. All five items therefore stay open; recovery is clicking the Docker icon in the Dock and letting it start on its own (settings restored to 8192, data volumes untouched), then working this list from item 1.
+Retry on the evening of 2026-12-14: `open -a Docker` exited 0.
 
-1. **Item 4 live-stack**: with system+ai up, stop ai and delete a test tenant — expect the "not fully cleaned" error and the tenant intact (rollback); bring ai back and the delete succeeds.
-2. **Monolith integration tests**: run `OperLogChainGuardTest` (including the rewritten anonymous-audit sync-fallback assertions) green under Docker; re-check the one pre-existing `TrackSpatialApiTest` failure against a clean baseline before counting it.
-3. **Item 6 cold-start ordering**: start a business service before system; during the window logged-in requests get 403 "not loaded yet" and controlled-table queries return empty; after the first successful sync the same requests succeed.
-4. **Item 8 two-instance Redis**: two gateway instances against one Redis and one quota never exceed the ceiling in aggregate; kill Redis and the fallback warning naming the bucket prefix appears while the local bucket takes over.
-5. **Item 10 smoke close-out**: one clean default (dual-instance) full run plus the split-database overlay on a larger-memory machine, exit codes recorded for both.
+But ~3 minutes of 10-second `docker info` polls never connected.
+
+`docker info` reports it cannot connect to the Docker API socket; the file does not exist.
+
+The backend log shows the freshly started backend exiting seconds later, exit code 150.
+
+Same symptom as the earlier VM-resize attempt. Launching the GUI app from an agent shell does not stick here.
+
+So all five items stay open while the machine is down.
+
+Recovery is clicking the Docker icon in the Dock and letting it start on its own (settings restored to 8192, data volumes untouched).
+
+Then work this list from item 1.
+
+1. **Item 4 live-stack**: with system+ai up, or with the full smoke stack.
+   - Stop ai and delete a test tenant: expect the "not fully cleaned" error and the tenant intact (rollback).
+   - Bring ai back and the delete succeeds.
+2. **Monolith integration tests**: run `OperLogChainGuardTest` green under Docker.
+   - Including the rewritten anonymous-audit sync-fallback assertions.
+   - Re-check the one pre-existing `TrackSpatialApiTest` failure against a clean baseline first.
+3. **Item 6 cold-start ordering**: start a business service before system.
+   - During the window logged-in requests get 403 "not loaded yet" and controlled-table queries return empty.
+   - After the first successful sync the same requests succeed.
+4. **Item 8 two-instance Redis**: two gateways share one Redis and one quota; aggregate grants never exceed the ceiling.
+   - Kill Redis and the fallback warning naming the bucket prefix appears while the local bucket takes over.
+5. **Item 10 smoke close-out**: one clean default dual-instance full run plus the split-database overlay on a larger-memory machine.
+   - Or raise the Docker VM to 12GB and start from the GUI.
+   - Record exit codes for both runs.
 
 Status follows each repo's main and this page.
