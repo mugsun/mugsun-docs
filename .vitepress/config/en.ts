@@ -28,6 +28,22 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           text: 'uni-app x',
           items: [
             { text: 'Overview', link: '/en/uniappx/' },
+            { text: 'Scene Templates', link: '/en/uniappx/scenes/' },
+          ],
+        },
+        {
+          text: 'Scene Templates',
+          collapsed: true,
+          items: [
+            { text: 'Overview', link: '/en/uniappx/scenes/' },
+            { text: 'App Shell', link: '/en/uniappx/scenes/app-shell' },
+            { text: 'Login Form', link: '/en/uniappx/scenes/form-login' },
+            { text: 'Complex Create Form', link: '/en/uniappx/scenes/form-create' },
+            { text: 'Message Feed', link: '/en/uniappx/scenes/feed-list' },
+            { text: 'Content Waterfall', link: '/en/uniappx/scenes/content-waterfall' },
+            { text: 'Search Page', link: '/en/uniappx/scenes/nav-search-header' },
+            { text: 'Filter Drawer', link: '/en/uniappx/scenes/drawer-panel' },
+            { text: 'Settings Page', link: '/en/uniappx/scenes/settings' },
           ],
         },
         {

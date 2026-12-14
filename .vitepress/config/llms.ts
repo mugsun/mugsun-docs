@@ -111,6 +111,9 @@ function readPageMeta(srcDir: string, relPath: string, base: string): PageMeta |
 
 function classifySection(relPath: string, isEn: boolean): string {
   const local = isEn ? relPath.replace(/^en\//, '') : relPath
+  if (local.startsWith('uniappx/scenes/')) {
+    return isEn ? 'uni-app x (ms-ui) Scene Templates' : 'uni-app x（ms-ui）场景模板'
+  }
   if (local.startsWith('uniappx/components/')) {
     return isEn ? 'uni-app x (ms-ui) Components' : 'uni-app x（ms-ui）组件'
   }
@@ -136,6 +139,7 @@ function sectionOrder(isEn: boolean): string[] {
   return isEn
     ? [
         'uni-app x (ms-ui) Guide',
+        'uni-app x (ms-ui) Scene Templates',
         'uni-app x (ms-ui) Components',
         'Getting Started & Guide',
         'Architecture & Backend',
@@ -145,6 +149,7 @@ function sectionOrder(isEn: boolean): string[] {
       ]
     : [
         'uni-app x（ms-ui）指南',
+        'uni-app x（ms-ui）场景模板',
         'uni-app x（ms-ui）组件',
         '快速开始与指南',
         '架构与后端模块',

@@ -233,6 +233,22 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           text: 'uni-app x',
           items: [
             { text: '概述', link: '/uniappx/' },
+            { text: '场景模板', link: '/uniappx/scenes/' },
+          ],
+        },
+        {
+          text: '场景模板',
+          collapsed: true,
+          items: [
+            { text: '总览', link: '/uniappx/scenes/' },
+            { text: '工作台主壳', link: '/uniappx/scenes/app-shell' },
+            { text: '登录页', link: '/uniappx/scenes/form-login' },
+            { text: '复杂创建表单', link: '/uniappx/scenes/form-create' },
+            { text: '消息信息流', link: '/uniappx/scenes/feed-list' },
+            { text: '内容瀑布流', link: '/uniappx/scenes/content-waterfall' },
+            { text: '搜索页', link: '/uniappx/scenes/nav-search-header' },
+            { text: '筛选抽屉面板', link: '/uniappx/scenes/drawer-panel' },
+            { text: '设置页', link: '/uniappx/scenes/settings' },
           ],
         },
         {
