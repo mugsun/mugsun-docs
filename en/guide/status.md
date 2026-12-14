@@ -58,8 +58,8 @@ In the order of [Architecture](/en/guide/architecture) "Next on main": item 4, t
 
 Live-stack verification follows once Docker is back. Item 5, audit logs at full in-flight load, also landed that night (cloud `227eff3`, boot `f57c021`).
 
-At full load, logs spill to synchronous delivery instead of dropping. Next is item 6, no fail-open on empty rules before the system is ready.
+At full load, logs spill to synchronous delivery instead of dropping. Item 6, no fail-open on empty rules before the system is ready, followed (cloud `a27e922`, boot `5b3c467`; unloaded indexes deny instead of passing, and a failed fetch never overwrites the last good snapshot).
 
-Item 8, gateway multi-instance Redis bucket in compose. Item 10, smoke close-out on a larger-memory machine, plus the split-database overlay.
+Next are item 8, gateway multi-instance Redis bucket in compose, and item 10, smoke close-out on a larger-memory machine plus the split-database overlay.
 
 Status follows each repo's main and this page.
