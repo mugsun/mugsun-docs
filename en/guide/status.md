@@ -86,25 +86,14 @@ The backend log shows the freshly started backend exiting seconds later, exit co
 
 Same symptom as the earlier VM-resize attempt. Launching the GUI app from an agent shell does not stick here.
 
-So all five items stay open while the machine is down.
+So nothing could be verified locally while the machine is down; that evening items 1–4 below were instead verified on a mini-stack on mini2, and item 5 stays open.
 
 Recovery is clicking the Docker icon in the Dock and letting it start on its own (settings restored to 8192, data volumes untouched).
 
-Then work this list from item 1.
-
-1. **Item 4 live-stack**: with system+ai up, or with the full smoke stack.
-   - Stop ai and delete a test tenant: expect the "not fully cleaned" error and the tenant intact (rollback).
-   - Bring ai back and the delete succeeds.
-2. **Monolith integration tests**: run `OperLogChainGuardTest` green under Docker.
-   - Including the rewritten anonymous-audit sync-fallback assertions.
-   - Re-check the one pre-existing `TrackSpatialApiTest` failure against a clean baseline first.
-3. **Item 6 cold-start ordering**: start a business service before system.
-   - During the window logged-in requests get 403 "not loaded yet" and controlled-table queries return empty.
-   - After the first successful sync the same requests succeed.
-4. **Item 8 two-instance Redis**: two gateways share one Redis and one quota; aggregate grants never exceed the ceiling.
-   - Kill Redis and the fallback warning naming the bucket prefix appears while the local bucket takes over.
-5. **Item 10 smoke close-out**: one clean default dual-instance full run plus the split-database overlay on a larger-memory machine.
-   - Or raise the Docker VM to 12GB and start from the GUI.
-   - Record exit codes for both runs.
+1. **Item 4 live-stack**: ✅ verified on the evening of 2026-12-14 on a mini-stack on mini2 (system+auth containers, AI down): tenant deletion returned "AI service temporarily unavailable, tenant AI secrets not cleaned, deletion cancelled" and the tenant remained (rollback); with AI started, the same delete succeeded and the tenant was gone.
+2. **Monolith integration tests**: ✅ green under Docker on mini2: `OperLogChainGuardTest` 3/3 (boot `d89ee62` made the fallback-count assertion deterministic); the previously failing `TrackSpatialApiTest` case passes on a clean `-am` build — the local failures were stale local-repo artifacts, not a baseline defect.
+3. **Item 6 cold-start ordering**: ✅ mostly verified (2026-12-14 evening, mini2): with gis started before system, both rule loaders logged the unloaded-and-denying state and kept retrying; window requests returned no data. The clean guard 403 is covered by unit tests; live requests currently surface a 500 from the earlier parameter lookup (no fail-soft on that port yet — a known follow-up), which is still fail-closed.
+4. **Item 8 two-instance Redis**: ✅ verified on mini2: two gateway instances against one Redis shared one 10/60s ceiling (alternating requests were denied in aggregate once the quota was spent, probe requests included); after killing Redis, requests recovered via the local bucket and the log carried the bucket-prefix fallback warning.
+5. **Item 10 smoke close-out**: still open. One clean default dual-instance full run plus the split-database overlay on a larger-memory machine — or raise the Docker VM to 12GB, start from the GUI, and run both. Record exit codes for both runs. Local Docker Desktop needs its Dock icon click (agent-shell launches do not stick, evidence above); mini2's Docker was shut down after the batch per house rules.
 
 Status follows each repo's main and this page.
