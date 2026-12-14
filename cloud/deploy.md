@@ -50,6 +50,10 @@ OpenTelemetry 以后再接。跟踪号以[架构](/guide/architecture)为准。
 
 编排里 `gen-secrets.sh` 首次生成 64 位十六进制令牌，写进各业务服务的密钥文件与监控中心能读的文件（gateway 卷，网关进程不读它）。**已有密钥卷不会回填这一行**：升级后监控中心的敏感页面会是空的（health 仍可看），要恢复请把同一串令牌补写进两个密钥文件后重启相关容器，或 `down -v` 重建整套密钥。监控中心登录口令在非 dev 环境未配或仍是公开默认值 `mugsun` 时拒绝启动。
 
+监控中心页面已开启 CSRF（2026-12-14）：登录页与单页应用通过 `XSRF-TOKEN` cookie + 请求头回填令牌，跨站表单伪造的 POST 会被 403。唯一豁免是 `POST /mcp`（SBA 4.x 页面脚本的 JSON-RPC 客户端用 fetch 发起、不带令牌头；该端点只收 `application/json`，跨站表单造不出这种请求、也过不了预检）。内嵌仍靠关闭 `X-Frame-Options`，点击劫持面靠口令守卫与端口默认只绑本机兜住；页面直连实例走上面的监控令牌，不靠浏览器会话。
+
+服务间内部调用（`/inner/**`）的密钥口径（2026-12-14 收口）：各服务仍可只配共用密钥 `MUGSUN_INNER_SECRET`（至少 32 字符）；在此之上可用配置项 `mugsun.cloud.inner.caller-secrets.<服务名>` 给单个调用方配专属密钥——配了的调用方只认自己的密钥，共用密钥不再能冒充它。`mugsun.cloud.inner.allowed-callers` 是严格白名单：配了任何条目后，未列出的内部路径一律拒绝；完全不配则已验签即放行（启动时告警，建议为参数写入、口令记录、日志清理、租户清除、附件批量删除等敏感路径配白名单）。待办查询接口（`/inner/flow/app/todos`）额外要求调用方有专属密钥或在该路径白名单内。
+
 ## Kubernetes（Helm）部署
 
 生产集群可使用 `deploy/k8s/helm/mugsun-cloud` 中的 Helm Chart，密钥经 `existingSecret` 注入：

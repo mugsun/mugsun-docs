@@ -5,6 +5,7 @@ mugsun 的后端有单体版和微服务版。业务只写一份，部署可以�
 下文的「终态」是已经定下来、代码还要往上靠的样子。还没改完的不写成已经做完。
 
 2026-12-14 审查回写：同日两份审查清单（逻辑缺陷 99 条 + 打磨审计 20 条）已逐条复核处置，代码已分批提交（boot 82105fd/b016303/d15c9f1、cloud 25c5f6c/3676de3/c053e82、core c32e476、track 5f74951、pc af1a3f7）。仍未处理的条目与残留风险在两份审查文档的回写章节中明确列出，不写成已完成。
+2026-12-14 二轮回写：首轮明确留下的未处理项已逐条清完（boot b1aabab、cloud 9f83b43/fde84c1、pc 33458a7），含监控中心 CSRF 开启、内部调用逐服务密钥收口、埋点改接收时序定序、GIS 瓦片跨界与质心/极地等；逐条终态与证据在两份审查文档的二轮回写章节。唯一外部阻塞为百度瓦片编号需真实 AK 抓样实测（无 AK 时上游对任意坐标都回同一占位图，已实证留档）。
 
 <ArchDiagram />
 
@@ -328,9 +329,9 @@ OpenTelemetry 不单独产生另一个跟踪号。
 | 已核对 | 角色自定义语句原样拼进数据权限条件。保存时不拒绝 `--` 和右括号。只有平台超管能写入 | 注释能吃掉外层补上的右括号，OR 可以落到租户条件外面。持有该角色的账号会带上这段语句。没有实际执行这条 SQL | `SysRoleController.java` 181–188 行；`CustomSqlDataRule.java` 32–34 行；`DataScopeEngine.java` 58–64 行 |
 | 已核对 | `GET /system/flow/definitions` 的 SQL 不读 `flow_definition.tenant_id`。接口只要登录 | 任何登录用户能看到各租户的流程名称、编码和表单路径 | `FlowService.java` 79–84 行；`FlowController.java` 52–54 行 |
 | 已核对 | 在线表单用 `TenantContext.current()`。返回 null 时不附加 `tenant_id` | 没有会话租户和「查看全部」在这里是同一个空值。MyBatis 会拒绝，这条路不会 | `OnlineService.java` 139–140 行、189–191 行、204–210 行；`TenantContext.java` 74–77 行、115–120 行 |
-| 部分已修（2026-12-14） | 采集队列满时回 503 并释放幂等键；Redis 故障时分钟限流仍放行（队列背压兜底）。回放/响应体配额的 Redis 故障放行未改，见审查回写 | 队列满不再静默丢数据；配额放行窗口仍存在，靠存储守卫与磁盘下限兜底 | `TrackIngestService.java`、`TrackStorageGuard.java`、`TrackReplayService.java` |
+| 已修（2026-12-14 二轮） | 采集队列满时回 503 并释放幂等键；分钟窗限流 Redis 故障仍放行（队列背压兜底）；回放/响应体存储配额与回放单会话体积记账的 Redis 故障改 503 故障关闭（SDK 可重试，防匿名写入在故障窗口无界刷存储） | 一套故障口径：记账类故障关闭、分钟窗限流放行靠队列与配额兜底 | `TrackIngestService.java`、`TrackStorageGuard.java`、`TrackReplayService.java` |
 | 已修（2026-12-14） | 对账查询带当前租户条件（`l.tenant_id = ?`），只列本租户图层；平台超管「查看全部」时保留全量 | 原生 SQL 不走租户插件这一路已收口；其余空间查询读路径见 GIS 文档 | `GisFeatureStore.drift`、`GisSpatialController` |
-| 已修（2026-12-14） | 非 dev 环境监控口令未配或仍是公开默认值 `mugsun` 时拒绝启动；直连实例的令牌见上一行 | 端口仍默认只绑本机；CSRF 与内嵌窗口按 SBA 页面需要关着，靠口令守卫与绑定地址兜住（残留风险见部署文档） | `SecurityConfiguration.java`（admin）、`deploy/docker/docker-compose.yml` |
+| 已修（2026-12-14 二轮） | 非 dev 环境监控口令未配或仍是公开默认值 `mugsun` 时拒绝启动；直连实例的令牌见上一行；CSRF 已开启（Cookie 令牌仓 + 同仓生成喂给 SBA 模板、裸令牌比对；仅 POST /mcp 豁免，理由见部署文档） | 端口仍默认只绑本机；内嵌窗口靠关 X-Frame-Options（靠口令守卫与绑定地址兜住点击劫持面）；实测：登录/首页/退出全流程可用，无令牌 POST 回 403 | `SecurityConfiguration.java`（admin）、`deploy/docker/docker-compose.yml` |
 | 已修（2026-12-14） | 守卫要求在业务数据库事务内调用：去重登记与业务同事务，业务失败回滚时登记一并回滚；无事务调用直接抛错 | 此前无外层事务时登记即提交、业务失败把消息误吞。守卫签名不变，新增前置校验 | `IdempotentConsumerGuard.java`；`JdbcOutboxStore` 完成更新按 worker CAS |
 | 还没验证 | 物理分库、单库 14 个服务的冒烟，没有按今天这批代码再跑 | 不能把以前的自检记录写成今天已经通过 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
 | 已修（2026-12-14） | 分区维护任务改锁故障即跳过（`withLockFailClosed`），DETACH 与 DROP 同一事务，并扫描已脱离父表的到期孤儿月表 | 两实例同跑不再互相搬数插重；中断在两句之间下轮也能清掉孤儿 | `TrackPartitionJob.java`、`TrackJobGuard.java` |
