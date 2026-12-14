@@ -60,6 +60,16 @@ Live-stack verification follows once Docker is back. Item 5, audit logs at full 
 
 At full load, logs spill to synchronous delivery instead of dropping. Item 6, no fail-open on empty rules before the system is ready, followed (cloud `a27e922`, boot `5b3c467`; unloaded indexes deny instead of passing, and a failed fetch never overwrites the last good snapshot).
 
-Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) followed (item 8's live two-instance Redis check waits for Docker). Next are item 9 (0.4.0 dependency-tree audit) and item 10 (smoke close-out on a larger-memory machine plus the split-database overlay).
+Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) followed (item 8's live two-instance Redis check waits for Docker). Item 9, the 0.4.0 dependency-tree audit with a build-time freeze guard on both starters, followed (boot `94ecf2e`, cloud `a938a19`). Only item 10, the smoke close-out, remains in the architecture table.
+
+## Waiting on Docker recovery (each with its verification recipe)
+
+Accumulated while Docker Desktop is down; work through and check off in order once it is back:
+
+1. **Item 4 live-stack**: with system+ai up, stop ai and delete a test tenant — expect the "not fully cleaned" error and the tenant intact (rollback); bring ai back and the delete succeeds.
+2. **Monolith integration tests**: run `OperLogChainGuardTest` (including the rewritten anonymous-audit sync-fallback assertions) green under Docker; re-check the one pre-existing `TrackSpatialApiTest` failure against a clean baseline before counting it.
+3. **Item 6 cold-start ordering**: start a business service before system; during the window logged-in requests get 403 "not loaded yet" and controlled-table queries return empty; after the first successful sync the same requests succeed.
+4. **Item 8 two-instance Redis**: two gateway instances against one Redis and one quota never exceed the ceiling in aggregate; kill Redis and the fallback warning naming the bucket prefix appears while the local bucket takes over.
+5. **Item 10 smoke close-out**: one clean default (dual-instance) full run plus the split-database overlay on a larger-memory machine, exit codes recorded for both.
 
 Status follows each repo's main and this page.
