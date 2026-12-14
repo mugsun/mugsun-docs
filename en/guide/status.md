@@ -49,8 +49,7 @@ Handoff page after two audit-cleanup rounds. New sessions start here, then follo
 - Slice check `scripts/check_split_db_slices.py` passes: 8 slice files, 54 table definitions aligned with the monolith PG baseline.
 - Full-stack smoke ran repeatedly. Every individual check has a passing record.
   - No single uninterrupted run completed within this machine's 8GB Docker VM, see Architecture's "partly verified" row.
-  - Docker Desktop was stopped on the evening of 2026-12-14. Settings are restored to 8192.
-  - Click its Dock icon before Docker-based verification.
+  - Local Docker Desktop recovered on the morning of 2026-12-15 (started normally from the Dock; VM memory stayed at 8192).
 
 ## What comes next
 
@@ -94,6 +93,6 @@ Recovery is clicking the Docker icon in the Dock and letting it start on its own
 2. **Monolith integration tests**: ✅ green under Docker on mini2: `OperLogChainGuardTest` 3/3 (boot `d89ee62` made the fallback-count assertion deterministic); the previously failing `TrackSpatialApiTest` case passes on a clean `-am` build — the local failures were stale local-repo artifacts, not a baseline defect.
 3. **Item 6 cold-start ordering**: ✅ mostly verified (2026-12-14 evening, mini2): with gis started before system, both rule loaders logged the unloaded-and-denying state and kept retrying; window requests returned no data. The clean guard 403 is covered by unit tests; live requests currently surface a 500 from the earlier parameter lookup (no fail-soft on that port yet — a known follow-up), which is still fail-closed.
 4. **Item 8 two-instance Redis**: ✅ verified on mini2: two gateway instances against one Redis shared one 10/60s ceiling (alternating requests were denied in aggregate once the quota was spent, probe requests included); after killing Redis, requests recovered via the local bucket and the log carried the bucket-prefix fallback warning.
-5. **Item 10 smoke close-out**: still open. One clean default dual-instance full run plus the split-database overlay on a larger-memory machine — or raise the Docker VM to 12GB, start from the GUI, and run both. Record exit codes for both runs. Local Docker Desktop needs its Dock icon click (agent-shell launches do not stick, evidence above); mini2's Docker was shut down after the batch per house rules.
+5. **Item 10 smoke close-out (still open)**: two attempts on the morning of 2026-12-15 — the dual-instance run stalled in the shuffled-restart phase (Nacos registration herd, 360s wait expired); the single-instance run reached the final sweep, which first exposed 5 holiday read-only endpoints missing from the roleless allowlist (verified as public calendar data and registered, cloud `12f8ffb`), then hit a develop/Nacos restart window (32 endpoints at 503, no over-permission). Still needs one clean default dual-instance full run plus the split-database overlay on a larger-memory machine, exit codes recorded for both.
 
 Status follows each repo's main and this page.

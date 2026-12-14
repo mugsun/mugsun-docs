@@ -370,7 +370,7 @@ OpenTelemetry 不单独产生另一个跟踪号。
 | 7 | XSS 打开时跳过 `/inner` | 已做（2026-12-14 核定补证据）：默认仍关闭；打开后 `/inner/**` 在默认跳过清单里整段不改写（正文与参数原样透传）；云侧验签过滤器排在 XSS 改写之前（-160 < -98）。三条断言均有自动化测试（boot 侧透传行为、云侧次序与默认形态） | `XssProperties`、`XssProtectionFilter`、`InnerRequestFilter.ORDER` |
 | 8 | 网关若要多实例，编排里显式使用 Redis 桶。单实例才用内存桶 | 已做（2026-12-14，代码+单测；双实例真 Redis 待补）：Helm 在副本数/HPA 上限大于 1 且不是 REDIS 时拒绝渲染（此前默认 2 副本+MEMORY 静默放大上限）；Compose 单实例默认内存桶、多实例须显式 REDIS+URI（注释写明）；Redis 探测失败的降级警告带桶前缀与原因（30 秒节流）。两个限流器共用同一存储的合计配额有测试（内存替身），真 Redis 双实例待 Docker 恢复后在冒烟里补 | `RedisReactiveRateLimiter`、`templates/deployments.yaml` 校验、`docker-compose.yml` |
 | 9 | `0.4.0` 发布前保持 boot 钉 `0.3.0`，不要同时启用 core 的 XSS starter 和节假日 starter | 已做（2026-12-14）：boot 钉 0.3.0 不变；两仓依赖树实测均只有 i18n/lock/mybatis/web 四个 starter（boot 走自己的 XSS 过滤器与节假日实现，未双开）；根 pom enforcer 新增冻结执行构建期拦下这两个 starter 的直接/传递引入，探针脚本负向验证全过。0.4.0 解冻时须连同测试与本行一起评审 | `mvn dependency:tree`、根 pom `freeze-starter-xss-holidays`、`scripts/check-banned-dependencies.sh` |
-| 10 | 按本页再跑一遍默认单库的 14 个服务冒烟，以及分库叠加编排 | 仍阻塞待 Docker（2026-12-14 晚再试拉起桌面端未果，证据见状态页；同晚已在第二台 mini2 用迷你栈补验第 4/6/8 项真栈与单体集成测试，唯独本行整套冒烟全程 + 分库叠加还没跑）。单库冒烟已逐项通过的记录在「部分已核」行；本行要的是两次干净全程的退出码，补验方法见状态页待 Docker 清单第 5 条 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
+| 10 | 按本页再跑一遍默认单库的 14 个服务冒烟，以及分库叠加编排 | 仍阻塞待 Docker（2026-12-15 清晨本机 Docker 已恢复后两跑均在最后阶段因 8GB VM 资源抖动中断：双实例跑卡扰序恢复的 Nacos 注册惊群、单实例跑扫尾段遇重启窗口 503；逐项检查均有通过记录，唯独单次连贯全程 + 分库叠加未达成，证据见状态页待办清单第 5 条）。单库冒烟已逐项通过的记录在「部分已核」行；本行要的是两次干净全程的退出码，补验方法见状态页待 Docker 清单第 5 条 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
 
 ## 可选模块
 
