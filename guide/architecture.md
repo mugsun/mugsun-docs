@@ -333,7 +333,7 @@ OpenTelemetry 不单独产生另一个跟踪号。
 | 已修（2026-12-14） | 对账查询带当前租户条件（`l.tenant_id = ?`），只列本租户图层；平台超管「查看全部」时保留全量 | 原生 SQL 不走租户插件这一路已收口；其余空间查询读路径见 GIS 文档 | `GisFeatureStore.drift`、`GisSpatialController` |
 | 已修（2026-12-14 二轮） | 非 dev 环境监控口令未配或仍是公开默认值 `mugsun` 时拒绝启动；直连实例的令牌见上一行；CSRF 已开启（Cookie 令牌仓 + 同仓生成喂给 SBA 模板、裸令牌比对；仅 POST /mcp 豁免，理由见部署文档） | 端口仍默认只绑本机；内嵌窗口靠关 X-Frame-Options（靠口令守卫与绑定地址兜住点击劫持面）；实测：登录/首页/退出全流程可用，无令牌 POST 回 403 | `SecurityConfiguration.java`（admin）、`deploy/docker/docker-compose.yml` |
 | 已修（2026-12-14） | 守卫要求在业务数据库事务内调用：去重登记与业务同事务，业务失败回滚时登记一并回滚；无事务调用直接抛错 | 此前无外层事务时登记即提交、业务失败把消息误吞。守卫签名不变，新增前置校验 | `IdempotentConsumerGuard.java`；`JdbcOutboxStore` 完成更新按 worker CAS |
-| 还没验证 | 物理分库、单库 14 个服务的冒烟，没有按今天这批代码再跑 | 不能把以前的自检记录写成今天已经通过 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
+| 部分已核（2026-12-14） | 单库整套冒烟已按当前代码多轮实跑：构建、配置中心分发与热更新、机器号、登录/改密/验证码、埋点上报可见、跨服务调用、双 system 实例一致性、请求编号三处日志、Nacos 删重建恢复、扰序重启恢复（含 AI 库地址取配置中心值）、634 接口扫尾（584 个要登录的全部 401、公开清单与路由归属全对）逐项均有通过记录；受本机 Docker VM 内存（8GB 跑 19 个 JVM）限制，单次连贯跑完被随机超时打断过数次（每次卡在不同一步、对应服务日志均为超时无异常堆栈），没有一次干净全程跑通。物理分库叠加编排仍未跑 | 不能把「逐项通过」写成「一次全程通过」；内存更大的机器上再跑一次单库全程 + 分库，即可关掉本行 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
 | 已修（2026-12-14） | 分区维护任务改锁故障即跳过（`withLockFailClosed`），DETACH 与 DROP 同一事务，并扫描已脱离父表的到期孤儿月表 | 两实例同跑不再互相搬数插重；中断在两句之间下轮也能清掉孤儿 | `TrackPartitionJob.java`、`TrackJobGuard.java` |
 
 本机 core 的 `0.4.0-SNAPSHOT` 有没有发到 Maven 中央仓库，这次没查。
