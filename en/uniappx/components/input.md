@@ -5,83 +5,140 @@ demo: pages/demo/form/input
 
 # Input
 
-`ms-input` is a single-line input bound with `v-model`. It can show a label, prefix and suffix icons and a clear button.
+Single-line text field with icons, password toggle, character counter, validation states, and imperative focus control.
 
-`status` shows the validation state, `tips` is the hint below the field, and `type="password"` is for passwords.
+## Basic Usage
 
-Inside `ms-form-item` with side labels or inside a card group, the border and background are hidden automatically. Set `field-box="show"` on the form or item to keep them.
+Bind values with `v-model` and select `text`, `number`, `digit`, or `password`.
 
-## Basic usage
-
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Basic -->
-  <ms-input v-model="baseValue" label="Label" placeholder="Enter text" />
-  <!-- Prefix icon -->
-  <ms-input v-model="searchValue" label="Search" placeholder="Enter keywords" prefix-icon="search" />
-  <!-- Clearable -->
-  <ms-input v-model="clearValue" label="Clearable" placeholder="Type, then tap the clear icon" clearable />
-  <!-- States -->
-  <ms-input model-value="Disabled text" label="Disabled" placeholder="Not editable" disabled />
-  <ms-input
-    v-model="errorValue"
-    label="Error"
-    placeholder="Enter"
-    status="error"
-    tips="Error message"
-    clearable
-  />
+  <ms-input v-model="text" placeholder="Enter text" clearable />
+  <ms-input v-model="phone" label="Phone" type="number" placeholder="Enter phone number" clearable />
+  <ms-input v-model="password" label="Password" type="password" placeholder="Enter password" />
 </template>
 
-<script setup lang="uts">
-const baseValue = ref('')
-
-const clearValue = ref('Clearable')
-
-const errorValue = ref('')
-
-const searchValue = ref('')
+<script setup lang="ts">
+const text = ref('')
+const phone = ref('')
+const password = ref('')
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Icons and Alignment
+
+Use `prefix-icon`, `suffix-icon`, or `#prefix` / `#suffix` slots for affixes.
+
+```vue
+<template>
+  <ms-input v-model="keyword" prefix-icon="search" placeholder="With prefix icon" clearable />
+  <ms-input v-model="amount" label="Amount" align="right" type="digit" placeholder="0.00">
+    <template #suffix>
+      <text>USD</text>
+    </template>
+  </ms-input>
+</template>
+
+<script setup lang="ts">
+const keyword = ref('')
+const amount = ref('')
+</script>
+```
+
+## Character Count and Status
+
+Combine `maxlength` with `show-count` for live counters, and set `status` / `tips` for feedback.
+
+```vue
+<template>
+  <ms-input v-model="bio" placeholder="Up to 20 chars" :maxlength="20" show-count tips="Live counter" />
+  <ms-input v-model="email" status="error" tips="Enter a valid email address" />
+  <ms-input model-value="Disabled input" disabled />
+</template>
+
+<script setup lang="ts">
+const bio = ref('')
+const email = ref('')
+</script>
+```
+
+## Focus and Confirm Key
+
+Use `focus`, `confirm-type`, or call `focus()`, `blur()`, and `clear()` on the component `ref`.
+
+```vue
+<template>
+  <ms-input
+    ref="inputRef"
+    v-model="value"
+    placeholder="Enter keyword"
+    confirm-type="search"
+    clearable
+    @confirm="onConfirm"
+  />
+  <ms-button size="sm" @click="inputRef?.focus()">Focus</ms-button>
+  <ms-button size="sm" theme="default" @click="inputRef?.clear()">Clear</ms-button>
+</template>
+
+<script setup lang="ts">
+const value = ref('')
+const inputRef = ref<MsInputComponentPublicInstance | null>(null)
+
+function onConfirm(val: string): void {
+  uni.showToast({ title: val, icon: 'none' })
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `string` | `''` | Bound value (v-model) |
-| label | `string` | `''` | Label text |
-| placeholder | `string` | `''` | Placeholder |
-| type | `'text' \| 'number' \| 'digit' \| 'password'` | `'text'` | Input type: text / number (integers) / digit (numbers with a decimal point) / password |
-| align | `'left' \| 'center' \| 'right'` | `'left'` | Input align: left / center / right |
-| status | `'default' \| 'error' \| 'success' \| 'warning'` | `'default'` | Status: default / success / warning / error |
-| tips | `string` | `''` | Hint text below the field |
+| modelValue | `string` | `''` | Bound value (`v-model`) |
+| label | `string` | `''` | Leading label text |
+| placeholder | `string` | `''` | Placeholder text |
+| type | `'text' \| 'number' \| 'digit' \| 'password'` | `'text'` | Input type |
+| align | `'left' \| 'center' \| 'right'` | `'left'` | Text alignment |
+| status | `'default' \| 'success' \| 'warning' \| 'error'` | `'default'` | Validation state |
+| tips | `string` | `''` | Helper or error text below field |
 | prefixIcon | `string` | `''` | Prefix icon name |
 | suffixIcon | `string` | `''` | Suffix icon name |
-| clearable | `boolean` | `false` | Whether to show the clear button |
-| disabled | `boolean` | `false` | Whether disabled |
-| readonly | `boolean` | `false` | Whether read-only |
-| maxlength | `number` | `-1` | Maximum input length; `-1` for no limit |
-| showCount | `boolean` | `false` | Whether to show the character count; requires `maxlength` |
-| bordered | `boolean` | `true` | Whether to show bottom border |
+| clearable | `boolean` | `false` | Show clear button |
+| disabled | `boolean` | `false` | Disable input |
+| readonly | `boolean` | `false` | Make input read-only |
+| maxlength | `number` | `-1` | Max character count (`-1` for unlimited) |
+| showCount | `boolean` | `false` | Show counter when `maxlength >= 0` |
+| bordered | `boolean` | `true` | Render outer border |
+| focus | `boolean` | `false` | Edge-triggered focus control |
+| confirmType | `'send' \| 'search' \| 'next' \| 'go' \| 'done'` | `'done'` | Keyboard return key (`type="text"` only) |
+| cursorSpacing | `number` | `0` | Distance between cursor and keyboard (px) |
+| adjustPosition | `boolean` | `true` | Push page up when keyboard opens (no-op on Web) |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:modelValue | `value: string` | Fires when the content changes; used by `v-model` |
-| input | `value: string` | Fires on input; `value` is the current content |
-| focus | `e: UniInputFocusEvent` | Fires when the input gains focus |
-| blur | `e: UniInputBlurEvent` | Fires when the input loses focus |
-| clear | — | Fires when the clear button is tapped |
-| confirm | `value: string` | Fires when the keyboard's done key is tapped; `value` is the current content |
+| update:modelValue | `(value: string)` | Emitted on value change |
+| input | `(value: string)` | Emitted on input |
+| focus | `(event: UniInputFocusEvent)` | Emitted on focus |
+| blur | `(event: UniInputBlurEvent)` | Emitted on blur |
+| clear | — | Emitted when clear button is tapped |
+| confirm | `(value: string)` | Emitted when keyboard confirm key is pressed |
+| keyboardheightchange | `(event: UniInputKeyboardHeightChangeEvent)` | Emitted when keyboard height changes |
+
+## Methods
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| focus | `() => void` | Focus input (ignored when disabled or readonly) |
+| blur | `() => void` | Blur input |
+| clear | `() => void` | Clear value and emit `clear` |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| label | Custom label |
-| prefix | Custom content before the input; the prefix icon by default |
-| suffix | Custom content after the input; the suffix icon by default |
-| tips | Custom hint area; `tips` and the character count by default |
+| label | Custom leading label |
+| prefix | Custom prefix content |
+| suffix | Custom suffix content |
+| tips | Custom helper/error region |

@@ -5,97 +5,91 @@ demo: pages/demo/form/textarea
 
 # Textarea
 
-`ms-textarea` is a multi-line input bound with `v-model`. It can show a label and a character count, and its height can grow with the content.
+Multi-line text input supporting auto-height, live character counting, and validation states.
 
-Inside `ms-form-item` with side labels or inside a card group, the border and background are hidden automatically. Set `field-box="show"` on the form or item to keep them.
+## Basic Usage
 
-## Basic usage
+Bind values with `v-model` and enable counters via `maxlength` and `indicator`.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-textarea v-model="baseValue" placeholder="Enter text" />
-  <ms-textarea v-model="labelValue" label="Label" placeholder="Enter text" />
+  <ms-textarea v-model="feedback" placeholder="Enter feedback" />
   <ms-textarea
-    v-model="autoValue"
-    label="Auto height"
-    placeholder="Height grows with multiple lines"
-    auto-height
-  />
-  <!-- States -->
-  <ms-textarea
-    model-value="Read-only text"
-    label="Disabled"
-    placeholder="Enter text"
-    disabled
-  />
-  <!-- Styles -->
-  <ms-textarea
-    v-model="borderValue"
-    label="Outline"
-    placeholder="Enter text"
+    v-model="bio"
+    label="Bio"
+    placeholder="Up to 100 chars"
     :maxlength="100"
     indicator
-    bordered
-  />
-  <ms-textarea
-    v-model="plainValue"
-    label="Borderless"
-    placeholder="Remove the border inside lists"
-    :bordered="false"
-    height="sm"
   />
 </template>
 
-<script setup lang="uts">
-const autoValue = ref('')
-
-const baseValue = ref('')
-
-const borderValue = ref('')
-
-const labelValue = ref('')
-
-const plainValue = ref('')
+<script setup lang="ts">
+const feedback = ref('')
+const bio = ref('')
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Auto Height
+
+Enable `auto-height` to grow with content and cap growth using `max-height`.
+
+```vue
+<template>
+  <ms-textarea
+    v-model="content"
+    placeholder="Expands as you type"
+    auto-height
+    :max-height="180"
+  />
+</template>
+
+<script setup lang="ts">
+const content = ref('')
+</script>
+```
+
+## Status and Disabled
+
+Display validation messages with `status` and `tips`, or lock editing with `disabled`.
+
+```vue
+<template>
+  <ms-textarea v-model="note" status="error" tips="Enter at least 10 characters" />
+  <ms-textarea model-value="Disabled read-only text" disabled />
+</template>
+
+<script setup lang="ts">
+const note = ref('')
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `string` | `''` | Bound value (v-model) |
-| label | `string` | `''` | Label text |
-| placeholder | `string` | `''` | Placeholder |
-| status | `'default' \| 'error' \| 'success' \| 'warning'` | `'default'` | Status: default / success / warning / error |
-| tips | `string` | `''` | Hint text below the field |
-| disabled | `boolean` | `false` | Whether disabled |
-| readonly | `boolean` | `false` | Whether read-only |
-| maxlength | `number` | `-1` | Maximum input length; `-1` for no limit |
-| indicator | `boolean` | `false` | Whether to show character count |
-| autoHeight | `boolean` | `false` | Whether the height grows with the content |
-| maxHeight | `number` | `0` | Maximum height with `autoHeight` (px); `0` for no limit |
-| height | `'sm' \| 'md' \| 'lg'` | `'md'` | Height: sm / md / lg; the minimum height with `autoHeight` |
+| modelValue | `string` | `''` | Bound value (`v-model`) |
+| label | `string` | `''` | Top label text |
+| placeholder | `string` | `''` | Placeholder text |
+| status | `'default' \| 'success' \| 'warning' \| 'error'` | `'default'` | Validation state |
+| tips | `string` | `''` | Helper or error text |
+| disabled | `boolean` | `false` | Disable editing |
+| readonly | `boolean` | `false` | Make field read-only |
+| maxlength | `number` | `-1` | Max character count (`-1` for unlimited) |
+| indicator | `boolean` | `false` | Show character counter |
+| autoHeight | `boolean` | `false` | Grow height with content |
+| maxHeight | `number` | `0` | Max height when `autoHeight` is true (px, `0` unlimited) |
+| height | `'sm' \| 'md' \| 'lg'` | `'md'` | Height preset |
 | align | `'left' \| 'center' \| 'right'` | `'left'` | Text alignment |
-| bordered | `boolean` | `true` | Whether to show border |
-| confirmType | `'return' \| 'send' \| 'search' \| 'next' \| 'go' \| 'done'` | `'return'` | Keyboard confirm-key type |
+| bordered | `boolean` | `true` | Render border |
+| confirmType | `'return' \| 'send' \| 'search' \| 'next' \| 'go' \| 'done'` | `'return'` | Keyboard confirm key |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:modelValue | `value: string` | Fires when the content changes; used by `v-model` |
-| input | `value: string` | Fires on input; `value` is the current content |
-| focus | `e: UniTextareaFocusEvent` | Fires when the field gains focus |
-| blur | `e: UniTextareaBlurEvent` | Fires when the field loses focus |
-| confirm | `value: string` | Fires when the keyboard's confirm key is tapped; `value` is the current content |
-| linechange | `e: UniTextareaLineChangeEvent` | Fires when the number of lines changes |
-
-## Slots
-
-| Slot | Description |
-| --- | --- |
-| label | Custom label |
-| tips | Custom hint; `tips` by default |
+| update:modelValue | `(value: string)` | Emitted on value change |
+| input | `(value: string)` | Emitted on input |
+| focus | `(event: UniTextareaFocusEvent)` | Emitted on focus |
+| blur | `(event: UniTextareaBlurEvent)` | Emitted on blur |
+| confirm | `(value: string)` | Emitted when confirm key is pressed |
+| linechange | `(event: UniTextareaLineChangeEvent)` | Emitted when line count changes |

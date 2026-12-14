@@ -5,83 +5,79 @@ demo: pages/demo/form/checkbox
 
 # Checkbox 多选
 
-`ms-checkbox` 是多选框，可以单独用 `v-model` 绑定，也可以放在 [`ms-checkbox-group`](./checkbox-group) 中成组使用。
+用于在一组选项中多选，支持上限控制、多种图标形态与半选状态。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
+在 `ms-checkbox-group` 上绑定 `string[]` 数组。
+
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-checkbox v-model="vSquare" label="方形" block />
-  <ms-checkbox v-model="vCircle" label="圆形" icon="circle" block />
-  <ms-checkbox v-model="vLine" label="描边" icon="line" block />
-  <!-- 组件状态 -->
-  <ms-checkbox :model-value="false" indeterminate label="半选" block />
-  <ms-checkbox :model-value="false" disabled label="禁用" block />
-  <ms-checkbox :model-value="true" disabled label="禁用已选" block />
-  <!-- 组件分组 -->
-  <ms-checkbox value="a" label="选项 A" block />
-  <ms-checkbox value="b" label="选项 B" block />
-  <ms-checkbox value="c" label="选项 C" block />
-  <!-- 组件深度 -->
-  <ms-checkbox value="1" label="禁用组甲" block />
-  <ms-checkbox value="2" label="禁用组乙" block />
-  <ms-checkbox
-    :model-value="parentChecked"
-    :indeterminate="parentIndeterminate"
-    label="全选"
-    block
-    @change="onParentChange"
-  />
+  <ms-checkbox-group v-model="selected">
+    <ms-checkbox value="a" label="多选项一" block />
+    <ms-checkbox value="b" label="多选项二" content="支持附带次要描述" block />
+    <ms-checkbox value="c" label="多选项三" block />
+  </ms-checkbox-group>
 </template>
 
-<script setup lang="uts">
-const parentChecked = computed((): boolean => {
-  return childValue.value.length == 2
-})
-
-const parentIndeterminate = computed((): boolean => {
-  return childValue.value.length == 1
-})
-
-const vCircle = ref(true)
-
-const vLine = ref(true)
-
-const vSquare = ref(true)
-
-function onParentChange(on: boolean) : void {
-  console.log('onParentChange')
-}
+<script setup lang="ts">
+const selected = ref(['a'] as string[])
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 横向与上限控制
+
+设置 `horizontal` 横向排布，`max` 限制最多可选数量。
+
+```vue
+<template>
+  <ms-checkbox-group v-model="roles" :max="2" horizontal>
+    <ms-checkbox value="fe" label="前端" />
+    <ms-checkbox value="be" label="后端" />
+    <ms-checkbox value="mobile" label="移动端" />
+  </ms-checkbox-group>
+</template>
+
+<script setup lang="ts">
+const roles = ref(['fe'] as string[])
+</script>
+```
+
+## 图标样式与半选
+
+通过 `icon` 切换 `square`、`circle`、`line`；使用 `indeterminate` 表示全选半态。
+
+```vue
+<template>
+  <ms-checkbox v-model="all" :indeterminate="partial" label="全选" />
+  <ms-checkbox v-model="agreed" icon="circle" label="圆形勾选" />
+</template>
+
+<script setup lang="ts">
+const all = ref(false)
+const partial = ref(true)
+const agreed = ref(true)
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| modelValue | `boolean` | `false` | 绑定值（v-model） |
-| value | `string` | `''` | 在 checkbox-group 中的选项值 |
-| label | `string` | `''` | 标签文案 |
+| modelValue | `boolean` | `false` | 单独使用时的选中状态（支持 `v-model`） |
+| value | `string` | `''` | 在 `ms-checkbox-group` 中的选项值 |
+| label | `string` | `''` | 主标签文案 |
 | content | `string` | `''` | 次要说明文案 |
-| contentDisabled | `boolean` | `false` | 点击文字区域不切换，只有点击图标才切换 |
+| contentDisabled | `boolean` | `false` | 点击文案区不触发切换，仅点击图标有效 |
 | disabled | `boolean` | `false` | 是否禁用 |
-| indeterminate | `boolean` | `false` | 半选状态 |
-| icon | `'square' \| 'circle' \| 'line'` | `'square'` | 图标形状 |
+| indeterminate | `boolean` | `false` | 是否为半选态 |
+| icon | `'square' \| 'circle' \| 'line'` | `'square'` | 勾选图标样式 |
 | placement | `'left' \| 'right'` | `'left'` | 图标相对文案位置 |
-| block | `boolean` | `false` | 是否通栏 |
+| block | `boolean` | `false` | 是否通栏显示 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| update:modelValue | `value: boolean` | 单独使用时，勾选状态变化后触发，用于 `v-model` |
-| change | `value: boolean` | 单独使用时，勾选状态变化后触发 |
-
-## 插槽
-
-| 插槽 | 说明 |
-| --- | --- |
-| default | 标签文字之外的自定义内容 |
+| update:modelValue | `(value: boolean)` | 单独使用时的状态变化 |
+| change | `(value: boolean)` | 切换选中状态时触发 |

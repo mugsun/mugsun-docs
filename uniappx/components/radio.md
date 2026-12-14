@@ -5,65 +5,80 @@ demo: pages/demo/form/radio
 
 # Radio 单选
 
-`ms-radio` 是单选项，选框有填充、描边和圆点三种样式，可以放在文字左侧或右侧。
-
-单独使用时用 `v-model` 绑定是否选中。放在 [`ms-radio-group`](./radio-group) 里时用 `value` 标识选项，选中状态由组管理。
+在一组互斥选项中进行单项选择，常与 `ms-radio-group` 配合使用。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
+在 `ms-radio-group` 上使用 `v-model` 绑定当前选中值。
+
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-radio :model-value="true" label="填充" block />
-  <ms-radio :model-value="true" label="描边" icon="line" block />
-  <ms-radio :model-value="true" label="圆点" icon="dot" block />
-  <!-- 组件状态 -->
-  <ms-radio :model-value="false" disabled label="禁用" block />
-  <ms-radio :model-value="true" disabled label="禁用已选" block />
-  <ms-radio v-model="vUncheck" allow-uncheck label="可取消" block />
-  <!-- 组件分组 -->
-  <ms-radio value="a" label="选项 A" block />
-  <ms-radio value="b" label="选项 B" block />
-  <ms-radio value="c" label="选项 C" block />
-  <!-- 组件深度 -->
-  <ms-radio value="1" label="禁用组甲" block />
-  <ms-radio value="2" label="禁用组乙" block />
-  <ms-radio v-model="vDepth" label="描边右侧" icon="line" placement="right" block />
+  <ms-radio-group v-model="selected">
+    <ms-radio value="a" label="选项一" block />
+    <ms-radio value="b" label="选项二" content="附带补充说明文案" block />
+    <ms-radio value="c" label="选项三" block />
+  </ms-radio-group>
 </template>
 
-<script setup lang="uts">
-const vDepth = ref(true)
-
-const vUncheck = ref(true)
+<script setup lang="ts">
+const selected = ref('a')
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 横向与可取消
+
+开启 `horizontal` 横向排布，`allow-uncheck` 允许再次点击取消选中。
+
+```vue
+<template>
+  <ms-radio-group v-model="pay" horizontal allow-uncheck>
+    <ms-radio value="wechat" label="微信" />
+    <ms-radio value="alipay" label="支付宝" />
+    <ms-radio value="card" label="银行卡" />
+  </ms-radio-group>
+</template>
+
+<script setup lang="ts">
+const pay = ref('wechat')
+</script>
+```
+
+## 图标样式与右侧勾选
+
+通过 `icon` 切换 `circle`、`dot`、`line`，`placement="right"` 将图标放至右侧。
+
+```vue
+<template>
+  <ms-radio-group v-model="style">
+    <ms-radio value="circle" label="圆形勾选" icon="circle" placement="right" block />
+    <ms-radio value="dot" label="圆点样式" icon="dot" placement="right" block />
+    <ms-radio value="line" label="线条勾选" icon="line" placement="right" block />
+  </ms-radio-group>
+</template>
+
+<script setup lang="ts">
+const style = ref('circle')
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| modelValue | `boolean` | `false` | 是否选中，单独使用时用 `v-model` 绑定 |
+| modelValue | `boolean` | `false` | 单独使用时的选中状态（支持 `v-model`） |
 | value | `string` | `''` | 在 `ms-radio-group` 中的选项值 |
-| label | `string` | `''` | 标签文字 |
-| content | `string` | `''` | 标签下方的说明文字 |
-| contentDisabled | `boolean` | `false` | 点击说明文字时是否不切换 |
+| label | `string` | `''` | 主标签文案 |
+| content | `string` | `''` | 次要说明文案 |
+| contentDisabled | `boolean` | `false` | 点击文案区不触发切换，仅点击图标有效 |
 | disabled | `boolean` | `false` | 是否禁用 |
-| icon | `'circle' \| 'line' \| 'dot'` | `'circle'` | 选框样式：circle / line / dot |
-| placement | `'left' \| 'right'` | `'left'` | 选框在文字的左侧还是右侧 |
-| block | `boolean` | `false` | 是否占满整行 |
-| allowUncheck | `boolean` | `false` | 再次点击已选中的项是否取消选中 |
+| icon | `'circle' \| 'dot' \| 'line'` | `'circle'` | 勾选图标样式 |
+| placement | `'left' \| 'right'` | `'left'` | 图标相对文案位置 |
+| block | `boolean` | `false` | 是否通栏显示 |
+| allowUncheck | `boolean` | `false` | 再次点击已选项是否取消选中 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| update:modelValue | `value: boolean` | 单独使用时选中状态变化触发，用于 `v-model` |
-| change | `value: boolean` | 单独使用时选中状态变化触发；在 `ms-radio-group` 里不触发，请监听组的 `change` |
-
-## 插槽
-
-| 插槽 | 说明 |
-| --- | --- |
-| default | 自定义内容，显示在标签和说明文字下方 |
+| update:modelValue | `(value: boolean)` | 单独使用时的状态变化 |
+| change | `(value: boolean)` | 切换选中状态时触发 |

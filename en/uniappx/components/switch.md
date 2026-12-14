@@ -5,66 +5,86 @@ demo: pages/demo/form/switch
 
 # Switch
 
-`ms-switch` is a toggle bound with `v-model`. The on and off states can each show text or an icon, and there are three sizes.
+Toggle between enabled and disabled boolean states.
 
-While `loading` is `true` it shows a loading state and cannot be toggled.
+## Basic Usage
 
-## Basic usage
+Bind a boolean value with `v-model`, commonly placed in the `#note` slot of `ms-cell`.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-switch v-model="vBase" />
-  <ms-switch v-model="vLabel" :label="['On', 'Off']" />
-  <ms-switch v-model="vIcon" active-icon="check-line" void-icon="close-line" />
-  <!-- States -->
-  <ms-switch :model-value="true" loading />
-  <ms-switch :model-value="false" disabled />
-  <!-- Sizes -->
-  <ms-switch v-model="vSize" size="sm" />
-  <ms-switch v-model="vSize" size="md" />
-  <ms-switch v-model="vSize" size="lg" />
-  <!-- Advanced -->
-  <ms-switch v-model="vDepthLabel" size="lg" :label="['On', 'Off']" />
-  <ms-switch
-    :model-value="true"
-    loading
-    active-icon="check-line"
-    void-icon="close-line"
-  />
-  <ms-switch :model-value="true" disabled :label="['On', 'Off']" />
+  <ms-cell-group theme="card">
+    <ms-cell title="Notifications">
+      <template #note>
+        <ms-switch v-model="checked" />
+      </template>
+    </ms-cell>
+  </ms-cell-group>
 </template>
 
-<script setup lang="uts">
-const vBase = ref(false)
-
-const vDepthLabel = ref(true)
-
-const vIcon = ref(true)
-
-const vLabel = ref(true)
-
-const vSize = ref(true)
+<script setup lang="ts">
+const checked = ref(true)
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Sizes
+
+Available in `sm`, `md`, and `lg`.
+
+```vue
+<template>
+  <ms-switch v-model="on" size="sm" />
+  <ms-switch v-model="on" size="md" />
+  <ms-switch v-model="on" size="lg" />
+</template>
+
+<script setup lang="ts">
+const on = ref(true)
+</script>
+```
+
+## Labels and Icons
+
+Display `[on, off]` text via `label`, or icons via `active-icon` and `void-icon`.
+
+```vue
+<template>
+  <ms-switch v-model="labelOn" :label="['ON', 'OFF']" />
+  <ms-switch v-model="iconOn" active-icon="checkmark" void-icon="close" />
+</template>
+
+<script setup lang="ts">
+const labelOn = ref(true)
+const iconOn = ref(true)
+</script>
+```
+
+## Disabled and Loading
+
+Set `disabled` to lock toggling or `loading` to show a spinner.
+
+```vue
+<template>
+  <ms-switch :model-value="true" disabled />
+  <ms-switch :model-value="true" loading />
+</template>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `boolean` | `false` | Bound value (v-model) |
-| disabled | `boolean` | `false` | Whether disabled |
-| loading | `boolean` | `false` | Whether to show the loading state; it cannot be toggled while loading |
-| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Size: sm / md / lg |
-| label | `string[]` | `[]` | Text for the off and on states, as `[off, on]`; hidden when empty |
-| activeIcon | `string` | `''` | Icon name for the on state |
-| voidIcon | `string` | `''` | Icon name for the off state |
+| modelValue | `boolean` | `false` | Checked state (`v-model`) |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Switch size |
+| disabled | `boolean` | `false` | Disable interaction |
+| loading | `boolean` | `false` | Show loading indicator |
+| label | `string[]` | `[]` | State text pair `[on, off]` |
+| activeIcon | `string` | `''` | Icon name when enabled |
+| voidIcon | `string` | `''` | Icon name when disabled |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:modelValue | `value: boolean` | Fires when the state toggles; used by `v-model` |
-| change | `value: boolean` | Fires when the state toggles; `value` is the new state |
+| update:modelValue | `(value: boolean)` | Emitted on state change |
+| change | `(value: boolean)` | Emitted when toggled by user |

@@ -5,65 +5,80 @@ demo: pages/demo/form/radio
 
 # Radio
 
-`ms-radio` is a radio option with filled, outlined and dot styles; the control can sit to the left or right of the label.
+Single choice from a mutually exclusive group, typically paired with `ms-radio-group`.
 
-On its own, bind the checked state with `v-model`. Inside [`ms-radio-group`](./radio-group), `value` identifies the option and the group manages the checked state.
+## Basic Usage
 
-## Basic usage
+Bind the selected value on `ms-radio-group` using `v-model`.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-radio :model-value="true" label="Solid" block />
-  <ms-radio :model-value="true" label="Outline" icon="line" block />
-  <ms-radio :model-value="true" label="Dot" icon="dot" block />
-  <!-- States -->
-  <ms-radio :model-value="false" disabled label="Disabled" block />
-  <ms-radio :model-value="true" disabled label="Disabled checked" block />
-  <ms-radio v-model="vUncheck" allow-uncheck label="Uncheckable" block />
-  <!-- Groups -->
-  <ms-radio value="a" label="Option A" block />
-  <ms-radio value="b" label="Option B" block />
-  <ms-radio value="c" label="Option C" block />
-  <!-- Advanced -->
-  <ms-radio value="1" label="Disabled group A" block />
-  <ms-radio value="2" label="Disabled group B" block />
-  <ms-radio v-model="vDepth" label="Outline, right" icon="line" placement="right" block />
+  <ms-radio-group v-model="selected">
+    <ms-radio value="a" label="Option A" block />
+    <ms-radio value="b" label="Option B" content="Supporting description" block />
+    <ms-radio value="c" label="Option C" block />
+  </ms-radio-group>
 </template>
 
-<script setup lang="uts">
-const vDepth = ref(true)
-
-const vUncheck = ref(true)
+<script setup lang="ts">
+const selected = ref('a')
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Horizontal and Uncheckable
+
+Enable `horizontal` for inline layout and `allow-uncheck` to deselect on repeat tap.
+
+```vue
+<template>
+  <ms-radio-group v-model="pay" horizontal allow-uncheck>
+    <ms-radio value="wechat" label="WeChat" />
+    <ms-radio value="alipay" label="Alipay" />
+    <ms-radio value="card" label="Card" />
+  </ms-radio-group>
+</template>
+
+<script setup lang="ts">
+const pay = ref('wechat')
+</script>
+```
+
+## Icon Shapes and Right Placement
+
+Choose `circle`, `dot`, or `line` via `icon`, and move the indicator right with `placement="right"`.
+
+```vue
+<template>
+  <ms-radio-group v-model="style">
+    <ms-radio value="circle" label="Circle" icon="circle" placement="right" block />
+    <ms-radio value="dot" label="Dot" icon="dot" placement="right" block />
+    <ms-radio value="line" label="Line" icon="line" placement="right" block />
+  </ms-radio-group>
+</template>
+
+<script setup lang="ts">
+const style = ref('circle')
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `boolean` | `false` | Whether it is checked; bind with `v-model` when used on its own |
+| modelValue | `boolean` | `false` | Standalone checked state (`v-model`) |
 | value | `string` | `''` | Option value inside `ms-radio-group` |
-| label | `string` | `''` | Label text |
-| content | `string` | `''` | Description below the label |
-| contentDisabled | `boolean` | `false` | Whether tapping the description does not toggle the option |
-| disabled | `boolean` | `false` | Whether disabled |
-| icon | `'circle' \| 'line' \| 'dot'` | `'circle'` | Control style: circle / line / dot |
-| placement | `'left' \| 'right'` | `'left'` | Whether the control sits to the left or right of the text |
-| block | `boolean` | `false` | Whether it takes the full row |
-| allowUncheck | `boolean` | `false` | Whether tapping a checked option clears it |
+| label | `string` | `''` | Primary label text |
+| content | `string` | `''` | Secondary description text |
+| contentDisabled | `boolean` | `false` | Ignore taps on label area (icon only) |
+| disabled | `boolean` | `false` | Disable option |
+| icon | `'circle' \| 'dot' \| 'line'` | `'circle'` | Indicator shape |
+| placement | `'left' \| 'right'` | `'left'` | Indicator placement |
+| block | `boolean` | `false` | Render full-width row |
+| allowUncheck | `boolean` | `false` | Allow unchecking when tapped again |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:modelValue | `value: boolean` | Fires when the checked state changes in standalone use; used by `v-model` |
-| change | `value: boolean` | Fires when the checked state changes in standalone use. Not fired inside `ms-radio-group`; listen to the group's `change` instead |
-
-## Slots
-
-| Slot | Description |
-| --- | --- |
-| default | Custom content shown below the label and description |
+| update:modelValue | `(value: boolean)` | Emitted on standalone state change |
+| change | `(value: boolean)` | Emitted when checked state changes |

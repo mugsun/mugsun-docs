@@ -5,66 +5,86 @@ demo: pages/demo/form/switch
 
 # Switch 开关
 
-`ms-switch` 是开关，用 `v-model` 绑定状态，可以为开和关分别设置文字或图标，有三种尺寸。
-
-`loading` 为 `true` 时显示加载状态，这时不能切换。
+用于在开启与关闭两种状态之间切换。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
+通过 `v-model` 绑定布尔值，常放在 `ms-cell` 的 `#note` 插槽中。
+
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-switch v-model="vBase" />
-  <ms-switch v-model="vLabel" :label="['开', '关']" />
-  <ms-switch v-model="vIcon" active-icon="check-line" void-icon="close-line" />
-  <!-- 组件状态 -->
-  <ms-switch :model-value="true" loading />
-  <ms-switch :model-value="false" disabled />
-  <!-- 组件尺寸 -->
-  <ms-switch v-model="vSize" size="sm" />
-  <ms-switch v-model="vSize" size="md" />
-  <ms-switch v-model="vSize" size="lg" />
-  <!-- 组件深度 -->
-  <ms-switch v-model="vDepthLabel" size="lg" :label="['开', '关']" />
-  <ms-switch
-    :model-value="true"
-    loading
-    active-icon="check-line"
-    void-icon="close-line"
-  />
-  <ms-switch :model-value="true" disabled :label="['开', '关']" />
+  <ms-cell-group theme="card">
+    <ms-cell title="消息通知">
+      <template #note>
+        <ms-switch v-model="checked" />
+      </template>
+    </ms-cell>
+  </ms-cell-group>
 </template>
 
-<script setup lang="uts">
-const vBase = ref(false)
-
-const vDepthLabel = ref(true)
-
-const vIcon = ref(true)
-
-const vLabel = ref(true)
-
-const vSize = ref(true)
+<script setup lang="ts">
+const checked = ref(true)
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 尺寸
+
+支持 `sm`、`md`、`lg` 三档尺寸。
+
+```vue
+<template>
+  <ms-switch v-model="on" size="sm" />
+  <ms-switch v-model="on" size="md" />
+  <ms-switch v-model="on" size="lg" />
+</template>
+
+<script setup lang="ts">
+const on = ref(true)
+</script>
+```
+
+## 文字与图标
+
+通过 `label` 传入 `[开启文案, 关闭文案]`，或使用 `active-icon` / `void-icon`。
+
+```vue
+<template>
+  <ms-switch v-model="labelOn" :label="['开', '关']" />
+  <ms-switch v-model="iconOn" active-icon="checkmark" void-icon="close" />
+</template>
+
+<script setup lang="ts">
+const labelOn = ref(true)
+const iconOn = ref(true)
+</script>
+```
+
+## 禁用与加载
+
+设置 `disabled` 禁用切换，`loading` 展示加载指示器。
+
+```vue
+<template>
+  <ms-switch :model-value="true" disabled />
+  <ms-switch :model-value="true" loading />
+</template>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| modelValue | `boolean` | `false` | 绑定值（v-model） |
+| modelValue | `boolean` | `false` | 开关状态（支持 `v-model`） |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸 |
 | disabled | `boolean` | `false` | 是否禁用 |
-| loading | `boolean` | `false` | 是否显示加载状态，加载时不能切换 |
-| size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸：sm / md / lg |
-| label | `string[]` | `[]` | 关和开两种状态的文字，格式为 `[关, 开]`，留空不显示 |
-| activeIcon | `string` | `''` | 开启时的图标名 |
-| voidIcon | `string` | `''` | 关闭时的图标名 |
+| loading | `boolean` | `false` | 是否加载中 |
+| label | `string[]` | `[]` | 状态文字 `[开启, 关闭]` |
+| activeIcon | `string` | `''` | 开启态图标名 |
+| voidIcon | `string` | `''` | 关闭态图标名 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| update:modelValue | `value: boolean` | 状态切换时触发，用于 `v-model` |
-| change | `value: boolean` | 状态切换时触发，`value` 是新的状态 |
+| update:modelValue | `(value: boolean)` | 状态变化 |
+| change | `(value: boolean)` | 用户切换状态时触发 |

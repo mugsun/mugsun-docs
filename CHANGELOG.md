@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 升级 7 个核心表单组件中英文档并修复状态页行宽（中英）
+  - 重写 `input` / `textarea` / `form` / `switch` 等 7 个表单组件文档
+  - 补充 `ms-input` / `ms-form` 新方法并重编 `public/demo/` H5 演示
+  - 拆分 `guide/status.md` 5 处超长列表项，恢复 `Docs CI` 全绿
 - 全量审查修正失效锚点与 faq 过时说法（中英）
   - 8 处指向已更名章节的链接锚点改到「可选模块」
   - faq 改为后端 main 钉 core 发布版 0.3.0，无需先装快照版

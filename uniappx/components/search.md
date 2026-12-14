@@ -5,103 +5,105 @@ demo: pages/demo/form/search
 
 # Search 搜索
 
-`ms-search` 是搜索栏，用 `v-model` 绑定关键词，有方形和圆角两种外形，右侧可以带一个操作按钮。
+用于关键词检索的搜索输入框，支持胶囊/圆角外形、居中占位、右侧操作与命令式聚焦。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
+通过 `v-model` 绑定关键词，监听 `confirm` 响应搜索回车。
+
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-search v-model="baseValue" placeholder="搜索预设文案" />
-  <ms-search
-    v-model="limitValue"
-    placeholder="最多输入 10 个字符"
-    :maxlength="10"
-  />
-  <ms-search
-    v-model="actionValue"
-    placeholder="输入后点右侧搜索"
-    action="搜索"
-    @action="onSearchAction"
-  />
-  <!-- 组件样式 -->
-  <ms-search v-model="squareValue" placeholder="方形搜索框" shape="square" />
-  <ms-search v-model="roundValue" placeholder="圆形搜索框" shape="round" />
-  <!-- 组件状态 -->
-  <ms-search v-model="centerValue" placeholder="居中占位" shape="round" center />
-  <ms-search model-value="" placeholder="禁用状态" disabled />
-  <!-- 组件深度 -->
-  <ms-search model-value="只读关键字" readonly shape="round" />
-  <ms-search v-model="noClearValue" placeholder="无清空按钮" :clearable="false" />
-  <ms-search v-model="filterValue" placeholder="筛选关键字" left-icon="filter" />
+  <ms-search v-model="keyword" placeholder="搜索组件或关键词" @confirm="onSearch" />
 </template>
 
-<script setup lang="uts">
-const actionValue = ref('关键词')
+<script setup lang="ts">
+const keyword = ref('')
 
-const baseValue = ref('')
-
-const centerValue = ref('')
-
-const filterValue = ref('')
-
-const limitValue = ref('')
-
-const noClearValue = ref('保留')
-
-const roundValue = ref('')
-
-const squareValue = ref('')
-
-function onSearchAction() : void {
-  console.log('onSearchAction')
+function onSearch(val: string): void {
+  uni.showToast({ title: val, icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 外形与居中
+
+`shape` 支持 `round`（默认胶囊）和 `square`（圆角矩形）；`center` 使未聚焦内容居中。
+
+```vue
+<template>
+  <ms-search v-model="a" shape="square" placeholder="方形圆角搜索框" />
+  <ms-search v-model="b" center placeholder="未聚焦时居中显示" />
+</template>
+
+<script setup lang="ts">
+const a = ref('')
+const b = ref('')
+</script>
+```
+
+## 操作按钮与焦点控制
+
+传入 `action` 显示右侧操作文字，并通过组件 `ref` 调用 `focus()` / `blur()` / `clear()`。
+
+```vue
+<template>
+  <ms-search
+    ref="searchRef"
+    v-model="keyword"
+    action="取消"
+    placeholder="输入关键词"
+    @confirm="onSearch"
+    @action="onCancel"
+  />
+</template>
+
+<script setup lang="ts">
+const keyword = ref('')
+const searchRef = ref<MsSearchComponentPublicInstance | null>(null)
+
+function onSearch(val: string): void {
+  uni.showToast({ title: val, icon: 'none' })
+}
+
+function onCancel(): void {
+  keyword.value = ''
+  searchRef.value?.blur()
+}
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| modelValue | `string` | `''` | 绑定值（v-model） |
-| placeholder | `string` | `'搜索'` | 占位文案 |
-| shape | `'round' \| 'square'` | `'round'` | 外形：`round` 胶囊（默认）/ `square` 方形 |
-| action | `string` | `''` | 右侧操作文字，留空不显示 |
+| modelValue | `string` | `''` | 绑定值（支持 `v-model`） |
+| placeholder | `string` | `'搜索'` | 占位提示文字 |
+| shape | `'round' \| 'square'` | `'round'` | 外形样式 |
+| action | `string` | `''` | 右侧操作文字（为空时不显示） |
 | center | `boolean` | `false` | 未聚焦时内容是否居中 |
 | clearable | `boolean` | `true` | 是否显示清空按钮 |
 | disabled | `boolean` | `false` | 是否禁用 |
 | readonly | `boolean` | `false` | 是否只读 |
-| maxlength | `number` | `-1` | 最大输入长度，`-1` 表示不限制 |
+| maxlength | `number` | `-1` | 最大长度，`-1` 不限 |
 | leftIcon | `string` | `'search'` | 左侧图标名 |
-| confirmType | `'return' \| 'search' \| 'send' \| 'next' \| 'go' \| 'done'` | `'search'` | 键盘确认键类型 |
+| confirmType | `'return' \| 'search' \| 'send' \| 'next' \| 'go' \| 'done'` | `'search'` | 键盘右下角确认键类型 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| update:modelValue | `value: string` | 输入内容变化时触发，用于 `v-model` |
-| input | `value: string` | 输入时触发，`value` 是当前内容 |
-| focus | `e: UniInputFocusEvent` | 获得焦点时触发 |
-| blur | `e: UniInputBlurEvent` | 失去焦点时触发 |
-| clear | — | 清空内容时触发 |
-| confirm | `value: string` | 点击键盘的搜索键时触发，`value` 是当前内容 |
-| action | `value: string` | 点击右侧操作文字时触发，`value` 是当前内容 |
-
-## 插槽
-
-| 插槽 | 说明 |
-| --- | --- |
-| left | 自定义左侧图标 |
-| action | 自定义右侧操作区 |
+| update:modelValue | `(value: string)` | 输入值变化 |
+| input | `(value: string)` | 输入时触发 |
+| focus | `(event: UniInputFocusEvent)` | 获得焦点时触发 |
+| blur | `(event: UniInputBlurEvent)` | 失去焦点时触发 |
+| clear | — | 点击清空按钮时触发 |
+| confirm | `(value: string)` | 点击键盘搜索键时触发 |
+| action | `(value: string)` | 点击右侧操作按钮时触发 |
 
 ## 方法
 
-通过组件的 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
-
-| 方法 | 说明 |
-| --- | --- |
-| `focus()` | 让输入框获得焦点 |
-| `blur()` | 让输入框失去焦点 |
-| `clear()` | 清空内容 |
+| 方法 | 签名 | 说明 |
+| --- | --- | --- |
+| focus | `() => void` | 使搜索框聚焦（禁用或只读时忽略） |
+| blur | `() => void` | 使搜索框失焦 |
+| clear | `() => void` | 清空输入值并触发 `clear` |

@@ -5,83 +5,79 @@ demo: pages/demo/form/checkbox
 
 # Checkbox
 
-`ms-checkbox` is a checkbox. Use it on its own with `v-model`, or as part of a group inside [`ms-checkbox-group`](./checkbox-group).
+Multi-selection control with max-count limits, indicator styles, and indeterminate state.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Bind a `string[]` array on `ms-checkbox-group`.
+
 ```vue
 <template>
-  <!-- Types -->
-  <ms-checkbox v-model="vSquare" label="Square" block />
-  <ms-checkbox v-model="vCircle" label="Circle" icon="circle" block />
-  <ms-checkbox v-model="vLine" label="Outline" icon="line" block />
-  <!-- States -->
-  <ms-checkbox :model-value="false" indeterminate label="Indeterminate" block />
-  <ms-checkbox :model-value="false" disabled label="Disabled" block />
-  <ms-checkbox :model-value="true" disabled label="Disabled checked" block />
-  <!-- Groups -->
-  <ms-checkbox value="a" label="Option A" block />
-  <ms-checkbox value="b" label="Option B" block />
-  <ms-checkbox value="c" label="Option C" block />
-  <!-- Advanced -->
-  <ms-checkbox value="1" label="Disabled group A" block />
-  <ms-checkbox value="2" label="Disabled group B" block />
-  <ms-checkbox
-    :model-value="parentChecked"
-    :indeterminate="parentIndeterminate"
-    label="Select all"
-    block
-    @change="onParentChange"
-  />
+  <ms-checkbox-group v-model="selected">
+    <ms-checkbox value="a" label="Item A" block />
+    <ms-checkbox value="b" label="Item B" content="Supporting description" block />
+    <ms-checkbox value="c" label="Item C" block />
+  </ms-checkbox-group>
 </template>
 
-<script setup lang="uts">
-const parentChecked = computed((): boolean => {
-  return childValue.value.length == 2
-})
-
-const parentIndeterminate = computed((): boolean => {
-  return childValue.value.length == 1
-})
-
-const vCircle = ref(true)
-
-const vLine = ref(true)
-
-const vSquare = ref(true)
-
-function onParentChange(on: boolean) : void {
-  console.log('onParentChange')
-}
+<script setup lang="ts">
+const selected = ref(['a'] as string[])
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Horizontal and Max Limit
+
+Enable `horizontal` for inline layout and set `max` to cap selections.
+
+```vue
+<template>
+  <ms-checkbox-group v-model="roles" :max="2" horizontal>
+    <ms-checkbox value="fe" label="Frontend" />
+    <ms-checkbox value="be" label="Backend" />
+    <ms-checkbox value="mobile" label="Mobile" />
+  </ms-checkbox-group>
+</template>
+
+<script setup lang="ts">
+const roles = ref(['fe'] as string[])
+</script>
+```
+
+## Indicator Styles and Indeterminate
+
+Pick `square`, `circle`, or `line` via `icon`, and pass `indeterminate` for partial select-all states.
+
+```vue
+<template>
+  <ms-checkbox v-model="all" :indeterminate="partial" label="Select all" />
+  <ms-checkbox v-model="agreed" icon="circle" label="Circle style" />
+</template>
+
+<script setup lang="ts">
+const all = ref(false)
+const partial = ref(true)
+const agreed = ref(true)
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `boolean` | `false` | Bound value (v-model) |
-| value | `string` | `''` | Option value within checkbox-group |
-| label | `string` | `''` | Label text |
-| content | `string` | `''` | Secondary description |
-| contentDisabled | `boolean` | `false` | Tapping the text does not toggle; only the icon does |
-| disabled | `boolean` | `false` | Whether disabled |
-| indeterminate | `boolean` | `false` | Indeterminate state |
-| icon | `'square' \| 'circle' \| 'line'` | `'square'` | Icon shape |
-| placement | `'left' \| 'right'` | `'left'` | Icon position relative to text |
-| block | `boolean` | `false` | Whether full-bleed / block |
+| modelValue | `boolean` | `false` | Standalone checked state (`v-model`) |
+| value | `string` | `''` | Option value inside `ms-checkbox-group` |
+| label | `string` | `''` | Primary label text |
+| content | `string` | `''` | Secondary description text |
+| contentDisabled | `boolean` | `false` | Ignore taps on label area (icon only) |
+| disabled | `boolean` | `false` | Disable option |
+| indeterminate | `boolean` | `false` | Render indeterminate dash state |
+| icon | `'square' \| 'circle' \| 'line'` | `'square'` | Indicator shape |
+| placement | `'left' \| 'right'` | `'left'` | Indicator placement |
+| block | `boolean` | `false` | Render full-width row |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:modelValue | `value: boolean` | Fires when the checked state changes in standalone use; used by `v-model` |
-| change | `value: boolean` | Fires when the checked state changes in standalone use |
-
-## Slots
-
-| Slot | Description |
-| --- | --- |
-| default | Custom content in addition to the label text |
+| update:modelValue | `(value: boolean)` | Emitted on standalone state change |
+| change | `(value: boolean)` | Emitted when checked state changes |

@@ -5,103 +5,105 @@ demo: pages/demo/form/search
 
 # Search
 
-`ms-search` is a search bar bound with `v-model`. It comes in square and round shapes, with an optional action button on the right.
+Keyword search bar supporting capsule or rounded shapes, centered placeholders, trailing actions, and focus control.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Bind the keyword with `v-model` and handle `@confirm` when the search key is pressed.
+
 ```vue
 <template>
-  <!-- Types -->
-  <ms-search v-model="baseValue" placeholder="Search placeholder" />
-  <ms-search
-    v-model="limitValue"
-    placeholder="Up to 10 characters"
-    :maxlength="10"
-  />
-  <ms-search
-    v-model="actionValue"
-    placeholder="Type, then tap Search"
-    action="Search"
-    @action="onSearchAction"
-  />
-  <!-- Styles -->
-  <ms-search v-model="squareValue" placeholder="Square search box" shape="square" />
-  <ms-search v-model="roundValue" placeholder="Round search box" shape="round" />
-  <!-- States -->
-  <ms-search v-model="centerValue" placeholder="Centered placeholder" shape="round" center />
-  <ms-search model-value="" placeholder="Disabled" disabled />
-  <!-- Advanced -->
-  <ms-search model-value="Read-only keyword" readonly shape="round" />
-  <ms-search v-model="noClearValue" placeholder="No clear button" :clearable="false" />
-  <ms-search v-model="filterValue" placeholder="Filter keyword" left-icon="filter" />
+  <ms-search v-model="keyword" placeholder="Search components" @confirm="onSearch" />
 </template>
 
-<script setup lang="uts">
-const actionValue = ref('keyword')
+<script setup lang="ts">
+const keyword = ref('')
 
-const baseValue = ref('')
-
-const centerValue = ref('')
-
-const filterValue = ref('')
-
-const limitValue = ref('')
-
-const noClearValue = ref('kept')
-
-const roundValue = ref('')
-
-const squareValue = ref('')
-
-function onSearchAction() : void {
-  console.log('onSearchAction')
+function onSearch(val: string): void {
+  uni.showToast({ title: val, icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Shape and Centering
+
+Use `shape="square"` for rounded rectangles and `center` to center content when unfocused.
+
+```vue
+<template>
+  <ms-search v-model="a" shape="square" placeholder="Rounded square" />
+  <ms-search v-model="b" center placeholder="Centered placeholder" />
+</template>
+
+<script setup lang="ts">
+const a = ref('')
+const b = ref('')
+</script>
+```
+
+## Action Button and Imperative Focus
+
+Set `action` to reveal a trailing button, and call `focus()`, `blur()`, or `clear()` via component `ref`.
+
+```vue
+<template>
+  <ms-search
+    ref="searchRef"
+    v-model="keyword"
+    action="Cancel"
+    placeholder="Type to search"
+    @confirm="onSearch"
+    @action="onCancel"
+  />
+</template>
+
+<script setup lang="ts">
+const keyword = ref('')
+const searchRef = ref<MsSearchComponentPublicInstance | null>(null)
+
+function onSearch(val: string): void {
+  uni.showToast({ title: val, icon: 'none' })
+}
+
+function onCancel(): void {
+  keyword.value = ''
+  searchRef.value?.blur()
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `string` | `''` | Bound value (v-model) |
-| placeholder | `string` | `'搜索'` | Placeholder; the default is Chinese for "Search" |
-| shape | `'round' \| 'square'` | `'round'` | Shape: `round` pill (default) / `square` |
-| action | `string` | `''` | Action label on the right; hidden when empty |
-| center | `boolean` | `false` | Whether the content is centered while not focused |
-| clearable | `boolean` | `true` | Whether to show the clear button |
-| disabled | `boolean` | `false` | Whether disabled |
-| readonly | `boolean` | `false` | Whether read-only |
-| maxlength | `number` | `-1` | Maximum input length; `-1` for no limit |
-| leftIcon | `string` | `'search'` | Left icon name |
-| confirmType | `'return' \| 'search' \| 'send' \| 'next' \| 'go' \| 'done'` | `'search'` | Keyboard confirm-key type |
+| modelValue | `string` | `''` | Bound value (`v-model`) |
+| placeholder | `string` | `'Search'` | Placeholder text |
+| shape | `'round' \| 'square'` | `'round'` | Outer corner style |
+| action | `string` | `''` | Trailing action text (hidden when empty) |
+| center | `boolean` | `false` | Center content when unfocused |
+| clearable | `boolean` | `true` | Show clear icon |
+| disabled | `boolean` | `false` | Disable input |
+| readonly | `boolean` | `false` | Make input read-only |
+| maxlength | `number` | `-1` | Max character count (`-1` for unlimited) |
+| leftIcon | `string` | `'search'` | Leading icon name |
+| confirmType | `'return' \| 'search' \| 'send' \| 'next' \| 'go' \| 'done'` | `'search'` | Keyboard confirm key |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:modelValue | `value: string` | Fires when the content changes; used by `v-model` |
-| input | `value: string` | Fires on input; `value` is the current content |
-| focus | `e: UniInputFocusEvent` | Fires when the input gains focus |
-| blur | `e: UniInputBlurEvent` | Fires when the input loses focus |
-| clear | — | Fires when the content is cleared |
-| confirm | `value: string` | Fires when the keyboard's search key is tapped; `value` is the current content |
-| action | `value: string` | Fires when the action label is tapped; `value` is the current content |
-
-## Slots
-
-| Slot | Description |
-| --- | --- |
-| left | Custom icon on the left |
-| action | Custom action area on the right |
+| update:modelValue | `(value: string)` | Emitted on value change |
+| input | `(value: string)` | Emitted on input |
+| focus | `(event: UniInputFocusEvent)` | Emitted on focus |
+| blur | `(event: UniInputBlurEvent)` | Emitted on blur |
+| clear | — | Emitted when clear icon is tapped |
+| confirm | `(value: string)` | Emitted when keyboard confirm key is pressed |
+| action | `(value: string)` | Emitted when trailing action is tapped |
 
 ## Methods
 
-Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
-
-| Method | Description |
-| --- | --- |
-| `focus()` | Focuses the input |
-| `blur()` | Blurs the input |
-| `clear()` | Clears the content |
+| Method | Signature | Description |
+| --- | --- | --- |
+| focus | `() => void` | Focus search bar (ignored when disabled or readonly) |
+| blur | `() => void` | Blur search bar |
+| clear | `() => void` | Clear value and emit `clear` |
