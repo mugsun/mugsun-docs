@@ -114,6 +114,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           collapsed: true,
           items: [
             { text: 'Avatar', link: '/en/uniappx/components/avatar' },
+            { text: 'Avatar Group', link: '/en/uniappx/components/avatar-group' },
             { text: 'Barcode', link: '/en/uniappx/components/barcode' },
             { text: 'Card', link: '/en/uniappx/components/card' },
             { text: 'Collapse', link: '/en/uniappx/components/collapse' },

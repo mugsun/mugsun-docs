@@ -9,6 +9,8 @@
 
 ### 变更
 
+- 新增 `Avatar Group` 头像组中英文档并同步新版 H5 演示
+  - 侧边栏接入 `Avatar Group`，同步更新 `swipe-cell` 与画布暗色 H5 演示
 - 升级 7 个核心表单组件中英文档并修复状态页行宽（中英）
   - 重写 `input` / `textarea` / `form` / `switch` 等 7 个表单组件文档
   - 补充 `ms-input` / `ms-form` 新方法并重编 `public/demo/` H5 演示

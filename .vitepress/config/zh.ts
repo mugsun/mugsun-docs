@@ -319,6 +319,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           collapsed: true,
           items: [
             { text: 'Avatar 头像', link: '/uniappx/components/avatar' },
+            { text: 'Avatar Group 头像组', link: '/uniappx/components/avatar-group' },
             { text: 'Barcode 条码', link: '/uniappx/components/barcode' },
             { text: 'Card 卡片', link: '/uniappx/components/card' },
             { text: 'Collapse 折叠', link: '/uniappx/components/collapse' },
