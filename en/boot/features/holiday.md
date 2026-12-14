@@ -38,6 +38,7 @@ Management endpoints use `sys:holiday:list`, `sys:holiday:save` and `sys:holiday
 
 ## Notes
 
+- The table is created by the Flyway baseline. `HolidaySchemaRunner` also creates it at startup. See [architecture](/en/guide/architecture).
 - Read endpoints are open to all signed-in users; creating, editing, deleting and importing presets are limited to the platform super admin.
 - Range counts span at most 3,660 days, and workday offsets are capped at 1,000 workdays.
 - Deleting a date entry reverts that date to the standard weekday rule immediately.

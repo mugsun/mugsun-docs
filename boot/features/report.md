@@ -10,7 +10,7 @@
 - 每张图表选择一个内置数据集和图表类型。
 - 预览报表，按数据集实时取数。
 
-内置数据集有两个：`user_status`（用户状态分布）和 `tenant_user`（租户用户数）。
+已登记五个统计。键名和跨服务规则见[架构](/guide/architecture)。
 
 ## 启用
 
@@ -22,12 +22,12 @@
 2. 添加图表，选择数据集和图表类型，保存。
 3. 在列表里点预览。
 
-要增加数据集，在 `SysReportController` 里加一个数据集键和对应的聚合 SQL，并在 `DATASET_LABELS` 里加上展示名。
+新统计由拥有那张表的服务登记。不要在控制器里写 SQL。
 
 ## 注意事项
 
-- 数据集是白名单，报表定义里只能引用已有的数据集键，不能写任意 SQL。
-- 报表管理页只有平台超管能访问。
+- 报表只能引用已登记的统计，不能写 SQL。
+- 预览接口只要登录。`tenant_user` 目前会返回全平台人数。
 
 ## 验证
 
@@ -41,7 +41,7 @@ curl -s "http://localhost:8080/system/report/preview-dataset?key=user_status" -H
 {"code":200,"success":true,"data":[{"name":"启用","key":"enabled","value":1}],"msg":"操作成功","dataType":null}
 ```
 
-`value` 与下面这条语句的结果相同：
+控制器不执行下面的 SQL。取数在 `LocalSystemAnalyticsPort`。平台口径下 `user_status` 与它一致：
 
 ```sql
 SELECT status, count(*) FROM sys_user WHERE is_deleted = 0 GROUP BY status;

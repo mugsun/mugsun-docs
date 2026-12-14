@@ -32,7 +32,9 @@ Without channel arguments, the template's default channels are used. You can als
 
 - If any required parameter declared on the template is missing, the send fails immediately.
 - The built-in welcome template `welcome` cannot be deleted or disabled.
-- SMS keys and mail passwords are not shown again after saving.
+- SMS keys and mail passwords are not shown again after saving; SMS AccessKey/SecretKey, code-generation datasource passwords, and job-server app passwords are stored encrypted (SM4).
+- Huawei Cloud SMS additionally requires the API endpoint and sender number; Qiniu, Yunpian, and CTYun additionally require the template variable name (the parameter name carrying the verification code). Missing either, the config can neither be saved nor enabled.
+- Mail port 465 uses implicit SSL and 587 uses STARTTLS; config keys `ssl` / `starttls` can override the port-based default.
 - These settings pages are open only to the platform super admin.
 
 ## Verify

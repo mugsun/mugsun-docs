@@ -20,7 +20,7 @@
 
 平台在 `mugsun-cloud-service-api` 与 `mugsun-cloud-ops-api` 下提供对外契约模块。
 
-目前包含 `system-api`、`desk-api`、`resource-api` 与 `flow-api`。
+契约模块共七个。除上面四个例子外，还有 `log-api`、`scope-api`、`user-api`。
 
 仓库内 `examples/mugsun-cloud-biz-template` 演示了独立业务服务的完整接法：
 
@@ -40,9 +40,15 @@ MUGSUN_GRAFANA_PASSWORD='<自定义口令>' \
   up -d
 ```
 
-接入 OpenTelemetry 时，在 `MUGSUN_JAVA_OPTS` 挂载官方 Java Agent 即可。
+OpenTelemetry 以后再接。跟踪号以[架构](/guide/architecture)为准。
 
-链路编号会自动与网关提取的 `traceparent` 对齐。
+不合 32 位十六进制的编号不写进 `traceparent`，也不为它另起一条链路（同一次请求在日志里裂成两段更难查）；`X-Trace-Id` 仍按旧口径原样转发。编号在入口由 TraceIdFilter 规范成 32 位十六进制后，两边才是一回事。
+
+### 监控中心直连令牌
+
+各业务服务的 `/actuator` 直连必须带令牌头 `X-Mugsun-Monitor-Token`（配置项 `mugsun.cloud.monitor.token`，环境变量 `MUGSUN_MONITOR_TOKEN`，至少 32 字符），监控中心（Spring Boot Admin）用同一令牌直连各实例取内存、线程、日志级别。不带对令牌的直连一律 404；`health` 本身任何人可探活，但不带身份时看不到健康明细。经网关来的仍走登录与权限校验。
+
+编排里 `gen-secrets.sh` 首次生成 64 位十六进制令牌，写进各业务服务的密钥文件与监控中心能读的文件（gateway 卷，网关进程不读它）。**已有密钥卷不会回填这一行**：升级后监控中心的敏感页面会是空的（health 仍可看），要恢复请把同一串令牌补写进两个密钥文件后重启相关容器，或 `down -v` 重建整套密钥。监控中心登录口令在非 dev 环境未配或仍是公开默认值 `mugsun` 时拒绝启动。
 
 ## Kubernetes（Helm）部署
 

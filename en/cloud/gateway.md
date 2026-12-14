@@ -16,6 +16,8 @@ Authentication and permissions stay in each service. The gateway does not parse 
 | `MUGSUN_GATEWAY_RESTRICTED_PATHS` | empty | Path prefixes restricted to `MUGSUN_GATEWAY_RESTRICTED_ALLOW_IPS` |
 | `MUGSUN_GATEWAY_RATE_LIMIT` | empty | Default IP quota as `count/duration` (e.g. `600/60s`) |
 | `MUGSUN_GATEWAY_RATE_LIMIT_PATHS` | empty | Per-prefix quotas (e.g. `/auth/login=20/60s,/track=unlimited`) |
+| `MUGSUN_GATEWAY_RATE_LIMIT_STORE` | empty | Empty means unset: an in-process memory bucket. `REDIS` selects the shared bucket |
+| `MUGSUN_GATEWAY_RATE_LIMIT_REDIS_URI` | empty | Required when the store is `REDIS`. If Redis is down, that attempt falls back to memory |
 | `MUGSUN_GATEWAY_DYNAMIC_ROUTES` | `false` | Load live routes from Nacos `mugsun-gateway-routes.yaml` |
 | `MUGSUN_GATEWAY_LANES` | `false` | Load live canary rules from Nacos `mugsun-gateway-lanes.yaml` |
 | `MUGSUN_GATEWAY_API_DOCS` | `false` | Enable aggregated OpenAPI endpoints across services |

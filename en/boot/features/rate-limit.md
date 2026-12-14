@@ -36,6 +36,7 @@ Permission codes for the rule endpoints:
 
 ## Notes
 
+- This page is the business rate limit. The gateway blocks floods by client address. See [architecture](/en/guide/architecture).
 - `/system/rate-limit/**`, `/actuator/health` and `/error` are protected by a built-in allowlist so a rule cannot lock out the management page.
 - Hit logs are not written in read-only demo mode.
 - The Rate Limit page is open only to the platform super admin.

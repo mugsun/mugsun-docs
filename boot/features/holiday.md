@@ -44,6 +44,7 @@ LocalDate deadline = holidayService.addWorkdays(LocalDate.of(2026, 10, 1), 3);
 
 ## 注意事项
 
+- 表由 Flyway 基线创建。`HolidaySchemaRunner` 启动时还会建表，见[架构](/guide/architecture)。
 - 查询接口面向所有登录用户开放，增删改和导入年份仅限平台超管操作。
 - 区间统计一次最多跨越 3660 天，顺延或回退步长不超过 1000 个工作日。
 - 删除某条日期配置后，该日立即恢复按默认周一至周五工作日规则判定。

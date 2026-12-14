@@ -16,6 +16,8 @@
 | `MUGSUN_GATEWAY_RESTRICTED_PATHS` | 空 | 受限路径前缀，仅允许 `MUGSUN_GATEWAY_RESTRICTED_ALLOW_IPS` 访问 |
 | `MUGSUN_GATEWAY_RATE_LIMIT` | 空 | 全局限额，写法 `次数/时长`（如 `600/60s`），超限返回 429 |
 | `MUGSUN_GATEWAY_RATE_LIMIT_PATHS` | 空 | 按路径独立限额（如 `/auth/login=20/60s,/track=unlimited`） |
+| `MUGSUN_GATEWAY_RATE_LIMIT_STORE` | 空 | 空等于没配，用本机内存桶。设成 `REDIS` 才用共享桶 |
+| `MUGSUN_GATEWAY_RATE_LIMIT_REDIS_URI` | 空 | 存储为 `REDIS` 时必填。连不上则这次退回内存桶 |
 | `MUGSUN_GATEWAY_DYNAMIC_ROUTES` | `false` | 设为 `true` 从 Nacos `mugsun-gateway-routes.yaml` 热加载路由 |
 | `MUGSUN_GATEWAY_LANES` | `false` | 设为 `true` 从 Nacos `mugsun-gateway-lanes.yaml` 热加载灰度规则 |
 | `MUGSUN_GATEWAY_API_DOCS` | `false` | 设为 `true` 开启各业务服务的 OpenAPI 聚合文档 |

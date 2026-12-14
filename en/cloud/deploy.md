@@ -18,7 +18,7 @@ Callers can use `InnerClient.callOrFallback` or `callOrDefault` to degrade grace
 
 ## Extending with custom microservices
 
-API contract modules live under `mugsun-cloud-service-api` and `mugsun-cloud-ops-api` (`system-api`, `desk-api`, `resource-api`, `flow-api`).
+There are seven contract modules under `mugsun-cloud-service-api` and `mugsun-cloud-ops-api`. Besides the four named in examples here, the set also includes `log-api`, `scope-api`, and `user-api`.
 
 `examples/mugsun-cloud-biz-template` provides a standalone business service template:
 
@@ -38,7 +38,15 @@ MUGSUN_GRAFANA_PASSWORD='<your-password>' \
   up -d
 ```
 
-For distributed tracing, attach `opentelemetry-javaagent.jar` via `MUGSUN_JAVA_OPTS`; traces align with the gateway's `traceparent` extraction.
+OpenTelemetry comes later. The trace id rules are on the [architecture](/en/guide/architecture) page.
+
+An id that is not 32 hexadecimal characters is not written into `traceparent`, and no second chain is started for it (one request split across two log traces is harder to debug); `X-Trace-Id` is still forwarded as before. Once the entry filter has normalized the id to 32 hex, both are the same id.
+
+### Monitor center direct token
+
+Direct `/actuator` access to each business service must carry the `X-Mugsun-Monitor-Token` header (`mugsun.cloud.monitor.token`, env `MUGSUN_MONITOR_TOKEN`, at least 32 chars); the monitor center (Spring Boot Admin) uses the same token to read memory, threads, and log levels from every instance. Direct calls without the right token get 404; `health` itself answers liveness for anyone but returns no detail components without an identity. Gateway traffic still goes through login and permission checks.
+
+In the bundled compose setup, `gen-secrets.sh` generates a 64-hex token on first boot into each service's secret file and the file the monitor center can read (the gateway volume; the gateway process does not read it). **Existing secret volumes are not backfilled with this line**: after upgrading, the monitor center's sensitive pages will be empty (`health` still works). To restore, add the same token line to both secret files and restart the containers, or rebuild all secrets with `down -v`. Outside the dev profile the monitor center refuses to start while its password is unset or still the public default `mugsun`.
 
 ## Kubernetes (Helm) deployment
 
