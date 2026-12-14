@@ -30,6 +30,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
             { text: '介绍', link: '/guide/introduction' },
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '架构', link: '/guide/architecture' },
+            { text: '当前状态', link: '/guide/status' },
           ],
         },
         {
