@@ -60,6 +60,6 @@ Live-stack verification follows once Docker is back. Item 5, audit logs at full 
 
 At full load, logs spill to synchronous delivery instead of dropping. Item 6, no fail-open on empty rules before the system is ready, followed (cloud `a27e922`, boot `5b3c467`; unloaded indexes deny instead of passing, and a failed fetch never overwrites the last good snapshot).
 
-Next are item 8, gateway multi-instance Redis bucket in compose, and item 10, smoke close-out on a larger-memory machine plus the split-database overlay.
+Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) followed (item 8's live two-instance Redis check waits for Docker). Next are item 9 (0.4.0 dependency-tree audit) and item 10 (smoke close-out on a larger-memory machine plus the split-database overlay).
 
 Status follows each repo's main and this page.
