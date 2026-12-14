@@ -1,12 +1,12 @@
 # 对象存储
 
-附件的存储位置在「存储配置」里设置，基于 x-file-storage，支持本地、MinIO 和阿里云 OSS。
+附件的存储位置在「存储配置」里设置，基于 x-file-storage，支持本地、MinIO、阿里云 OSS 和多种 S3 兼容云存储。
 
 ![存储配置页：三套存储配置，本地磁盘这一套已启用](/screenshots/features/storage.png)
 
 ## 能做什么
 
-- 登记多套存储配置，类型为 `local`、`minio` 或 `aliyun`。
+- 登记多套存储配置，支持 `local`、`minio`、`aliyun` 及 S3 兼容的 `tencent`、`huawei`、`qiniu`、`s3`。
 - 启用其中一套，上传的附件存到这一套里。同一租户只能启用一套。
 - 用「检查」按钮确认配置可用：本地存储会试写一次，远程存储会确认地址能连上。
 

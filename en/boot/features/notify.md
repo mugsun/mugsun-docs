@@ -6,7 +6,7 @@ SMS and mail each have their own settings page. Business code sends through one 
 
 ## What it does
 
-- SMS Config registers SMS providers, Aliyun (`alibaba`) or Tencent Cloud (`tencent`). Each tenant enables one, and you can send a test message to a phone number.
+- SMS Config registers SMS providers across 6 vendors: Aliyun (`alibaba`), Tencent Cloud (`tencent`), Huawei Cloud (`huawei`), Qiniu (`qiniu`), Yunpian (`yunpian`) and CTYUN (`ctyun`). Each tenant enables one and can send a test message to a phone number.
 - Mail Templates maintain mail subjects and bodies, and can send a test mail from a template.
 - Notify Channels turn the in-app, mail and SMS channels on or off and hold the mail server settings.
 - Notify Templates use `${key}` placeholders and set the default channels.

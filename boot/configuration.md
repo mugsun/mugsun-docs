@@ -150,6 +150,32 @@ mugsun:
 - HTML、SVG 等浏览器可能执行的类型和 PDF，一律作为附件下载，不在浏览器里直接打开。
 - HTML、SVG 等还会附加 `Content-Security-Policy: sandbox`。
 
+## 全局入站 XSS 防护
+
+后端提供可选的全局入站 XSS 过滤，默认关闭，避免改变普通纯文本字段的原样保存行为（富文本字段由 `RichTextSanitizer` 单独净化）。
+
+合规场景要求服务端统一拦截或清理入站参数时，在配置里开启：
+
+```yaml
+mugsun:
+  security:
+    xss:
+      enabled: true        # 默认 false
+      mode: CLEAN          # CLEAN（清理危险脚本）/ ESCAPE（HTML 转义）/ REJECT（返回 400）
+      skip-paths:          # Ant 风格路径，命中时跳过过滤
+        - /actuator/**
+        - /v3/api-docs/**
+        - /swagger-ui/**
+        - /doc.html
+        - /system/file/**
+        - /track/collect
+        - /track/replay
+        - /system/gis/layer/*/import
+```
+
+- 同时覆盖 Query、Form 表单与 JSON 请求体，不修改全局 `ObjectMapper`。
+- 单个接口需要接收原始 HTML 或脚本示例时，在 Controller 类或方法上标注 `@XssIgnore`。
+
 ## 操作日志排除
 
 所有 Controller 的写接口（POST、PUT、DELETE、PATCH）会自动记一条操作日志，标题是「自动留痕」。

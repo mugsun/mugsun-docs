@@ -18,7 +18,8 @@ The backend ships with the features below, one page each. Open the one you need 
 
 - [Scheduled tasks](./job) Maintain PowerJob tasks in the admin console, run them and read their run history.
 - [Reports](./report) Build charts from built-in datasets.
-- [Object storage](./storage) Local disk, MinIO or Aliyun OSS, switched in the admin console.
+- [Object storage](./storage) Seven storage categories across local disk, MinIO, Aliyun OSS and S3-compatible providers, switched in the admin console.
+- [Holidays and workdays](./holiday) Maintain statutory holidays and adjusted workdays, with workday checks and offset APIs.
 - [Serial numbers](./serial-number) Generate dated business numbers from rules.
 - [Logs and auditing](./log) Six kinds of logs recorded automatically; operation logs reveal deleted or altered records.
 - [Dictionaries and parameters](./dict) Keep fixed options in dictionaries; a parameter changed in the admin console takes effect at once.
@@ -41,6 +42,7 @@ The backend ships with the features below, one page each. Open the one you need 
 
 - [Online sessions and login clients](./session) See online terminals and force one offline; set a token lifetime and an online limit per client.
 - [Server monitor and cache](./monitor) Read the backend process's metrics, export the database document, and inspect or clear Redis keys.
+- [Dynamic rate limiting](./rate-limit) Set per-path request quotas across four scopes, synced across instances via Redis.
 
 </div>
 

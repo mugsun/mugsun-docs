@@ -280,8 +280,10 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
             { text: 'Global search', link: '/en/boot/features/search' },
             { text: 'Logs and auditing', link: '/en/boot/features/log' },
             { text: 'Dictionaries and parameters', link: '/en/boot/features/dict' },
+            { text: 'Holidays and workdays', link: '/en/boot/features/holiday' },
             { text: 'Online sessions and login clients', link: '/en/boot/features/session' },
             { text: 'Server monitor and cache', link: '/en/boot/features/monitor' },
+            { text: 'Dynamic rate limiting', link: '/en/boot/features/rate-limit' },
           ],
         },
         {
