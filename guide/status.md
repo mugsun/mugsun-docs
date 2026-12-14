@@ -61,7 +61,9 @@
 
 ## 待 Docker 恢复清单（逐条补验方法）
 
-Docker 桌面端停机期间攒下的真栈待补账，恢复后按序补并逐条回写本页：
+Docker 桌面端停机期间攒下的真栈待补账，恢复后按序补并逐条回写本页。
+
+2026-12-14 晚收尾轮再试拉起：`open -a Docker` 退出码 0、每 10 秒探一次守护进程共约 3 分钟始终连不上，`docker info` 报 `failed to connect to the docker API at unix://~/.docker/run/docker.sock ... no such file or directory`；后端日志显示刚拉起的后端在数秒内以 `monitor exited: exit status 150` 退出（与当晚早些时候改 VM 内存那次同款现象，从 agent shell 拉起桌面端不稳）。结论：本机停机期间这五条无法补验，保留挂账；恢复动作是你在程序坞点开 Docker 图标等它自己起来（设置文件已恢复 8192、数据卷未动），起来后从第 1 条顺次补。
 
 1. **第 4 项真栈**：起 system+ai 两栈（或整套冒烟栈），停掉 ai 后删一个测试租户，断言报错「没有清理干净」且租户未被删除（事务回滚）；再起 ai 重删成功。
 2. **单体版集成测试**：`OperLogChainGuardTest`（含本轮改写的未登录审计同步兜底断言）在 Docker 下跑通；同批的 `TrackSpatialApiTest` 在基线（HEAD）上有一例既存失败，补跑时先在干净基线复核再算新账。

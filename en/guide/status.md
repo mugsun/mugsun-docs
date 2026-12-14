@@ -64,7 +64,9 @@ Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) follow
 
 ## Waiting on Docker recovery (each with its verification recipe)
 
-Accumulated while Docker Desktop is down; work through and check off in order once it is back:
+Accumulated while Docker Desktop is down; work through and check off in order once it is back.
+
+Retry on the evening of 2026-12-14: `open -a Docker` exited 0, but ~3 minutes of 10-second `docker info` polls never connected (`failed to connect to the docker API at unix://~/.docker/run/docker.sock ... no such file or directory`); the backend log shows the freshly started backend exiting seconds later with `monitor exited: exit status 150` — same symptom as the earlier VM-resize attempt. Launching the GUI app from an agent shell does not stick here. All five items therefore stay open; recovery is clicking the Docker icon in the Dock and letting it start on its own (settings restored to 8192, data volumes untouched), then working this list from item 1.
 
 1. **Item 4 live-stack**: with system+ai up, stop ai and delete a test tenant — expect the "not fully cleaned" error and the tenant intact (rollback); bring ai back and the delete succeeds.
 2. **Monolith integration tests**: run `OperLogChainGuardTest` (including the rewritten anonymous-audit sync-fallback assertions) green under Docker; re-check the one pre-existing `TrackSpatialApiTest` failure against a clean baseline before counting it.
