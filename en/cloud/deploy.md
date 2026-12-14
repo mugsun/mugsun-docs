@@ -40,17 +40,43 @@ MUGSUN_GRAFANA_PASSWORD='<your-password>' \
 
 OpenTelemetry comes later. The trace id rules are on the [architecture](/en/guide/architecture) page.
 
-An id that is not 32 hexadecimal characters is not written into `traceparent`, and no second chain is started for it (one request split across two log traces is harder to debug); `X-Trace-Id` is still forwarded as before. Once the entry filter has normalized the id to 32 hex, both are the same id.
+An id that is not 32 hexadecimal characters is not written into `traceparent`, and no second chain is started for it. One request split across two log traces is harder to debug.
+
+`X-Trace-Id` is still forwarded as before. Once the entry filter has normalized the id to 32 hex, both are the same id.
 
 ### Monitor center direct token
 
-Direct `/actuator` access to each business service must carry the `X-Mugsun-Monitor-Token` header (`mugsun.cloud.monitor.token`, env `MUGSUN_MONITOR_TOKEN`, at least 32 chars); the monitor center (Spring Boot Admin) uses the same token to read memory, threads, and log levels from every instance. Direct calls without the right token get 404; `health` itself answers liveness for anyone but returns no detail components without an identity. Gateway traffic still goes through login and permission checks.
+Direct `/actuator` access to each business service must carry the `X-Mugsun-Monitor-Token` header. The config key is `mugsun.cloud.monitor.token` and the env var is `MUGSUN_MONITOR_TOKEN`, at least 32 characters long.
 
-In the bundled compose setup, `gen-secrets.sh` generates a 64-hex token on first boot into each service's secret file and into the monitor center's own secret file (`admin.env`, same value; the gateway file does not carry it). **Existing secret volumes migrate automatically**: under the old layout the token lived in the gateway file, and init now moves it into `admin.env` and strips it from the gateway file, keeping the same token; volumes that never had a token get a fresh one written to both files.
+The monitor center (Spring Boot Admin) uses the same token to read memory, threads, and log levels from every instance. Direct calls without the right token get 404.
 
-CSRF is enabled on the admin UI (2026-12-14): the login page and SPA carry the token via the `XSRF-TOKEN` cookie plus a request header, and cross-site forged POSTs get 403. The only exemption is `POST /mcp` (the SBA 4.x UI's JSON-RPC client uses fetch without the header; that endpoint only accepts `application/json`, which cross-site forms cannot produce and preflight blocks anyway). Embedding still relies on disabled `X-Frame-Options`; clickjacking exposure is mitigated by the password guard and the port binding localhost by default. Direct instance access from the admin server uses the monitor token above, not the browser session.
+`health` itself answers liveness for anyone, but returns no detail components without an identity. Gateway traffic still goes through login and permission checks.
 
-Inner-call secrets (2026-12-14 hardening): services may keep using the shared `MUGSUN_INNER_SECRET` (at least 32 chars). On top of that, `mugsun.cloud.inner.caller-secrets.<service>` gives an individual caller its own secret — a caller with one is verified only against its own secret, so the shared secret can no longer impersonate it. `mugsun.cloud.inner.allowed-callers` is a strict allowlist: once any entry exists, unlisted inner paths are denied; with no entries, any verified caller passes (a startup warning says so — whitelist the sensitive paths such as param upsert, password records, log cleaning, tenant purge, and batch attach deletes). The todo query (`/inner/flow/app/todos`) additionally requires a per-caller secret or a whitelist entry for that path.
+In the bundled compose setup, `gen-secrets.sh` generates a 64-hex token on first boot. It goes into each service's secret file and into the monitor center's own secret file.
+
+That file is `admin.env`, and it holds the same value. The gateway file does not carry it.
+
+**Existing secret volumes migrate automatically.** Under the old layout the token lived in the gateway file. Init now moves it into `admin.env` and strips it from the gateway file, keeping the same token.
+
+Volumes that never had a token get a fresh one written to both files.
+
+CSRF is enabled on the admin UI (2026-12-14). The login page and SPA carry the token via the `XSRF-TOKEN` cookie plus a request header, and cross-site forged POSTs get 403.
+
+The only exemption is `POST /mcp`. The SBA 4.x UI's JSON-RPC client uses fetch without the header.
+
+That endpoint only accepts `application/json`, which cross-site forms cannot produce and preflight blocks anyway.
+
+Embedding still relies on disabled `X-Frame-Options`. Clickjacking exposure is mitigated by the password guard and the port binding localhost by default.
+
+Direct instance access from the admin server uses the monitor token above, not the browser session.
+
+Inner-call secrets were hardened on 2026-12-14. Services may keep using the shared `MUGSUN_INNER_SECRET`, at least 32 characters long.
+
+On top of that, `mugsun.cloud.inner.caller-secrets.<service>` gives an individual caller its own secret. A caller with one is verified only against its own secret, so the shared secret can no longer impersonate it.
+
+`mugsun.cloud.inner.allowed-callers` is a strict allowlist. Once any entry exists, unlisted inner paths are denied. With no entries, any verified caller passes, and a startup warning says so.
+
+Whitelist the sensitive paths, such as param upsert, password records, log cleaning, tenant purge, and batch attach deletes. The todo query (`/inner/flow/app/todos`) additionally requires a per-caller secret or a whitelist entry for that path.
 
 ## Kubernetes (Helm) deployment
 

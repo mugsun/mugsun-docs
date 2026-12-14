@@ -4,8 +4,23 @@ The mugsun backend ships as a monolith and as a microservice edition. Business c
 
 “Target” below means the design that is already decided and that the code still has to catch up to. Anything not finished is listed later, and is not described as done.
 
-2026-12-14 audit write-back: both audit lists from that day (99 logic defects + 20 polish findings) were re-checked item by item and dispositioned in code, committed in batches (boot 82105fd/b016303/d15c9f1, cloud 25c5f6c/3676de3/c053e82, core c32e476, track 5f74951, pc af1a3f7). Items still open and residual risks are listed explicitly in the write-back sections of the two audit documents, not described as done.
-Status overview: [Current status](/en/guide/status). Second-round write-back (2026-12-14): every item the first round explicitly left open is now closed one by one (boot b1aabab, cloud 9f83b43/fde84c1, pc 33458a7), including enabling CSRF on the admin server, per-caller inner-call secrets, receive-order sequencing for funnels/paths, and GIS tile/centroid/polar fixes; per-item dispositions and evidence are in the second-round sections of the two audit documents. The only external blocker is the Baidu tile numbering, which needs a real AK sample to settle (without an AK the upstream returns the same placeholder image for any coordinates, verified and recorded).
+2026-12-14 audit write-back: both audit lists from that day (99 logic defects and 20 polish findings) were re-checked item by item.
+
+Code was committed in batches: boot 82105fd/b016303/d15c9f1, cloud 25c5f6c/3676de3/c053e82.
+
+core c32e476, track 5f74951, and pc af1a3f7 went in the same batches.
+
+Items still open and residual risks are listed explicitly in the write-back sections of the two audit documents, not described as done.
+
+Status overview: [Current status](/en/guide/status).
+
+Second-round write-back (2026-12-14): every item the first round left open is now closed one by one (boot b1aabab, cloud 9f83b43/fde84c1, pc 33458a7).
+
+It includes enabling CSRF on the admin server, per-caller inner-call secrets, receive-order sequencing for funnels and paths, and GIS tile, centroid, and polar fixes.
+
+Per-item dispositions and evidence are in the second-round sections of the two audit documents.
+
+The only external blocker is the Baidu tile numbering, which needs a real AK sample to settle. Without an AK the upstream returns the same placeholder image for any coordinates, verified and recorded.
 
 <ArchDiagram />
 
@@ -259,7 +274,9 @@ A new statistic is registered by the service that owns the table. The report ser
 
 Administrators cannot submit their own `SELECT`. There is no `SqlReportDatasetProvider` in the code.
 
-For `tenant_user`: in the monolith, the request-level `TenantGuardInterceptor` already keeps `/system/report` on the platform-super-admin path (ordinary tenants cannot reach it). On 2026-12-14 the controller also gained an explicit platform-super-admin gate as defense in depth. See the gap list.
+For `tenant_user`: the request-level `TenantGuardInterceptor` already keeps `/system/report` on the platform-super-admin path in the monolith.
+
+Ordinary tenants cannot reach it. On 2026-12-14 the controller also gained an explicit platform-super-admin gate as defense in depth. See the gap list.
 
 ## When something fails
 
