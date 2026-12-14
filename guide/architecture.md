@@ -367,8 +367,8 @@ OpenTelemetry 不单独产生另一个跟踪号。
 | 4 | 删租户时 AI 不在线必须让调用方知道没清成，或把清理放进可重试的发件箱 | 已做（2026-12-14）：配置层面开着 AI 时不可达/调用失败抛错中止删除、事务回滚；显式 `MUGSUN_AI_ENABLED=false` 才跳过清理。真栈验证（停 AI 删租户看报错）待 Docker 恢复后在冒烟里补 | `CloudAiSecretPurger.java`、`CloudAiModuleStatus.switchedOn()` |
 | 5 | 审计日志在途满了不能只丢。接上发件箱，或让调用方看到失败 | 已做（2026-12-14，定案选补写不选业务失败）：云侧 `LogDispatchExecutor` 在途满时由调用线程同步投递同一条（业务多等一次往返、不失败），对方明确回正忙补投一次、结果不确定的失败不重投防重复；单体版未登录审计排队满时同样改同步落库。满载与补投均有自动化测试；进程在投递完成前崩溃仍可能丢失在途条目，是内存队列硬边界 | `LogDispatchExecutor.java`、`OperationLogService.java`（单体） |
 | 6 | 系统服务还没就绪时，不要用空规则把数据权限放开 | 已做（2026-12-14）：接口权限与数据权限索引新增「已加载」标记，未加载时守卫拒绝已登录请求、数据引擎注入 `1 = 0`；加载器没取到快照时不覆盖索引。未登录与探活不受影响。冷启动顺序的真栈验证（先进服务后进 system）待 Docker 恢复后补 | `ApiScopeIndex.isLoaded`、`ApiScopeGuard`、`DataScopeEngine`、两个远程加载器 |
-| 7 | XSS 打开时跳过 `/inner` | 打开开关后，内部调用的正文在验签之后保持原样。默认仍然关闭 |
-| 8 | 网关若要多实例，编排里显式使用 Redis 桶。单实例才用内存桶 | 两个网关实例对同一地址共用一份上限。连不上 Redis 时的退回要在日志里看得见 |
+| 7 | XSS 打开时跳过 `/inner` | 已做（2026-12-14 核定补证据）：默认仍关闭；打开后 `/inner/**` 在默认跳过清单里整段不改写（正文与参数原样透传）；云侧验签过滤器排在 XSS 改写之前（-160 < -98）。三条断言均有自动化测试（boot 侧透传行为、云侧次序与默认形态） | `XssProperties`、`XssProtectionFilter`、`InnerRequestFilter.ORDER` |
+| 8 | 网关若要多实例，编排里显式使用 Redis 桶。单实例才用内存桶 | 已做（2026-12-14，代码+单测；双实例真 Redis 待补）：Helm 在副本数/HPA 上限大于 1 且不是 REDIS 时拒绝渲染（此前默认 2 副本+MEMORY 静默放大上限）；Compose 单实例默认内存桶、多实例须显式 REDIS+URI（注释写明）；Redis 探测失败的降级警告带桶前缀与原因（30 秒节流）。两个限流器共用同一存储的合计配额有测试（内存替身），真 Redis 双实例待 Docker 恢复后在冒烟里补 | `RedisReactiveRateLimiter`、`templates/deployments.yaml` 校验、`docker-compose.yml` |
 | 9 | `0.4.0` 发布前保持 boot 钉 `0.3.0`，不要同时启用 core 的 XSS starter 和节假日 starter | boot 的依赖树里仍然没有这两个 starter |
 | 10 | 按本页再跑一遍默认单库的 14 个服务冒烟，以及分库叠加编排 | 两次都留下退出码和失败时的服务名。没跑之前，计分表不把它们写成已完成 |
 
