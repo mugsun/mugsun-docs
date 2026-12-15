@@ -9,6 +9,7 @@
 
 ### 变更
 
+- 为在线演示 Web 字体 `ms-icons.woff2` 补 `?v=2` 防浏览器命中旧缓存
 - 修复全量 121 页视觉巡检检出的图标居中与排版问题并重编 H5 演示
   - 同步 `ms-icons` 字体左轴承修正及 `pagination` / `sidebar` / `chart` / `barcode` 修复
   - 完善 `sync-demo-snippets.py` 依赖常量提取，补齐 18 组中英示例前置声明
