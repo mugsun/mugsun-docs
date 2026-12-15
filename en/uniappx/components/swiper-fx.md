@@ -14,52 +14,41 @@ Pick the transition with `effect`, and bind the current slide with `v-model:curr
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 切换动效 -->
   <ms-swiper-fx
     :list="list"
     :effect="effectName"
     :height="160"
-    :autoplay="true"
-    :interval="4000"
+    autoplay
+    :interval="3500"
     @change="onChange"
     @click="onClick"
   />
-  <!-- Styles -->
-  <ms-swiper-fx :list="list" effect="slide" :show-dots="true" :autoplay="false" :height="140" />
-  <!-- Advanced -->
+  <!-- 默认主题底色与指定初项 -->
   <ms-swiper-fx
-    :list="list"
-    effect="fade"
-    :loop="false"
-    :autoplay="false"
-    :height="140"
-  />
-  <ms-swiper-fx
-    :list="list"
-    effect="slide"
-    :duration="200"
-    :interval="2000"
-    :height="140"
-  />
-  <ms-swiper-fx
-    :list="list"
+    :list="plainList"
     effect="slide"
     :current="1"
     :autoplay="false"
-    :height="140"
+    :height="110"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 type FxEffect = 'fade' | 'slide' | 'zoom' | 'scale-slide'
 
 const effectName = ref('fade' as FxEffect)
 
 const list = ref([
-  { color: '#64748b', label: 'Card 1' } as UTSJSONObject,
-  { color: '#0f766e', label: 'Card 2' } as UTSJSONObject,
-  { color: '#b45309', label: 'Card 3' } as UTSJSONObject,
-] as UTSJSONObject[])
+  { color: '#64748b', label: '卡片一' } as Record<string, any>,
+  { color: '#0f766e', label: '卡片二' } as Record<string, any>,
+  { color: '#b45309', label: '卡片三' } as Record<string, any>,
+] as Record<string, any>[])
+
+const plainList = [
+  { label: '默认主题底色 · 一' } as Record<string, any>,
+  { label: '默认主题底色 · 二' } as Record<string, any>,
+] as Record<string, any>[]
 
 function onChange(i: number) : void {
   console.log('onChange')

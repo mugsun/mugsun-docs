@@ -14,72 +14,46 @@ Inside `ms-form-item` with side labels or inside a card group, the border and ba
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础提及与读取 -->
   <ms-mention
+    ref="mentionRef"
     v-model="basicText"
     :options="members"
+    placeholder="输入 @ 筛选成员（支持忽略大小写）"
     @select="onSelect"
     @removemention="onRemove"
     @mention="onMention"
   />
+  <!-- 自定义触发符与不过滤 -->
   <ms-mention
     v-model="topicText"
     trigger="#"
     :options="topics"
-    placeholder="Type # to pick a topic"
+    empty-text="暂无匹配话题"
+    placeholder="输入 # 选择话题"
     @select="onSelect"
   />
-  <!-- Styles -->
-  <ms-mention
-    v-model="emptyText"
-    :options="members"
-    placeholder="Type @zzz to see the empty state"
-  />
-  <ms-mention
-    v-model="disabledText"
-    :options="members"
-    disabled
-    placeholder="Disabled"
-  />
-  <!-- Advanced -->
   <ms-mention
     v-model="unfilteredText"
     :options="members"
     :filterable="false"
-    placeholder="Type @ to show all members"
+    placeholder="输入 @ 展示全部成员"
     @select="onSelect"
   />
-  <ms-mention
-    v-model="customEmptyText"
-    :options="members"
-    empty-text="No such teammate"
-    placeholder="Type @zzz to see the empty state"
-  />
-  <ms-mention
-    v-model="confirmText"
-    :options="members"
-    confirm-type="done"
-    placeholder="Keyboard confirm key: done"
-    @select="onSelect"
-  />
+  <!-- 禁用态 -->
+  <ms-mention v-model="disabledText" :options="members" disabled />
 </template>
 
-<script setup lang="uts">
-const basicText = ref('Today's progress ')
+<script setup lang="ts">
+const basicText = ref('@Mugsun 看一下今日进度 ')
 
-const confirmText = ref('')
+const disabledText = ref('@Mugsun 已禁用输入')
 
-const customEmptyText = ref('')
-
-const disabledText = ref('@Zhang Wei read-only')
-
-const emptyText = ref('')
-
-const members = ref(['Zhang Wei', 'Li Na', 'Wang Qiang', 'Liu Min', 'Chen Chen'] as string[])
+const members = ['Mugsun', '设计组', '前端组', '测试组', '产品组']
 
 const topicText = ref('')
 
-const topics = ref(['Release plan', 'Version retro', 'Performance'] as string[])
+const topics = ['发布计划', '版本回顾', '性能优化']
 
 const unfilteredText = ref('')
 

@@ -13,50 +13,47 @@ demo: pages/demo/form/cascader
 ```vue
 <template>
   <ms-cascader
-    :visible="stepVisible"
+    v-model:visible="stepVisible"
+    v-model:value="stepValue"
     :options="areaOptions"
-    :value="stepValue"
     title="请选择地址"
-    @update:visible="onStepVisible"
     @change="onStepChange"
     @pick="onStepPick"
   />
   <ms-cascader
-    :visible="tabVisible"
+    v-model:visible="tabVisible"
     :options="areaOptions"
     theme="tab"
     title="请选择地址"
-    @update:visible="onTabVisible"
     @change="onTabChange"
   />
   <ms-cascader
-    :visible="looseVisible"
+    v-model:visible="looseVisible"
     :options="areaOptions"
     check-strictly
     :close-btn="false"
-    title="请选择地址"
-    @update:visible="onLooseVisible"
+    title="任意级可选"
     @change="onLooseChange"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const areaOptions = [
-  { value: '110000', label: '北京市', parent: '' } as UTSJSONObject,
-  { value: '120000', label: '天津市', parent: '' } as UTSJSONObject,
-  { value: '330000', label: '浙江省', parent: '' } as UTSJSONObject,
-  { value: '110100', label: '北京市', parent: '110000' } as UTSJSONObject,
-  { value: '120100', label: '天津市', parent: '120000' } as UTSJSONObject,
-  { value: '330100', label: '杭州市', parent: '330000' } as UTSJSONObject,
-  { value: '330200', label: '宁波市', parent: '330000' } as UTSJSONObject,
-  { value: '110101', label: '东城区', parent: '110100' } as UTSJSONObject,
-  { value: '110105', label: '朝阳区', parent: '110100' } as UTSJSONObject,
-  { value: '110108', label: '海淀区', parent: '110100' } as UTSJSONObject,
-  { value: '120101', label: '和平区', parent: '120100' } as UTSJSONObject,
-  { value: '330102', label: '上城区', parent: '330100' } as UTSJSONObject,
-  { value: '330106', label: '西湖区', parent: '330100' } as UTSJSONObject,
-  { value: '330203', label: '海曙区', parent: '330200' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { value: '110000', label: '北京市', parent: '' } as Record<string, any>,
+  { value: '120000', label: '天津市', parent: '' } as Record<string, any>,
+  { value: '330000', label: '浙江省', parent: '' } as Record<string, any>,
+  { value: '110100', label: '北京市', parent: '110000' } as Record<string, any>,
+  { value: '120100', label: '天津市', parent: '120000' } as Record<string, any>,
+  { value: '330100', label: '杭州市', parent: '330000' } as Record<string, any>,
+  { value: '330200', label: '宁波市', parent: '330000' } as Record<string, any>,
+  { value: '110101', label: '东城区', parent: '110100' } as Record<string, any>,
+  { value: '110105', label: '朝阳区', parent: '110100' } as Record<string, any>,
+  { value: '110108', label: '海淀区', parent: '110100' } as Record<string, any>,
+  { value: '120101', label: '和平区', parent: '120100' } as Record<string, any>,
+  { value: '330102', label: '上城区', parent: '330100' } as Record<string, any>,
+  { value: '330106', label: '西湖区', parent: '330100' } as Record<string, any>,
+  { value: '330203', label: '海曙区', parent: '330200' } as Record<string, any>,
+] as Record<string, any>[]
 
 const looseVisible = ref(false)
 
@@ -66,31 +63,19 @@ const stepVisible = ref(false)
 
 const tabVisible = ref(false)
 
-function onStepVisible(shown: boolean): void {
-  stepVisible.value = shown
-}
-
 function onStepChange(value: string, label: string) : void {
   console.log('onStepChange')
 }
 
-function onStepPick(value: string, label: string, level: number) : void {
+function onStepPick(_value: string, label: string, level: number) : void {
   console.log('onStepPick')
 }
 
-function onTabVisible(shown: boolean): void {
-  tabVisible.value = shown
-}
-
-function onTabChange(value: string, label: string) : void {
+function onTabChange(_value: string, label: string) : void {
   console.log('onTabChange')
 }
 
-function onLooseVisible(shown: boolean): void {
-  looseVisible.value = shown
-}
-
-function onLooseChange(value: string, label: string) : void {
+function onLooseChange(_value: string, label: string) : void {
   console.log('onLooseChange')
 }
 </script>
@@ -102,7 +87,7 @@ function onLooseChange(value: string, label: string) : void {
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | options | `UTSJSONObject[]` | `[]` | 扁平节点：value + label + parent（根节点 parent 为空串） |
-| value | `string` | `''` | 选中的叶子 value |
+| value | `string` | `''` | 选中的叶子 value，可用 `v-model:value` |
 | visible | `boolean` | `false` | 是否显示 |
 | title | `string` | `''` | 弹层标题 |
 | placeholder | `string` | `'选择选项'` | 未选中时的步骤占位文案 |
@@ -117,6 +102,7 @@ function onLooseChange(value: string, label: string) : void {
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | update:visible | `value: boolean` | 弹层关闭时触发，值为 `false`，用于 `v-model:visible` |
+| update:value | `value: string` | 选择完成时触发，用于 `v-model:value` |
 | change | `value: string, label: string` | 选择完成时触发，`value` 是所选节点的值，`label` 是各级名称用 ` / ` 连接成的路径 |
 | pick | `value: string, label: string, level: number` | 点击某一级的选项时触发，`level` 是该级的下标；禁用项不触发 |
 | close | — | 弹层关闭时触发 |

@@ -13,61 +13,50 @@ demo: pages/demo/feedback/drawer
 ```vue
 <template>
   <ms-drawer
-    :visible="showBase"
-    :items="baseItems"
-    @update:visible="onBaseVisible"
-    @item-click="onPick"
-  />
-  <ms-drawer
-    :visible="showTitled"
-    :items="baseItems"
+    v-model:visible="showBase"
     title="菜单"
-    @update:visible="onTitledVisible"
+    :items="baseItems"
     @item-click="onPick"
   />
   <ms-drawer
-    :visible="showIcon"
-    :items="iconItems"
+    v-model:visible="showLeft"
+    placement="left"
     title="快捷入口"
-    @update:visible="onIconVisible"
+    :items="iconItems"
     @item-click="onPick"
   />
+  <ms-drawer
+    v-model:visible="showFooter"
+    title="带底部操作栏"
+    :items="baseItems"
+    @item-click="onPick"
+  >
+    <ms-button size="md" theme="primary" block @click="showFooter = false">确定</ms-button>
+  </ms-drawer>
 </template>
 
-<script setup lang="uts">
-const baseItems = ref([
-  { title: '菜单一' } as UTSJSONObject,
-  { title: '菜单二' } as UTSJSONObject,
-  { title: '菜单三' } as UTSJSONObject,
-  { title: '菜单四' } as UTSJSONObject,
-] as UTSJSONObject[])
+<script setup lang="ts">
+const baseItems = [
+  { title: '菜单一' } as Record<string, any>,
+  { title: '菜单二' } as Record<string, any>,
+  { title: '菜单三' } as Record<string, any>,
+  { title: '菜单四' } as Record<string, any>,
+] as Record<string, any>[]
 
-const iconItems = ref([
-  { title: '首页', icon: 'home-3-line' } as UTSJSONObject,
-  { title: '消息', icon: 'notification-line' } as UTSJSONObject,
-  { title: '设置', icon: 'settings-3-line' } as UTSJSONObject,
-] as UTSJSONObject[])
+const iconItems = [
+  { title: '首页', icon: 'home-3-line' } as Record<string, any>,
+  { title: '消息', icon: 'notification-line' } as Record<string, any>,
+  { title: '设置', icon: 'settings-3-line' } as Record<string, any>,
+] as Record<string, any>[]
 
 const showBase = ref(false)
 
-const showIcon = ref(false)
+const showFooter = ref(false)
 
-const showTitled = ref(false)
-
-function onBaseVisible(value: boolean): void {
-  showBase.value = value
-}
+const showLeft = ref(false)
 
 function onPick(index: number) : void {
   console.log('onPick')
-}
-
-function onTitledVisible(value: boolean): void {
-  showTitled.value = value
-}
-
-function onIconVisible(value: boolean): void {
-  showIcon.value = value
 }
 </script>
 ```

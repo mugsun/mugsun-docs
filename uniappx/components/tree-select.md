@@ -14,52 +14,29 @@ demo: pages/demo/display/tree-select
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 两列单选与禁用项 -->
   <ms-tree-select
+    v-model:value="baseValue"
     :options="goodsOptions"
-    :value="baseValue"
-    @update:value="onBaseValue"
     @change="onBaseChange"
   />
+  <!-- 末级多选 -->
   <ms-tree-select
+    v-model:value="multiPath"
+    v-model:leaf-values="multiLeaves"
     :options="teamOptions"
-    :value="multiPath"
-    :leaf-values="multiLeaves"
     multiple
-    @update:value="onMultiPath"
     @update:leafValues="onMultiLeaves"
   />
-  <!-- 组件状态 -->
+  <!-- 三级地区联动 -->
   <ms-tree-select
+    v-model:value="areaValue"
     :options="areaOptions"
-    :value="areaValue"
-    @update:value="onAreaValue"
     @change="onAreaChange"
-  />
-  <!-- 组件深度 -->
-  <ms-tree-select
-    :options="areaOptions"
-    :value="depthPath"
-    :leaf-values="depthLeaves"
-    multiple
-    @update:value="onDepthPath"
-    @update:leafValues="onDepthLeaves"
-  />
-  <ms-tree-select
-    :options="goodsOptions"
-    :value="emptyValue"
-    @update:value="onEmptyValue"
-    @change="onEmptyChange"
-  />
-  <ms-tree-select
-    :options="goodsOptions"
-    :value="disabledLeafPath"
-    @update:value="onDisabledLeafPath"
-    @change="onDisabledLeafChange"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const areaOptions = [
   {
     label: '北京市',
@@ -69,13 +46,13 @@ const areaOptions = [
         label: '北京市',
         value: '110100',
         children: [
-          { label: '东城区', value: '110101' } as UTSJSONObject,
-          { label: '西城区', value: '110102' } as UTSJSONObject,
-          { label: '朝阳区', value: '110105' } as UTSJSONObject,
-        ] as UTSJSONObject[],
-      } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
+          { label: '东城区', value: '110101' } as Record<string, any>,
+          { label: '西城区', value: '110102' } as Record<string, any>,
+          { label: '朝阳区', value: '110105' } as Record<string, any>,
+        ] as Record<string, any>[],
+      } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
   {
     label: '广东省',
     value: '440000',
@@ -84,65 +61,55 @@ const areaOptions = [
         label: '广州市',
         value: '440100',
         children: [
-          { label: '越秀区', value: '440104' } as UTSJSONObject,
-          { label: '天河区', value: '440106' } as UTSJSONObject,
-        ] as UTSJSONObject[],
-      } as UTSJSONObject,
+          { label: '越秀区', value: '440104' } as Record<string, any>,
+          { label: '天河区', value: '440106' } as Record<string, any>,
+        ] as Record<string, any>[],
+      } as Record<string, any>,
       {
         label: '深圳市',
         value: '440300',
         children: [
-          { label: '福田区', value: '440304' } as UTSJSONObject,
-          { label: '南山区', value: '440305' } as UTSJSONObject,
-          { label: '盐田区', value: '440308', disabled: true } as UTSJSONObject,
-        ] as UTSJSONObject[],
-      } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
-] as UTSJSONObject[]
+          { label: '福田区', value: '440304' } as Record<string, any>,
+          { label: '南山区', value: '440305' } as Record<string, any>,
+          { label: '盐田区', value: '440308', disabled: true } as Record<string, any>,
+        ] as Record<string, any>[],
+      } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
+] as Record<string, any>[]
 
-const areaValue = ref(['110000', '110100', '110101'] as string[])
+const areaValue = ref(['440000', '440300', '440305'] as string[])
 
 const baseValue = ref(['digital', 'pad'] as string[])
-
-const depthLeaves = ref(['440304', '440305'] as string[])
-
-const depthPath = ref(['440000', '440300'] as string[])
-
-const disabledLeafPath = ref(['home', 'fridge'] as string[])
-
-const emptyValue = ref([] as string[])
 
 const goodsOptions = [
   {
     label: '数码',
     value: 'digital',
     children: [
-      { label: '手机', value: 'phone' } as UTSJSONObject,
-      { label: '平板', value: 'pad' } as UTSJSONObject,
-      { label: '耳机', value: 'earphone' } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
+      { label: '手机', value: 'phone' } as Record<string, any>,
+      { label: '平板', value: 'pad' } as Record<string, any>,
+      { label: '耳机', value: 'earphone' } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
   {
     label: '家电',
     value: 'home',
     children: [
-      { label: '冰箱', value: 'fridge' } as UTSJSONObject,
-      { label: '空调', value: 'ac' } as UTSJSONObject,
-      { label: '洗衣机', value: 'washer', disabled: true } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
+      { label: '冰箱', value: 'fridge' } as Record<string, any>,
+      { label: '空调', value: 'ac' } as Record<string, any>,
+      { label: '洗衣机（缺货）', value: 'washer', disabled: true } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
   {
     label: '服饰',
     value: 'cloth',
     children: [
-      { label: '外套', value: 'coat' } as UTSJSONObject,
-      { label: '鞋靴', value: 'shoes' } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const multiLeaves = ref(['fe-ui'] as string[])
+      { label: '外套', value: 'coat' } as Record<string, any>,
+      { label: '鞋靴', value: 'shoes' } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
+] as Record<string, any>[]
 
 const multiPath = ref(['fe'] as string[])
 
@@ -151,75 +118,39 @@ const teamOptions = [
     label: '前端',
     value: 'fe',
     children: [
-      { label: '组件库', value: 'fe-ui' } as UTSJSONObject,
-      { label: '构建', value: 'fe-build' } as UTSJSONObject,
-      { label: '可视化', value: 'fe-chart' } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
+      { label: '组件库', value: 'fe-ui' } as Record<string, any>,
+      { label: '构建工具', value: 'fe-build' } as Record<string, any>,
+      { label: '可视化', value: 'fe-chart' } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
   {
     label: '后端',
     value: 'be',
     children: [
-      { label: '网关', value: 'be-gw' } as UTSJSONObject,
-      { label: '存储', value: 'be-store' } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
+      { label: '网关', value: 'be-gw' } as Record<string, any>,
+      { label: '存储', value: 'be-store' } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
   {
     label: '设计',
     value: 'ui',
     children: [
-      { label: '规范', value: 'ui-spec' } as UTSJSONObject,
-      { label: '插画', value: 'ui-art', disabled: true } as UTSJSONObject,
-    ] as UTSJSONObject[],
-  } as UTSJSONObject,
-] as UTSJSONObject[]
-
-function onBaseValue(next: string[]): void {
-  baseValue.value = next
-}
+      { label: '规范', value: 'ui-spec' } as Record<string, any>,
+      { label: '插画', value: 'ui-art', disabled: true } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
+] as Record<string, any>[]
 
 function onBaseChange(next: string[]) : void {
   console.log('onBaseChange')
-}
-
-function onMultiPath(next: string[]): void {
-  multiPath.value = next
 }
 
 function onMultiLeaves(next: string[]) : void {
   console.log('onMultiLeaves')
 }
 
-function onAreaValue(next: string[]): void {
-  areaValue.value = next
-}
-
 function onAreaChange(next: string[]) : void {
   console.log('onAreaChange')
-}
-
-function onDepthPath(next: string[]): void {
-  depthPath.value = next
-}
-
-function onDepthLeaves(next: string[]) : void {
-  console.log('onDepthLeaves')
-}
-
-function onEmptyValue(next: string[]): void {
-  emptyValue.value = next
-}
-
-function onEmptyChange(next: string[]) : void {
-  console.log('onEmptyChange')
-}
-
-function onDisabledLeafPath(next: string[]): void {
-  disabledLeafPath.value = next
-}
-
-function onDisabledLeafChange(next: string[]) : void {
-  console.log('onDisabledLeafChange')
 }
 </script>
 ```

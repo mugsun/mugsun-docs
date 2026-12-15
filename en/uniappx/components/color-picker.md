@@ -12,46 +12,37 @@ demo: pages/demo/form/color-picker
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 纯色板 -->
   <ms-color-picker v-model="baseColor" type="base" @change="onBaseChange" />
-  <ms-color-picker v-model="fullColor" type="multiple" @change="onFullChange" />
-  <!-- Styles -->
-  <ms-color-picker v-model="alphaColor" :enable-alpha="true" format="rgb" @change="onAlphaChange" />
-  <ms-color-picker v-model="hslColor" format="hsl" :columns="6" @change="onHslChange" />
-  <ms-color-picker v-model="disabledColor" type="base" :disabled="true" />
-  <!-- Advanced -->
+  <!-- 完整模式与透明度 -->
+  <ms-color-picker
+    ref="pickerRef"
+    v-model="alphaColor"
+    type="multiple"
+    :enable-alpha="true"
+    format="rgb"
+    @change="onAlphaChange"
+  />
+  <!-- 自定义色板、HSL 与禁用 -->
   <ms-color-picker
     v-model="swatchColor"
     type="base"
+    format="hsl"
     :swatch-colors="customSwatches"
     :columns="5"
-    @change="onSwatchChange"
+    @pick="onPick"
   />
-  <ms-color-picker
-    v-model="noPreviewColor"
-    type="base"
-    :show-preview="false"
-    @change="onNoPreviewChange"
-  />
-  <ms-color-picker ref="pickerRef" v-model="exposeColor" type="multiple" @change="onExposeChange" />
+  <ms-color-picker v-model="disabledColor" type="base" :show-preview="false" :disabled="true" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const alphaColor = ref('rgba(0,155,58,0.6)')
 
 const baseColor = ref('#0579ff')
 
-const customSwatches = ['#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#2563eb'] as string[]
+const customSwatches = ['#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#2563eb']
 
 const disabledColor = ref('#8c9099')
-
-const exposeColor = ref('#2563eb')
-
-const fullColor = ref('#ff4f00')
-
-const hslColor = ref('#0f766e')
-
-const noPreviewColor = ref('#2563eb')
 
 const swatchColor = ref('#e11d48')
 
@@ -59,28 +50,12 @@ function onBaseChange(value: string) : void {
   console.log('onBaseChange')
 }
 
-function onFullChange(value: string) : void {
-  console.log('onFullChange')
-}
-
 function onAlphaChange(value: string) : void {
   console.log('onAlphaChange')
 }
 
-function onHslChange(value: string) : void {
-  console.log('onHslChange')
-}
-
-function onSwatchChange(value: string) : void {
-  console.log('onSwatchChange')
-}
-
-function onNoPreviewChange(value: string) : void {
-  console.log('onNoPreviewChange')
-}
-
-function onExposeChange(value: string) : void {
-  console.log('onExposeChange')
+function onPick(value: string) : void {
+  console.log('onPick')
 }
 </script>
 ```

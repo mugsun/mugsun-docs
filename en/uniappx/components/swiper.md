@@ -14,53 +14,46 @@ Bind the current slide with `v-model:current`. Indicators come as dots, a page f
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-swiper :items="slides" :height="150" @change="onDotsChange" />
+  <!-- 导航样式 -->
+  <ms-swiper :items="slides" :height="148" @change="onDotsChange" />
+  <ms-swiper :items="slides" :height="148" navigation="dots-bar" @change="onBarChange" />
+  <ms-swiper :items="slides" :height="148" navigation="fraction" @change="onFractionChange" />
+  <!-- 图片与无导航 -->
+  <ms-swiper :items="imageSlides" :height="148" navigation="dots" />
+  <ms-swiper :items="mutedSlides" :height="100" navigation="fraction" />
+  <ms-swiper :items="slides" :height="100" navigation="none" />
+  <!-- 自动播放与纵向 -->
+  <ms-swiper :items="slides" :height="136" autoplay :interval="2400" @change="onAutoChange" />
+  <ms-swiper :items="slides" :height="136" vertical @change="onVerticalChange" />
+  <!-- 受控与程序化切页 -->
   <ms-swiper
+    ref="ctrlSwiper"
+    v-model:current="modelCurrent"
     :items="slides"
-    :height="150"
-    navigation="dots-bar"
-    @change="onBarChange"
-  />
-  <ms-swiper
-    :items="slides"
-    :height="150"
+    :height="128"
+    :loop="false"
     navigation="fraction"
-    @change="onFractionChange"
   />
-  <!-- States -->
-  <ms-swiper
-    :items="slides"
-    :height="150"
-    autoplay
-    :interval="2000"
-    @change="onAutoChange"
-  />
-  <ms-swiper :items="slides" :height="120" navigation="none" />
-  <!-- Direction -->
-  <ms-swiper
-    :items="slides"
-    :height="160"
-    vertical
-    @change="onVerticalChange"
-  />
-  <!-- Advanced -->
-  <ms-swiper :items="slides" :height="120" :loop="false" navigation="fraction" />
-  <ms-swiper :items="imageSlides" :height="120" navigation="dots" />
-  <ms-swiper :items="slides" :height="120" :duration="200" navigation="dots" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const imageSlides = [
-  { image: '/static/demo-cover.png', label: 'Cover 1' } as UTSJSONObject,
-  { image: '/static/logo.png', label: 'Cover 2' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { image: '/static/demo-cover.png', label: '封面一' } as Record<string, any>,
+  { image: '/static/logo.png', label: '封面二' } as Record<string, any>,
+] as Record<string, any>[]
+
+const modelCurrent = ref(1)
+
+const mutedSlides = [
+  { label: '默认浅底 · 第一屏' } as Record<string, any>,
+  { label: '默认浅底 · 第二屏' } as Record<string, any>,
+] as Record<string, any>[]
 
 const slides = [
-  { label: 'Slide 1', tone: 'brand' } as UTSJSONObject,
-  { label: 'Slide 2', tone: 'success' } as UTSJSONObject,
-  { label: 'Slide 3', tone: 'warning' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '第一屏', tone: 'brand' } as Record<string, any>,
+  { label: '第二屏', tone: 'success' } as Record<string, any>,
+  { label: '第三屏', tone: 'warning' } as Record<string, any>,
+] as Record<string, any>[]
 
 function onDotsChange(current: number) : void {
   console.log('onDotsChange')

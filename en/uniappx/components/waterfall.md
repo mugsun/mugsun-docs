@@ -14,127 +14,42 @@ Heights must come with the data; the component does not measure the rendered con
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 两列图文瀑布流 -->
   <ms-waterfall
-    :items="baseItems"
+    :items="coverItems"
     :column="2"
     @item-click="onItemClick"
   />
-  <ms-waterfall :items="baseItems" :column="3" @item-click="onItemClick" />
-  <!-- Styles -->
-  <ms-waterfall :items="mixedItems" :column="2" @item-click="onItemClick" />
+  <!-- 均衡分列与按序轮转 -->
   <ms-waterfall
     :items="mixedItems"
     :column="2"
-    :balance="false"
+    :balance="modeIndex == 0"
     @item-click="onItemClick"
   />
-  <!-- Advanced -->
-  <ms-waterfall :items="coverItems" :column="2" @item-click="onItemClick" />
-  <ms-waterfall :items="emptyItems" empty-text="No waterfall content" />
-  <ms-waterfall
-    :items="mappedItems"
-    :column="2"
-    key-field="uid"
-    title-key="name"
-    desc-key="subtitle"
-    height-key="h"
-    image-key="cover"
-    cover-height-key="ch"
-    :item-height="100"
-    @item-click="onItemClick"
-  />
+  <!-- 三列与空态 -->
+  <ms-waterfall :items="emptyItems" empty-text="暂无瀑布流内容" />
 </template>
 
-<script setup lang="uts">
-const baseItems = [
-  { id: 'b1', title: 'City at night', desc: 'Height 120', height: 120 },
-  { id: 'b2', title: 'Mountain morning', desc: 'Height 96', height: 96 },
-  { id: 'b3', title: 'Coastline', desc: 'Height 140', height: 140 },
-  { id: 'b4', title: 'Street sketch', desc: 'Height 104', height: 104 },
-  { id: 'b5', title: 'Eaves after rain', desc: 'Height 128', height: 128 },
-  { id: 'b6', title: 'Forest path', desc: 'Height 88', height: 88 },
-] as UTSJSONObject[]
-
+<script setup lang="ts">
 const coverItems = [
-  {
-    id: 'c1',
-    title: 'Cover A',
-    desc: 'Laid out by declared height',
-    height: 168,
-    coverHeight: 100,
-    image: '/static/demo-cover.png',
-  },
-  {
-    id: 'c2',
-    title: 'Cover B',
-    desc: 'Laid out by declared height',
-    height: 140,
-    coverHeight: 72,
-    image: '/static/demo-crop.png',
-  },
-  {
-    id: 'c3',
-    title: 'Cover C',
-    desc: 'Laid out by declared height',
-    height: 156,
-    coverHeight: 88,
-    image: '/static/demo-cover.png',
-  },
-  {
-    id: 'c4',
-    title: 'Cover D',
-    desc: 'Laid out by declared height',
-    height: 128,
-    coverHeight: 64,
-    image: '/static/demo-crop.png',
-  },
-] as UTSJSONObject[]
+  { id: 'c1', title: '城市夜景', desc: '封面高度 108', height: 172, coverHeight: 108, image: '/static/demo-cover.png' },
+  { id: 'c2', title: '山间清晨', desc: '封面高度 76', height: 140, coverHeight: 76, image: '/static/demo-crop.png' },
+  { id: 'c3', title: '海岸线日落', desc: '封面高度 92', height: 156, coverHeight: 92, image: '/static/demo-cover.png' },
+  { id: 'c4', title: '林间小径', desc: '封面高度 68', height: 132, coverHeight: 68, image: '/static/demo-crop.png' },
+] as Record<string, any>[]
 
-const emptyItems = [] as UTSJSONObject[]
-
-const mappedItems = [
-  {
-    uid: 'k1',
-    name: 'Mapped A',
-    subtitle: 'Field names can be mapped',
-    h: 148,
-    ch: 84,
-    cover: '/static/demo-cover.png',
-  },
-  {
-    uid: 'k2',
-    name: 'Mapped B',
-    subtitle: 'Field names can be mapped',
-    h: 120,
-    ch: 64,
-    cover: '/static/demo-crop.png',
-  },
-  {
-    uid: 'k3',
-    name: 'Mapped C',
-    subtitle: 'Field names can be mapped',
-    h: 136,
-    ch: 72,
-    cover: '/static/demo-cover.png',
-  },
-  {
-    uid: 'k4',
-    name: 'Mapped D',
-    subtitle: 'Field names can be mapped',
-    h: 112,
-    ch: 56,
-    cover: '/static/demo-crop.png',
-  },
-] as UTSJSONObject[]
+const emptyItems = [] as Record<string, any>[]
 
 const mixedItems = [
-  { id: 'm1', title: 'Long card', desc: 'Height 160', height: 160 },
-  { id: 'm2', title: 'Short card', desc: 'Height 80', height: 80 },
-  { id: 'm3', title: 'Short card', desc: 'Height 80', height: 80 },
-  { id: 'm4', title: 'Medium card', desc: 'Height 120', height: 120 },
-  { id: 'm5', title: 'Short card', desc: 'Height 80', height: 80 },
-] as UTSJSONObject[]
+  { id: 'm1', title: '长卡片', desc: '高度 156', height: 156 },
+  { id: 'm2', title: '短卡片 1', desc: '高度 76', height: 76 },
+  { id: 'm3', title: '短卡片 2', desc: '高度 76', height: 76 },
+  { id: 'm4', title: '中卡片', desc: '高度 116', height: 116 },
+  { id: 'm5', title: '短卡片 3', desc: '高度 76', height: 76 },
+] as Record<string, any>[]
+
+const modeIndex = ref(0)
 
 function onItemClick(key: string, index: number) : void {
   console.log('onItemClick')

@@ -12,75 +12,79 @@ demo: pages/demo/feedback/popover
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-popover
-    :visible="showArrow"
-    content="Popover content"
-    placement="top"
-    @update:visible="onArrowVisible"
-  >
-    <ms-button size="sm" variant="outline" theme="primary" @click="tapArrow">
-      With arrow
-    </ms-button>
+  <!-- 基础与自定义内容 -->
+  <ms-popover v-model:visible="showArrow" content="带箭头气泡" placement="top">
+    <ms-button size="sm" variant="outline" theme="primary" @click="mark('arrow')">带箭头</ms-button>
   </ms-popover>
-  <ms-popover
-    :visible="showNoArrow"
-    content="Popover content"
-    placement="top"
-    :show-arrow="false"
-    @update:visible="onNoArrowVisible"
-  >
-    <ms-button size="sm" variant="outline" theme="primary" @click="tapNoArrow">
-      Without arrow
-    </ms-button>
+  <ms-popover v-model:visible="showNoArrow" content="不带箭头气泡" placement="top" :show-arrow="false">
+    <ms-button size="sm" variant="outline" theme="primary" @click="mark('no-arrow')">无箭头</ms-button>
   </ms-popover>
-  <ms-popover
-    :visible="showCustom"
-    placement="top"
-    @update:visible="onCustomVisible"
-  >
+  <ms-popover v-model:visible="showCustom" placement="top">
     <template #content>
       <view>
-        <text>Option 1</text>
-        <text>Option 2</text>
-        <text>Option 3</text>
+        <text>新建文档</text>
+        <text>扫一扫</text>
+        <text>帮助中心</text>
       </view>
     </template>
-    <ms-button size="sm" variant="outline" theme="primary" @click="tapCustom">
-      Custom content
-    </ms-button>
+    <ms-button size="sm" variant="outline" theme="primary" @click="mark('custom')">自定义列表</ms-button>
+  </ms-popover>
+  <!-- 气泡主题 -->
+  <ms-popover v-model:visible="showDark" content="深色气泡" theme="dark">
+    <ms-button size="sm" variant="outline" @click="mark('dark')">深色</ms-button>
+  </ms-popover>
+  <ms-popover v-model:visible="showLight" content="浅色气泡" theme="light">
+    <ms-button size="sm" variant="outline" @click="mark('light')">浅色</ms-button>
+  </ms-popover>
+  <ms-popover v-model:visible="showBrand" content="品牌气泡" theme="brand">
+    <ms-button size="sm" variant="outline" @click="mark('brand')">品牌</ms-button>
+  </ms-popover>
+  <!-- 六向定位 -->
+  <ms-popover v-model:visible="showTopLeft" content="顶部左" placement="top-left">
+    <ms-button size="sm" variant="outline" @click="mark('top-left')">上左</ms-button>
+  </ms-popover>
+  <ms-popover v-model:visible="showTop" content="顶部中" placement="top">
+    <ms-button size="sm" variant="outline" @click="mark('top')">上中</ms-button>
+  </ms-popover>
+  <ms-popover v-model:visible="showTopRight" content="顶部右" placement="top-right">
+    <ms-button size="sm" variant="outline" @click="mark('top-right')">上右</ms-button>
+  </ms-popover>
+  <!-- 交互与程序控制 -->
+  <ms-popover v-model:visible="showLocked" content="点外部不会关闭，再次点击按钮关闭" :close-on-click-outside="false">
+    <ms-button size="sm" variant="outline" theme="primary" @click="mark('locked')">点外不关</ms-button>
+  </ms-popover>
+  <ms-popover ref="ctrlPopover" v-model:visible="showProgram" content="程序化打开的气泡">
+    <view>
+      <text>锚点</text>
+    </view>
   </ms-popover>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const showArrow = ref(false)
+
+const showBrand = ref(false)
 
 const showCustom = ref(false)
 
+const showDark = ref(false)
+
+const showLight = ref(false)
+
+const showLocked = ref(false)
+
 const showNoArrow = ref(false)
 
-function onArrowVisible(value: boolean): void {
-  showArrow.value = value
-}
+const showProgram = ref(false)
 
-function tapArrow() : void {
-  console.log('tapArrow')
-}
+const showTop = ref(false)
 
-function onNoArrowVisible(value: boolean): void {
-  showNoArrow.value = value
-}
+const showTopLeft = ref(false)
 
-function tapNoArrow() : void {
-  console.log('tapNoArrow')
-}
+const showTopRight = ref(false)
 
-function onCustomVisible(value: boolean): void {
-  showCustom.value = value
-}
-
-function tapCustom() : void {
-  console.log('tapCustom')
+function mark(tag: string) : void {
+  console.log('mark')
 }
 </script>
 ```

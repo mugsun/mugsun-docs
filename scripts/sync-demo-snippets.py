@@ -66,6 +66,15 @@ def normalize(el):
 
 def sections(template):
     secs = []
+    parts = [b for b in find_elements(template, 'view') if re.match(r'<view\b[^>]*\bclass="[^"]*\bdemo-part\b', b)]
+    if parts:
+        for part in parts:
+            t = re.search(r'class="demo-part-title"[^>]*>([^<]+)<', part)
+            title = t.group(1).strip() if t else ''
+            sheets = find_elements(part, 'ms-sheet')
+            body = sheets[0] if sheets else part
+            secs.append((title, body))
+        return secs
     for blk in find_elements(template, 'ms-sheet'):
         t = re.search(r'class="demo-card-title"[^>]*>([^<]+)<', blk)
         secs.append(((t.group(1).strip() if t else ''), blk))
@@ -153,7 +162,8 @@ def build(tag, demo_src, lang):
     blocks, seen, budget = [], set(), 48
     secs = sections(tpl) if tag != 'ms-sheet' else []
     for title, blk in secs:
-        els = [e for e in find_elements(blk[len('<ms-sheet'):], tag) if clean(e) not in seen][:MAX_PER_SECTION]
+        inner = blk[len('<ms-sheet'):] if blk.startswith('<ms-sheet') else blk
+        els = [e for e in find_elements(inner, tag) if clean(e) not in seen][:MAX_PER_SECTION]
         if not els: continue
         cost = sum(e.count('\n') + 1 for e in els)
         if blocks and cost > budget: break
@@ -197,11 +207,9 @@ def main():
             miss = unresolved(code)
             if miss and lang == 'zh': print('  unresolved in', md.name, miss)
             block = '%s\n```vue\n%s\n```\n%s' % (START, code, END)
-            head = '## 基础用法' if lang == 'zh' else '## Basic usage'
-            if START in text:
-                new = re.sub(re.escape(START) + r'[\s\S]*?' + re.escape(END), lambda _: block, text)
-            else:
-                new = re.sub(r'(%s\n\n)```vue\n[\s\S]*?\n```' % re.escape(head), lambda m: m.group(1) + block, text, count=1)
+            if START not in text:
+                continue
+            new = re.sub(re.escape(START) + r'[\s\S]*?' + re.escape(END), lambda _: block, text)
             if new != text:
                 md.write_text(new); changed += 1
     print('updated', changed, 'pages')

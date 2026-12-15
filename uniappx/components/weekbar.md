@@ -14,59 +14,44 @@ demo: pages/demo/form/weekbar
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-weekbar v-model="basicDate" @change="onBasicChange" @weekchange="onWeekChange" />
-  <ms-weekbar v-model="plainDate" :show-action="false" mode="none" @change="onPlainChange" />
-  <!-- 组件样式 -->
+  <!-- 基础与回到今天 -->
+  <ms-weekbar
+    ref="jumpRef"
+    v-model="basicDate"
+    @change="onBasicChange"
+    @weekchange="onWeekChange"
+  />
+  <!-- 圆形选中与周日起始 -->
   <ms-weekbar v-model="circleDate" mode="circular" :first-day="6" @change="onCircleChange" />
+  <ms-weekbar v-model="plainDate" :show-action="false" mode="none" @change="onPlainChange" />
+  <!-- 打点、范围限制与禁用 -->
   <ms-weekbar
     v-model="rangeDate"
     :marked-dates="marked"
+    :disabled-dates="banned"
     :start-date="rangeStart"
     :end-date="rangeEnd"
     @change="onRangeChange"
   />
   <ms-weekbar v-model="basicDate" :disabled="true" />
-  <!-- 组件深度 -->
-  <ms-weekbar
-    v-model="banDate"
-    :disabled-dates="banned"
-    @change="onBanChange"
-  />
-  <ms-weekbar
-    v-model="manualDate"
-    :auto-select-today="false"
-    @change="onManualChange"
-  />
-  <ms-weekbar
-    ref="jumpRef"
-    v-model="jumpDate"
-    @change="onJumpChange"
-  />
 </template>
 
-<script setup lang="uts">
-const banDate = ref('2026-09-01')
-
-const banned = ref(['2026-09-02', '2026-09-03'] as string[])
+<script setup lang="ts">
+const banned = ['2026-09-02', '2026-09-03']
 
 const basicDate = ref('2026-08-31')
 
 const circleDate = ref('2026-09-02')
 
-const jumpDate = ref('2026-08-31')
-
-const manualDate = ref('')
-
-const marked = ref(['2026-09-01', '2026-09-03'] as string[])
+const marked = ['2026-09-01', '2026-09-04']
 
 const plainDate = ref('2026-08-31')
 
 const rangeDate = ref('2026-08-31')
 
-const rangeEnd = ref('2026-09-03')
+const rangeEnd = '2026-09-05'
 
-const rangeStart = ref('2026-08-30')
+const rangeStart = '2026-08-30'
 
 function onBasicChange(value: string) : void {
   console.log('onBasicChange')
@@ -76,28 +61,16 @@ function onWeekChange(dates: string[]) : void {
   console.log('onWeekChange')
 }
 
-function onPlainChange(value: string) : void {
-  console.log('onPlainChange')
-}
-
 function onCircleChange(value: string) : void {
   console.log('onCircleChange')
 }
 
+function onPlainChange(value: string) : void {
+  console.log('onPlainChange')
+}
+
 function onRangeChange(value: string) : void {
   console.log('onRangeChange')
-}
-
-function onBanChange(value: string) : void {
-  console.log('onBanChange')
-}
-
-function onManualChange(value: string) : void {
-  console.log('onManualChange')
-}
-
-function onJumpChange(value: string) : void {
-  console.log('onJumpChange')
 }
 </script>
 ```

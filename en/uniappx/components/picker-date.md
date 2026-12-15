@@ -16,65 +16,61 @@ The component does not change `value`; update it in the `confirm` event.
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 弹层选择 -->
   <ms-picker-date
-    :value="dateText"
+    v-model:value="dateText"
     mode="date"
-    title="Select date"
-    @change="onDateChange"
+    title="选择日期"
     @confirm="onDateConfirm"
     @cancel="onDateCancel"
   >
-    <ms-cell title="Select date" :note="dateText" arrow :bordered="false" />
+    <ms-cell title="年月日" :note="dateText" arrow />
   </ms-picker-date>
   <ms-picker-date
-    :value="monthText"
+    v-model:value="monthText"
     mode="month"
-    title="Select month"
-    @confirm="onMonthConfirm"
+    title="选择月份"
   >
-    <ms-cell title="Select month" :note="monthText" arrow :bordered="false" />
+    <ms-cell title="年月" :note="monthText" arrow />
   </ms-picker-date>
   <ms-picker-date
-    :value="minuteText"
+    v-model:value="minuteText"
     mode="minute"
-    title="Select time"
-    @confirm="onMinuteConfirm"
+    title="选择时分"
   >
-    <ms-cell title="Select time" :note="minuteText" arrow :bordered="false" />
+    <ms-cell title="年月日时分" :note="minuteText" arrow />
   </ms-picker-date>
-  <!-- Usage -->
+  <!-- 内嵌滚轮 -->
   <ms-picker-date
-    :value="stepText"
-    mode="minute"
-    :minute-step="5"
-    title="5-minute step"
-    @confirm="onStepConfirm"
-  >
-    <ms-cell title="5-minute step" :note="stepText" arrow :bordered="false" />
-  </ms-picker-date>
-  <ms-picker-date
-    value="2026-03-15"
+    v-model:value="inlineText"
     mode="date"
-    title="Inline date"
+    :start-year="2024"
+    :end-year="2028"
+    title="选择日期"
     :use-popup="false"
-    @change="onInlineChange"
     @confirm="onInlineConfirm"
+  />
+  <!-- 紧凑无头部 -->
+  <ms-picker-date
+    v-model:value="compactText"
+    mode="month"
+    :header="false"
+    :item-height="36"
+    :visible-item-count="3"
+    :use-popup="false"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+const compactText = ref('2026-03')
+
 const dateText = ref('2026-03-15')
+
+const inlineText = ref('2026-03-15')
 
 const minuteText = ref('2026-03-15 09:30')
 
 const monthText = ref('2026-03')
-
-const stepText = ref('2026-03-15 09:30')
-
-function onDateChange(value: string) : void {
-  console.log('onDateChange')
-}
 
 function onDateConfirm(value: string) : void {
   console.log('onDateConfirm')
@@ -82,22 +78,6 @@ function onDateConfirm(value: string) : void {
 
 function onDateCancel() : void {
   console.log('onDateCancel')
-}
-
-function onMonthConfirm(value: string) : void {
-  console.log('onMonthConfirm')
-}
-
-function onMinuteConfirm(value: string) : void {
-  console.log('onMinuteConfirm')
-}
-
-function onStepConfirm(value: string) : void {
-  console.log('onStepConfirm')
-}
-
-function onInlineChange(value: string) : void {
-  console.log('onInlineChange')
 }
 
 function onInlineConfirm(value: string) : void {
@@ -111,7 +91,7 @@ function onInlineConfirm(value: string) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| value | `string` | `''` | Selected value: the leading part of `YYYY-MM-DD HH:mm:ss` cut at `mode` |
+| value | `string` | `''` | Selected value: the leading part of `YYYY-MM-DD HH:mm:ss` cut at `mode`. Works with `v-model:value` |
 | mode | `string` | `'date'` | Finest level to pick: year / month / date / hour / minute / second |
 | startYear | `number` | `2020` | First selectable year |
 | endYear | `number` | `2030` | Last selectable year |
@@ -130,6 +110,7 @@ function onInlineConfirm(value: string) : void {
 | Event | Arguments | Description |
 | --- | --- | --- |
 | update:visible | `value: boolean` | Fires when the picker opens or closes; used by `v-model:visible` |
+| update:value | `value: string` | Fires on confirm or inline scroll change; used by `v-model:value` |
 | change | `value: string` | Fires while scrolling; `value` is the current value in the panel, not confirmed yet |
 | pick | `value: string` | Fires together with `change`, with the same argument |
 | confirm | `value: string` | Fires when OK is tapped; `value` is the selected value |

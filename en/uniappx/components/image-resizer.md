@@ -14,29 +14,23 @@ Confirming exports the result: the `confirm` event returns the image as a data U
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 裁剪与导出 -->
   <ms-image-resizer
     ref="squareRef"
     :src="src"
-    :crop-width="200"
-    :crop-height="200"
+    :crop-width="cropW"
+    :crop-height="cropH"
+    :height="280"
     @confirm="onConfirm"
     @cancel="onCancel"
     @error="onError"
   />
-  <ms-image-resizer
-    :src="src"
-    :crop-width="280"
-    :crop-height="140"
-    @confirm="onConfirm"
-    @cancel="onCancel"
-    @error="onError"
-  />
-  <!-- Styles -->
+  <!-- 隐藏翻转栏 -->
   <ms-image-resizer
     :src="src"
     :crop-width="200"
-    :crop-height="200"
+    :crop-height="160"
+    :height="240"
     hide-flip
     @confirm="onConfirm"
     @cancel="onCancel"
@@ -44,10 +38,14 @@ Confirming exports the result: the `confirm` event returns the image as a data U
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+const cropH = ref(200)
+
+const cropW = ref(200)
+
 const src = ref('/static/demo-crop.png')
 
-function onConfirm(payload: UTSJSONObject) : void {
+function onConfirm(payload: Record<string, any>) : void {
   console.log('onConfirm')
 }
 

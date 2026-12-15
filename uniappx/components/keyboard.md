@@ -14,32 +14,12 @@ demo: pages/demo/form/keyboard
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-keyboard
-    v-model="numberValue"
-    v-model:visible="numberVisible"
-    type="number"
-    :max="100"
-    :max-len="6"
-    @confirm="onNumberConfirm"
-  />
-  <ms-keyboard
-    v-model="intValue"
-    v-model:visible="intVisible"
-    type="number"
-    :digit="false"
-    :max-len="8"
-    @confirm="onIntConfirm"
-  />
-  <ms-keyboard
-    v-model="passwordValue"
-    v-model:visible="passwordVisible"
-    type="password"
-    :max-len="12"
-    @confirm="onPasswordConfirm"
-  />
+  <ms-keyboard v-model="numberValue" v-model:visible="numberVisible" type="number" :max="100" :max-len="6" @confirm="onNumberConfirm" />
+  <ms-keyboard v-model="intValue" v-model:visible="intVisible" type="number" :digit="false" :max-len="8" @confirm="onIntConfirm" />
+  <ms-keyboard v-model="passwordValue" v-model:visible="passwordVisible" type="password" :max-len="12" @confirm="onPasswordConfirm" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const intValue = ref('')
 
 const intVisible = ref(false)

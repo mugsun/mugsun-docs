@@ -14,44 +14,16 @@ Use it inside a `scroll-view` and pass `detail.scrollTop` from the scroll event 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 容器内吸顶 -->
   <ms-sticky :scroll-top="baseScrollTop" :anchor-top="80" @change="onBaseStuck">
     <view>
-      <text>Basic sticky bar</text>
+      <text>吸顶栏 · {{ baseStuck ? '已吸顶' : '流内' }}</text>
     </view>
   </ms-sticky>
-  <ms-sticky :scroll-top="boxScrollTop" :anchor-top="80">
-    <view>
-      <text>Sticky bar in container</text>
-    </view>
-  </ms-sticky>
-  <!-- States -->
-  <ms-sticky :scroll-top="disabledScrollTop" :anchor-top="80" :disabled="true">
-    <view>
-      <text>Disabled sticky bar</text>
-    </view>
-  </ms-sticky>
-  <!-- Offset top -->
-  <ms-sticky :scroll-top="offsetScrollTop" :anchor-top="80" :offset-top="40">
-    <view>
-      <text>Sticky bar 40px from top</text>
-    </view>
-  </ms-sticky>
-  <!-- Advanced -->
-  <ms-sticky
-    :scroll-top="depthScrollTop"
-    :anchor-top="80"
-    :z-index="100"
-    :height="44"
-    @change="onDepthStuck"
-  >
-    <view>
-      <text>Higher z-index sticky bar</text>
-    </view>
-  </ms-sticky>
+  <!-- 偏移与双条叠放 -->
   <ms-sticky :scroll-top="stackScrollTop" :anchor-top="80" :height="40" :z-index="20">
     <view>
-      <text>Upper bar</text>
+      <text>上层吸顶条</text>
     </view>
   </ms-sticky>
   <ms-sticky
@@ -62,30 +34,26 @@ Use it inside a `scroll-view` and pass `detail.scrollTop` from the scroll event 
     :z-index="19"
   >
     <view>
-      <text>Lower bar, offset 40</text>
+      <text>下层吸顶条（距顶 40px）</text>
+    </view>
+  </ms-sticky>
+  <!-- 禁用状态 -->
+  <ms-sticky :scroll-top="disabledScrollTop" :anchor-top="80" disabled>
+    <view>
+      <text>禁用吸顶条</text>
     </view>
   </ms-sticky>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseScrollTop = ref(0)
 
-const boxScrollTop = ref(0)
-
-const depthScrollTop = ref(0)
-
 const disabledScrollTop = ref(0)
-
-const offsetScrollTop = ref(0)
 
 const stackScrollTop = ref(0)
 
 function onBaseStuck(next: boolean) : void {
   console.log('onBaseStuck')
-}
-
-function onDepthStuck(next: boolean) : void {
-  console.log('onDepthStuck')
 }
 </script>
 ```

@@ -12,34 +12,35 @@ demo: pages/demo/feedback/alert
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 主题 -->
+  <!-- 语义主题 -->
   <ms-alert theme="primary" :closable="false">主色提醒</ms-alert>
-  <ms-alert theme="info" :closable="false">信息提醒</ms-alert>
-  <ms-alert theme="success" :closable="false">成功提醒</ms-alert>
-  <!-- 形态 -->
-  <ms-alert variant="light" theme="primary" :closable="false">浅色</ms-alert>
-  <ms-alert variant="solid" theme="primary" :closable="false">填充</ms-alert>
-  <!-- 可关闭 -->
+  <ms-alert theme="info" :closable="false">常规信息提醒</ms-alert>
+  <ms-alert theme="success" :closable="false">操作成功提醒</ms-alert>
+  <!-- 填充形态与标题 -->
+  <ms-alert variant="solid" theme="primary" :closable="false">填充主色警告条</ms-alert>
+  <ms-alert variant="solid" theme="danger" :closable="false">填充危险警告条</ms-alert>
+  <ms-alert theme="warning" title="账单即将到期" :closable="false">
+    请在 3 个工作日内完成续费确认，逾期将暂停部分高级功能。
+  </ms-alert>
+  <!-- 图标、操作与关闭 -->
   <ms-alert
-    theme="warning"
-    :visible="showClosable"
-    @update:visible="onClosableVisible"
-    @close="onAlertClose"
-  >可关闭</ms-alert>
-  <ms-alert theme="info" :closable="false">常驻</ms-alert>
-  <!-- 图标 -->
-  <ms-alert theme="primary" icon="information-line" :closable="false">自定义图标</ms-alert>
+    theme="primary"
+    icon="time-outline"
+    :closable="false"
+    action="清空"
+    @action="onAlertAction"
+  >已恢复上次保存的草稿</ms-alert>
+  <ms-alert theme="info" :show-icon="false" :closable="false" @click="onAlertBodyClick">无图标且可响应整条点击</ms-alert>
+  <ms-alert theme="success">非受控默认可直接点击右侧关闭</ms-alert>
 </template>
 
-<script setup lang="uts">
-const showClosable = ref(true)
-
-function onClosableVisible(value: boolean): void {
-  showClosable.value = value
+<script setup lang="ts">
+function onAlertAction() : void {
+  console.log('onAlertAction')
 }
 
-function onAlertClose() : void {
-  console.log('onAlertClose')
+function onAlertBodyClick() : void {
+  console.log('onAlertBodyClick')
 }
 </script>
 ```
@@ -55,7 +56,7 @@ function onAlertClose() : void {
 | icon | `string` | `''` | 图标名（`icons.ts`） |
 | showIcon | `boolean` | `true` | 是否显示左侧图标 |
 | title | `string` | `''` | 标题（可选，与默认插槽正文并存） |
-| visible | `boolean` | `true` | 是否显示；配合 update:visible，关闭后可由父页面重新打开 |
+| visible | `boolean` | `true` | 是否显示；支持非受控直接关闭，也可配 `v-model:visible` 重新打开 |
 | action | `string` | `''` | 行尾文字按钮（如「清空」「去看看」），排在关闭键前，颜色跟随 `theme` |
 
 ## 事件

@@ -12,47 +12,36 @@ demo: pages/demo/nav/col
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 占比 -->
+  <!-- 占比与偏移 -->
   <ms-col :span="8">
     <view>
-      <text>八栏</text>
+      <text>span 8</text>
     </view>
   </ms-col>
   <ms-col :span="16">
     <view>
-      <text>十六栏</text>
+      <text>span 16</text>
     </view>
   </ms-col>
-  <ms-col :span="24">
-    <view>
-      <text>全宽</text>
-    </view>
-  </ms-col>
-  <!-- 偏移 -->
   <ms-col :span="8" :offset="4">
     <view>
-      <text>偏移四</text>
+      <text>offset 4</text>
     </view>
   </ms-col>
-  <ms-col :span="12" :offset="12">
-    <view>
-      <text>偏移十二</text>
-    </view>
-  </ms-col>
-  <!-- 间距 -->
+  <!-- 间距与嵌套 -->
   <ms-col :span="8">
     <view>
-      <text>带间距列</text>
+      <text>gutter 16</text>
     </view>
   </ms-col>
   <ms-col :span="8">
     <view>
-      <text>带间距列</text>
+      <text>gutter 16</text>
     </view>
   </ms-col>
   <ms-col :span="8">
     <view>
-      <text>带间距列</text>
+      <text>gutter 16</text>
     </view>
   </ms-col>
 </template>

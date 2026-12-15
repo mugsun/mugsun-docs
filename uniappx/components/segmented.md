@@ -12,68 +12,86 @@ demo: pages/demo/nav/segmented
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础与通栏 -->
   <ms-segmented
+    v-model:value="baseIndex"
     :options="baseOptions"
-    :value="baseIndex"
     @change="onBaseChange"
   />
   <ms-segmented
+    v-model:value="blockIndex"
     :options="blockOptions"
-    :value="blockIndex"
     block
     @change="onBlockChange"
   />
   <ms-segmented
+    v-model:value="fourIndex"
+    :options="fourOptions"
+    block
+    @change="onFourChange"
+  />
+  <!-- 带图标与纯图标 -->
+  <ms-segmented
+    v-model:value="iconIndex"
     :options="iconOptions"
-    :value="iconIndex"
     block
     @change="onIconChange"
   />
-  <!-- 组件状态 -->
   <ms-segmented
-    :options="baseOptions"
-    :value="0"
-    disabled
+    v-model:value="pureIconIndex"
+    :options="pureIconOptions"
+    @change="onPureIconChange"
   />
+  <!-- 尺寸 -->
+  <ms-segmented v-model:value="sizeIndex" :options="baseOptions" size="sm" @change="onSizeChange" />
+  <ms-segmented v-model:value="sizeIndex" :options="baseOptions" size="md" @change="onSizeChange" />
+  <ms-segmented v-model:value="sizeIndex" :options="baseOptions" size="lg" block @change="onSizeChange" />
+  <!-- 禁用态 -->
+  <ms-segmented :options="baseOptions" :value="0" disabled />
   <ms-segmented
+    v-model:value="statusIndex"
     :options="statusOptions"
-    :value="statusIndex"
     @change="onStatusChange"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseIndex = ref(0)
 
-const baseOptions = [
-  { label: '日' } as UTSJSONObject,
-  { label: '周' } as UTSJSONObject,
-  { label: '月' } as UTSJSONObject,
-] as UTSJSONObject[]
+const baseOptions = ['日', '周', '月']
 
 const blockIndex = ref(0)
 
-const blockOptions = [
-  { label: '全部订单' } as UTSJSONObject,
-  { label: '待付款' } as UTSJSONObject,
-  { label: '待收货' } as UTSJSONObject,
-] as UTSJSONObject[]
+const blockOptions = ['概览', '明细', '记录']
+
+const fourIndex = ref(0)
+
+const fourOptions = ['全部', '进行中', '已完成', '已关闭']
 
 const iconIndex = ref(0)
 
 const iconOptions = [
-  { label: '消息', icon: 'inbox-line' } as UTSJSONObject,
-  { label: '应用', icon: 'apps-line' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '消息', icon: 'inbox-line' } as Record<string, any>,
+  { label: '应用', icon: 'apps-line' } as Record<string, any>,
+] as Record<string, any>[]
+
+const pureIconIndex = ref(0)
+
+const pureIconOptions = [
+  { label: '', icon: 'inbox-line' } as Record<string, any>,
+  { label: '', icon: 'apps-line' } as Record<string, any>,
+  { label: '', icon: 'settings-3-line' } as Record<string, any>,
+] as Record<string, any>[]
+
+const sizeIndex = ref(0)
 
 const statusIndex = ref(0)
 
 const statusOptions = [
-  { label: '可选一' } as UTSJSONObject,
-  { label: '可选二' } as UTSJSONObject,
-  { label: '禁用', disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '可选一' } as Record<string, any>,
+  { label: '可选二' } as Record<string, any>,
+  { label: '禁用', disabled: true } as Record<string, any>,
+] as Record<string, any>[]
 
 function onBaseChange(index: number) : void {
   console.log('onBaseChange')
@@ -83,8 +101,20 @@ function onBlockChange(index: number) : void {
   console.log('onBlockChange')
 }
 
+function onFourChange(index: number) : void {
+  console.log('onFourChange')
+}
+
 function onIconChange(index: number) : void {
   console.log('onIconChange')
+}
+
+function onPureIconChange(index: number) : void {
+  console.log('onPureIconChange')
+}
+
+function onSizeChange(index: number) : void {
+  console.log('onSizeChange')
 }
 
 function onStatusChange(index: number) : void {

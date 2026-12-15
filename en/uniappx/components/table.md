@@ -14,113 +14,89 @@ Tapping a sortable header sorts the current data inside the component. Bind the 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础与边框斑马纹 -->
   <ms-table
     :columns="baseColumns"
     :data="baseData"
-    @cell-click="onCellClick"
-  />
-  <ms-table
-    :columns="scrollColumns"
-    :data="scrollData"
-    @cell-click="onCellClick"
-  />
-  <!-- Styles -->
-  <ms-table
-    :columns="baseColumns"
-    :data="styleData"
     stripe
-    @cell-click="onCellClick"
-  />
-  <ms-table
-    :columns="baseColumns"
-    :data="styleData"
     bordered
     @cell-click="onCellClick"
   />
-  <!-- Advanced -->
+  <!-- 多列横向滚动 -->
+  <ms-table :columns="scrollColumns" :data="scrollData" @cell-click="onCellClick" />
+  <!-- 排序与行勾选 -->
   <ms-table
+    v-model:selected-keys="selectedKeys"
+    v-model:sort-key="sortKey"
+    v-model:sort-order="sortOrder"
     :columns="sortColumns"
     :data="sortData"
-    @sort-change="onSortChange"
-    @cell-click="onCellClick"
-  />
-  <ms-table
-    :columns="baseColumns"
-    :data="styleData"
     selectable
-    :selected-keys="selectedKeys"
+    @sort-change="onSortChange"
     @selection-change="onSelectionChange"
     @cell-click="onCellClick"
   />
-  <ms-table :columns="baseColumns" :data="emptyData" empty-text="No table data" />
+  <!-- 空态 -->
+  <ms-table :columns="baseColumns" :data="emptyData" empty-text="暂无表格数据" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseColumns = [
-  { key: 'name', title: 'Name', width: 96 },
-  { key: 'role', title: 'Role', width: 120 },
-  { key: 'city', title: 'City', width: 96 },
-] as UTSJSONObject[]
+  { key: 'name', title: '姓名', width: 96 },
+  { key: 'role', title: '角色', width: 112 },
+  { key: 'city', title: '城市', width: 96 },
+] as Record<string, any>[]
 
 const baseData = [
-  { id: '1', name: 'Zhang San', role: 'Product', city: 'Shanghai' },
-  { id: '2', name: 'Li Si', role: 'Design', city: 'Beijing' },
-  { id: '3', name: 'Wang Wu', role: 'Developer', city: 'Hangzhou' },
-] as UTSJSONObject[]
+  { id: '1', name: '成员 A', role: '产品', city: '上海' },
+  { id: '2', name: '成员 B', role: '设计', city: '北京' },
+  { id: '3', name: '成员 C', role: '研发', city: '杭州' },
+  { id: '4', name: '成员 D', role: '测试', city: '深圳' },
+] as Record<string, any>[]
 
-const emptyData = ref([] as UTSJSONObject[])
+const emptyData = [] as Record<string, any>[]
 
 const scrollColumns = [
-  { key: 'name', title: 'Name', width: 88 },
-  { key: 'dept', title: 'Department', width: 110 },
-  { key: 'role', title: 'Position', width: 100 },
-  { key: 'city', title: 'City', width: 96 },
-  { key: 'phone', title: 'Phone', width: 120 },
-  { key: 'mail', title: 'Email', width: 160 },
-] as UTSJSONObject[]
+  { key: 'name', title: '姓名', width: 88 },
+  { key: 'dept', title: '部门', width: 108 },
+  { key: 'role', title: '岗位', width: 96 },
+  { key: 'city', title: '城市', width: 88 },
+  { key: 'phone', title: '手机', width: 120 },
+  { key: 'mail', title: '邮箱', width: 168 },
+] as Record<string, any>[]
 
 const scrollData = [
   {
     id: 's1',
-    name: 'Zhang San',
-    dept: 'Product Center',
-    role: 'Manager',
-    city: 'Shanghai',
+    name: '成员 A',
+    dept: '产品中心',
+    role: '经理',
+    city: '上海',
     phone: '13800001111',
     mail: 'zhang@example.com',
   },
   {
     id: 's2',
-    name: 'Li Si',
-    dept: 'Design Team',
-    role: 'Lead Designer',
-    city: 'Beijing',
+    name: '成员 B',
+    dept: '设计组',
+    role: '主设',
+    city: '北京',
     phone: '13800002222',
     mail: 'li@example.com',
   },
-] as UTSJSONObject[]
-
-const selectedKeys = ref([] as string[])
+] as Record<string, any>[]
 
 const sortColumns = [
-  { key: 'name', title: 'Name', width: 96, sortable: true },
-  { key: 'score', title: 'Score', width: 96, sortable: true },
-  { key: 'city', title: 'City', width: 96 },
-] as UTSJSONObject[]
+  { key: 'name', title: '姓名', width: 92, sortable: true },
+  { key: 'score', title: '分数', width: 88, sortable: true },
+  { key: 'date', title: '日期', width: 112, sortable: true },
+] as Record<string, any>[]
 
 const sortData = [
-  { id: 'p1', name: 'Zhou Qi', score: '88', city: 'Chengdu' },
-  { id: 'p2', name: 'Wu Ba', score: '95', city: 'Nanjing' },
-  { id: 'p3', name: 'Zheng Jiu', score: '76', city: 'Suzhou' },
-] as UTSJSONObject[]
-
-const styleData = [
-  { id: 'a', name: 'Zhang San', role: 'Product', city: 'Shanghai' },
-  { id: 'b', name: 'Li Si', role: 'Design', city: 'Beijing' },
-  { id: 'c', name: 'Wang Wu', role: 'Developer', city: 'Hangzhou' },
-  { id: 'd', name: 'Zhao Liu', role: 'QA', city: 'Shenzhen' },
-] as UTSJSONObject[]
+  { id: 'p1', name: '周七', score: '88', date: '2026-03-02' },
+  { id: 'p2', name: '吴八', score: '95', date: '2026-03-10' },
+  { id: 'p3', name: '郑九', score: '76', date: '2026-03-05' },
+] as Record<string, any>[]
 
 function onCellClick(rowKey: string, columnKey: string) : void {
   console.log('onCellClick')

@@ -14,88 +14,102 @@ A single-select menu closes as soon as an option is picked and updates the bar t
 <!-- demo-snippets:start -->
 ```vue
 <template>
+  <!-- 单选与多选 -->
   <ms-dropdown
     :menus="singleMenus"
     :options="singleOptions"
-    :height="300"
+    :height="280"
     @change="onSingleChange"
   />
   <ms-dropdown
     :menus="multiMenus"
     :options="multiOptions"
-    :height="320"
+    :height="300"
     @change="onMultiChange"
-    @reset="onMultiReset"
   />
-  <ms-dropdown
-    :menus="disabledMenus"
-    :options="disabledOptions"
-    :height="260"
-    @change="onDisabledChange"
-  />
+  <!-- 多列分栏 -->
   <ms-dropdown
     :menus="columnMenus"
     :options="columnOptions"
-    :height="320"
+    :height="300"
     @change="onColumnChange"
+  />
+  <!-- 禁用与无遮罩 -->
+  <ms-dropdown
+    :menus="disabledMenus"
+    :options="disabledOptions"
+    :height="240"
+  />
+  <ms-dropdown
+    :menus="singleMenus"
+    :options="singleOptions"
+    :height="220"
+    :show-overlay="false"
+  />
+  <!-- 方法调用 -->
+  <ms-dropdown
+    ref="ctrlDropdown"
+    :menus="singleMenus"
+    :options="singleOptions"
+    :height="240"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const columnMenus = [
-  { label: '3-column multi-select', multiple: true, columns: 3 } as UTSJSONObject,
-  { label: '2-column single-select', columns: 2 } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '三列多选', multiple: true, columns: 3 } as Record<string, any>,
+  { label: '双列单选', columns: 2 } as Record<string, any>,
+] as Record<string, any>[]
 
 const columnOptions = [
-  { menu: 0, label: 'One', value: 'c1', checked: true } as UTSJSONObject,
-  { menu: 0, label: 'Two', value: 'c2' } as UTSJSONObject,
-  { menu: 0, label: 'Three', value: 'c3' } as UTSJSONObject,
-  { menu: 0, label: 'Four', value: 'c4' } as UTSJSONObject,
-  { menu: 0, label: 'Five', value: 'c5' } as UTSJSONObject,
-  { menu: 0, label: 'Six', value: 'c6' } as UTSJSONObject,
-  { menu: 1, label: 'Left column', value: 'l1', checked: true } as UTSJSONObject,
-  { menu: 1, label: 'Right column', value: 'r1' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { menu: 0, label: '一', value: 'c1', checked: true } as Record<string, any>,
+  { menu: 0, label: '二', value: 'c2' } as Record<string, any>,
+  { menu: 0, label: '三', value: 'c3' } as Record<string, any>,
+  { menu: 0, label: '四', value: 'c4' } as Record<string, any>,
+  { menu: 0, label: '五', value: 'c5' } as Record<string, any>,
+  { menu: 0, label: '六', value: 'c6' } as Record<string, any>,
+  { menu: 1, label: '左列', value: 'l1', checked: true } as Record<string, any>,
+  { menu: 1, label: '右列', value: 'r1' } as Record<string, any>,
+] as Record<string, any>[]
 
 const disabledMenus = [
-  { label: 'Enabled menu' } as UTSJSONObject,
-  { label: 'Disabled menu', disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '可选菜单' } as Record<string, any>,
+  { label: '停用菜单', disabled: true } as Record<string, any>,
+] as Record<string, any>[]
 
 const disabledOptions = [
-  { menu: 0, label: 'Enabled option', value: 'ok', checked: true } as UTSJSONObject,
-  { menu: 0, label: 'Disabled option', value: 'no', disabled: true } as UTSJSONObject,
-  { menu: 1, label: 'Will not open', value: 'x' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { menu: 0, label: '可选项', value: 'ok', checked: true } as Record<string, any>,
+  { menu: 0, label: '禁用选项', value: 'no', disabled: true } as Record<string, any>,
+  { menu: 1, label: '不会展开', value: 'x' } as Record<string, any>,
+] as Record<string, any>[]
 
 const multiMenus = [
-  { label: '1-column multi-select', multiple: true } as UTSJSONObject,
-  { label: '2-column multi-select', multiple: true, columns: 2 } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '单列多选', multiple: true } as Record<string, any>,
+  { label: '双列多选', multiple: true, columns: 2 } as Record<string, any>,
+] as Record<string, any>[]
 
 const multiOptions = [
-  { menu: 0, label: 'Option 1', value: 'm1', checked: true } as UTSJSONObject,
-  { menu: 0, label: 'Option 2', value: 'm2' } as UTSJSONObject,
-  { menu: 0, label: 'Option 3', value: 'm3' } as UTSJSONObject,
-  { menu: 1, label: 'Column 2-1', value: 'd1', checked: true } as UTSJSONObject,
-  { menu: 1, label: 'Column 2-2', value: 'd2' } as UTSJSONObject,
-  { menu: 1, label: 'Column 2-3', value: 'd3' } as UTSJSONObject,
-  { menu: 1, label: 'Column 2-4', value: 'd4' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { menu: 0, label: '选项一', value: 'm1', checked: true } as Record<string, any>,
+  { menu: 0, label: '选项二', value: 'm2' } as Record<string, any>,
+  { menu: 0, label: '选项三', value: 'm3' } as Record<string, any>,
+  { menu: 1, label: '双列一', value: 'd1', checked: true } as Record<string, any>,
+  { menu: 1, label: '双列二', value: 'd2' } as Record<string, any>,
+  { menu: 1, label: '双列三', value: 'd3' } as Record<string, any>,
+  { menu: 1, label: '双列四', value: 'd4' } as Record<string, any>,
+] as Record<string, any>[]
 
 const singleMenus = [
-  { label: 'All products' } as UTSJSONObject,
-  { label: 'Default sort' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { label: '全部产品' } as Record<string, any>,
+  { label: '默认排序' } as Record<string, any>,
+] as Record<string, any>[]
 
 const singleOptions = [
-  { menu: 0, label: 'All products', value: 'all', checked: true } as UTSJSONObject,
-  { menu: 0, label: 'Newest', value: 'new' } as UTSJSONObject,
-  { menu: 0, label: 'Most popular', value: 'hot' } as UTSJSONObject,
-  { menu: 1, label: 'Default sort', value: 'default', checked: true } as UTSJSONObject,
-  { menu: 1, label: 'Price: high to low', value: 'price' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { menu: 0, label: '全部产品', value: 'all', checked: true } as Record<string, any>,
+  { menu: 0, label: '最新产品', value: 'new' } as Record<string, any>,
+  { menu: 0, label: '最火产品', value: 'hot' } as Record<string, any>,
+  { menu: 1, label: '默认排序', value: 'default', checked: true } as Record<string, any>,
+  { menu: 1, label: '价格从高到低', value: 'price' } as Record<string, any>,
+] as Record<string, any>[]
 
 function onSingleChange(index: number, values: string[]) : void {
   console.log('onSingleChange')
@@ -103,14 +117,6 @@ function onSingleChange(index: number, values: string[]) : void {
 
 function onMultiChange(index: number, values: string[]) : void {
   console.log('onMultiChange')
-}
-
-function onMultiReset(index: number) : void {
-  console.log('onMultiReset')
-}
-
-function onDisabledChange(index: number, values: string[]) : void {
-  console.log('onDisabledChange')
 }
 
 function onColumnChange(index: number, values: string[]) : void {

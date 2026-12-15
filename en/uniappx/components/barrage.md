@@ -12,49 +12,33 @@ demo: pages/demo/media/barrage
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础弹幕 -->
   <ms-barrage :list="list" :height="120" :rows="3" :paused="paused" @complete="onComplete">
     <view>
-      <text>Multiple tracks · promo scroll example</text>
+      <text>多行轨道 · 实时弹幕</text>
     </view>
   </ms-barrage>
-  <!-- Advanced -->
-  <ms-barrage :list="slowList" :height="96" :rows="2" :speed="40">
+  <!-- 轨道与速度 -->
+  <ms-barrage :list="slowList" :height="88" :rows="2" :speed="40">
     <view>
-      <text>2 tracks · slow</text>
+      <text>2 轨 · 40px/s</text>
     </view>
   </ms-barrage>
   <ms-barrage :list="fastList" :height="140" :rows="4" :speed="120">
     <view>
-      <text>4 tracks · fast</text>
-    </view>
-  </ms-barrage>
-  <ms-barrage :list="singleList" :height="56" :rows="1" :speed="60">
-    <view>
-      <text>1 track · single-line scroll</text>
+      <text>4 轨 · 120px/s</text>
     </view>
   </ms-barrage>
 </template>
 
-<script setup lang="uts">
-const fastList = [
-  'Fast A',
-  'Fast B',
-  'Fast C',
-  'Fast D',
-  'Fast E',
-  'Fast F',
-  'Fast G',
-  'Fast H',
-] as string[]
+<script setup lang="ts">
+const fastList = ['快速 A', '快速 B', '快速 C', '快速 D', '快速 E', '快速 F', '快速 G', '快速 H'] as string[]
 
 const list = ref(seed.slice(0) as string[])
 
 const paused = ref(false)
 
-const singleList = ['Single-track bullet A', 'Single-track bullet B', 'Single-track bullet C'] as string[]
-
-const slowList = ['Slow bullet 1', 'Slow bullet 2', 'Slow bullet 3', 'Slow bullet 4'] as string[]
+const slowList = ['慢速弹幕一', '慢速弹幕二', '慢速弹幕三', '慢速弹幕四'] as string[]
 
 function onComplete() : void {
   console.log('onComplete')

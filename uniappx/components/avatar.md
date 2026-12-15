@@ -12,25 +12,26 @@ demo: pages/demo/display/avatar
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 内容类型 -->
   <ms-avatar :src="demoSrc" />
   <ms-avatar text="Mug" />
   <ms-avatar />
-  <!-- 形状 -->
+  <!-- 形状与尺寸 -->
   <ms-avatar :src="demoSrc" shape="circle" />
   <ms-avatar :src="demoSrc" shape="round" />
-  <!-- 组件尺寸 -->
-  <ms-avatar text="S" size="sm" />
-  <ms-avatar text="M" size="md" />
-  <ms-avatar text="L" size="lg" />
-  <!-- 组件深度 -->
-  <ms-avatar icon="customer-service-line" size="lg" />
-  <ms-avatar text="圆" shape="round" size="lg" />
+  <ms-avatar :src="demoSrc" shape="square" />
+  <!-- 点击与坏图回退 -->
+  <ms-avatar text="点" @click="onAvatarClick" />
   <ms-avatar src="/static/not-exist.png" text="退" @error="onAvatarError" />
+  <ms-avatar src="/static/not-exist.png" @error="onAvatarError" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const demoSrc = '/static/logo.png'
+
+function onAvatarClick() : void {
+  console.log('onAvatarClick')
+}
 
 function onAvatarError() : void {
   console.log('onAvatarError')
@@ -46,7 +47,7 @@ function onAvatarError() : void {
 | src | `string` | `''` | 头像图片地址 |
 | text | `string` | `''` | 无图时展示的文字 |
 | icon | `string` | `''` | 无图无文时的图标名 |
-| shape | `'circle' \| 'round'` | `'circle'` | 外形：`circle` 为圆形，`round` 为圆角 |
+| shape | `'circle' \| 'round' \| 'square'` | `'circle'` | 外形：`circle` 圆形、`round` 圆角、`square` 直角 |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸档位 |
 | mode | `string` | `'aspectFill'` | 图片 mode（如 aspectFill） |
 

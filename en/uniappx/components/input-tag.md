@@ -14,71 +14,51 @@ Inside `ms-form-item` with side labels or inside a card group, the border and ba
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 标签在外 / 在内 -->
   <ms-input-tag
     v-model="outsideTags"
-    placeholder="Press Enter to add"
+    placeholder="输入后回车或点添加"
     @add="onAdd"
     @remove="onRemove"
   />
   <ms-input-tag
     v-model="insideTags"
     position="inside"
-    placeholder="Keep typing"
+    placeholder="继续输入标签"
     @add="onAdd"
     @remove="onRemove"
   />
-  <!-- Styles -->
+  <!-- 上限与无按钮 -->
   <ms-input-tag
     v-model="limitTags"
     :max-count="3"
-    placeholder="Up to 3"
-    @add="onAdd"
-    @exceed="onExceed"
-  />
-  <ms-input-tag
-    v-model="disabledTags"
-    disabled
-    placeholder="Disabled"
-  />
-  <!-- Advanced -->
-  <ms-input-tag
-    v-model="buttonTags"
-    button-text="Add"
-    placeholder="Type, then tap Add"
+    button-text="加入"
+    placeholder="最多添加 3 个"
     @add="onAdd"
     @remove="onRemove"
+    @exceed="onExceed"
   />
   <ms-input-tag
     v-model="noBtnTags"
     :show-button="false"
-    placeholder="Enter only"
+    placeholder="输入后回车确认"
     @add="onAdd"
     @remove="onRemove"
   />
-  <ms-input-tag
-    v-model="confirmTags"
-    confirm-type="go"
-    placeholder="Keyboard confirm key: go"
-    @add="onAdd"
-    @remove="onRemove"
-  />
+  <!-- 禁用态 -->
+  <ms-input-tag v-model="disabledTags" disabled placeholder="已禁用" />
 </template>
 
-<script setup lang="uts">
-const buttonTags = ref(['Tag'] as string[])
+<script setup lang="ts">
+const disabledTags = ref(['只读标签', '不可删除'] as string[])
 
-const confirmTags = ref([] as string[])
+const insideTags = ref(['前端', '后端', '测试'] as string[])
 
-const disabledTags = ref(['Read-only tag'] as string[])
-
-const insideTags = ref(['Frontend', 'Backend', 'QA'] as string[])
-
-const limitTags = ref(['Selected 1'] as string[])
+const limitTags = ref(['默认标签'] as string[])
 
 const noBtnTags = ref([] as string[])
 
-const outsideTags = ref(['Product', 'Design'] as string[])
+const outsideTags = ref(['产品', '设计'] as string[])
 
 function onAdd(tag: string) : void {
   console.log('onAdd')

@@ -12,23 +12,21 @@ demo: pages/demo/nav/title
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-title content="一级标题" level="h1" @click="onTitleClick" />
-  <ms-title content="二级标题" level="h2" />
-  <ms-title content="三级标题" level="h3" />
-  <!-- 组件状态 -->
+  <!-- 标题层级 -->
+  <ms-title content="一级标题 H1" level="h1" @click="onTitleClick" />
+  <ms-title content="二级标题 H2" level="h2" />
+  <ms-title content="三级标题 H3" level="h3" />
+  <!-- 对齐与省略截断 -->
+  <ms-title content="居中标题" level="h4" align="center" />
+  <ms-title content="右对齐标题" level="h4" align="right" />
   <ms-title
     level="h4"
     :lines="1"
     content="这是一段很长的标题文案用来演示单行省略截断效果请不要折行"
   />
-  <!-- 组件深度 -->
-  <ms-title content="四级标题" level="h4" />
-  <ms-title content="五级标题" level="h5" />
-  <ms-title content="六级标题" level="h6" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 function onTitleClick() : void {
   console.log('onTitleClick')
 }

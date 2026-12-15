@@ -14,46 +14,36 @@ It can disable the whole group, cap the number of selections with `max`, and lay
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Groups -->
-  <ms-checkbox-group v-model="groupValue" :max="2" @change="onGroupChange">
-    <ms-checkbox value="a" label="Option A" block />
-    <ms-checkbox value="b" label="Option B" block />
-    <ms-checkbox value="c" label="Option C" block />
+  <!-- 基础用法 -->
+  <ms-checkbox-group v-model="basicVal" @change="onChange">
+    <ms-checkbox value="a" label="多选项一" block />
+    <ms-checkbox value="b" label="多选项二" content="支持附带次要描述" block />
+    <ms-checkbox value="c" label="多选项三" block />
   </ms-checkbox-group>
-  <ms-checkbox-group v-model="rowValue" horizontal>
-    <view>
-      <ms-checkbox value="x" label="Inline 1" />
-    </view>
-    <view>
-      <ms-checkbox value="y" label="Inline 2" />
-    </view>
+  <!-- 横向与上限控制 -->
+  <ms-checkbox-group v-model="maxVal" :max="2" horizontal>
+    <ms-checkbox value="a" label="前端" />
+    <ms-checkbox value="b" label="后端" />
+    <ms-checkbox value="c" label="移动端" />
+    <ms-checkbox value="d" label="设计" />
   </ms-checkbox-group>
-  <!-- Advanced -->
-  <ms-checkbox-group v-model="disabledGroup" disabled>
-    <ms-checkbox value="1" label="Disabled group A" block />
-    <ms-checkbox value="2" label="Disabled group B" block />
-  </ms-checkbox-group>
-  <ms-checkbox-group v-model="childValue" @change="onChildChange">
-    <ms-checkbox value="a" label="Child A" block />
-    <ms-checkbox value="b" label="Child B" block />
+  <!-- 图标样式与右侧勾选 -->
+  <ms-checkbox-group v-model="styleVal">
+    <ms-checkbox value="square" label="方形勾选（默认）" icon="square" placement="right" block />
+    <ms-checkbox value="circle" label="圆形勾选" icon="circle" placement="right" block />
+    <ms-checkbox value="line" label="线条勾选" icon="line" placement="right" block />
   </ms-checkbox-group>
 </template>
 
-<script setup lang="uts">
-const childValue = ref(['a'] as string[])
+<script setup lang="ts">
+const basicVal = ref(['a'] as string[])
 
-const disabledGroup = ref(['1'] as string[])
+const maxVal = ref(['a', 'c'] as string[])
 
-const groupValue = ref(['a'] as string[])
+const styleVal = ref(['square', 'circle'] as string[])
 
-const rowValue = ref(['x'] as string[])
-
-function onGroupChange(values: string[]) : void {
-  console.log('onGroupChange')
-}
-
-function onChildChange(values: string[]) : void {
-  console.log('onChildChange')
+function onChange(val: string[]) : void {
+  console.log('onChange')
 }
 </script>
 ```

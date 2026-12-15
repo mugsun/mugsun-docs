@@ -12,7 +12,7 @@ demo: pages/demo/media/devtool
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 请求记录 -->
   <ms-devtool
     v-model:open="mainOpen"
     title="请求记录"
@@ -22,55 +22,29 @@ demo: pages/demo/media/devtool
     @clear="onClear"
     @entry-click="onEntry"
   />
-  <ms-devtool v-model:open="envOpen" title="环境信息" :entries="entries" />
-  <!-- 组件样式 -->
-  <ms-devtool title="折叠面板" :entries="entries" :open="false" />
-  <ms-devtool title="展开面板" :entries="[]" :open="true" :max-height="120" />
-  <!-- 组件深度 -->
-  <ms-devtool
-    title="矮列表"
-    host="https://api.example.com"
-    :entries="entries"
-    :open="true"
-    :show-env="false"
-    :max-height="80"
-  />
-  <ms-devtool
-    title="域名面板"
-    host="https://edge.example.cn"
-    :entries="[]"
-    :open="true"
-    :show-env="false"
-    :max-height="100"
-  />
-  <ms-devtool
-    v-model:open="clickOpen"
-    title="点击记录"
-    :entries="entries"
-    :show-env="false"
-    :max-height="120"
-    @entry-click="onEntry"
-  />
+  <!-- 环境信息与折叠态 -->
+  <ms-devtool v-model:open="envOpen" title="环境信息" :entries="entries" :max-height="120" />
+  <ms-devtool v-model:open="foldOpen" title="默认折叠" :entries="entries" :show-env="false" />
 </template>
 
-<script setup lang="uts">
-const clickOpen = ref(true)
-
+<script setup lang="ts">
 const entries = ref([
   entry('/app/home', '200', '128 ms', 'ok'),
   entry('/app/todos', '200', '96 ms', 'ok'),
   entry('/app/inbox', '401', '42 ms', 'unauthorized'),
-] as UTSJSONObject[])
+] as Record<string, any>[])
 
 const envOpen = ref(true)
 
+const foldOpen = ref(false)
+
 const mainOpen = ref(true)
 
-function onClear(payload: UTSJSONObject) : void {
+function onClear(_payload: Record<string, any>) : void {
   console.log('onClear')
 }
 
-function onEntry(payload: UTSJSONObject) : void {
+function onEntry(payload: Record<string, any>) : void {
   console.log('onEntry')
 }
 </script>

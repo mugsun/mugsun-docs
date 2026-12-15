@@ -14,7 +14,7 @@ demo: pages/demo/display/virtual-list
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础虚拟列表（200 条） -->
   <ms-virtual-list
     :items="baseItems"
     :item-height="56"
@@ -22,14 +22,7 @@ demo: pages/demo/display/virtual-list
     @item-click="onItemClick"
     @range-change="onRangeChange"
   />
-  <ms-virtual-list
-    :items="smallItems"
-    :item-height="56"
-    :visible-count="3"
-    :virtual="false"
-    @item-click="onItemClick"
-  />
-  <!-- 组件样式 -->
+  <!-- 大数据跳转（{{ bigItems.length }} 条） -->
   <ms-virtual-list
     ref="bigList"
     :items="bigItems"
@@ -39,14 +32,37 @@ demo: pages/demo/display/virtual-list
     @item-click="onItemClick"
     @range-change="onRangeChange"
   />
+  <!-- 触底分页与空态插槽 -->
+  <ms-virtual-list
+    :items="pageItems"
+    :item-height="56"
+    :visible-count="4"
+    :buffer="3"
+    :show-load-more="true"
+    :loading="pageLoading"
+    :finished="pageFinished"
+    @scrolltolower="onLoadMore"
+    @item-click="onItemClick"
+  >
+    <template #empty>
+      <view>
+        <text>暂无列表数据</text>
+        <ms-button size="sm" variant="outline" theme="primary" @click="onReloadEmpty">重新加载</ms-button>
+      </view>
+    </template>
+  </ms-virtual-list>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseItems = ref(buildItems(200, '基础', 1))
 
 const bigItems = ref(buildItems(2000, '大数据', 1))
 
-const smallItems = ref(buildItems(6, '全量', 1))
+const pageFinished = ref(false)
+
+const pageItems = ref(buildItems(24, '分页', 1))
+
+const pageLoading = ref(false)
 
 function onItemClick(key: string, index: number) : void {
   console.log('onItemClick')
@@ -54,6 +70,14 @@ function onItemClick(key: string, index: number) : void {
 
 function onRangeChange(start: number, end: number) : void {
   console.log('onRangeChange')
+}
+
+function onLoadMore() : void {
+  console.log('onLoadMore')
+}
+
+function onReloadEmpty() : void {
+  console.log('onReloadEmpty')
 }
 </script>
 ```

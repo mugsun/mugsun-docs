@@ -14,34 +14,24 @@ demo: pages/demo/form/code-input
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-code-input v-model="vOutline" />
+  <!-- 外观与占位 -->
   <ms-code-input v-model="vFill" skin="fill" />
-  <!-- 组件状态 -->
-  <ms-code-input v-model="vLine" place-shape="line" />
-  <ms-code-input v-model="vPassword" password />
-  <ms-code-input model-value="12" disabled />
-  <!-- 组件长度 -->
-  <ms-code-input v-model="vFour" @complete="onComplete" />
-  <ms-code-input v-model="vSix" :length="6" skin="fill" @complete="onComplete" />
-  <!-- 组件深度 -->
+  <ms-code-input v-model="vOutline" skin="outline" place-shape="line" />
   <ms-code-input v-model="vDot" place-shape="dot" />
-  <ms-code-input v-model="vAuto" auto-focus />
-  <ms-code-input ref="ctrlCode" v-model="vCtrl" :auto-focus="false" />
+  <!-- 密码与六位通栏 -->
+  <ms-code-input v-model="vPassword" password />
+  <ms-code-input v-model="vSix" :length="6" block @complete="onComplete" />
+  <ms-code-input model-value="12" disabled />
+  <!-- 命令式聚焦与清空 -->
+  <ms-code-input ref="ctrlCode" v-model="probeValue" @change="onProbeChange" @complete="onComplete" />
 </template>
 
-<script setup lang="uts">
-const vAuto = ref('')
-
-const vCtrl = ref('')
+<script setup lang="ts">
+const probeValue = ref('')
 
 const vDot = ref('')
 
 const vFill = ref('34')
-
-const vFour = ref('')
-
-const vLine = ref('5')
 
 const vOutline = ref('12')
 
@@ -51,6 +41,10 @@ const vSix = ref('12345')
 
 function onComplete(value: string) : void {
   console.log('onComplete')
+}
+
+function onProbeChange(value: string) : void {
+  console.log('onProbeChange')
 }
 </script>
 ```

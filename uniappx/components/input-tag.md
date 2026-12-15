@@ -14,67 +14,47 @@ demo: pages/demo/form/input-tag
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 标签在外 / 在内 -->
   <ms-input-tag
     v-model="outsideTags"
-    placeholder="输入后回车添加"
+    placeholder="输入后回车或点添加"
     @add="onAdd"
     @remove="onRemove"
   />
   <ms-input-tag
     v-model="insideTags"
     position="inside"
-    placeholder="继续输入"
+    placeholder="继续输入标签"
     @add="onAdd"
     @remove="onRemove"
   />
-  <!-- 组件样式 -->
+  <!-- 上限与无按钮 -->
   <ms-input-tag
     v-model="limitTags"
     :max-count="3"
-    placeholder="最多 3 个"
-    @add="onAdd"
-    @exceed="onExceed"
-  />
-  <ms-input-tag
-    v-model="disabledTags"
-    disabled
-    placeholder="已禁用"
-  />
-  <!-- 组件深度 -->
-  <ms-input-tag
-    v-model="buttonTags"
     button-text="加入"
-    placeholder="输入后点加入"
+    placeholder="最多添加 3 个"
     @add="onAdd"
     @remove="onRemove"
+    @exceed="onExceed"
   />
   <ms-input-tag
     v-model="noBtnTags"
     :show-button="false"
-    placeholder="仅回车添加"
+    placeholder="输入后回车确认"
     @add="onAdd"
     @remove="onRemove"
   />
-  <ms-input-tag
-    v-model="confirmTags"
-    confirm-type="go"
-    placeholder="键盘确认键为 go"
-    @add="onAdd"
-    @remove="onRemove"
-  />
+  <!-- 禁用态 -->
+  <ms-input-tag v-model="disabledTags" disabled placeholder="已禁用" />
 </template>
 
-<script setup lang="uts">
-const buttonTags = ref(['标签'] as string[])
-
-const confirmTags = ref([] as string[])
-
-const disabledTags = ref(['只读标签'] as string[])
+<script setup lang="ts">
+const disabledTags = ref(['只读标签', '不可删除'] as string[])
 
 const insideTags = ref(['前端', '后端', '测试'] as string[])
 
-const limitTags = ref(['已选一'] as string[])
+const limitTags = ref(['默认标签'] as string[])
 
 const noBtnTags = ref([] as string[])
 

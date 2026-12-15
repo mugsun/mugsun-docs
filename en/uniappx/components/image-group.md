@@ -12,54 +12,27 @@ demo: pages/demo/display/image-group
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Layout -->
-  <ms-image-group
-    :list="listBasic"
-    @click="onClick"
-  />
+  <!-- 三列与两列布局 -->
+  <ms-image-group :list="listBasic" @click="onClick" />
   <ms-image-group :list="listTwo" :columns="2" />
-  <!-- Labels -->
+  <!-- 标签与数量折叠 -->
   <ms-image-group :list="listLabeled" label-mode="inset" />
   <ms-image-group :list="listLabeled" label-mode="outer" />
-  <!-- Max count -->
   <ms-image-group :list="listMany" :max-count="3" />
-  <!-- Advanced -->
-  <ms-image-group :list="listBasic" :preview="false" @click="onClick" />
-  <ms-image-group :list="listTwo" :columns="2" mode="aspectFit" disabled />
-  <ms-image-group :list="listMany" :columns="2" :max-count="2" />
+  <!-- 禁用状态 -->
+  <ms-image-group :list="listLabeled" disabled />
 </template>
 
-<script setup lang="uts">
-const listBasic = [
-  row(IMG1),
-  row(IMG2),
-  row(IMG3),
-  row(IMG1),
-] as UTSJSONObject[]
+<script setup lang="ts">
+const listBasic = [row(IMG1), row(IMG2), row(IMG3)] as Record<string, any>[]
 
-const listLabeled = [
-  row(IMG1, 'Cover A'),
-  row(IMG2, 'Cover B'),
-  row(IMG3, 'Cover C'),
-] as UTSJSONObject[]
+const listLabeled = [row(IMG1, '封面 A'), row(IMG2, '封面 B'), row(IMG3, '封面 C')] as Record<string, any>[]
 
-const listMany = [
-  row(IMG1),
-  row(IMG2),
-  row(IMG3),
-  row(IMG1),
-  row(IMG2),
-  row(IMG3),
-] as UTSJSONObject[]
+const listMany = [row(IMG1), row(IMG2), row(IMG3), row(IMG1), row(IMG2), row(IMG3)] as Record<string, any>[]
 
-const listTwo = [
-  row(IMG2),
-  row(IMG3),
-  row(IMG1),
-  row(IMG2),
-] as UTSJSONObject[]
+const listTwo = [row(IMG2), row(IMG3)] as Record<string, any>[]
 
-function onClick(payload: UTSJSONObject) : void {
+function onClick(payload: Record<string, any>) : void {
   console.log('onClick')
 }
 </script>
@@ -74,7 +47,7 @@ function onClick(payload: UTSJSONObject) : void {
 | columns | `number` | `3` | Columns per row |
 | mode | `string` | `'aspectFill'` | Image scaling and cropping mode |
 | labelMode | `string` | `'inset'` | Tag position: `inset` inside the image, `outer` outside it |
-| maxCount | `number` | `-1` | Maximum number of images shown, `-1` for no limit; an overlay marks the rest |
+| maxCount | `number` | `-1` | Max visible images (`-1` unlimited); overlay shows `+N` and previews the full list |
 | preview | `boolean` | `true` | Whether tapping an image opens the preview |
 | disabled | `boolean` | `false` | Whether disabled |
 

@@ -12,57 +12,39 @@ demo: pages/demo/display/result
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-result theme="success" title="操作成功" />
+  <!-- 状态主题 -->
   <ms-result
-    theme="default"
-    title="已提交申请"
-    description="内容详情可折行，建议控制在两行以内"
+    :theme="currentTheme"
+    :title="currentTitle"
+    :description="currentDesc"
   />
+  <!-- 插图与操作按钮 -->
   <ms-result
     image="/static/empty-illustration.svg"
-    title="自定义结果"
-    description="使用图片替代主题图标"
+    title="已提交审核"
+    description="使用自定义插图替代主题图标，并附带双操作引导"
     show-actions
   >
-    <ms-button size="sm" theme="primary" @click="onAction">
-      返回
-    </ms-button>
+    <ms-button size="sm" variant="outline" @click="onAction">返回列表</ms-button>
+    <view />
+    <ms-button size="sm" theme="primary" @click="onPrimary">查看进度</ms-button>
   </ms-result>
-  <!-- 组件状态 -->
-  <ms-result theme="success" title="提交成功" description="预计 1–3 个工作日处理完成" />
-  <ms-result theme="warning" title="请核对信息" description="部分字段可能影响后续流程" />
-  <ms-result theme="error" title="提交失败" description="请检查网络后重试" />
-  <!-- 组件深度 -->
-  <ms-result
-    theme="error"
-    title="支付未完成"
-    description="可返回修改或重新发起"
-    show-actions
-  >
-    <ms-button size="sm" theme="default" @click="onSecondary">返回</ms-button>
-    <view></view>
-    <ms-button size="sm" theme="primary" @click="onPrimary">重试</ms-button>
-  </ms-result>
-  <ms-result icon="none" title="纯文案结果" description="适合轻量提示场景" />
-  <ms-result theme="success" show-actions>
-    <template #title>
-      <text>插槽标题</text>
-    </template>
-    <template #description>
-      <text>插槽描述 · 可自定义富文案结构</text>
-    </template>
-    <ms-button size="sm" theme="primary" @click="onAction">知道了</ms-button>
-  </ms-result>
+  <!-- 自定义图标与纯文案 -->
+  <ms-result icon="star-line" title="收藏成功" description="可在个人中心随时查看已收藏项目" />
+  <ms-result icon="none" title="纯文案结果" description="省略图标，适合轻量内嵌提示" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+const currentDesc = computed((): string => themeDescs[themeIndex.value])
+
+const currentTheme = computed((): 'default' | 'success' | 'warning' | 'error' => {
+  return themeKeys[themeIndex.value] as 'default' | 'success' | 'warning' | 'error'
+})
+
+const currentTitle = computed((): string => themeTitles[themeIndex.value])
+
 function onAction() : void {
   console.log('onAction')
-}
-
-function onSecondary() : void {
-  console.log('onSecondary')
 }
 
 function onPrimary() : void {

@@ -14,53 +14,64 @@ Bind the refreshing state with `v-model`. Pulling down sets it to `true` and fir
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础下拉 -->
   <ms-pull-refresh
     v-model="baseRefreshing"
-    :height="220"
+    :height="200"
     @refresh="onBaseRefresh"
     @restore="onBaseRestore"
   >
-    <view v-for="row in baseRows" :key="row">
+    <view v-for="(row, idx) in baseRows" :key="row" :class="rowClass(idx, baseRows.length)">
       <text>{{ row }}</text>
     </view>
   </ms-pull-refresh>
-  <ms-pull-refresh v-model="customRefreshing" :height="180" @refresh="onCustomRefresh">
+  <!-- 自定义文案与插槽 -->
+  <ms-pull-refresh
+    v-model="textRefreshing"
+    :height="148"
+    :texts="customTexts"
+    :success-duration="800"
+    @refresh="onTextRefresh"
+  >
+    <view>
+      <text>自定义各态提示文案，完成态停留 0.8s</text>
+    </view>
+    <view>
+      <text>下拉体验自定义提示切换</text>
+    </view>
+  </ms-pull-refresh>
+  <ms-pull-refresh v-model="customRefreshing" :height="140" :threshold="80" @refresh="onCustomRefresh">
     <template #refresher>
-      <text>Custom refresh hint</text>
+      <text>自定义下拉刷新指示器</text>
     </template>
-    <view v-for="row in customRows" :key="row">
+    <view v-for="(row, idx) in customRows" :key="row" :class="rowClass(idx, customRows.length)">
       <text>{{ row }}</text>
-    </view>
-  </ms-pull-refresh>
-  <!-- States -->
-  <ms-pull-refresh :disabled="true" :height="140">
-    <view>
-      <text>Pull-to-refresh disabled</text>
-    </view>
-    <view>
-      <text>Pull gesture has no effect</text>
-    </view>
-  </ms-pull-refresh>
-  <!-- Threshold and height -->
-  <ms-pull-refresh :threshold="100" :height="160" @refresh="onLargeRefresh">
-    <view>
-      <text>Triggers after pulling 100px</text>
-    </view>
-    <view>
-      <text>Container height 160px</text>
     </view>
   </ms-pull-refresh>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseRefreshing = ref(false)
 
-const baseRows = ['List item 1', 'List item 2', 'List item 3', 'List item 4', 'List item 5']
+const baseRows = ['列表项 1', '列表项 2', '列表项 3', '列表项 4', '列表项 5']
 
 const customRefreshing = ref(false)
 
-const customRows = ['Custom list A', 'Custom list B', 'Custom list C']
+const customRows = ['自定义插槽 A（阈值 80px）', '自定义插槽 B', '自定义插槽 C']
+
+const customTexts = [
+  { status: 'idle', text: '继续下拉' } as Record<string, any>,
+  { status: 'pulling', text: '再拉一点' } as Record<string, any>,
+  { status: 'loosing', text: '松手即可' } as Record<string, any>,
+  { status: 'refreshing', text: '正在更新…' } as Record<string, any>,
+  { status: 'done', text: '更新完成' } as Record<string, any>,
+] as Record<string, any>[]
+
+function rowClass(index: number, total: number): string {
+  return index == total - 1 ? 'demo-pr-row demo-pr-row--last' : 'demo-pr-row'
+}
+
+const textRefreshing = ref(false)
 
 function onBaseRefresh() : void {
   console.log('onBaseRefresh')
@@ -70,12 +81,12 @@ function onBaseRestore() : void {
   console.log('onBaseRestore')
 }
 
-function onCustomRefresh() : void {
-  console.log('onCustomRefresh')
+function onTextRefresh() : void {
+  console.log('onTextRefresh')
 }
 
-function onLargeRefresh() : void {
-  console.log('onLargeRefresh')
+function onCustomRefresh() : void {
+  console.log('onCustomRefresh')
 }
 </script>
 ```

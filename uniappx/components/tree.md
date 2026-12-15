@@ -14,59 +14,72 @@ demo: pages/demo/display/tree
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础树 -->
+  <!-- 基础展开与折叠 -->
   <ms-tree
+    v-model:folder-ids="basicFolders"
     :list="treeList"
-    :folder-ids="basicFolders"
     :checkable="false"
-    @update:folderIds="onBasicFolders"
     @expand-change="onBasicExpand"
     @node-click="onNodeClick"
   />
-  <!-- 可选 -->
+  <!-- 勾选与父子联动 -->
   <ms-tree
+    v-model:value="checkValue"
+    v-model:folder-ids="checkFolders"
     :list="treeList"
-    :value="checkValue"
-    :folder-ids="checkFolders"
     :parent-link="parentLink"
+    :disabled-parent="disabledParent"
     checkable
-    @update:value="onCheckValue"
-    @update:folderIds="onCheckFolders"
     @change="onCheckChange"
     @node-click="onNodeClick"
   />
-  <!-- 状态 -->
+  <!-- 自定义字段与整树禁用 -->
   <ms-tree
-    :list="treeList"
-    :value="stateValue"
-    :folder-ids="stateFolders"
-    :disabled-parent="disabledParent"
-    parent-link
-    checkable
-    @update:value="onStateValue"
-    @update:folderIds="onStateFolders"
+    v-model:folder-ids="customFolders"
+    :list="customKeyList"
+    :checkable="false"
+    id-key="key"
+    label-key="name"
     @node-click="onNodeClick"
+  />
+  <ms-tree
+    v-model:folder-ids="disabledFolders"
+    :list="treeList"
+    :value="disabledChecked"
+    disabled
   />
 </template>
 
-<script setup lang="uts">
-const basicFolders = ref(['1', '2'] as string[])
-
-const checkFolders = ref(['1', '1-2', '2'] as string[])
-
+<script setup lang="ts">
 const checkValue = ref(['1-2-1'] as string[])
 
-const disabledParent = ref(true)
+const customKeyList = [
+  {
+    key: 'a',
+    name: '文档目录',
+    children: [
+      { key: 'a-1', name: '快速上手' } as Record<string, any>,
+      { key: 'a-2', name: '设计规范' } as Record<string, any>,
+    ] as Record<string, any>[],
+  } as Record<string, any>,
+] as Record<string, any>[]
+
+const disabledChecked = ref(['1-2-1'] as string[])
+
+const disabledParent = ref(false)
 
 const parentLink = ref(true)
 
-const stateFolders = ref(['1', '1-1', '2'] as string[])
-
-const stateValue = ref([] as string[])
-
-function onBasicFolders(ids: string[]): void {
-  basicFolders.value = ids
-}
+const treeList = [
+  treeNode('1', '研发中心', [
+    treeNode('1-1', '平台组', [treeNode('1-1-1', '构建工具'), treeNode('1-1-2', '发布系统')], true),
+    treeNode('1-2', '应用组', [treeNode('1-2-1', '商城小程序'), treeNode('1-2-2', '管理后台')]),
+  ]),
+  treeNode('2', '市场中心', [
+    treeNode('2-1', '品牌组', [treeNode('2-1-1', '活动策划'), treeNode('2-1-2', '内容运营')]),
+    treeNode('2-2', '渠道拓展'),
+  ]),
+] as Record<string, any>[]
 
 function onBasicExpand(ids: string[]) : void {
   console.log('onBasicExpand')
@@ -76,24 +89,8 @@ function onNodeClick(id: string) : void {
   console.log('onNodeClick')
 }
 
-function onCheckValue(ids: string[]): void {
-  checkValue.value = ids
-}
-
-function onCheckFolders(ids: string[]): void {
-  checkFolders.value = ids
-}
-
 function onCheckChange(ids: string[]) : void {
   console.log('onCheckChange')
-}
-
-function onStateValue(ids: string[]): void {
-  stateValue.value = ids
-}
-
-function onStateFolders(ids: string[]): void {
-  stateFolders.value = ids
 }
 </script>
 ```

@@ -14,38 +14,25 @@ demo: pages/demo/media/blur
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 浅色与深色 -->
   <ms-blur :blur="blur" tint="light" :radius="12">
     <text>工具条底衬</text>
-    <text>半透明底 + 模糊，用于浮层与工具条</text>
+    <text>模糊半径 {{ blur }}px</text>
   </ms-blur>
   <ms-blur :blur="blur" tint="dark" :radius="12" :opacity="0.7">
     <text>深色底衬</text>
     <text>用于图片上的说明条</text>
   </ms-blur>
-  <!-- 组件样式 -->
-  <ms-blur :blur="4" tint="light" :radius="8" :padding="8">
-    <text>轻度模糊 4</text>
+  <!-- 强度与透明度 -->
+  <ms-blur :blur="4" tint="light" :opacity="0.55" :radius="8" :padding="8">
+    <text>轻度模糊 4 · 透明度 0.55</text>
   </ms-blur>
-  <ms-blur :blur="20" tint="light" :radius="8" :padding="8">
-    <text>中度模糊 20</text>
-  </ms-blur>
-  <ms-blur :blur="12" tint="light" :radius="0" :padding="16">
-    <text>直角 · 内边距 16</text>
-  </ms-blur>
-  <!-- 组件深度 -->
-  <ms-blur :blur="16" tint="light" :opacity="0.4" :radius="12" :padding="12">
-    <text>透明度 0.4</text>
-  </ms-blur>
-  <ms-blur :blur="12" tint="dark" :opacity="0.75" :radius="24" :padding="12">
-    <text>圆角 24</text>
-  </ms-blur>
-  <ms-blur :blur="20" tint="light" :opacity="0.92" :radius="12" :padding="12">
-    <text>透明度 0.92</text>
+  <ms-blur :blur="28" tint="dark" :opacity="0.75" :radius="20" :padding="10">
+    <text>强模糊 28 · 大圆角 20</text>
   </ms-blur>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const blur = ref(12)
 </script>
 ```

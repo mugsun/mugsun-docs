@@ -14,96 +14,65 @@ Bind the selection with `v-model:value`; it updates only after OK is tapped.
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
   <ms-picker-selected
     ref="localPickerRef"
-    :value="localValue"
+    v-model:visible="localVisible"
+    v-model:value="localValue"
     :options="companies"
-    title="Local search"
-    @open="onLocalOpen"
+    title="合作公司（多选）"
     @confirm="onLocalConfirm"
-  >
-    <ms-cell title="Partner company" :note="localLabel" arrow :bordered="false" />
-  </ms-picker-selected>
+  />
   <ms-picker-selected
-    :value="remoteValue"
+    v-model:visible="remoteVisible"
+    v-model:value="remoteValue"
     :options="remoteOptions"
     :local-search="false"
-    title="Async search"
-    @open="onRemoteOpen"
+    title="异步搜索公司"
+    placeholder="输入关键词如 深圳 / 上海"
     @search="onRemoteSearch"
     @confirm="onRemoteConfirm"
-  >
-    <ms-cell title="Search companies" :note="remoteLabel" arrow :bordered="false" />
-  </ms-picker-selected>
-  <!-- Styles -->
+  />
   <ms-picker-selected
-    :value="multiValue"
-    :options="companies"
-    :multiple="true"
-    title="Multiple companies"
-    @open="onMultiOpen"
-    @confirm="onMultiConfirm"
-  >
-    <ms-cell title="Multiple companies" :note="multiLabel" arrow :bordered="false" />
-  </ms-picker-selected>
-  <ms-picker-selected
-    :value="singleValue"
+    v-model:visible="singleVisible"
+    v-model:value="singleValue"
     :options="companies"
     :multiple="false"
-    :required="true"
-    title="Single company"
-    @open="onSingleOpen"
+    required
+    title="单选必选公司"
     @confirm="onSingleConfirm"
-  >
-    <ms-cell title="Single company" :note="singleLabel" arrow :bordered="false" />
-  </ms-picker-selected>
+  />
 </template>
 
-<script setup lang="uts">
-const companies = ref([
-  { id: '1', name: 'Xinrui Cosmetics (Guangzhou)' },
-  { id: '2', name: 'Chuangming Exhibition Design (Shenzhen)' },
-  { id: '3', name: 'Mengwei Industrial (Shanghai)' },
-  { id: '4', name: 'Guodu Futures' },
-  { id: '5', name: 'Yuda Group (Shanxi)' },
-  { id: '6', name: 'Boda Networks' },
-  { id: '7', name: 'Xin Trading' },
-  { id: '8', name: 'Donghui Instruments (Dongguan)' },
-  { id: '9', name: 'Gulan Electronics' },
-  { id: '10', name: 'Bangda Gifts' },
-  { id: '11', name: 'Mingzhu Crafts' },
-  { id: '12', name: 'Gulate Trading (Fujian)' },
-] as UTSJSONObject[])
-
-const localLabel = ref('2 selected')
+<script setup lang="ts">
+const companies = [
+  { id: '1', name: '广州信瑞化妆品公司' },
+  { id: '2', name: '深圳市创明展览设计有限公司' },
+  { id: '3', name: '上海盟威实业发展有限公司' },
+  { id: '4', name: '国都期货有限公司' },
+  { id: '5', name: '山西宇达集团' },
+  { id: '6', name: '博达网络有限公司' },
+  { id: '7', name: '新贸易有限公司' },
+  { id: '8', name: '东莞市东辉仪器有限公司' },
+  { id: '9', name: '古兰电子科技有限责任公司' },
+  { id: '10', name: '邦达礼品公司' },
+] as Record<string, any>[]
 
 const localValue = ref(['2', '8'] as string[])
 
-const multiLabel = ref('Xinrui Cosmetics (Guangzhou)')
+const localVisible = ref(false)
 
-const multiValue = ref(['1'] as string[])
-
-const remoteLabel = ref('None selected')
-
-const remoteOptions = ref([] as UTSJSONObject[])
+const remoteOptions = ref([] as Record<string, any>[])
 
 const remoteValue = ref([] as string[])
 
-const singleLabel = ref('Guodu Futures')
+const remoteVisible = ref(false)
 
 const singleValue = ref(['4'] as string[])
 
-function onLocalOpen() : void {
-  console.log('onLocalOpen')
-}
+const singleVisible = ref(false)
 
 function onLocalConfirm(ids: string[], labels: string[]) : void {
   console.log('onLocalConfirm')
-}
-
-function onRemoteOpen() : void {
-  console.log('onRemoteOpen')
 }
 
 function onRemoteSearch(keyword: string) : void {
@@ -112,18 +81,6 @@ function onRemoteSearch(keyword: string) : void {
 
 function onRemoteConfirm(ids: string[], labels: string[]) : void {
   console.log('onRemoteConfirm')
-}
-
-function onMultiOpen() : void {
-  console.log('onMultiOpen')
-}
-
-function onMultiConfirm(ids: string[], labels: string[]) : void {
-  console.log('onMultiConfirm')
-}
-
-function onSingleOpen() : void {
-  console.log('onSingleOpen')
 }
 
 function onSingleConfirm(ids: string[], labels: string[]) : void {

@@ -14,72 +14,46 @@ demo: pages/demo/form/mention
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础提及与读取 -->
   <ms-mention
+    ref="mentionRef"
     v-model="basicText"
     :options="members"
+    placeholder="输入 @ 筛选成员（支持忽略大小写）"
     @select="onSelect"
     @removemention="onRemove"
     @mention="onMention"
   />
+  <!-- 自定义触发符与不过滤 -->
   <ms-mention
     v-model="topicText"
     trigger="#"
     :options="topics"
+    empty-text="暂无匹配话题"
     placeholder="输入 # 选择话题"
     @select="onSelect"
   />
-  <!-- 组件样式 -->
-  <ms-mention
-    v-model="emptyText"
-    :options="members"
-    placeholder="输入 @zzz 看空态"
-  />
-  <ms-mention
-    v-model="disabledText"
-    :options="members"
-    disabled
-    placeholder="已禁用"
-  />
-  <!-- 组件深度 -->
   <ms-mention
     v-model="unfilteredText"
     :options="members"
     :filterable="false"
-    placeholder="输入 @ 显示全部成员"
+    placeholder="输入 @ 展示全部成员"
     @select="onSelect"
   />
-  <ms-mention
-    v-model="customEmptyText"
-    :options="members"
-    empty-text="没有这位同事"
-    placeholder="输入 @zzz 看空态"
-  />
-  <ms-mention
-    v-model="confirmText"
-    :options="members"
-    confirm-type="done"
-    placeholder="键盘确认键为 done"
-    @select="onSelect"
-  />
+  <!-- 禁用态 -->
+  <ms-mention v-model="disabledText" :options="members" disabled />
 </template>
 
-<script setup lang="uts">
-const basicText = ref('今天的进度 ')
+<script setup lang="ts">
+const basicText = ref('@Mugsun 看一下今日进度 ')
 
-const confirmText = ref('')
+const disabledText = ref('@Mugsun 已禁用输入')
 
-const customEmptyText = ref('')
-
-const disabledText = ref('@张伟 已只读')
-
-const emptyText = ref('')
-
-const members = ref(['张伟', '李娜', '王强', '刘敏', '陈晨'] as string[])
+const members = ['Mugsun', '设计组', '前端组', '测试组', '产品组']
 
 const topicText = ref('')
 
-const topics = ref(['发布计划', '版本回顾', '性能优化'] as string[])
+const topics = ['发布计划', '版本回顾', '性能优化']
 
 const unfilteredText = ref('')
 

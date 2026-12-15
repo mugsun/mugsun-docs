@@ -14,48 +14,27 @@ demo: pages/demo/media/editor
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-editor v-model="draft" @command="onCommand" @change="onChange" />
-  <ms-editor :model-value="draft" read-only :height="120" />
-  <!-- 组件样式 -->
-  <ms-editor v-model="notes" :show-preview="false" :height="120" />
-  <ms-editor v-model="notes" :toolbar="slimToolbar" :height="120" />
-  <!-- 组件深度 -->
-  <ms-editor
-    ref="richEditor"
-    v-model="rich"
-    :toolbar="richToolbar"
-    show-count
-    :maxlength="800"
-    :height="160"
-    placeholder="在此输入 Markdown…"
-    @command="onCommand"
-    @clear="onClear"
-  />
+  <!-- 编辑与预览 -->
+  <ms-editor ref="richEditor" v-model="draft" show-count :maxlength="800" @command="onCommand" @change="onChange" @clear="onClear" />
+  <!-- 只读与自定义工具条 -->
+  <ms-editor v-model="notes" :toolbar="slimToolbar" :show-preview="false" :height="110" />
+  <ms-editor :model-value="draft" read-only :height="110" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const draft = ref(
   '## 发布说明\n\n本次新增 **图表** 与 *Markdown* 渲染。\n\n- 支持折线与柱状\n- 支持饼图与环形\n',
 )
 
 const notes = ref('- 待办一\n- 待办二\n')
 
-const rich = ref('### 深度编辑\n\n可插入图片、任务与表格。\n')
+const slimToolbar = ref(['bold', 'list', 'link', 'task', 'clear'] as string[])
 
-const richToolbar = ref(
-  ['bold', 'h3', 'task', 'image', 'table', 'hr', 'clear'] as string[],
-)
-
-const slimToolbar = ref(['bold', 'list', 'link'] as string[])
-
-function onCommand(payload: UTSJSONObject) : void {
+function onCommand(payload: Record<string, any>) : void {
   console.log('onCommand')
 }
 
-function onChange(payload: UTSJSONObject) : void {
-  console.log('onChange')
-}
+function onChange(_payload: Record<string, any>): void {}
 
 function onClear() : void {
   console.log('onClear')

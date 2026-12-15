@@ -12,34 +12,35 @@ demo: pages/demo/feedback/alert
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Themes -->
-  <ms-alert theme="primary" :closable="false">Primary alert</ms-alert>
-  <ms-alert theme="info" :closable="false">Info alert</ms-alert>
-  <ms-alert theme="success" :closable="false">Success alert</ms-alert>
-  <!-- Variants -->
-  <ms-alert variant="light" theme="primary" :closable="false">Light</ms-alert>
-  <ms-alert variant="solid" theme="primary" :closable="false">Solid</ms-alert>
-  <!-- Closable -->
+  <!-- 语义主题 -->
+  <ms-alert theme="primary" :closable="false">主色提醒</ms-alert>
+  <ms-alert theme="info" :closable="false">常规信息提醒</ms-alert>
+  <ms-alert theme="success" :closable="false">操作成功提醒</ms-alert>
+  <!-- 填充形态与标题 -->
+  <ms-alert variant="solid" theme="primary" :closable="false">填充主色警告条</ms-alert>
+  <ms-alert variant="solid" theme="danger" :closable="false">填充危险警告条</ms-alert>
+  <ms-alert theme="warning" title="账单即将到期" :closable="false">
+    请在 3 个工作日内完成续费确认，逾期将暂停部分高级功能。
+  </ms-alert>
+  <!-- 图标、操作与关闭 -->
   <ms-alert
-    theme="warning"
-    :visible="showClosable"
-    @update:visible="onClosableVisible"
-    @close="onAlertClose"
-  >Closable</ms-alert>
-  <ms-alert theme="info" :closable="false">Persistent</ms-alert>
-  <!-- Icon -->
-  <ms-alert theme="primary" icon="information-line" :closable="false">Custom icon</ms-alert>
+    theme="primary"
+    icon="time-outline"
+    :closable="false"
+    action="清空"
+    @action="onAlertAction"
+  >已恢复上次保存的草稿</ms-alert>
+  <ms-alert theme="info" :show-icon="false" :closable="false" @click="onAlertBodyClick">无图标且可响应整条点击</ms-alert>
+  <ms-alert theme="success">非受控默认可直接点击右侧关闭</ms-alert>
 </template>
 
-<script setup lang="uts">
-const showClosable = ref(true)
-
-function onClosableVisible(value: boolean): void {
-  showClosable.value = value
+<script setup lang="ts">
+function onAlertAction() : void {
+  console.log('onAlertAction')
 }
 
-function onAlertClose() : void {
-  console.log('onAlertClose')
+function onAlertBodyClick() : void {
+  console.log('onAlertBodyClick')
 }
 </script>
 ```
@@ -55,7 +56,7 @@ function onAlertClose() : void {
 | icon | `string` | `''` | Icon name (`icons.ts`) |
 | showIcon | `boolean` | `true` | Whether to show the icon on the left |
 | title | `string` | `''` | Title (optional; can coexist with default slot body) |
-| visible | `boolean` | `true` | Whether visible; pairs with update:visible so the parent page can reopen it |
+| visible | `boolean` | `true` | Whether visible; supports uncontrolled close and `v-model:visible` |
 | action | `string` | `''` | Trailing text button placed before the close button, colored by `theme` |
 
 ## Events

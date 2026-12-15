@@ -14,26 +14,38 @@ uni-app x 在 App 平台不支持 `@keyframes`，所以没有横向滚动的跑�
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 主题 -->
-  <ms-notice-bar theme="default" content="默认公告" />
-  <ms-notice-bar theme="primary" content="主色公告" />
-  <ms-notice-bar theme="success" content="成功公告" />
-  <!-- 长文本 -->
+  <!-- 语义主题 -->
+  <ms-notice-bar theme="default" content="默认主题公告" />
+  <ms-notice-bar theme="primary" content="主色主题公告" />
+  <ms-notice-bar theme="success" content="成功状态公告" />
+  <!-- 省略与纵向轮播 -->
   <ms-notice-bar
     theme="primary"
-    content="这是一条很长的公告文案，超出宽度时应省略显示而不是撑破布局"
+    content="这是一条很长的公告文案，超出宽度时会自动省略显示而不会撑破布局"
   />
-  <!-- 竖向 -->
-  <ms-notice-bar direction="vertical" theme="primary" :list="verticalList" />
-  <!-- 可关闭 -->
-  <ms-notice-bar theme="warning" content="可关闭公告" closable @close="onNoticeClose" />
+  <ms-notice-bar direction="vertical" theme="warning" :list="verticalList" :interval="2400" />
+  <!-- 操作、图标与关闭 -->
+  <ms-notice-bar
+    theme="primary"
+    content="右侧可配操作文字与跳转箭头"
+    operation="详情"
+    suffix-icon="arrow-right-s-line"
+    @operation="onOperation"
+    @click="onNoticeClick"
+  />
+  <ms-notice-bar theme="danger" content="自定义左侧图标" icon="volume-up-line" />
+  <ms-notice-bar theme="success" content="隐藏左侧图标的简洁通知" :show-icon="false" />
 </template>
 
-<script setup lang="uts">
-const verticalList = ['轮播公告一', '轮播公告二', '轮播公告三'] as string[]
+<script setup lang="ts">
+const verticalList = ['系统将于今晚 23:00 进行例行维护', '新版本已支持深色主题自动切换', '点击通知栏可查看完整公告详情']
 
-function onNoticeClose() : void {
-  console.log('onNoticeClose')
+function onOperation() : void {
+  console.log('onOperation')
+}
+
+function onNoticeClick() : void {
+  console.log('onNoticeClick')
 }
 </script>
 ```

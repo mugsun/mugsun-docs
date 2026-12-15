@@ -14,19 +14,19 @@ demo: pages/demo/basic/divider
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 纯分割 -->
+  <!-- 基础与文案对齐 -->
   <ms-divider />
-  <!-- 对齐 -->
   <ms-divider text="左对齐" align="left" />
   <ms-divider text="居中" align="center" />
-  <ms-divider text="右对齐" align="right" />
-  <!-- 垂直 -->
-  <ms-divider layout="vertical" />
-  <ms-divider layout="vertical" />
-  <!-- 虚线 -->
+  <!-- 虚线与插槽 -->
   <ms-divider dashed />
-  <ms-divider dashed text="文字信息" align="left" />
-  <ms-divider dashed text="文字信息" align="center" />
+  <ms-divider dashed text="虚线文案" />
+  <ms-divider>
+    <ms-tag size="sm" theme="primary">自定义插槽</ms-tag>
+  </ms-divider>
+  <!-- 垂直分割线 -->
+  <ms-divider layout="vertical" />
+  <ms-divider layout="vertical" dashed />
 </template>
 ```
 <!-- demo-snippets:end -->

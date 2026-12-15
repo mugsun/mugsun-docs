@@ -12,27 +12,30 @@ demo: pages/demo/feedback/modal-page
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-modal-page v-model:visible="basicVisible" title="Full-page details" @open="onOpen" @close="onClose">
-    <text>This is basic full-page modal content. The long text area scrolls.</text>
-    <text>Second paragraph: it covers the host page instead of opening a native window.</text>
+  <ms-modal-page v-model:visible="basicVisible" title="整页详情" @open="onOpen" @close="onClose">
+    <text>这是基础整页模态内容，支持内部滚动承载长文或完整表单。</text>
+    <text>盖住宿主页而不走原生独立窗口，返回与关闭逻辑更统一。</text>
   </ms-modal-page>
-  <ms-modal-page v-model:visible="footerVisible" title="With footer">
-    <text>There is a confirm action below the content.</text>
+  <ms-modal-page v-model:visible="footerVisible" title="订单确认">
+    <text>内容区固定滚动，底部插槽常驻主操作按钮。</text>
     <template #footer>
-      <ms-button block theme="primary" @click="footerVisible = false">Done</ms-button>
+      <ms-button block theme="primary" @click="footerVisible = false">完成确认</ms-button>
     </template>
   </ms-modal-page>
-  <ms-modal-page v-model:visible="customVisible" title="Order confirmation · custom">
-    <text>Custom title example.</text>
+  <ms-modal-page v-model:visible="noCloseVisible" title="用户协议" :show-close="false" close-on-overlay-click>
+    <text>隐藏右上角关闭钮时，顶部会留出遮罩区域，可点遮罩或底部按钮关闭。</text>
+    <template #footer>
+      <ms-button block theme="primary" @click="noCloseVisible = false">我知道了</ms-button>
+    </template>
   </ms-modal-page>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const basicVisible = ref(false)
 
-const customVisible = ref(false)
-
 const footerVisible = ref(false)
+
+const noCloseVisible = ref(false)
 
 function onOpen() : void {
   console.log('onOpen')

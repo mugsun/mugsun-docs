@@ -14,54 +14,37 @@ demo: pages/demo/form/picker-selected
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
   <ms-picker-selected
     ref="localPickerRef"
-    :value="localValue"
+    v-model:visible="localVisible"
+    v-model:value="localValue"
     :options="companies"
-    title="本地搜索"
-    @open="onLocalOpen"
+    title="合作公司（多选）"
     @confirm="onLocalConfirm"
-  >
-    <ms-cell title="合作公司" :note="localLabel" arrow :bordered="false" />
-  </ms-picker-selected>
+  />
   <ms-picker-selected
-    :value="remoteValue"
+    v-model:visible="remoteVisible"
+    v-model:value="remoteValue"
     :options="remoteOptions"
     :local-search="false"
-    title="异步搜索"
-    @open="onRemoteOpen"
+    title="异步搜索公司"
+    placeholder="输入关键词如 深圳 / 上海"
     @search="onRemoteSearch"
     @confirm="onRemoteConfirm"
-  >
-    <ms-cell title="搜索公司" :note="remoteLabel" arrow :bordered="false" />
-  </ms-picker-selected>
-  <!-- 组件样式 -->
+  />
   <ms-picker-selected
-    :value="multiValue"
-    :options="companies"
-    :multiple="true"
-    title="多选公司"
-    @open="onMultiOpen"
-    @confirm="onMultiConfirm"
-  >
-    <ms-cell title="多选公司" :note="multiLabel" arrow :bordered="false" />
-  </ms-picker-selected>
-  <ms-picker-selected
-    :value="singleValue"
+    v-model:visible="singleVisible"
+    v-model:value="singleValue"
     :options="companies"
     :multiple="false"
-    :required="true"
-    title="单选公司"
-    @open="onSingleOpen"
+    required
+    title="单选必选公司"
     @confirm="onSingleConfirm"
-  >
-    <ms-cell title="单选公司" :note="singleLabel" arrow :bordered="false" />
-  </ms-picker-selected>
+  />
 </template>
 
-<script setup lang="uts">
-const companies = ref([
+<script setup lang="ts">
+const companies = [
   { id: '1', name: '广州信瑞化妆品公司' },
   { id: '2', name: '深圳市创明展览设计有限公司' },
   { id: '3', name: '上海盟威实业发展有限公司' },
@@ -72,38 +55,24 @@ const companies = ref([
   { id: '8', name: '东莞市东辉仪器有限公司' },
   { id: '9', name: '古兰电子科技有限责任公司' },
   { id: '10', name: '邦达礼品公司' },
-  { id: '11', name: '明珠盘艺有限公司' },
-  { id: '12', name: '福建古拉特商贸公司' },
-] as UTSJSONObject[])
-
-const localLabel = ref('已选 2 项')
+] as Record<string, any>[]
 
 const localValue = ref(['2', '8'] as string[])
 
-const multiLabel = ref('广州信瑞化妆品公司')
+const localVisible = ref(false)
 
-const multiValue = ref(['1'] as string[])
-
-const remoteLabel = ref('未选择')
-
-const remoteOptions = ref([] as UTSJSONObject[])
+const remoteOptions = ref([] as Record<string, any>[])
 
 const remoteValue = ref([] as string[])
 
-const singleLabel = ref('国都期货有限公司')
+const remoteVisible = ref(false)
 
 const singleValue = ref(['4'] as string[])
 
-function onLocalOpen() : void {
-  console.log('onLocalOpen')
-}
+const singleVisible = ref(false)
 
 function onLocalConfirm(ids: string[], labels: string[]) : void {
   console.log('onLocalConfirm')
-}
-
-function onRemoteOpen() : void {
-  console.log('onRemoteOpen')
 }
 
 function onRemoteSearch(keyword: string) : void {
@@ -112,18 +81,6 @@ function onRemoteSearch(keyword: string) : void {
 
 function onRemoteConfirm(ids: string[], labels: string[]) : void {
   console.log('onRemoteConfirm')
-}
-
-function onMultiOpen() : void {
-  console.log('onMultiOpen')
-}
-
-function onMultiConfirm(ids: string[], labels: string[]) : void {
-  console.log('onMultiConfirm')
-}
-
-function onSingleOpen() : void {
-  console.log('onSingleOpen')
 }
 
 function onSingleConfirm(ids: string[], labels: string[]) : void {

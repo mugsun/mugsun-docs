@@ -12,7 +12,7 @@ demo: pages/demo/nav/row
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Basic -->
+  <!-- 等分与间距 -->
   <ms-row>
     <ms-col :span="8">
       <view>
@@ -30,20 +30,20 @@ demo: pages/demo/nav/row
       </view>
     </ms-col>
   </ms-row>
-  <ms-row>
-    <ms-col :span="4">
+  <ms-row :gutter="16">
+    <ms-col :span="6">
       <view>
-        <text>4</text>
+        <text>6</text>
       </view>
     </ms-col>
-    <ms-col :span="16">
+    <ms-col :span="12">
       <view>
-        <text>16</text>
+        <text>12</text>
       </view>
     </ms-col>
-    <ms-col :span="4">
+    <ms-col :span="6">
       <view>
-        <text>4</text>
+        <text>6</text>
       </view>
     </ms-col>
   </ms-row>

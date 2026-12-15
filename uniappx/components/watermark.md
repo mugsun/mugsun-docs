@@ -12,43 +12,27 @@ demo: pages/demo/display/watermark
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础水印 -->
   <ms-watermark content="仅内部使用" density="md">
     <view>
       <text>业务卡片</text>
-      <text>水印覆盖内容区，不影响点击与滚动。</text>
+      <text>水印以指针穿透方式覆盖内容区，不影响正常点击与滚动。</text>
     </view>
   </ms-watermark>
-  <!-- 组件样式 -->
-  <ms-watermark content="Mugsun" density="md">
+  <!-- 密度与错位排布 -->
+  <ms-watermark content="Mugsun" density="sm">
     <view>
-      <text>中等间距平铺</text>
-    </view>
-  </ms-watermark>
-  <ms-watermark content="密" density="sm">
-    <view>
-      <text>更密的文字水印</text>
+      <text>紧凑密度（density="sm"）</text>
     </view>
   </ms-watermark>
   <ms-watermark content="错位" density="md" layout="stagger">
     <view>
-      <text>奇数行错位布局</text>
+      <text>奇数行错位排布（layout="stagger"）</text>
     </view>
   </ms-watermark>
-  <!-- 组件深度 -->
   <ms-watermark content="稀疏" density="lg">
     <view>
-      <text>大间距平铺</text>
-    </view>
-  </ms-watermark>
-  <ms-watermark content="交错" density="lg" layout="stagger">
-    <view>
-      <text>稀疏 + 奇数行错位</text>
-    </view>
-  </ms-watermark>
-  <ms-watermark content="内部资料请勿外传" density="md">
-    <view>
-      <text>较长 content 仍按网格平铺</text>
+      <text>稀疏密度（density="lg"）</text>
     </view>
   </ms-watermark>
 </template>

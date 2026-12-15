@@ -12,21 +12,13 @@ demo: pages/demo/display/barcode
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 常用制式 -->
   <ms-barcode value="6970980210024" encode="ean13" />
   <ms-barcode value="abc125698" encode="code128" />
-  <!-- Other formats -->
-  <ms-barcode value="96385074" encode="ean8" size="sm" />
-  <ms-barcode value="012345678905" encode="upca" size="sm" />
   <ms-barcode value="CODE39" encode="code39" size="sm" />
-  <!-- Sizes -->
-  <ms-barcode value="6970980210024" encode="ean13" size="sm" />
-  <ms-barcode value="6970980210024" encode="ean13" size="md" />
-  <ms-barcode value="6970980210024" encode="ean13" size="lg" />
-  <!-- Advanced -->
-  <ms-barcode value="6970980210024" encode="ean13" :show-text="false" size="sm" />
+  <!-- 尺寸与隐藏文字 -->
+  <ms-barcode value="6970980210024" encode="ean13" size="sm" :show-text="false" />
   <ms-barcode value="MS2026" encode="code128" size="lg" />
-  <ms-barcode value="CODE39" encode="code39" :show-text="false" size="md" />
 </template>
 ```
 <!-- demo-snippets:end -->

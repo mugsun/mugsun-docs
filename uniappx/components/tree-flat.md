@@ -12,44 +12,32 @@ demo: pages/demo/display/tree-flat
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-tree-flat ref="mainRef" :list="tree" @node-click="onNode" @change="onChange" />
-  <ms-tree-flat :list="tree" direction="vertical" :height="260" />
-  <!-- 组件样式 -->
-  <ms-tree-flat :list="tree" line-type="curve" :height="260" />
-  <ms-tree-flat :list="small" :collapsible="false" :height="200" :font-size="14" />
-  <!-- 组件深度 -->
-  <ms-tree-flat :list="small" line-type="straight" :height="200" />
-  <ms-tree-flat :list="small" direction="vertical" :font-size="16" :height="220" />
-  <ms-tree-flat :list="collapsed" :height="200" />
+  <!-- 横向与折叠交互 -->
+  <ms-tree-flat ref="mainRef" :list="tree" :line-type="lineType" @node-click="onNode" @change="onChange" />
+  <!-- 纵向布局 -->
+  <ms-tree-flat :list="small" direction="vertical" line-type="curve" :height="220" />
 </template>
 
-<script setup lang="uts">
-const collapsed = ref([
-  node(
-    '跨端适配',
-    [node('Web', leafNone), node('小程序', leafNone), node('iOS', leafNone)] as UTSJSONObject[],
-    false
-  ),
-] as UTSJSONObject[])
+<script setup lang="ts">
+const lineType = ref('curve')
 
 const small = ref([
-  node('跨端适配', [node('Web', leafNone), node('小程序', leafNone), node('iOS', leafNone)] as UTSJSONObject[]),
-] as UTSJSONObject[])
+  node('跨端适配', [node('Web', leafNone), node('小程序', leafNone), node('iOS', leafNone)] as Record<string, any>[]),
+] as Record<string, any>[])
 
 const tree = ref([
   node('组件库', [
-    node('基础', [node('按钮', leafNone), node('图标', leafNone), node('文本', leafNone)] as UTSJSONObject[]),
-    node('表单', [node('输入框', leafNone), node('选择器', leafNone)] as UTSJSONObject[]),
-    node('展示', [node('表格', leafNone), node('树形', leafNone), node('词云', leafNone)] as UTSJSONObject[]),
-  ] as UTSJSONObject[]),
-] as UTSJSONObject[])
+    node('基础', [node('按钮', leafNone), node('图标', leafNone), node('文本', leafNone)] as Record<string, any>[]),
+    node('表单', [node('输入框', leafNone), node('选择器', leafNone)] as Record<string, any>[]),
+    node('展示', [node('表格', leafNone), node('树形', leafNone), node('词云', leafNone)] as Record<string, any>[]),
+  ] as Record<string, any>[]),
+] as Record<string, any>[])
 
-function onNode(payload: UTSJSONObject) : void {
+function onNode(payload: Record<string, any>) : void {
   console.log('onNode')
 }
 
-function onChange(payload: UTSJSONObject) : void {
+function onChange(payload: Record<string, any>) : void {
   console.log('onChange')
 }
 </script>

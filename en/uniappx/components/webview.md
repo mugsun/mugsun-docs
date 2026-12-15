@@ -16,48 +16,35 @@ This is an optional plugin. Install `uni_modules/ms-webview` separately; it depe
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础网页 -->
   <ms-webview
+    ref="reloadRef"
     :src="src"
-    :allow-hosts="['example.com', 'example.org']"
-    :height="200"
+    :allow-hosts="allowedHosts"
+    :height="190"
     @load="onLoad"
     @error="onError"
     @navigate="onNavigate"
   />
-  <ms-webview :src="src" :height="160" :show-toolbar="false" />
-  <!-- Styles -->
-  <ms-webview :src="src" :height="120" :show-status="false" />
-  <ms-webview src="" :height="100" />
-  <!-- Advanced -->
-  <ms-webview
-    :src="src"
-    :height="120"
-    loading-text="Opening page…"
-    :show-toolbar="false"
-  />
-  <ms-webview
-    :src="src"
-    :height="140"
-    :show-toolbar="true"
-    :show-status="true"
-    loading-text="Fetching…"
-  />
-  <ms-webview ref="reloadRef" :src="src" :height="120" :show-toolbar="false" />
+  <!-- 无工具条与空态 -->
+  <ms-webview :src="src" :allow-hosts="allowedHosts" :height="140" :show-toolbar="false" :show-status="false" />
+  <ms-webview src="" :height="88" :show-toolbar="false" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+const allowedHosts = ref(['example.com', 'example.org'] as string[])
+
 const src = ref('https://example.com/')
 
-function onLoad(payload: UTSJSONObject) : void {
+function onLoad(payload: Record<string, any>) : void {
   console.log('onLoad')
 }
 
-function onError(payload: UTSJSONObject) : void {
+function onError(_payload: Record<string, any>) : void {
   console.log('onError')
 }
 
-function onNavigate(payload: UTSJSONObject) : void {
+function onNavigate(payload: Record<string, any>) : void {
   console.log('onNavigate')
 }
 </script>

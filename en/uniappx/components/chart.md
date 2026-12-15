@@ -16,117 +16,107 @@ This is an optional plugin. Install `uni_modules/ms-chart` separately; it depend
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 常用图表 -->
   <ms-chart
     type="line"
     :list="gmvTrend"
-    :height="260"
+    :height="240"
     show-tip
     :show-label="false"
     @item-click="onItem"
-    @ready="onReady"
+    @ready="onChartReady"
   />
-  <ms-chart type="bar" :list="channelSales" :height="260" show-tip @item-click="onItem" />
-  <ms-chart type="pie" :list="categoryShare" :height="280" @item-click="onItem" />
-  <!-- Styles -->
-  <ms-chart type="area" :list="dauTrend" :height="240" smooth :show-label="false" show-tip />
-  <ms-chart
-    type="ring"
-    :list="stockHealth"
-    :height="260"
-    show-legend
-    :show-label="false"
-  />
-  <!-- Advanced -->
-  <ms-chart
-    type="line"
-    :list="gmvThisYear"
-    :compare-list="gmvLastYear"
-    series-name="This year"
-    compare-name="Last year"
-    show-tip
-    :show-label="false"
-    @item-click="onItem"
-  />
+  <ms-chart type="bar" :list="channelSales" :height="240" show-tip @item-click="onItem" />
+  <ms-chart type="pie" :list="categoryShare" :height="260" @item-click="onItem" />
+  <!-- 面积、环形与多系列 -->
+  <ms-chart type="area" :list="dauTrend" :height="220" smooth :show-label="false" show-tip />
+  <ms-chart type="ring" :list="stockHealth" :height="240" show-legend :show-label="false" />
   <ms-chart
     type="bar"
-    :list="storeEast"
-    :compare-list="storeSouth"
-    series-name="East China"
-    compare-name="South China"
+    :list="newBuyer"
+    :compare-list="oldBuyer"
+    stack
+    series-name="新客"
+    compare-name="老客"
+    show-legend
     show-tip
     :show-label="false"
     @item-click="onItem"
   />
-  <ms-chart
-    type="line"
-    :list="aovTrend"
-    :show-grid="false"
-    show-tip
-    :show-label="false"
-    @item-click="onItem"
-  />
+  <!-- 扩展图种 -->
+  <ms-chart type="radar" :list="vendorScore" :height="260" @item-click="onItem" />
+  <ms-chart type="scatter" :list="skuScatter" :height="260" show-tip :show-label="false" @item-click="onItem" />
+  <ms-chart type="funnel" :list="campaignFunnel" :height="280" @item-click="onItem" />
 </template>
 
-<script setup lang="uts">
-const aovTrend = ref(seriesFrom(aovWave, 0))
+<script setup lang="ts">
+const campaignFunnel = ref([
+  row('曝光', 128000),
+  row('点击', 18600),
+  row('落地页', 9200),
+  row('加购', 3100),
+  row('下单', 1280),
+  row('支付', 960),
+] as Record<string, any>[])
 
 const categoryShare = ref([
-  row('Digital accessories', 286),
-  row('Home goods', 214),
-  row('Beauty & personal care', 198),
-  row('Baby & food', 156),
-  row('Sports & outdoors', 132),
-  row('Other', 88),
-] as UTSJSONObject[])
+  row('数码配件', 286),
+  row('家居日用', 214),
+  row('美妆个护', 198),
+  row('母婴食品', 156),
+  row('运动户外', 132),
+  row('其它', 88),
+] as Record<string, any>[])
 
 const channelSales = ref([
-  row('Brand flagship', 186),
-  row('Own store', 142),
-  row('Live stream', 218),
-  row('Private community', 96),
-  row('Offline stores', 128),
-  row('Wholesale', 74),
-] as UTSJSONObject[])
+  row('品牌旗舰', 186),
+  row('自营商城', 142),
+  row('直播间', 218),
+  row('私域社群', 96),
+  row('线下门店', 128),
+  row('经销批发', 74),
+] as Record<string, any>[])
 
 const dauTrend = ref(seriesFrom(dauWave, 0))
 
-const gmvLastYear = ref(seriesFrom(gmvPrev, 0))
-
-const gmvThisYear = ref(seriesFrom(gmvWave, 0))
-
 const gmvTrend = ref(seriesFrom(gmvWave, 0))
 
+const newBuyer = ref(seriesFrom(newWave, 0))
+
+const oldBuyer = ref(seriesFrom(oldWave, 0))
+
+const skuScatter = ref([
+  point('耳机', 89, 420),
+  point('支架', 39, 680),
+  point('充电宝', 129, 310),
+  point('保护壳', 29, 920),
+  point('键盘', 249, 160),
+  point('鼠标', 99, 380),
+  point('音箱', 199, 210),
+  point('线材', 19, 1100),
+] as Record<string, any>[])
+
 const stockHealth = ref([
-  row('Healthy turnover', 62),
-  row('Warning', 23),
-  row('Slow-moving', 11),
-  row('Out of stock', 4),
-] as UTSJSONObject[])
+  row('周转健康', 62),
+  row('预警', 23),
+  row('滞销', 11),
+  row('缺货', 4),
+] as Record<string, any>[])
 
-const storeEast = ref([
-  row('Shanghai', 96),
-  row('Hangzhou', 84),
-  row('Nanjing', 71),
-  row('Suzhou', 68),
-  row('Ningbo', 55),
-] as UTSJSONObject[])
+const vendorScore = ref([
+  row('准时率', 92),
+  row('品质', 86),
+  row('响应', 78),
+  row('成本', 71),
+  row('柔性', 83),
+  row('合规', 88),
+] as Record<string, any>[])
 
-const storeSouth = ref([
-  row('Guangzhou', 88),
-  row('Shenzhen', 92),
-  row('Foshan', 61),
-  row('Dongguan', 58),
-  row('Zhuhai', 47),
-] as UTSJSONObject[])
-
-function onItem(payload: UTSJSONObject) : void {
+function onItem(payload: Record<string, any>) : void {
   console.log('onItem')
 }
 
-function onReady(payload: UTSJSONObject) : void {
-  console.log('onReady')
-}
+function onChartReady(_payload: Record<string, any>): void {}
 </script>
 ```
 <!-- demo-snippets:end -->

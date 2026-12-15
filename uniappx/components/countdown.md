@@ -14,28 +14,30 @@ demo: pages/demo/display/countdown
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 形态与格式 -->
   <ms-countdown :time="demoTime" />
   <ms-countdown :time="demoTime" format="HH:mm:ss:SSS" millisecond />
   <ms-countdown :time="demoTime" theme="square" />
-  <!-- 组件尺寸 -->
+  <!-- 尺寸 -->
   <ms-countdown :time="demoTime" size="sm" theme="square" />
   <ms-countdown :time="demoTime" size="md" theme="square" />
   <ms-countdown :time="demoTime" size="lg" theme="square" />
-  <!-- 组件深度 -->
-  <ms-countdown :time="90000" format="mm:ss" />
-  <ms-countdown ref="finishCountdown" :time="5000" format="ss" @finish="onFinish" />
+  <!-- 手动控制 -->
   <ms-countdown
-    ref="ctrlCountdown"
-    :time="120000"
+    ref="probeCountdown"
+    :time="probeTime"
     format="mm:ss"
-    :auto-start="false"
     theme="square"
+    size="lg"
+    :auto-start="false"
+    @finish="onFinish"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const demoTime = 5760000
+
+const probeTime = 15000
 
 function onFinish() : void {
   console.log('onFinish')

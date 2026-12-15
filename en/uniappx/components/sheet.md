@@ -14,28 +14,59 @@ With `url` set, a tap navigates to that page; without it, a tap fires the `click
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-sheet radius="lg" padding="none">
-    <text>Default sheet</text>
-    <text>A uniform white surface for lists and forms</text>
-    <ms-sheet>
-      <ms-text>A uniform white container for list and form content.</ms-text>
+  <ms-sheet radius="lg" padding="md">
+    <ms-sheet bordered radius="md">
+      <ms-text>描边中圆角容器</ms-text>
     </ms-sheet>
+    <view>
+      <ms-sheet variant="muted" radius="lg">
+        <ms-text>浅灰底面容器</ms-text>
+      </ms-sheet>
+    </view>
+    <view>
+      <ms-sheet variant="primary" radius="lg" shadow>
+        <text>主色高亮容器</text>
+      </ms-sheet>
+    </view>
   </ms-sheet>
-  <ms-sheet radius="lg" bordered shadow padding="md">
-    <text>Rounded</text>
-    <text>Large radius + light surface</text>
-    <ms-sheet radius="lg" variant="muted">
-      <ms-text>Rounded card surface</ms-text>
+  <ms-sheet radius="lg" padding="md">
+    <ms-sheet radius="lg" bordered :loading="loading">
+      <ms-text>加载中状态下自动覆盖半透明遮罩</ms-text>
     </ms-sheet>
+    <view>
+      <ms-button size="sm" variant="outline" @click="toggleLoading">
+        {{ loading ? '结束加载' : '开始加载' }}
+      </ms-button>
+    </view>
+    <view>
+      <ms-sheet radius="lg" bordered pressable @click="onSheetClick">
+        <ms-text>可点击容器（带按压态）</ms-text>
+      </ms-sheet>
+    </view>
   </ms-sheet>
-  <ms-sheet radius="lg" bordered shadow padding="md">
-    <text>Bordered</text>
-    <text>A border marks the block edge</text>
-    <ms-sheet bordered radius="lg">
-      <ms-text>A bordered container</ms-text>
-    </ms-sheet>
+  <ms-sheet shadow radius="lg" padding="none">
+    <ms-cell-group>
+      <ms-cell title="账号与安全" arrow />
+      <ms-cell title="消息通知" note="已开启" arrow />
+      <ms-cell title="隐私设置" arrow :bordered="false" />
+    </ms-cell-group>
+    <view>
+      <ms-button theme="primary" block>保存设置</ms-button>
+    </view>
   </ms-sheet>
 </template>
+
+<script setup lang="ts">
+const loading = ref(true)
+
+function toggleLoading(): void {
+  loading.value = !loading.value
+}
+
+function onSheetClick() : void {
+  console.log('onSheetClick')
+}
+</script>
 ```
 <!-- demo-snippets:end -->
 

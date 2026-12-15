@@ -16,98 +16,74 @@ Tapping a step switches to it; bind the current step with `v-model:current`, or 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-steps :items="baseItems" v-model:current="baseCurrent" @change="onBaseChange" />
+  <!-- 水平步骤与风格 -->
+  <ms-steps v-model:current="baseCurrent" :items="baseItems" @change="onBaseChange" />
+  <ms-steps v-model:current="iconCurrent" :items="iconItems" @change="onIconChange" />
+  <ms-steps v-model:current="dotCurrent" :items="baseItems" theme="dot" @change="onDotChange" />
+  <!-- 状态与只读 -->
+  <ms-steps :items="errorItems" :current="1" current-status="error" @change="onErrorChange" />
+  <ms-steps :items="baseItems" :current="3" readonly />
+  <!-- 垂直步骤 -->
   <ms-steps
+    v-model:current="verticalCurrent"
     :items="verticalItems"
-    :current="1"
     layout="vertical"
     @change="onVerticalChange"
   />
-  <ms-steps
-    :items="iconItems"
-    :current="1"
-    @change="onIconChange"
-  />
-  <!-- States -->
-  <ms-steps
-    :items="errorItems"
-    :current="1"
-    current-status="error"
-    @change="onErrorChange"
-  />
-  <ms-steps :items="baseItems" :current="3" readonly />
-  <!-- Style -->
-  <ms-steps :items="dotItems" :current="1" theme="dot" @change="onDotChange" />
-  <!-- Advanced -->
-  <ms-steps
-    :items="errorItems"
-    :current="1"
-    current-status="error"
-    layout="vertical"
-    readonly
-  />
-  <ms-steps :items="baseItems" :current="1" readonly />
-  <ms-steps :items="baseItems" v-model:current="depthCurrent" @change="onDepthChange" />
+  <ms-steps :items="verticalItems" :current="1" layout="vertical" theme="dot" readonly />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseCurrent = ref(1)
 
 const baseItems = [
-  { title: 'Completed', content: 'Extra info' } as UTSJSONObject,
-  { title: 'Current step', content: 'Extra info' } as UTSJSONObject,
-  { title: 'Upcoming', content: 'Extra info' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '已完成', content: '辅助信息' } as Record<string, any>,
+  { title: '当前步骤', content: '辅助信息' } as Record<string, any>,
+  { title: '未完成', content: '辅助信息' } as Record<string, any>,
+] as Record<string, any>[]
 
-const depthCurrent = ref(0)
-
-const dotItems = [
-  { title: 'Completed', content: 'Extra info' } as UTSJSONObject,
-  { title: 'Current step', content: 'Extra info' } as UTSJSONObject,
-  { title: 'Upcoming', content: 'Extra info' } as UTSJSONObject,
-] as UTSJSONObject[]
+const dotCurrent = ref(1)
 
 const errorItems = [
-  { title: 'Completed', content: 'Extra info' } as UTSJSONObject,
-  { title: 'Error step', content: 'Please resubmit' } as UTSJSONObject,
-  { title: 'Upcoming', content: 'Extra info' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '已完成', content: '基础信息' } as Record<string, any>,
+  { title: '校验失败', content: '请重新提交' } as Record<string, any>,
+  { title: '未开始', content: '结果通知' } as Record<string, any>,
+] as Record<string, any>[]
+
+const iconCurrent = ref(1)
 
 const iconItems = [
-  { title: 'Ordered', content: 'Extra info', icon: 'check-line' } as UTSJSONObject,
-  { title: 'Shipped', content: 'Extra info', icon: 'inbox-line' } as UTSJSONObject,
-  { title: 'Delivered', content: 'Extra info', icon: 'home-3-line' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '下单', content: '已完成', icon: 'check-line' } as Record<string, any>,
+  { title: '发货', content: '配送中', icon: 'inbox-line' } as Record<string, any>,
+  { title: '收货', content: '待签收', icon: 'home-3-line' } as Record<string, any>,
+] as Record<string, any>[]
+
+const verticalCurrent = ref(1)
 
 const verticalItems = [
-  { title: 'Completed step', content: 'Customizable content' } as UTSJSONObject,
-  { title: 'Current step', content: 'Customizable content' } as UTSJSONObject,
-  { title: 'Upcoming step', content: 'Customizable content' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '已提交申请', content: '2026-03-10 09:30' } as Record<string, any>,
+  { title: '审核处理中', content: '预计 1 个工作日内完成' } as Record<string, any>,
+  { title: '审批完成', content: '结果将通过消息通知' } as Record<string, any>,
+] as Record<string, any>[]
 
 function onBaseChange(current: number, previous: number) : void {
   console.log('onBaseChange')
-}
-
-function onVerticalChange(current: number, previous: number) : void {
-  console.log('onVerticalChange')
 }
 
 function onIconChange(current: number, previous: number) : void {
   console.log('onIconChange')
 }
 
-function onErrorChange(current: number, previous: number) : void {
-  console.log('onErrorChange')
-}
-
 function onDotChange(current: number, previous: number) : void {
   console.log('onDotChange')
 }
 
-function onDepthChange(current: number, previous: number) : void {
-  console.log('onDepthChange')
+function onErrorChange(current: number, previous: number) : void {
+  console.log('onErrorChange')
+}
+
+function onVerticalChange(current: number, previous: number) : void {
+  console.log('onVerticalChange')
 }
 </script>
 ```

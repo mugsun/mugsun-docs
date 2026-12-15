@@ -18,15 +18,15 @@ demo: pages/demo/feedback/swipe-cell
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-swipe-cell :bordered="false" v-model:opened="singleOpened" @open="onOpen" @close="onClose">
+  <!-- 基础左滑 -->
+  <ms-swipe-cell v-model:opened="singleOpened" @open="onOpen" @close="onClose">
     <template #actions>
       <view @click="onAction('删除')">
         <text>删除</text>
       </view>
     </template>
     <view>
-      <text>单行内容 · 左滑显示删除</text>
+      <text>单操作行 · 左滑删除</text>
     </view>
   </ms-swipe-cell>
   <ms-swipe-cell :bordered="false">
@@ -40,36 +40,29 @@ demo: pages/demo/feedback/swipe-cell
     </template>
     <view>
       <text>双操作行</text>
-      <text>辅助信息</text>
+      <text>左滑露出收藏与删除</text>
     </view>
   </ms-swipe-cell>
-  <!-- 组件状态 -->
-  <ms-swipe-cell :bordered="false" :disabled="true">
-    <template #actions>
-      <view>
-        <text>删除</text>
+  <!-- 双侧动作与命令式控制 -->
+  <ms-swipe-cell ref="cmdSwipe" :bordered="false" @open="onOpenSide">
+    <template #left>
+      <view @click="onAction('收藏')">
+        <text>收藏</text>
       </view>
     </template>
-    <view>
-      <text>禁用滑动的行</text>
-    </view>
-  </ms-swipe-cell>
-  <!-- 内容规格 -->
-  <ms-swipe-cell v-for="row in rows" :key="row" :bordered="row < rows.length">
     <template #actions>
       <view @click="onAction('删除')">
         <text>删除</text>
       </view>
     </template>
     <view>
-      <text>大列表内容 {{ row }}</text>
+      <text>左右均可滑动</text>
+      <text>右滑收藏 · 左滑删除</text>
     </view>
   </ms-swipe-cell>
 </template>
 
-<script setup lang="uts">
-const rows = [1, 2, 3]
-
+<script setup lang="ts">
 const singleOpened = ref(false)
 
 function onOpen() : void {
@@ -82,6 +75,10 @@ function onClose() : void {
 
 function onAction(text: string) : void {
   console.log('onAction')
+}
+
+function onOpenSide(side: string) : void {
+  console.log('onOpenSide')
 }
 </script>
 ```

@@ -16,65 +16,61 @@ demo: pages/demo/form/picker-date
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 弹层选择 -->
   <ms-picker-date
-    :value="dateText"
+    v-model:value="dateText"
     mode="date"
     title="选择日期"
-    @change="onDateChange"
     @confirm="onDateConfirm"
     @cancel="onDateCancel"
   >
-    <ms-cell title="选择日期" :note="dateText" arrow :bordered="false" />
+    <ms-cell title="年月日" :note="dateText" arrow />
   </ms-picker-date>
   <ms-picker-date
-    :value="monthText"
+    v-model:value="monthText"
     mode="month"
     title="选择月份"
-    @confirm="onMonthConfirm"
   >
-    <ms-cell title="选择月份" :note="monthText" arrow :bordered="false" />
+    <ms-cell title="年月" :note="monthText" arrow />
   </ms-picker-date>
   <ms-picker-date
-    :value="minuteText"
+    v-model:value="minuteText"
     mode="minute"
     title="选择时分"
-    @confirm="onMinuteConfirm"
   >
-    <ms-cell title="选择时分" :note="minuteText" arrow :bordered="false" />
+    <ms-cell title="年月日时分" :note="minuteText" arrow />
   </ms-picker-date>
-  <!-- 组件用法 -->
+  <!-- 内嵌滚轮 -->
   <ms-picker-date
-    :value="stepText"
-    mode="minute"
-    :minute-step="5"
-    title="五分钟步长"
-    @confirm="onStepConfirm"
-  >
-    <ms-cell title="五分钟步长" :note="stepText" arrow :bordered="false" />
-  </ms-picker-date>
-  <ms-picker-date
-    value="2026-03-15"
+    v-model:value="inlineText"
     mode="date"
-    title="内嵌日期"
+    :start-year="2024"
+    :end-year="2028"
+    title="选择日期"
     :use-popup="false"
-    @change="onInlineChange"
     @confirm="onInlineConfirm"
+  />
+  <!-- 紧凑无头部 -->
+  <ms-picker-date
+    v-model:value="compactText"
+    mode="month"
+    :header="false"
+    :item-height="36"
+    :visible-item-count="3"
+    :use-popup="false"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+const compactText = ref('2026-03')
+
 const dateText = ref('2026-03-15')
+
+const inlineText = ref('2026-03-15')
 
 const minuteText = ref('2026-03-15 09:30')
 
 const monthText = ref('2026-03')
-
-const stepText = ref('2026-03-15 09:30')
-
-function onDateChange(value: string) : void {
-  console.log('onDateChange')
-}
 
 function onDateConfirm(value: string) : void {
   console.log('onDateConfirm')
@@ -82,22 +78,6 @@ function onDateConfirm(value: string) : void {
 
 function onDateCancel() : void {
   console.log('onDateCancel')
-}
-
-function onMonthConfirm(value: string) : void {
-  console.log('onMonthConfirm')
-}
-
-function onMinuteConfirm(value: string) : void {
-  console.log('onMinuteConfirm')
-}
-
-function onStepConfirm(value: string) : void {
-  console.log('onStepConfirm')
-}
-
-function onInlineChange(value: string) : void {
-  console.log('onInlineChange')
 }
 
 function onInlineConfirm(value: string) : void {
@@ -111,7 +91,7 @@ function onInlineConfirm(value: string) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| value | `string` | `''` | 选中的值，格式是 `YYYY-MM-DD HH:mm:ss` 按 `mode` 截取的前一部分 |
+| value | `string` | `''` | 选中的值，格式是 `YYYY-MM-DD HH:mm:ss` 按 `mode` 截取的前一部分，可用 `v-model:value` |
 | mode | `string` | `'date'` | 选到哪一级：year / month / date / hour / minute / second |
 | startYear | `number` | `2020` | 可选的起始年份 |
 | endYear | `number` | `2030` | 可选的结束年份 |
@@ -130,6 +110,7 @@ function onInlineConfirm(value: string) : void {
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | update:visible | `value: boolean` | 显示状态变化时触发，用于 `v-model:visible` |
+| update:value | `value: string` | 确认或内嵌滚动变更时触发，用于 `v-model:value` |
 | change | `value: string` | 滚动选择时触发，`value` 是面板上当前的值；这时还没有确认 |
 | pick | `value: string` | 与 `change` 同时触发，参数相同 |
 | confirm | `value: string` | 点击确定时触发，`value` 是选中的值 |

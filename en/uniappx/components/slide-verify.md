@@ -12,8 +12,19 @@ demo: pages/demo/form/slide-verify
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-slide-verify @success="onDefaultSuccess" @fail="onDefaultFail" />
+  <!-- 基础与自定义文案 -->
+  <ms-slide-verify
+    ref="defaultRef"
+    @success="onDefaultSuccess"
+    @fail="onDefaultFail"
+  />
+  <ms-slide-verify
+    tips="按住向右滑到底"
+    success-tips="校验通过"
+    :tolerance="20"
+    @success="onTipsSuccess"
+  />
+  <!-- 目标位验证 -->
   <ms-slide-verify
     ref="targetRef"
     :show-target="true"
@@ -21,17 +32,11 @@ demo: pages/demo/form/slide-verify
     @success="onTargetSuccess"
     @fail="onTargetFail"
   />
-  <!-- Advanced -->
-  <ms-slide-verify
-    tips="Hold and drag to the far right"
-    success-tips="Verified"
-    @success="onTipsSuccess"
-  />
-  <ms-slide-verify disabled tips="Disabled" />
-  <ms-slide-verify :tolerance="24" tips="Larger tolerance, easier to pass" @success="onLooseSuccess" />
+  <!-- 禁用态 -->
+  <ms-slide-verify disabled tips="已禁用拖动" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const targetPercent = ref(55)
 
 function onDefaultSuccess() : void {
@@ -42,20 +47,16 @@ function onDefaultFail() : void {
   console.log('onDefaultFail')
 }
 
+function onTipsSuccess() : void {
+  console.log('onTipsSuccess')
+}
+
 function onTargetSuccess() : void {
   console.log('onTargetSuccess')
 }
 
 function onTargetFail() : void {
   console.log('onTargetFail')
-}
-
-function onTipsSuccess() : void {
-  console.log('onTipsSuccess')
-}
-
-function onLooseSuccess() : void {
-  console.log('onLooseSuccess')
 }
 </script>
 ```

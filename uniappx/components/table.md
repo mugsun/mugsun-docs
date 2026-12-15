@@ -14,76 +14,61 @@ demo: pages/demo/display/table
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础与边框斑马纹 -->
   <ms-table
     :columns="baseColumns"
     :data="baseData"
-    @cell-click="onCellClick"
-  />
-  <ms-table
-    :columns="scrollColumns"
-    :data="scrollData"
-    @cell-click="onCellClick"
-  />
-  <!-- 组件样式 -->
-  <ms-table
-    :columns="baseColumns"
-    :data="styleData"
     stripe
-    @cell-click="onCellClick"
-  />
-  <ms-table
-    :columns="baseColumns"
-    :data="styleData"
     bordered
     @cell-click="onCellClick"
   />
-  <!-- 组件深度 -->
+  <!-- 多列横向滚动 -->
+  <ms-table :columns="scrollColumns" :data="scrollData" @cell-click="onCellClick" />
+  <!-- 排序与行勾选 -->
   <ms-table
+    v-model:selected-keys="selectedKeys"
+    v-model:sort-key="sortKey"
+    v-model:sort-order="sortOrder"
     :columns="sortColumns"
     :data="sortData"
-    @sort-change="onSortChange"
-    @cell-click="onCellClick"
-  />
-  <ms-table
-    :columns="baseColumns"
-    :data="styleData"
     selectable
-    :selected-keys="selectedKeys"
+    @sort-change="onSortChange"
     @selection-change="onSelectionChange"
     @cell-click="onCellClick"
   />
+  <!-- 空态 -->
   <ms-table :columns="baseColumns" :data="emptyData" empty-text="暂无表格数据" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseColumns = [
   { key: 'name', title: '姓名', width: 96 },
-  { key: 'role', title: '角色', width: 120 },
+  { key: 'role', title: '角色', width: 112 },
   { key: 'city', title: '城市', width: 96 },
-] as UTSJSONObject[]
+] as Record<string, any>[]
 
 const baseData = [
-  { id: '1', name: '张三', role: '产品', city: '上海' },
-  { id: '2', name: '李四', role: '设计', city: '北京' },
-  { id: '3', name: '王五', role: '开发', city: '杭州' },
-] as UTSJSONObject[]
+  { id: '1', name: '成员 A', role: '产品', city: '上海' },
+  { id: '2', name: '成员 B', role: '设计', city: '北京' },
+  { id: '3', name: '成员 C', role: '研发', city: '杭州' },
+  { id: '4', name: '成员 D', role: '测试', city: '深圳' },
+] as Record<string, any>[]
 
-const emptyData = ref([] as UTSJSONObject[])
+const emptyData = [] as Record<string, any>[]
 
 const scrollColumns = [
   { key: 'name', title: '姓名', width: 88 },
-  { key: 'dept', title: '部门', width: 110 },
-  { key: 'role', title: '岗位', width: 100 },
-  { key: 'city', title: '城市', width: 96 },
+  { key: 'dept', title: '部门', width: 108 },
+  { key: 'role', title: '岗位', width: 96 },
+  { key: 'city', title: '城市', width: 88 },
   { key: 'phone', title: '手机', width: 120 },
-  { key: 'mail', title: '邮箱', width: 160 },
-] as UTSJSONObject[]
+  { key: 'mail', title: '邮箱', width: 168 },
+] as Record<string, any>[]
 
 const scrollData = [
   {
     id: 's1',
-    name: '张三',
+    name: '成员 A',
     dept: '产品中心',
     role: '经理',
     city: '上海',
@@ -92,35 +77,26 @@ const scrollData = [
   },
   {
     id: 's2',
-    name: '李四',
+    name: '成员 B',
     dept: '设计组',
     role: '主设',
     city: '北京',
     phone: '13800002222',
     mail: 'li@example.com',
   },
-] as UTSJSONObject[]
-
-const selectedKeys = ref([] as string[])
+] as Record<string, any>[]
 
 const sortColumns = [
-  { key: 'name', title: '姓名', width: 96, sortable: true },
-  { key: 'score', title: '分数', width: 96, sortable: true },
-  { key: 'city', title: '城市', width: 96 },
-] as UTSJSONObject[]
+  { key: 'name', title: '姓名', width: 92, sortable: true },
+  { key: 'score', title: '分数', width: 88, sortable: true },
+  { key: 'date', title: '日期', width: 112, sortable: true },
+] as Record<string, any>[]
 
 const sortData = [
-  { id: 'p1', name: '周七', score: '88', city: '成都' },
-  { id: 'p2', name: '吴八', score: '95', city: '南京' },
-  { id: 'p3', name: '郑九', score: '76', city: '苏州' },
-] as UTSJSONObject[]
-
-const styleData = [
-  { id: 'a', name: '张三', role: '产品', city: '上海' },
-  { id: 'b', name: '李四', role: '设计', city: '北京' },
-  { id: 'c', name: '王五', role: '开发', city: '杭州' },
-  { id: 'd', name: '赵六', role: '测试', city: '深圳' },
-] as UTSJSONObject[]
+  { id: 'p1', name: '周七', score: '88', date: '2026-03-02' },
+  { id: 'p2', name: '吴八', score: '95', date: '2026-03-10' },
+  { id: 'p3', name: '郑九', score: '76', date: '2026-03-05' },
+] as Record<string, any>[]
 
 function onCellClick(rowKey: string, columnKey: string) : void {
   console.log('onCellClick')

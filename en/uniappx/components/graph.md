@@ -14,79 +14,47 @@ This is an optional plugin. Install `uni_modules/ms-graph` separately; it depend
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-graph
-    layout="tree"
-    :nodes="orgNodes"
-    :edges="orgEdges"
-    :height="360"
-    @node-click="onNode"
-    @ready="onReady"
-  />
-  <ms-graph
-    layout="force"
-    :nodes="serviceNodes"
-    :edges="serviceEdges"
-    :height="340"
-    @node-click="onNode"
-  />
-  <ms-graph
-    layout="dagre"
-    :nodes="flowNodes"
-    :edges="flowEdges"
-    :height="360"
-    @node-click="onNode"
-  />
-  <!-- Styles -->
+  <!-- 树布局 -->
   <ms-graph
     layout="tree"
     :nodes="orgNodes"
     :edges="orgEdges"
     :height="320"
     @node-click="onNode"
+    @ready="onGraphReady"
   />
-  <!-- Advanced -->
-  <ms-graph
-    layout="dagre"
-    :nodes="flowNodes"
-    :edges="flowEdges"
-    :height="340"
-    :fit-view="true"
-    @node-click="onNode"
-  />
-  <ms-graph layout="tree" :nodes="emptyNodes" :edges="emptyEdges" :height="120" />
+  <!-- 力导向与层次 DAG -->
+  <ms-graph layout="force" :nodes="serviceNodes" :edges="serviceEdges" :height="300" @node-click="onNode" />
+  <ms-graph layout="dagre" :nodes="flowNodes" :edges="flowEdges" :height="320" :fit-view="true" @node-click="onNode" />
+  <ms-graph layout="tree" :nodes="emptyNodes" :edges="emptyEdges" :height="96" />
 </template>
 
-<script setup lang="uts">
-const emptyEdges = ref([] as UTSJSONObject[])
+<script setup lang="ts">
+const emptyEdges = ref([] as Record<string, any>[])
 
-const emptyNodes = ref([] as UTSJSONObject[])
+const emptyNodes = ref([] as Record<string, any>[])
 
 const flowEdges = ref([
   e('draft', 'leader'),
   e('leader', 'budget'),
   e('budget', 'finance'),
-  e('budget', 'reject'),
   e('finance', 'legal'),
   e('finance', 'cfo'),
   e('legal', 'cfo'),
   e('cfo', 'pay'),
-  e('cfo', 'reject'),
   e('pay', 'archive'),
-  e('reject', 'draft'),
-] as UTSJSONObject[])
+] as Record<string, any>[])
 
 const flowNodes = ref([
-  n('draft', 'Submit request'),
-  n('leader', 'Direct manager'),
-  n('budget', 'Budget check'),
-  n('finance', 'Finance review'),
-  n('legal', 'Legal sign-off'),
-  n('cfo', 'CFO approval'),
-  n('pay', 'Cashier payment'),
-  n('archive', 'Archive voucher'),
-  n('reject', 'Return for changes'),
-] as UTSJSONObject[])
+  n('draft', '提交申请'),
+  n('leader', '直属主管'),
+  n('budget', '预算校验'),
+  n('finance', '财务初审'),
+  n('legal', '法务会签'),
+  n('cfo', 'CFO 审批'),
+  n('pay', '出纳付款'),
+  n('archive', '凭证归档'),
+] as Record<string, any>[])
 
 const orgEdges = ref(buildOrgEdgesV1())
 
@@ -96,43 +64,30 @@ const serviceEdges = ref([
   e('gateway', 'auth'),
   e('gateway', 'user'),
   e('gateway', 'order'),
-  e('gateway', 'search'),
   e('auth', 'user'),
   e('order', 'inventory'),
   e('order', 'pay'),
-  e('order', 'promo'),
-  e('order', 'risk'),
-  e('pay', 'settle'),
   e('pay', 'notify'),
-  e('promo', 'notify'),
-  e('search', 'inventory'),
-  e('risk', 'log'),
-  e('settle', 'log'),
   e('user', 'notify'),
-] as UTSJSONObject[])
+  e('pay', 'log'),
+] as Record<string, any>[])
 
 const serviceNodes = ref([
-  n('gateway', 'Gateway'),
-  n('auth', 'Auth'),
-  n('user', 'User'),
-  n('order', 'Order'),
-  n('pay', 'Payment'),
-  n('inventory', 'Inventory'),
-  n('promo', 'Marketing'),
-  n('search', 'Search'),
-  n('notify', 'Messages'),
-  n('risk', 'Risk control'),
-  n('settle', 'Settlement'),
-  n('log', 'Logs'),
-] as UTSJSONObject[])
+  n('gateway', '网关'),
+  n('auth', '认证'),
+  n('user', '用户'),
+  n('order', '订单'),
+  n('pay', '支付'),
+  n('inventory', '库存'),
+  n('notify', '消息'),
+  n('log', '日志'),
+] as Record<string, any>[])
 
-function onNode(payload: UTSJSONObject) : void {
+function onNode(payload: Record<string, any>) : void {
   console.log('onNode')
 }
 
-function onReady(payload: UTSJSONObject) : void {
-  console.log('onReady')
-}
+function onGraphReady(_payload: Record<string, any>): void {}
 </script>
 ```
 <!-- demo-snippets:end -->

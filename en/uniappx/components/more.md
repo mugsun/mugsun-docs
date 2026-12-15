@@ -14,73 +14,48 @@ When `opened` is omitted, the component manages its own state; use `v-model:open
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-more
-    :opened="baseOpened"
-    @change="onBaseChange"
-  >
+  <!-- 基础用法 -->
+  <ms-more v-model:opened="baseOpened" @change="onBaseChange">
+    <ms-paragraph :content="longText" />
+  </ms-more>
+  <ms-more>
+    <ms-paragraph :content="shortText" />
+  </ms-more>
+  <!-- 收起高度与自定义操作 -->
+  <ms-more v-model:opened="smOpened" collapsed-size="sm" @change="onSmChange">
     <ms-paragraph :content="longText" />
   </ms-more>
   <ms-more
-    :opened="tallOpened"
-    collapsed-size="lg"
-    @change="onTallChange"
-  >
-    <ms-paragraph :content="longText" />
-    <ms-paragraph tone="secondary" content="Note: the large collapsed height suits long content with images." />
-  </ms-more>
-  <!-- States -->
-  <ms-more
-    :opened="false"
-    disabled
-    expand-text="Cannot expand yet"
-  >
-    <ms-paragraph :content="longText" />
-  </ms-more>
-  <!-- Advanced -->
-  <ms-more
-    :opened="smOpened"
-    collapsed-size="sm"
-    @change="onSmChange"
-  >
-    <ms-paragraph :content="longText" />
-  </ms-more>
-  <ms-more
-    :opened="customOpened"
+    v-model:opened="customOpened"
     :show-icon="false"
-    expand-text="Read more"
-    collapse-text="Show less"
     @change="onCustomChange"
   >
     <ms-paragraph :content="longText" />
     <template #action>
       <ms-button size="sm" theme="primary" variant="text">
-        {{ customOpened ? 'Show less' : 'Read more' }}
+        {{ customOpened ? '收起全文' : '查看全文' }}
       </ms-button>
     </template>
   </ms-more>
-  <ms-more :opened="true" :show-action="false">
+  <!-- 禁用状态 -->
+  <ms-more :opened="false" disabled expand-text="暂不可展开">
     <ms-paragraph :content="longText" />
   </ms-more>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseOpened = ref(false)
 
 const customOpened = ref(false)
 
 const longText =
 
-const smOpened = ref(false)
+const shortText = '内容不超过收起高度时原样显示，不出现展开按钮。'
 
-const tallOpened = ref(false)
+const smOpened = ref(false)
 
 function onBaseChange(opened: boolean) : void {
   console.log('onBaseChange')
-}
-
-function onTallChange(opened: boolean) : void {
-  console.log('onTallChange')
 }
 
 function onSmChange(opened: boolean) : void {

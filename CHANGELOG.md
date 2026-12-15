@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 同步 91 组组件中英文档示例、8 个组件 API 变更并重编全量 H5 演示
+  - 更新 `sync-demo-snippets.py` 适配新示例页结构，刷新 182 页 TS 示例代码
+  - 补齐 `calendar` / `picker-date` / `cascader` 等 8 个组件中英属性与事件说明
+  - 重编 `public/demo/` H5 演示，同步全量 113 个组件修复与极简示例页
 - 升级 `picker` / `upload` / `tabs` / `navbar` 等 7 个高频组件文档
   - 7 组中英文档切换为分节可复制 TypeScript 示例，补齐 `navbar` 与 `picker` 新能力
   - 同步重编 `public/demo/` H5 演示，修复 `upload` 暗黑禁用遮罩并精简示例页

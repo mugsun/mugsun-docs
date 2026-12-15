@@ -14,32 +14,28 @@ demo: pages/demo/media/svg
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-svg :source="check" :size="32" color="#2563eb" @load="onLoad" @error="onError" />
+  <!-- 源码与静态路径 -->
+  <ms-svg :source="check" :size="32" :color="tint" @load="onLoad" @error="onError" />
   <ms-svg :source="star" :size="32" color="#f59e0b" />
   <ms-svg src="/static/demo-vector.svg" :size="32" />
-  <!-- 组件样式 -->
+  <!-- 尺寸、着色与缩放模式 -->
   <ms-svg :source="check" :size="16" :color="tint" />
   <ms-svg :source="check" :size="24" :color="tint" />
   <ms-svg :source="check" :size="40" :color="tint" />
-  <!-- 组件深度 -->
-  <ms-svg :source="star" :width="64" :height="32" mode="aspectFill" color="#2563eb" />
-  <ms-svg :source="check" :width="64" :height="32" mode="aspectFill" :color="tint" />
-  <ms-svg :source="star" :width="72" :height="28" mode="scaleToFill" color="#0f766e" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const check =
 
 const star =
 
 const tint = ref('#2563eb')
 
-function onLoad(payload: UTSJSONObject) : void {
+function onLoad(payload: Record<string, any>) : void {
   console.log('onLoad')
 }
 
-function onError(payload: UTSJSONObject) : void {
+function onError(_payload: Record<string, any>) : void {
   console.log('onError')
 }
 </script>

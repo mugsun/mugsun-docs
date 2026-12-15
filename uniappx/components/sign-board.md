@@ -14,18 +14,22 @@ demo: pages/demo/form/sign-board
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-sign-board ref="boardRef" :pen-type="penType" @end="onStrokeEnd" />
-  <!-- 组件样式 -->
-  <ms-sign-board ref="pencilRef" pen-type="pencil" :stroke-width="6" />
-  <!-- 组件深度 -->
-  <ms-sign-board pen-type="pen" :stroke-width="14" />
-  <ms-sign-board disabled :stroke-width="8" />
-  <ms-sign-board pen-type="pencil" :stroke-width="3" />
+  <!-- 笔型、粗细与导出 -->
+  <ms-sign-board
+    ref="boardRef"
+    :pen-type="currentPen"
+    :stroke-width="strokeWidth"
+    placeholder="请在此区域手写签名"
+    @end="onStrokeEnd"
+  />
+  <!-- 禁用态 -->
+  <ms-sign-board disabled placeholder="当前已禁用书写" :stroke-width="8" />
 </template>
 
-<script setup lang="uts">
-const penType = ref('default')
+<script setup lang="ts">
+const currentPen = computed((): string => penValues[penIndex.value])
+
+const strokeWidth = ref(8)
 
 function onStrokeEnd() : void {
   console.log('onStrokeEnd')

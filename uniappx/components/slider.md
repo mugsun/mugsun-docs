@@ -14,38 +14,33 @@ demo: pages/demo/form/slider
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-slider v-model="vBase" />
-  <ms-slider v-model="vCapsule" theme="capsule" />
-  <!-- 组件状态 -->
-  <ms-slider v-model="vLabel" label />
-  <ms-slider :model-value="35" disabled />
-  <!-- 组件刻度 -->
-  <ms-slider v-model="vStep" :step="20" :marks="marks" />
-  <ms-slider v-model="vExtreme" show-extreme-value />
-  <ms-slider v-model="vRangeMin" :min="20" :max="100" :step="20" label />
-  <!-- 组件深度 -->
-  <ms-slider v-model="vDepthCap" theme="capsule" label show-extreme-value />
+  <!-- 基础与胶囊 -->
+  <ms-slider v-model="vBase" label />
+  <ms-slider v-model="vCapsule" theme="capsule" label show-extreme-value />
+  <!-- 刻度与步长 -->
+  <ms-slider v-model="vStep" :step="20" :marks="marks" label />
   <ms-slider v-model="vDecimal" :min="0" :max="1" :step="0.1" label />
-  <ms-slider range v-model:range-value="vRange" label />
+  <!-- 双游标区间 -->
+  <ms-slider range v-model:range-value="vUnit" :min="5" :max="50" label unit="K" />
+  <ms-slider
+    range
+    theme="capsule"
+    v-model:range-value="vCapRange"
+    label
+    show-extreme-value
+  />
+  <!-- 禁用状态 -->
+  <ms-slider :model-value="35" label disabled />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const marks = ref<number[]>([0, 20, 40, 60, 80, 100] as number[])
 
-const vBase = ref(23)
+const vBase = ref(25)
 
-const vCapsule = ref(30)
+const vCapsule = ref(55)
 
 const vDecimal = ref(0.3)
-
-const vDepthCap = ref(55)
-
-const vExtreme = ref(50)
-
-const vLabel = ref(40)
-
-const vRangeMin = ref(40)
 
 const vStep = ref(60)
 </script>

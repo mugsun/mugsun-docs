@@ -12,43 +12,20 @@ demo: pages/demo/display/text-cloud
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础词云与重绘 -->
   <ms-text-cloud :list="baseList" @complete="onComplete" />
-  <ms-text-cloud :list="colorList" @complete="onComplete" />
-  <!-- Styles -->
-  <ms-text-cloud :list="baseList" :height="200" :min-font-size="14" :max-font-size="40" />
-  <ms-text-cloud :list="baseList" :height="120" :min-font-size="10" :max-font-size="20" :gap="1" />
-  <!-- Advanced -->
-  <ms-text-cloud :list="baseList" :height="160" :gap="8" :min-font-size="12" :max-font-size="28" />
-  <ms-text-cloud :list="[]" :height="100" />
-  <ms-text-cloud :list="shortList" :height="120" :min-font-size="14" :max-font-size="32" />
+  <!-- 多色与字号跨度 -->
+  <ms-text-cloud :list="colorList" :height="190" :min-font-size="14" :max-font-size="36" :gap="4" />
+  <!-- 空状态 -->
+  <ms-text-cloud :list="[]" :height="90" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseList = ref(build(3, ['#1d4ed8', '#64748b', '#94a3b8'] as string[]))
 
 const colorList = ref(build(8, ['#dc2626', '#0d9488', '#f59e0b', '#0369a1'] as string[]))
 
-const shortList = ref(((): UTSJSONObject[] => {
-  const rows: UTSJSONObject[] = []
-  const items = [
-    ['Cross-platform', 20, '#1d4ed8'],
-    ['Adaptive', 14, '#64748b'],
-    ['Components', 10, '#94a3b8'],
-    ['Layout', 8, '#475569'],
-    ['Themes', 6, '#cbd5e1'],
-  ] as (string | number)[][]
-  for (let i = 0; i < items.length; i++) {
-    const row = new UTSJSONObject()
-    row.set('text', items[i][0] as string)
-    row.set('weight', items[i][1] as number)
-    row.set('color', items[i][2] as string)
-    rows.push(row)
-  }
-  return rows
-})())
-
-function onComplete(payload: UTSJSONObject) : void {
+function onComplete(payload: Record<string, any>) : void {
   console.log('onComplete')
 }
 </script>

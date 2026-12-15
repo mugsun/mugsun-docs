@@ -14,24 +14,19 @@ Encoding and drawing are done by the component itself, with no canvas and no thi
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础与带 Logo -->
   <ms-qrcode :value="demoValue" />
   <ms-qrcode :value="demoValue" logo="/static/logo.png" level="H" />
-  <!-- Error correction level -->
-  <ms-qrcode :value="demoValue" level="L" size="sm" />
-  <ms-qrcode :value="demoValue" level="M" size="sm" />
-  <ms-qrcode :value="demoValue" level="Q" size="sm" />
-  <!-- States -->
+  <!-- 状态遮罩 -->
   <ms-qrcode :value="demoValue" status="expired" size="sm" />
   <ms-qrcode :value="demoValue" status="loading" size="sm" />
   <ms-qrcode :value="demoValue" status="scanned" size="sm" />
-  <!-- Sizes -->
-  <ms-qrcode :value="demoValue" size="sm" />
-  <ms-qrcode :value="demoValue" size="md" />
+  <!-- 尺寸与无静区 -->
+  <ms-qrcode :value="demoValue" size="sm" :margin="false" />
   <ms-qrcode :value="demoValue" size="lg" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const demoValue = 'https://mugsun.example/qr'
 </script>
 ```

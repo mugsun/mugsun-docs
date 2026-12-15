@@ -14,44 +14,16 @@ demo: pages/demo/nav/sticky
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 容器内吸顶 -->
   <ms-sticky :scroll-top="baseScrollTop" :anchor-top="80" @change="onBaseStuck">
     <view>
-      <text>基础吸顶条</text>
+      <text>吸顶栏 · {{ baseStuck ? '已吸顶' : '流内' }}</text>
     </view>
   </ms-sticky>
-  <ms-sticky :scroll-top="boxScrollTop" :anchor-top="80">
-    <view>
-      <text>容器内吸顶条</text>
-    </view>
-  </ms-sticky>
-  <!-- 组件状态 -->
-  <ms-sticky :scroll-top="disabledScrollTop" :anchor-top="80" :disabled="true">
-    <view>
-      <text>禁用吸顶条</text>
-    </view>
-  </ms-sticky>
-  <!-- 吸顶距离 -->
-  <ms-sticky :scroll-top="offsetScrollTop" :anchor-top="80" :offset-top="40">
-    <view>
-      <text>距顶 40px 的吸顶条</text>
-    </view>
-  </ms-sticky>
-  <!-- 组件深度 -->
-  <ms-sticky
-    :scroll-top="depthScrollTop"
-    :anchor-top="80"
-    :z-index="100"
-    :height="44"
-    @change="onDepthStuck"
-  >
-    <view>
-      <text>高层吸顶条</text>
-    </view>
-  </ms-sticky>
+  <!-- 偏移与双条叠放 -->
   <ms-sticky :scroll-top="stackScrollTop" :anchor-top="80" :height="40" :z-index="20">
     <view>
-      <text>上层条</text>
+      <text>上层吸顶条</text>
     </view>
   </ms-sticky>
   <ms-sticky
@@ -62,30 +34,26 @@ demo: pages/demo/nav/sticky
     :z-index="19"
   >
     <view>
-      <text>下层偏 40</text>
+      <text>下层吸顶条（距顶 40px）</text>
+    </view>
+  </ms-sticky>
+  <!-- 禁用状态 -->
+  <ms-sticky :scroll-top="disabledScrollTop" :anchor-top="80" disabled>
+    <view>
+      <text>禁用吸顶条</text>
     </view>
   </ms-sticky>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseScrollTop = ref(0)
 
-const boxScrollTop = ref(0)
-
-const depthScrollTop = ref(0)
-
 const disabledScrollTop = ref(0)
-
-const offsetScrollTop = ref(0)
 
 const stackScrollTop = ref(0)
 
 function onBaseStuck(next: boolean) : void {
   console.log('onBaseStuck')
-}
-
-function onDepthStuck(next: boolean) : void {
-  console.log('onDepthStuck')
 }
 </script>
 ```

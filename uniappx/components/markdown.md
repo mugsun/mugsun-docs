@@ -14,42 +14,31 @@ demo: pages/demo/media/markdown
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-markdown :value="doc" @link="onLink" @parsed="onParsed" />
-  <ms-markdown :value="listDoc" />
-  <!-- 组件样式 -->
-  <ms-markdown :value="listDoc" :font-size="17" />
-  <ms-markdown :value="quoteDoc" selectable :show-code-lang="false" />
-  <!-- 组件深度 -->
-  <ms-markdown :value="imageDoc" @image="onImage" />
-  <ms-markdown :value="taskDoc" />
-  <ms-markdown :value="tableDoc" />
+  <!-- 文档渲染 -->
+  <ms-markdown :value="doc" @link="onLink" @image="onImage" @parsed="onParsed" />
+  <!-- 任务、图片与字号 -->
+  <ms-markdown :value="richDoc" selectable :font-size="15" @image="onImage" @link="onLink" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const doc = ref(docA)
 
-const imageDoc = ref('### 配图说明\n\n![演示封面](/static/demo-cover.png)\n')
+const richDoc = ref(
+  '### 任务与配图\n\n' +
+    '- [x] 完成块级与行内解析\n' +
+    '- [ ] 补齐自定义主题扩展\n\n' +
+    '![演示封面](/static/demo-cover.png)\n',
+)
 
-const listDoc = ref('- 轻量渲染\n- 跨端一致\n- 零第三方依赖\n\n1. 解析\n2. 渲染\n3. 事件')
-
-const quoteDoc = ref('> 可选中文本便于复制\n\n```\nnpm run dev\n```\n')
-
-const tableDoc = ref('| 列A | 列B | 列C |\n| --- | --- | --- |\n| 1 | 甲 | 是 |\n| 2 | 乙 | 否 |\n')
-
-const taskDoc = ref('- [x] 完成解析器\n- [ ] 补齐图片预览\n- [ ] 语法高亮\n')
-
-function onLink(payload: UTSJSONObject) : void {
+function onLink(payload: Record<string, any>) : void {
   console.log('onLink')
 }
 
-function onParsed(payload: UTSJSONObject) : void {
-  console.log('onParsed')
-}
-
-function onImage(payload: UTSJSONObject) : void {
+function onImage(payload: Record<string, any>) : void {
   console.log('onImage')
 }
+
+function onParsed(_payload: Record<string, any>): void {}
 </script>
 ```
 <!-- demo-snippets:end -->

@@ -14,54 +14,33 @@ This is an optional plugin. Install `uni_modules/ms-camera` separately; it depen
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础取景 -->
   <ms-camera
+    ref="cmdCamera"
     :device-position="position"
     flash="auto"
     :height="180"
-    tip="Live preview on a real device; shows a placeholder when unsupported"
+    tip="真机可取景；不支持时显示占位"
     @photo="onPhoto"
     @error="onError"
     @position-change="onPositionChange"
   />
-  <ms-camera device-position="front" flash="off" :height="140" :show-toolbar="false" />
-  <!-- Styles -->
-  <ms-camera :height="120" :show-toolbar="false" resolution="low" />
-  <ms-camera :height="120" resolution="high" tip="Two actions: capture and flip" />
-  <!-- Advanced -->
-  <ms-camera
-    flash="torch"
-    :height="120"
-    :show-toolbar="false"
-    tip="Torch on"
-  />
-  <ms-camera
-    flash="on"
-    resolution="medium"
-    :height="120"
-    tip="Flash forced on capture"
-  />
-  <ms-camera
-    ref="cmdCamera"
-    :height="120"
-    :show-toolbar="false"
-    @photo="onPhoto"
-    @error="onError"
-  />
+  <!-- 无工具条与提示 -->
+  <ms-camera device-position="front" flash="off" :height="140" :show-toolbar="false" tip="请对准证件" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const position = ref('back')
 
-function onPhoto(payload: UTSJSONObject) : void {
+function onPhoto(payload: Record<string, any>) : void {
   console.log('onPhoto')
 }
 
-function onError(payload: UTSJSONObject) : void {
+function onError(payload: Record<string, any>) : void {
   console.log('onError')
 }
 
-function onPositionChange(payload: UTSJSONObject) : void {
+function onPositionChange(payload: Record<string, any>) : void {
   console.log('onPositionChange')
 }
 </script>

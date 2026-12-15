@@ -14,92 +14,77 @@ Bind the current index with `v-model:current`.
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础与跳转 -->
   <ms-indexbar
+    ref="jumpBar"
+    v-model:current="currentIndex"
     :items="cityItems"
-    :height="300"
+    :height="280"
     @change="onBaseChange"
     @select="onBaseSelect"
     @click="onBaseClick"
   />
+  <!-- 自定义索引 -->
   <ms-indexbar
     :items="customItems"
     :index-list="customKeys"
-    :height="260"
+    :height="220"
     @select="onCustomSelect"
   />
-  <!-- States -->
-  <ms-indexbar :items="shortItems" :show-anchor="false" :height="200" @select="onPlainSelect" />
-  <ms-indexbar :items="disabledItems" :height="200" @click="onDisabledClick" />
-  <!-- Advanced -->
-  <ms-indexbar :items="cityItems" current="C" :height="240" @change="onControlledChange" />
-  <ms-indexbar :items="shortItems" :show-tip="false" :height="200" />
-  <ms-indexbar
-    v-model:current="modelCurrent"
-    :items="cityItems"
-    :height="240"
-  />
+  <!-- 禁用项与隐藏分组头 -->
+  <ms-indexbar :items="disabledItems" :show-anchor="false" :show-tip="false" :height="180" @click="onDisabledClick" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const cityItems = [
-  { index: 'B', label: 'Beijing' } as UTSJSONObject,
-  { index: 'B', label: 'Baoding' } as UTSJSONObject,
-  { index: 'C', label: 'Chengdu' } as UTSJSONObject,
-  { index: 'C', label: 'Changsha' } as UTSJSONObject,
-  { index: 'G', label: 'Guangzhou' } as UTSJSONObject,
-  { index: 'G', label: 'Guiyang' } as UTSJSONObject,
-  { index: 'H', label: 'Hangzhou' } as UTSJSONObject,
-  { index: 'H', label: 'Hefei' } as UTSJSONObject,
-  { index: 'N', label: 'Nanjing' } as UTSJSONObject,
-  { index: 'S', label: 'Shanghai' } as UTSJSONObject,
-  { index: 'S', label: 'Suzhou' } as UTSJSONObject,
-  { index: 'W', label: 'Wuhan' } as UTSJSONObject,
+  { index: 'B', label: '北京' } as Record<string, any>,
+  { index: 'B', label: '保定' } as Record<string, any>,
+  { index: 'C', label: '成都' } as Record<string, any>,
+  { index: 'C', label: '长沙' } as Record<string, any>,
+  { index: 'G', label: '广州' } as Record<string, any>,
+  { index: 'G', label: '贵阳' } as Record<string, any>,
+  { index: 'H', label: '杭州' } as Record<string, any>,
+  { index: 'H', label: '合肥' } as Record<string, any>,
+  { index: 'N', label: '南京' } as Record<string, any>,
+  { index: 'S', label: '上海' } as Record<string, any>,
+  { index: 'S', label: '苏州' } as Record<string, any>,
+  { index: 'W', label: '武汉' } as Record<string, any>,
 ]
 
+const currentIndex = ref('B')
+
 const customItems = [
-  { index: 'Hot', label: 'Beijing' } as UTSJSONObject,
-  { index: 'Hot', label: 'Shanghai' } as UTSJSONObject,
-  { index: 'East', label: 'Hangzhou' } as UTSJSONObject,
-  { index: 'East', label: 'Nanjing' } as UTSJSONObject,
-  { index: 'South', label: 'Guangzhou' } as UTSJSONObject,
-  { index: 'South', label: 'Shenzhen' } as UTSJSONObject,
-  { index: 'Southwest', label: 'Chengdu' } as UTSJSONObject,
+  { index: '热门', label: '北京' } as Record<string, any>,
+  { index: '热门', label: '上海' } as Record<string, any>,
+  { index: '华东', label: '杭州' } as Record<string, any>,
+  { index: '华东', label: '南京' } as Record<string, any>,
+  { index: '华南', label: '广州' } as Record<string, any>,
+  { index: '西南', label: '成都' } as Record<string, any>,
 ]
 
 const customKeys = [
-  { key: 'Hot', label: 'H' } as UTSJSONObject,
-  { key: 'East', label: 'E' } as UTSJSONObject,
-  { key: 'South', label: 'S' } as UTSJSONObject,
-  { key: 'Southwest', label: 'SW' } as UTSJSONObject,
+  { key: '热门', label: '热' } as Record<string, any>,
+  { key: '华东', label: '东' } as Record<string, any>,
+  { key: '华南', label: '南' } as Record<string, any>,
+  { key: '西南', label: '西' } as Record<string, any>,
 ]
 
 const disabledItems = [
-  { index: 'K', label: 'Kunming' } as UTSJSONObject,
-  { index: 'K', label: 'Disabled city', disabled: true } as UTSJSONObject,
-  { index: 'L', label: 'Lanzhou' } as UTSJSONObject,
-  { index: 'L', label: 'Luoyang', disabled: true } as UTSJSONObject,
+  { index: 'K', label: '昆明' } as Record<string, any>,
+  { index: 'K', label: '停用城市', disabled: true } as Record<string, any>,
+  { index: 'L', label: '兰州' } as Record<string, any>,
+  { index: 'L', label: '洛阳', disabled: true } as Record<string, any>,
 ]
 
-const modelCurrent = ref('B')
-
-const shortItems = [
-  { index: 'A', label: 'Anshan' } as UTSJSONObject,
-  { index: 'A', label: 'Anqing' } as UTSJSONObject,
-  { index: 'D', label: 'Dalian' } as UTSJSONObject,
-  { index: 'D', label: 'Dongguan' } as UTSJSONObject,
-  { index: 'F', label: 'Fuzhou' } as UTSJSONObject,
-]
-
-function onBaseChange(index: string) : void {
-  console.log('onBaseChange')
+function onBaseChange(index: string): void {
+  currentIndex.value = index
 }
 
 function onBaseSelect(index: string) : void {
   console.log('onBaseSelect')
 }
 
-function onBaseClick(payload: UTSJSONObject) : void {
+function onBaseClick(payload: Record<string, any>) : void {
   console.log('onBaseClick')
 }
 
@@ -107,16 +92,8 @@ function onCustomSelect(index: string) : void {
   console.log('onCustomSelect')
 }
 
-function onPlainSelect(index: string) : void {
-  console.log('onPlainSelect')
-}
-
-function onDisabledClick(payload: UTSJSONObject) : void {
+function onDisabledClick(payload: Record<string, any>) : void {
   console.log('onDisabledClick')
-}
-
-function onControlledChange(index: string) : void {
-  console.log('onControlledChange')
 }
 </script>
 ```

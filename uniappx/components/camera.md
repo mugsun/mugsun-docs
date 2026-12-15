@@ -14,8 +14,9 @@ demo: pages/demo/media/camera
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础取景 -->
   <ms-camera
+    ref="cmdCamera"
     :device-position="position"
     flash="auto"
     :height="180"
@@ -24,44 +25,22 @@ demo: pages/demo/media/camera
     @error="onError"
     @position-change="onPositionChange"
   />
-  <ms-camera device-position="front" flash="off" :height="140" :show-toolbar="false" />
-  <!-- 组件样式 -->
-  <ms-camera :height="120" :show-toolbar="false" resolution="low" />
-  <ms-camera :height="120" resolution="high" tip="拍照与翻转两个动作" />
-  <!-- 组件深度 -->
-  <ms-camera
-    flash="torch"
-    :height="120"
-    :show-toolbar="false"
-    tip="常亮闪光"
-  />
-  <ms-camera
-    flash="on"
-    resolution="medium"
-    :height="120"
-    tip="拍照时强制开灯"
-  />
-  <ms-camera
-    ref="cmdCamera"
-    :height="120"
-    :show-toolbar="false"
-    @photo="onPhoto"
-    @error="onError"
-  />
+  <!-- 无工具条与提示 -->
+  <ms-camera device-position="front" flash="off" :height="140" :show-toolbar="false" tip="请对准证件" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const position = ref('back')
 
-function onPhoto(payload: UTSJSONObject) : void {
+function onPhoto(payload: Record<string, any>) : void {
   console.log('onPhoto')
 }
 
-function onError(payload: UTSJSONObject) : void {
+function onError(payload: Record<string, any>) : void {
   console.log('onError')
 }
 
-function onPositionChange(payload: UTSJSONObject) : void {
+function onPositionChange(payload: Record<string, any>) : void {
   console.log('onPositionChange')
 }
 </script>

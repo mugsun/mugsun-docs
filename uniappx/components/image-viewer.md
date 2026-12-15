@@ -14,20 +14,19 @@ demo: pages/demo/display/image-viewer
 <template>
   <ms-image-viewer
     ref="viewerRef"
-    :visible="viewerVisible"
+    v-model:visible="viewerVisible"
     :images="viewerImages"
     :initial-index="viewerInitial"
     :show-index="viewerShowIndex"
     :close-btn="viewerCloseBtn"
     :delete-btn="viewerDeleteBtn"
-    @update:visible="onVisible"
     @close="onClose"
     @change="onChange"
     @delete="onDelete"
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const viewerCloseBtn = ref(false)
 
 const viewerDeleteBtn = ref(false)
@@ -39,10 +38,6 @@ const viewerInitial = ref(0)
 const viewerShowIndex = ref(true)
 
 const viewerVisible = ref(false)
-
-function onVisible(v: boolean): void {
-  viewerVisible.value = v
-}
 
 function onClose() : void {
   console.log('onClose')

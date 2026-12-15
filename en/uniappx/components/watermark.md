@@ -12,43 +12,27 @@ demo: pages/demo/display/watermark
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-watermark content="Internal use only" density="md">
+  <!-- 基础水印 -->
+  <ms-watermark content="仅内部使用" density="md">
     <view>
-      <text>Business card</text>
-      <text>The watermark covers the content without affecting taps or scrolling.</text>
+      <text>业务卡片</text>
+      <text>水印以指针穿透方式覆盖内容区，不影响正常点击与滚动。</text>
     </view>
   </ms-watermark>
-  <!-- Styles -->
-  <ms-watermark content="Mugsun" density="md">
+  <!-- 密度与错位排布 -->
+  <ms-watermark content="Mugsun" density="sm">
     <view>
-      <text>Medium-spaced tiling</text>
+      <text>紧凑密度（density="sm"）</text>
     </view>
   </ms-watermark>
-  <ms-watermark content="Dense" density="sm">
+  <ms-watermark content="错位" density="md" layout="stagger">
     <view>
-      <text>Denser text watermark</text>
+      <text>奇数行错位排布（layout="stagger"）</text>
     </view>
   </ms-watermark>
-  <ms-watermark content="Stagger" density="md" layout="stagger">
+  <ms-watermark content="稀疏" density="lg">
     <view>
-      <text>Odd rows staggered</text>
-    </view>
-  </ms-watermark>
-  <!-- Advanced -->
-  <ms-watermark content="Sparse" density="lg">
-    <view>
-      <text>Wide-spaced tiling</text>
-    </view>
-  </ms-watermark>
-  <ms-watermark content="Staggered" density="lg" layout="stagger">
-    <view>
-      <text>Sparse + odd rows staggered</text>
-    </view>
-  </ms-watermark>
-  <ms-watermark content="Confidential: do not share" density="md">
-    <view>
-      <text>Longer content still tiles on the grid</text>
+      <text>稀疏密度（density="lg"）</text>
     </view>
   </ms-watermark>
 </template>

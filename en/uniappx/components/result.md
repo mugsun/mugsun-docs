@@ -12,57 +12,39 @@ demo: pages/demo/display/result
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-result theme="success" title="Success" />
+  <!-- 状态主题 -->
   <ms-result
-    theme="default"
-    title="Request submitted"
-    description="Details can wrap; keep them within two lines"
+    :theme="currentTheme"
+    :title="currentTitle"
+    :description="currentDesc"
   />
+  <!-- 插图与操作按钮 -->
   <ms-result
     image="/static/empty-illustration.svg"
-    title="Custom result"
-    description="Uses an image instead of the theme icon"
+    title="已提交审核"
+    description="使用自定义插图替代主题图标，并附带双操作引导"
     show-actions
   >
-    <ms-button size="sm" theme="primary" @click="onAction">
-      Back
-    </ms-button>
+    <ms-button size="sm" variant="outline" @click="onAction">返回列表</ms-button>
+    <view />
+    <ms-button size="sm" theme="primary" @click="onPrimary">查看进度</ms-button>
   </ms-result>
-  <!-- States -->
-  <ms-result theme="success" title="Submitted" description="Expected within 1–3 business days" />
-  <ms-result theme="warning" title="Please check your details" description="Some fields may affect later steps" />
-  <ms-result theme="error" title="Submission failed" description="Check your network and try again" />
-  <!-- Advanced -->
-  <ms-result
-    theme="error"
-    title="Payment incomplete"
-    description="Go back to edit or try again"
-    show-actions
-  >
-    <ms-button size="sm" theme="default" @click="onSecondary">Back</ms-button>
-    <view></view>
-    <ms-button size="sm" theme="primary" @click="onPrimary">Retry</ms-button>
-  </ms-result>
-  <ms-result icon="none" title="Text-only result" description="For lightweight notices" />
-  <ms-result theme="success" show-actions>
-    <template #title>
-      <text>Slot title</text>
-    </template>
-    <template #description>
-      <text>Slot description · custom rich text</text>
-    </template>
-    <ms-button size="sm" theme="primary" @click="onAction">Got it</ms-button>
-  </ms-result>
+  <!-- 自定义图标与纯文案 -->
+  <ms-result icon="star-line" title="收藏成功" description="可在个人中心随时查看已收藏项目" />
+  <ms-result icon="none" title="纯文案结果" description="省略图标，适合轻量内嵌提示" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+const currentDesc = computed((): string => themeDescs[themeIndex.value])
+
+const currentTheme = computed((): 'default' | 'success' | 'warning' | 'error' => {
+  return themeKeys[themeIndex.value] as 'default' | 'success' | 'warning' | 'error'
+})
+
+const currentTitle = computed((): string => themeTitles[themeIndex.value])
+
 function onAction() : void {
   console.log('onAction')
-}
-
-function onSecondary() : void {
-  console.log('onSecondary')
 }
 
 function onPrimary() : void {

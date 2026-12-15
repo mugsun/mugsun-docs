@@ -12,39 +12,24 @@ demo: pages/demo/display/scroll-x
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Basic usage -->
-  <ms-scroll-x @scroll="onScroll">
+  <!-- 基础与命令式滚动 -->
+  <ms-scroll-x ref="ctrlScroll" scroll-with-animation @scroll="onScroll">
     <ms-scroll-x-item v-for="item in baseItems" :key="item">
       <view>
         <text>{{ item }}</text>
       </view>
     </ms-scroll-x-item>
   </ms-scroll-x>
-  <!-- Scroll indicator -->
-  <ms-scroll-x>
-    <ms-scroll-x-item v-for="item in baseItems" :key="item">
-      <view>
-        <text>{{ item }}</text>
-      </view>
-    </ms-scroll-x-item>
-  </ms-scroll-x>
-  <ms-scroll-x :indicator="false">
-    <ms-scroll-x-item v-for="item in baseItems" :key="item">
-      <view>
-        <text>{{ item }}</text>
-      </view>
-    </ms-scroll-x-item>
-  </ms-scroll-x>
-  <!-- Spacing -->
+  <!-- 间距与隐藏指示器 -->
   <ms-scroll-x gap="sm" :indicator="false">
-    <ms-scroll-x-item v-for="item in baseItems" :key="item">
+    <ms-scroll-x-item v-for="item in baseItems" :key="'sm-' + item">
       <view>
         <text>{{ item }}</text>
       </view>
     </ms-scroll-x-item>
   </ms-scroll-x>
   <ms-scroll-x gap="lg" inset :indicator="false">
-    <ms-scroll-x-item v-for="item in baseItems" :key="item">
+    <ms-scroll-x-item v-for="item in baseItems" :key="'lg-' + item">
       <view>
         <text>{{ item }}</text>
       </view>
@@ -52,8 +37,8 @@ demo: pages/demo/display/scroll-x
   </ms-scroll-x>
 </template>
 
-<script setup lang="uts">
-const baseItems = ['Card 1', 'Card 2', 'Card 3', 'Card 4', 'Card 5', 'Card 6'] as string[]
+<script setup lang="ts">
+const baseItems = ['卡片一', '卡片二', '卡片三', '卡片四', '卡片五', '卡片六'] as string[]
 
 function onScroll() : void {
   console.log('onScroll')

@@ -14,63 +14,38 @@ demo: pages/demo/basic/transition
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-transition :visible="fadeVisible">
+  <!-- 预设效果 -->
+  <ms-transition :visible="fadeVisible" :name="activeName" :duration="300">
     <view>
-      <text>淡入淡出内容</text>
+      <text>当前效果：{{ activeName }}</text>
     </view>
   </ms-transition>
-  <ms-transition :visible="slideVisible" name="slide-right" :duration="300">
+  <!-- 首次进场与隐藏销毁 -->
+  <ms-transition :visible="true" appear name="zoom">
     <view>
-      <text>右侧滑入内容</text>
-    </view>
-  </ms-transition>
-  <!-- 组件样式 -->
-  <ms-transition :visible="true" :appear="true" name="zoom">
-    <view>
-      <text>打开即缩放进场</text>
+      <text>appear · 页面加载即缩放进场</text>
     </view>
   </ms-transition>
   <ms-transition
     :visible="destroyVisible"
-    :destroy-on-hide="true"
+    destroy-on-hide
     name="slide-up"
     @after-leave="onDestroyed"
   >
     <view>
-      <text>隐藏后不留内容</text>
-    </view>
-  </ms-transition>
-  <!-- 组件深度 -->
-  <ms-transition :visible="leftVisible" name="slide-left" :duration="300">
-    <view>
-      <text>左侧滑入内容</text>
-    </view>
-  </ms-transition>
-  <ms-transition :visible="downVisible" name="slide-down" :duration="300">
-    <view>
-      <text>下沉内容</text>
-    </view>
-  </ms-transition>
-  <ms-transition :visible="zoomVisible" name="zoom" :duration="300">
-    <view>
-      <text>缩放过渡内容</text>
+      <text>destroy-on-hide · 隐藏后不保留节点</text>
     </view>
   </ms-transition>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+type TransitionName = 'fade' | 'zoom' | 'slide-left' | 'slide-right' | 'slide-up' | 'slide-down'
+
+const activeName = ref('fade' as TransitionName)
+
 const destroyVisible = ref(true)
 
-const downVisible = ref(true)
-
 const fadeVisible = ref(true)
-
-const leftVisible = ref(true)
-
-const slideVisible = ref(true)
-
-const zoomVisible = ref(true)
 
 function onDestroyed() : void {
   console.log('onDestroyed')

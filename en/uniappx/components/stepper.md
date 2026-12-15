@@ -12,42 +12,43 @@ demo: pages/demo/form/stepper
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 外观风格 -->
+  <ms-stepper v-model="vRound" />
   <ms-stepper v-model="vFilled" theme="filled" />
   <ms-stepper v-model="vOutline" theme="outline" />
-  <ms-stepper v-model="vNormal" />
-  <!-- States -->
-  <ms-stepper v-model="vMin" theme="filled" :min="0" :max="9" />
-  <ms-stepper v-model="vMax" theme="filled" :min="5" :max="9" />
-  <ms-stepper :model-value="3" theme="filled" disabled />
-  <!-- Sizes -->
-  <ms-stepper v-model="vSize" theme="filled" size="sm" />
-  <ms-stepper v-model="vSize" theme="filled" size="md" />
-  <ms-stepper v-model="vSize" theme="filled" size="lg" />
-  <!-- Advanced -->
-  <ms-stepper v-model="vDecimal" theme="filled" :step="0.1" :precision="1" :min="0" :max="10" />
-  <ms-stepper v-model="vDepth" theme="outline" size="lg" :min="1" :max="99" />
-  <ms-stepper v-model="vHold" theme="filled" :long-press="true" :min="0" :max="99" />
+  <!-- 步长与小数 -->
+  <ms-stepper v-model="vStep" :step="5" :max="50" />
+  <ms-stepper v-model="vDecimal" :step="0.1" :precision="1" :min="0" :max="10" />
+  <ms-stepper v-model="vOver" :min="0" :max="1" @overlimit="onOverlimit" />
+  <!-- 三种尺寸 -->
+  <ms-stepper v-model="vSize" size="sm" />
+  <ms-stepper v-model="vSize" size="md" />
+  <ms-stepper v-model="vSize" size="lg" />
+  <!-- 禁用与限制 -->
+  <ms-stepper v-model="vLock" disable-input />
+  <ms-stepper :model-value="3" disabled />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const vDecimal = ref(1.5)
-
-const vDepth = ref(5)
 
 const vFilled = ref(3)
 
-const vHold = ref(1)
-
-const vMax = ref(9)
-
-const vMin = ref(0)
-
-const vNormal = ref(3)
+const vLock = ref(2)
 
 const vOutline = ref(3)
 
+const vOver = ref(0)
+
+const vRound = ref(3)
+
 const vSize = ref(3)
+
+const vStep = ref(10)
+
+function onOverlimit(dir: string) : void {
+  console.log('onOverlimit')
+}
 </script>
 ```
 <!-- demo-snippets:end -->

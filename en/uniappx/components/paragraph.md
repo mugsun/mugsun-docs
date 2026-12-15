@@ -12,27 +12,23 @@ demo: pages/demo/display/paragraph
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 基础与语义色 -->
   <ms-paragraph
-    content="Mugsun is a mobile-first component library driven by design tokens with consistent behavior across platforms."
+    content="Mugsun 是一套面向 uni-app x 的多端组件库，强调设计令牌驱动与一致的视觉体验。"
     @click="onParaClick"
   />
-  <ms-paragraph
-    tone="secondary"
-    content="Secondary text adds context in a lighter color without competing with the main content."
-  />
-  <!-- States -->
+  <ms-paragraph tone="secondary" content="次要说明用于补充上下文，字色更柔和，不喧宾夺主。" />
+  <ms-paragraph tone="success" content="成功提示：资料已保存。" />
+  <!-- 字号与行数截断 -->
+  <ms-paragraph size="lg" content="大号段落用于导读或重点说明。" />
+  <ms-paragraph size="sm" tone="secondary" content="小号段落用于辅助说明与备注信息。" />
   <ms-paragraph
     :lines="2"
-    content="This is a long paragraph that demonstrates multi-line truncation. Beyond the set number of lines it ends with an ellipsis, so cards do not grow too tall and lists keep a steady rhythm."
+    content="这是一段较长的段落文案，用于演示超过两行时的省略截断效果。超出指定行数后自动以省略号收尾，避免在列表卡片场景里撑高布局。"
   />
-  <!-- Advanced -->
-  <ms-paragraph tone="success" content="Success: your profile has been saved." />
-  <ms-paragraph tone="warning" content="Warning: please check the required fields." />
-  <ms-paragraph tone="danger" content="Danger: this action cannot be undone." />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 function onParaClick() : void {
   console.log('onParaClick')
 }

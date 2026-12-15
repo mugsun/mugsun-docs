@@ -12,27 +12,23 @@ demo: pages/demo/display/paragraph
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础与语义色 -->
   <ms-paragraph
-    content="Mugsun 是一套面向移动端的组件库，强调设计令牌驱动与多端表现一致。"
+    content="Mugsun 是一套面向 uni-app x 的多端组件库，强调设计令牌驱动与一致的视觉体验。"
     @click="onParaClick"
   />
-  <ms-paragraph
-    tone="secondary"
-    content="次要说明用于补充上下文，字色更弱，不抢主信息。"
-  />
-  <!-- 组件状态 -->
+  <ms-paragraph tone="secondary" content="次要说明用于补充上下文，字色更柔和，不喧宾夺主。" />
+  <ms-paragraph tone="success" content="成功提示：资料已保存。" />
+  <!-- 字号与行数截断 -->
+  <ms-paragraph size="lg" content="大号段落用于导读或重点说明。" />
+  <ms-paragraph size="sm" tone="secondary" content="小号段落用于辅助说明与备注信息。" />
   <ms-paragraph
     :lines="2"
-    content="这是一段很长的段落文案，用来演示多行省略截断效果。超过指定行数后应以省略号收尾，避免把卡片撑得过高，也方便在列表场景里保持节奏。"
+    content="这是一段较长的段落文案，用于演示超过两行时的省略截断效果。超出指定行数后自动以省略号收尾，避免在列表卡片场景里撑高布局。"
   />
-  <!-- 组件深度 -->
-  <ms-paragraph tone="success" content="成功提示：资料已保存。" />
-  <ms-paragraph tone="warning" content="警告提示：请核对必填项。" />
-  <ms-paragraph tone="danger" content="危险提示：操作不可撤销。" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 function onParaClick() : void {
   console.log('onParaClick')
 }

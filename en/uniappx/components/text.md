@@ -12,29 +12,23 @@ demo: pages/demo/basic/text
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Body and semantic colors -->
-  <ms-text>This is default body text for page content.</ms-text>
-  <ms-text variant="secondary">Secondary</ms-text>
-  <ms-text variant="primary">Primary</ms-text>
-  <!-- Font size and style -->
-  <ms-text size="sm">Small · helper text and labels</ms-text>
-  <ms-text size="md">Medium · default body and forms</ms-text>
-  <ms-text size="lg">Large · subheadings and emphasis</ms-text>
-  <!-- Interaction -->
+  <!-- 语义色与字号 -->
+  <ms-text variant="secondary">次要</ms-text>
+  <ms-text variant="primary">主色</ms-text>
+  <ms-text variant="danger">危险</ms-text>
+  <!-- 对齐方式 -->
+  <ms-text align="left">左对齐文本</ms-text>
+  <ms-text bold align="center">居中加粗文本</ms-text>
+  <ms-text align="right" variant="secondary">右对齐辅助文案</ms-text>
+  <!-- 省略与交互 -->
   <ms-text :lines="2">
-    This is a long piece of text for testing max lines and the ellipsis. The second line continues. The third line should be truncated with an ellipsis.
+    这是一段较长的文字，用来测试最大两行与省略号截断效果。超出指定行数后自动以省略号收尾，适合列表摘要场景。
   </ms-text>
-  <ms-text selectable>Selectable text: long-press or drag to select</ms-text>
-  <ms-text variant="primary" @click="onTextClick">Tap me (shows a toast)</ms-text>
-  <!-- Advanced -->
-  <ms-text variant="danger" bold>Dangerous actions cannot be undone; confirm carefully</ms-text>
-  <ms-text variant="warning" align="right" size="sm">Insufficient balance, please top up first</ms-text>
-  <ms-text :lines="1" selectable variant="secondary">
-    This is a long copyable text that is truncated beyond one line; you can still long-press to copy all of it.
-  </ms-text>
+  <ms-text selectable variant="secondary">长按或拖选可复制此段文本</ms-text>
+  <ms-text variant="primary" @click="onTextClick">点击触发事件反馈</ms-text>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 function onTextClick() : void {
   console.log('onTextClick')
 }

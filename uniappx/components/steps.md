@@ -16,98 +16,74 @@ demo: pages/demo/nav/steps
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-steps :items="baseItems" v-model:current="baseCurrent" @change="onBaseChange" />
+  <!-- 水平步骤与风格 -->
+  <ms-steps v-model:current="baseCurrent" :items="baseItems" @change="onBaseChange" />
+  <ms-steps v-model:current="iconCurrent" :items="iconItems" @change="onIconChange" />
+  <ms-steps v-model:current="dotCurrent" :items="baseItems" theme="dot" @change="onDotChange" />
+  <!-- 状态与只读 -->
+  <ms-steps :items="errorItems" :current="1" current-status="error" @change="onErrorChange" />
+  <ms-steps :items="baseItems" :current="3" readonly />
+  <!-- 垂直步骤 -->
   <ms-steps
+    v-model:current="verticalCurrent"
     :items="verticalItems"
-    :current="1"
     layout="vertical"
     @change="onVerticalChange"
   />
-  <ms-steps
-    :items="iconItems"
-    :current="1"
-    @change="onIconChange"
-  />
-  <!-- 组件状态 -->
-  <ms-steps
-    :items="errorItems"
-    :current="1"
-    current-status="error"
-    @change="onErrorChange"
-  />
-  <ms-steps :items="baseItems" :current="3" readonly />
-  <!-- 风格 -->
-  <ms-steps :items="dotItems" :current="1" theme="dot" @change="onDotChange" />
-  <!-- 组件深度 -->
-  <ms-steps
-    :items="errorItems"
-    :current="1"
-    current-status="error"
-    layout="vertical"
-    readonly
-  />
-  <ms-steps :items="baseItems" :current="1" readonly />
-  <ms-steps :items="baseItems" v-model:current="depthCurrent" @change="onDepthChange" />
+  <ms-steps :items="verticalItems" :current="1" layout="vertical" theme="dot" readonly />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const baseCurrent = ref(1)
 
 const baseItems = [
-  { title: '已完成', content: '辅助信息' } as UTSJSONObject,
-  { title: '当前步骤', content: '辅助信息' } as UTSJSONObject,
-  { title: '未完成', content: '辅助信息' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '已完成', content: '辅助信息' } as Record<string, any>,
+  { title: '当前步骤', content: '辅助信息' } as Record<string, any>,
+  { title: '未完成', content: '辅助信息' } as Record<string, any>,
+] as Record<string, any>[]
 
-const depthCurrent = ref(0)
-
-const dotItems = [
-  { title: '已完成', content: '辅助信息' } as UTSJSONObject,
-  { title: '当前步骤', content: '辅助信息' } as UTSJSONObject,
-  { title: '未完成', content: '辅助信息' } as UTSJSONObject,
-] as UTSJSONObject[]
+const dotCurrent = ref(1)
 
 const errorItems = [
-  { title: '已完成', content: '辅助信息' } as UTSJSONObject,
-  { title: '错误步骤', content: '请重新提交' } as UTSJSONObject,
-  { title: '未完成', content: '辅助信息' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '已完成', content: '基础信息' } as Record<string, any>,
+  { title: '校验失败', content: '请重新提交' } as Record<string, any>,
+  { title: '未开始', content: '结果通知' } as Record<string, any>,
+] as Record<string, any>[]
+
+const iconCurrent = ref(1)
 
 const iconItems = [
-  { title: '下单', content: '辅助信息', icon: 'check-line' } as UTSJSONObject,
-  { title: '发货', content: '辅助信息', icon: 'inbox-line' } as UTSJSONObject,
-  { title: '收货', content: '辅助信息', icon: 'home-3-line' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '下单', content: '已完成', icon: 'check-line' } as Record<string, any>,
+  { title: '发货', content: '配送中', icon: 'inbox-line' } as Record<string, any>,
+  { title: '收货', content: '待签收', icon: 'home-3-line' } as Record<string, any>,
+] as Record<string, any>[]
+
+const verticalCurrent = ref(1)
 
 const verticalItems = [
-  { title: '已完成步骤', content: '可自定义此处内容' } as UTSJSONObject,
-  { title: '当前步骤', content: '可自定义此处内容' } as UTSJSONObject,
-  { title: '未完成步骤', content: '可自定义此处内容' } as UTSJSONObject,
-] as UTSJSONObject[]
+  { title: '已提交申请', content: '2026-03-10 09:30' } as Record<string, any>,
+  { title: '审核处理中', content: '预计 1 个工作日内完成' } as Record<string, any>,
+  { title: '审批完成', content: '结果将通过消息通知' } as Record<string, any>,
+] as Record<string, any>[]
 
 function onBaseChange(current: number, previous: number) : void {
   console.log('onBaseChange')
-}
-
-function onVerticalChange(current: number, previous: number) : void {
-  console.log('onVerticalChange')
 }
 
 function onIconChange(current: number, previous: number) : void {
   console.log('onIconChange')
 }
 
-function onErrorChange(current: number, previous: number) : void {
-  console.log('onErrorChange')
-}
-
 function onDotChange(current: number, previous: number) : void {
   console.log('onDotChange')
 }
 
-function onDepthChange(current: number, previous: number) : void {
-  console.log('onDepthChange')
+function onErrorChange(current: number, previous: number) : void {
+  console.log('onErrorChange')
+}
+
+function onVerticalChange(current: number, previous: number) : void {
+  console.log('onVerticalChange')
 }
 </script>
 ```

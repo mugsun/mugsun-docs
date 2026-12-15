@@ -16,19 +16,19 @@ demo: pages/demo/form/calendar
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件用法 -->
+  <!-- 内嵌日历 -->
   <ms-calendar
-    value="2026-03-10,2026-03-18"
+    v-model:value="inlineText"
     type="range"
     switch-mode="month"
     :use-popup="false"
     :show-confirm="false"
     min-date="2026-03-01"
     max-date="2026-03-31"
-    :marks="markList2"
+    :marks="inlineMarks"
     @change="onInlineChange"
   />
-  <!-- 组件深度 -->
+  <!-- 程序化重置 -->
   <ms-calendar
     ref="resetCalRef"
     value="2026-04-10"
@@ -41,23 +41,15 @@ demo: pages/demo/form/calendar
     max-date="2026-04-30"
     @change="onResetCalChange"
   />
-  <ms-calendar
-    type="single"
-    switch-mode="month"
-    :use-popup="false"
-    :show-confirm="false"
-    :auto-close="false"
-    min-date="2026-05-01"
-    max-date="2026-05-31"
-    @select="onSelectDay"
-  />
 </template>
 
-<script setup lang="uts">
-const markList2 = [
-  { date: '2026-03-12', prefix: '', suffix: '¥60' } as UTSJSONObject,
-  { date: '2026-03-15', prefix: '休', suffix: '' } as UTSJSONObject,
+<script setup lang="ts">
+const inlineMarks = [
+  { date: '2026-03-12', prefix: '', suffix: '¥60' } as Record<string, any>,
+  { date: '2026-03-15', prefix: '休', suffix: '' } as Record<string, any>,
 ]
+
+const inlineText = ref('2026-03-10,2026-03-18')
 
 function onInlineChange(v: string) : void {
   console.log('onInlineChange')
@@ -65,10 +57,6 @@ function onInlineChange(v: string) : void {
 
 function onResetCalChange(v: string) : void {
   console.log('onResetCalChange')
-}
-
-function onSelectDay(day: string) : void {
-  console.log('onSelectDay')
 }
 </script>
 ```
@@ -79,7 +67,7 @@ function onSelectDay(day: string) : void {
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | type | `string` | `'single'` | 选择模式：single / multiple / range |
-| value | `string` | `''` | 选中值；多选/区间为逗号分隔日期 |
+| value | `string` | `''` | 选中值；多选/区间为逗号分隔日期，可用 `v-model:value` |
 | minDate | `string` | `''` | 可选最小日期（YYYY-MM-DD） |
 | maxDate | `string` | `''` | 可选最大日期（YYYY-MM-DD） |
 | firstDayOfWeek | `number` | `0` | 一周起始：0=周日 … 6=周六 |
@@ -101,6 +89,7 @@ function onSelectDay(day: string) : void {
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | update:visible | `value: boolean` | 弹层关闭时触发，值为 `false`，用于 `v-model:visible` |
+| update:value | `value: string` | 确认或无确认按钮选完时触发，用于 `v-model:value` |
 | select | `date: string` | 点击某一天时触发，`date` 是该日期；禁用的日期不触发 |
 | change | `value: string` | 选中值变化时触发。有确认按钮时点确认后触发，否则选完就触发 |
 | confirm | `value: string` | 点击确认按钮时触发 |

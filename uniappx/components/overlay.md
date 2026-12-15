@@ -13,57 +13,46 @@ demo: pages/demo/basic/overlay
 ```vue
 <template>
   <ms-overlay
-    :visible="showBase"
-    @update:visible="onBaseVisible"
+    v-model:visible="showBase"
     @click="onBaseMaskClick"
   />
-  <ms-overlay :visible="showContent" @update:visible="onContentVisible">
+  <ms-overlay
+    ref="customOverlay"
+    v-model:visible="showCustom"
+    :dim="customDim"
+    :closable="customClosable"
+    @close="onOverlayClose"
+  >
     <ms-sheet margin="page" radius="lg" shadow>
-      <ms-text>遮罩上的内容块</ms-text>
+      <ms-text>{{ customText }}</ms-text>
       <view>
-        <ms-button size="sm" theme="primary" @click="closeContent">关闭</ms-button>
-      </view>
-    </ms-sheet>
-  </ms-overlay>
-  <ms-overlay :visible="showLock" :closable="false" @update:visible="onLockVisible">
-    <ms-sheet margin="page" radius="lg">
-      <ms-text>点遮罩不会关闭</ms-text>
-      <view>
-        <ms-button size="sm" theme="primary" @click="closeLock">知道了</ms-button>
+        <ms-button size="sm" theme="primary" @click="closeCustom">关闭</ms-button>
       </view>
     </ms-sheet>
   </ms-overlay>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+type Dim = 'light' | 'normal' | 'heavy'
+
+const customClosable = ref(true)
+
+const customDim = ref('normal' as Dim)
+
 const showBase = ref(false)
 
-const showContent = ref(false)
-
-const showLock = ref(false)
-
-function onBaseVisible(value: boolean): void {
-  showBase.value = value
-}
+const showCustom = ref(false)
 
 function onBaseMaskClick() : void {
   console.log('onBaseMaskClick')
 }
 
-function onContentVisible(value: boolean): void {
-  showContent.value = value
+function onOverlayClose() : void {
+  console.log('onOverlayClose')
 }
 
-function closeContent(): void {
-  showContent.value = false
-}
-
-function onLockVisible(value: boolean): void {
-  showLock.value = value
-}
-
-function closeLock(): void {
-  showLock.value = false
+function closeCustom(): void {
+  showCustom.value = false
 }
 </script>
 ```

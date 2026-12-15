@@ -14,66 +14,44 @@ demo: pages/demo/media/view-tofull
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-view-tofull v-model:opened="openedA" @opened="onOpened">
+  <!-- 点开展开 -->
+  <ms-view-tofull v-model:opened="openedA" @opened="onOpened" @closed="onClosed">
     <view :class="openedA ? 'demo-full-card--open' : ''">
-      <text>点开展开示例</text>
-      <text>点击卡片进入全屏</text>
+      <text>点击进入全屏</text>
+      <text>右上角可关闭并回落原位</text>
       <view v-if="openedA">
-        <text>加量内容：展开后可见的详细说明与列表。</text>
-        <text>适用于视频、详情等不想新开页的场景。</text>
+        <text>展开后可见详情内容，适合视频、画廊或卡片预览。</text>
       </view>
     </view>
   </ms-view-tofull>
-  <!-- 组件样式 -->
-  <ms-view-tofull v-model:opened="openedB">
+  <!-- 多卡片与自定义时长 -->
+  <ms-view-tofull v-model:opened="openedB" :duration="180">
     <view :class="openedB ? 'demo-full-card--open' : ''">
-      <text>卡片甲</text>
-      <text v-if="openedB">甲的加量内容</text>
+      <text>快展开</text>
+      <text>180ms</text>
     </view>
   </ms-view-tofull>
-  <ms-view-tofull v-model:opened="openedC">
-    <view :class="openedC ? 'demo-full-card--open' : ''">
-      <text>卡片乙</text>
-      <text v-if="openedC">乙的加量内容</text>
-    </view>
-  </ms-view-tofull>
-  <!-- 组件深度 -->
-  <ms-view-tofull v-model:opened="openedSlow" :duration="600">
-    <view :class="openedSlow ? 'demo-full-card--open' : ''">
-      <text>慢展开 600ms</text>
-      <text v-if="openedSlow">慢动画加量内容</text>
-    </view>
-  </ms-view-tofull>
-  <ms-view-tofull v-model:opened="openedNoClose" :show-close="false" :duration="280">
-    <view :class="openedNoClose ? 'demo-full-card--open' : ''" @click.stop="toggleNoClose">
-      <text>无关闭钮 · 再点回落</text>
-      <text v-if="openedNoClose">点此区域可关闭</text>
-    </view>
-  </ms-view-tofull>
-  <ms-view-tofull v-model:opened="openedFast" :duration="120">
-    <view :class="openedFast ? 'demo-full-card--open' : ''">
-      <text>快展开 120ms</text>
-      <text v-if="openedFast">短时长过渡</text>
+  <ms-view-tofull v-model:opened="openedC" :show-close="false" :duration="450">
+    <view :class="openedC ? 'demo-full-card--open' : ''" @click.stop="toggleNoClose">
+      <text>慢展开</text>
+      <text>{{ openedC ? '再点此区域关闭' : '450ms · 无关闭钮' }}</text>
     </view>
   </ms-view-tofull>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const openedA = ref(false)
 
 const openedB = ref(false)
 
 const openedC = ref(false)
 
-const openedFast = ref(false)
-
-const openedNoClose = ref(false)
-
-const openedSlow = ref(false)
-
 function onOpened() : void {
   console.log('onOpened')
+}
+
+function onClosed() : void {
+  console.log('onClosed')
 }
 
 function toggleNoClose() : void {

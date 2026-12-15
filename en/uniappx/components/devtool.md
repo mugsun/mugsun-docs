@@ -12,65 +12,39 @@ demo: pages/demo/media/devtool
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 请求记录 -->
   <ms-devtool
     v-model:open="mainOpen"
-    title="Request log"
+    title="请求记录"
     host="https://api.example.com"
     :entries="entries"
     :show-env="false"
     @clear="onClear"
     @entry-click="onEntry"
   />
-  <ms-devtool v-model:open="envOpen" title="Environment" :entries="entries" />
-  <!-- Styles -->
-  <ms-devtool title="Collapsed panel" :entries="entries" :open="false" />
-  <ms-devtool title="Expanded panel" :entries="[]" :open="true" :max-height="120" />
-  <!-- Advanced -->
-  <ms-devtool
-    title="Short list"
-    host="https://api.example.com"
-    :entries="entries"
-    :open="true"
-    :show-env="false"
-    :max-height="80"
-  />
-  <ms-devtool
-    title="Domain panel"
-    host="https://edge.example.cn"
-    :entries="[]"
-    :open="true"
-    :show-env="false"
-    :max-height="100"
-  />
-  <ms-devtool
-    v-model:open="clickOpen"
-    title="Click log"
-    :entries="entries"
-    :show-env="false"
-    :max-height="120"
-    @entry-click="onEntry"
-  />
+  <!-- 环境信息与折叠态 -->
+  <ms-devtool v-model:open="envOpen" title="环境信息" :entries="entries" :max-height="120" />
+  <ms-devtool v-model:open="foldOpen" title="默认折叠" :entries="entries" :show-env="false" />
 </template>
 
-<script setup lang="uts">
-const clickOpen = ref(true)
-
+<script setup lang="ts">
 const entries = ref([
   entry('/app/home', '200', '128 ms', 'ok'),
   entry('/app/todos', '200', '96 ms', 'ok'),
   entry('/app/inbox', '401', '42 ms', 'unauthorized'),
-] as UTSJSONObject[])
+] as Record<string, any>[])
 
 const envOpen = ref(true)
 
+const foldOpen = ref(false)
+
 const mainOpen = ref(true)
 
-function onClear(payload: UTSJSONObject) : void {
+function onClear(_payload: Record<string, any>) : void {
   console.log('onClear')
 }
 
-function onEntry(payload: UTSJSONObject) : void {
+function onEntry(payload: Record<string, any>) : void {
   console.log('onEntry')
 }
 </script>

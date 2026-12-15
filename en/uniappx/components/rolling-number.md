@@ -12,28 +12,19 @@ demo: pages/demo/display/rolling-number
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-rolling-number :value="decimalVal" />
-  <ms-rolling-number :value="intVal" :duration="1100" :decimals="0" />
-  <!-- Styles -->
-  <ms-rolling-number :value="moneyVal" :grouping="true" prefix="¥" :decimals="2" />
-  <ms-rolling-number :value="bigVal" size="lg" :decimals="0" />
-  <!-- Advanced -->
+  <!-- 基础滚动 -->
+  <ms-rolling-number :value="decimalVal" size="lg" />
+  <!-- 千分位与前后缀 -->
+  <ms-rolling-number :value="moneyVal" grouping prefix="¥" :decimals="2" size="lg" />
   <ms-rolling-number :value="suffixVal" suffix="%" :decimals="1" />
+  <!-- 关闭动画 -->
   <ms-rolling-number :value="staticVal" :animated="false" :decimals="0" />
-  <ms-rolling-number :value="startVal" :start="10" :decimals="0" />
 </template>
 
-<script setup lang="uts">
-const bigVal = ref(9600)
-
+<script setup lang="ts">
 const decimalVal = ref(2023.2)
 
-const intVal = ref(1998)
-
 const moneyVal = ref(12880.5)
-
-const startVal = ref(88)
 
 const staticVal = ref(100)
 

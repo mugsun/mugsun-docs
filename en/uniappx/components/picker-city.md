@@ -16,42 +16,59 @@ No national region data is bundled; it can come from the backend `sys_region` ta
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 弹层选择 -->
   <ms-picker-city
-    :value="popupValue"
+    v-model:value="popupValue"
     :options="regions"
-    title="Select region"
+    title="选择地区"
     @confirm="onPopupConfirm"
-    @change="onChange"
   >
-    <ms-cell title="Region" :note="popupLabel" arrow :bordered="false" />
+    <ms-cell title="省市区三级" :note="popupLabel" arrow />
   </ms-picker-city>
   <ms-picker-city
-    :value="inlineValue"
+    v-model:value="customValue"
+    :options="regions"
+    separator=" · "
+    title="自定义文案"
+    cancel-text="关闭"
+    confirm-text="选用"
+    @confirm="onCustomConfirm"
+  >
+    <ms-cell title="点号分隔 · 自定义文案" :note="customLabel" arrow :bordered="false" />
+  </ms-picker-city>
+  <!-- 内嵌滚轮 -->
+  <ms-picker-city
+    v-model:value="inlineValue"
     :options="regions"
     :use-popup="false"
-    title="Always visible"
+    title="省市区选择"
     @confirm="onInlineConfirm"
   />
-  <!-- Styles -->
+  <!-- 省市两级 -->
   <ms-picker-city
-    :value="twoValue"
+    v-model:value="twoValue"
     :options="regions"
     :level="2"
+    :item-height="36"
+    :visible-item-count="3"
     :use-popup="false"
-    title="Province and city only"
+    title="省市两级"
     @confirm="onTwoConfirm"
   />
 </template>
 
-<script setup lang="uts">
-const inlineValue = ref(['110000', '110100', '110102'] as string[])
+<script setup lang="ts">
+const customLabel = ref('福建省 · 福州市 · 鼓楼区')
+
+const customValue = ref<string[]>(['350000', '350100', '350102'])
+
+const inlineValue = ref<string[]>(['110000', '110100', '110102'])
 
 const popupLabel = ref('上海市 / 上海城区 / 徐汇区')
 
-const popupValue = ref(['310000', '310100', '310104'] as string[])
+const popupValue = ref<string[]>(['310000', '310100', '310104'])
 
-const regions = ref([
+const regions = [
   { value: '110000', label: '北京市', parent: '' },
   { value: '110100', label: '北京城区', parent: '110000' },
   { value: '110101', label: '东城区', parent: '110100' },
@@ -68,23 +85,23 @@ const regions = ref([
   { value: '350200', label: '厦门市', parent: '350000' },
   { value: '350203', label: '思明区', parent: '350200' },
   { value: '350205', label: '海沧区', parent: '350200' },
-] as UTSJSONObject[])
+] as Record<string, any>[]
 
-const twoValue = ref(['350000', '350200'] as string[])
+const twoValue = ref<string[]>(['350000', '350200'])
 
-function onPopupConfirm(values: string[], label: string) : void {
+function onPopupConfirm(_values: string[], label: string) : void {
   console.log('onPopupConfirm')
 }
 
-function onChange(values: string[], label: string) : void {
-  console.log('onChange')
+function onCustomConfirm(_values: string[], label: string) : void {
+  console.log('onCustomConfirm')
 }
 
-function onInlineConfirm(values: string[], label: string) : void {
+function onInlineConfirm(_values: string[], label: string) : void {
   console.log('onInlineConfirm')
 }
 
-function onTwoConfirm(values: string[], label: string) : void {
+function onTwoConfirm(_values: string[], label: string) : void {
   console.log('onTwoConfirm')
 }
 </script>
@@ -112,7 +129,7 @@ function onTwoConfirm(values: string[], label: string) : void {
 | Event | Arguments | Description |
 | --- | --- | --- |
 | update:visible | `value: boolean` | Fires when the picker opens or closes; used by `v-model:visible` |
-| update:value | `values: string[]` | Fires when OK is tapped; used by `v-model:value` |
+| update:value | `values: string[]` | Fires on OK or inline scroll change; used by `v-model:value` |
 | change | `values: string[], label: string` | Fires while scrolling, with the `value` of each level and the labels joined by the separator; nothing is confirmed yet |
 | confirm | `values: string[], label: string` | Fires when OK is tapped, with the same arguments as `change` |
 | cancel | — | Fires when Cancel is tapped; the panel returns to `value` |

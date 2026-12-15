@@ -12,95 +12,60 @@ demo: pages/demo/media/finger
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 点按与滑动 -->
   <ms-finger @tap="onTap" @doubletap="onDouble" @longpress="onLong">
     <view>
-      <text>Tap / double-tap / long-press here</text>
+      <text>点按 / 双击 / 长按</text>
       <text>{{ basicLog }}</text>
     </view>
   </ms-finger>
   <ms-finger @swipe="onSwipe">
     <view>
-      <text>Swipe in any direction</text>
+      <text>上下左右滑动</text>
       <text>{{ swipeLog }}</text>
     </view>
   </ms-finger>
-  <!-- Styles -->
+  <!-- 双指与禁用 -->
   <ms-finger @pinch="onPinch" @rotate="onRotate">
     <view>
-      <text>Pinch / rotate with two fingers</text>
+      <text>双指捏合 / 旋转</text>
       <text>{{ pinchLog }}</text>
-    </view>
-  </ms-finger>
-  <!-- Advanced -->
-  <ms-finger :swipe-threshold="80" @swipe="onSwipeStrict">
-    <view>
-      <text>Requires a longer swipe</text>
-      <text>{{ strictLog }}</text>
     </view>
   </ms-finger>
   <ms-finger disabled @tap="onDisabledTap">
     <view>
-      <text>Disabled · taps ignored</text>
-    </view>
-  </ms-finger>
-  <ms-finger
-    :double-tap-interval="450"
-    :long-press-delay="800"
-    @tap="onTimedTap"
-    @doubletap="onTimedDouble"
-    @longpress="onTimedLong"
-  >
-    <view>
-      <text>Double-tap window 450ms · long-press 800ms</text>
-      <text>{{ timedLog }}</text>
+      <text>已禁用 · 不响应手势</text>
     </view>
   </ms-finger>
 </template>
 
-<script setup lang="uts">
-function onTap(_e: UTSJSONObject) : void {
+<script setup lang="ts">
+function onTap(_e: Record<string, any>) : void {
   console.log('onTap')
 }
 
-function onDouble(_e: UTSJSONObject) : void {
+function onDouble(_e: Record<string, any>) : void {
   console.log('onDouble')
 }
 
-function onLong(_e: UTSJSONObject) : void {
+function onLong(_e: Record<string, any>) : void {
   console.log('onLong')
 }
 
-function onSwipe(e: UTSJSONObject) : void {
+function onSwipe(e: Record<string, any>) : void {
   console.log('onSwipe')
 }
 
-function onPinch(e: UTSJSONObject) : void {
+function onPinch(e: Record<string, any>) : void {
   console.log('onPinch')
 }
 
-function onRotate(e: UTSJSONObject) : void {
+function onRotate(e: Record<string, any>) : void {
   console.log('onRotate')
 }
 
-function onSwipeStrict(e: UTSJSONObject) : void {
-  console.log('onSwipeStrict')
-}
-
-function onDisabledTap(_e: UTSJSONObject) : void {
+function onDisabledTap(_e: Record<string, any>) : void {
   console.log('onDisabledTap')
-}
-
-function onTimedTap(_e: UTSJSONObject) : void {
-  console.log('onTimedTap')
-}
-
-function onTimedDouble(_e: UTSJSONObject) : void {
-  console.log('onTimedDouble')
-}
-
-function onTimedLong(_e: UTSJSONObject) : void {
-  console.log('onTimedLong')
 }
 </script>
 ```

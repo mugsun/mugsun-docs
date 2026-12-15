@@ -12,29 +12,23 @@ demo: pages/demo/basic/text
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 正文与语义色 -->
-  <ms-text>这是一段默认正文，用于页面正文展示。</ms-text>
+  <!-- 语义色与字号 -->
   <ms-text variant="secondary">次要</ms-text>
   <ms-text variant="primary">主色</ms-text>
-  <!-- 字号与样式 -->
-  <ms-text size="sm">小号 · 辅助说明与标签</ms-text>
-  <ms-text size="md">中号 · 默认正文与表单</ms-text>
-  <ms-text size="lg">大号 · 小标题与强调</ms-text>
-  <!-- 交互 -->
+  <ms-text variant="danger">危险</ms-text>
+  <!-- 对齐方式 -->
+  <ms-text align="left">左对齐文本</ms-text>
+  <ms-text bold align="center">居中加粗文本</ms-text>
+  <ms-text align="right" variant="secondary">右对齐辅助文案</ms-text>
+  <!-- 省略与交互 -->
   <ms-text :lines="2">
-    这是一段很长的文字，用来测试最大行数与省略号。第二行继续。第三行应该被截断并显示省略号效果。
+    这是一段较长的文字，用来测试最大两行与省略号截断效果。超出指定行数后自动以省略号收尾，适合列表摘要场景。
   </ms-text>
-  <ms-text selectable>可选中文字，长按或拖选</ms-text>
-  <ms-text variant="primary" @click="onTextClick">点我（看 toast）</ms-text>
-  <!-- 组件深度 -->
-  <ms-text variant="danger" bold>危险操作不可恢复，请谨慎确认</ms-text>
-  <ms-text variant="warning" align="right" size="sm">余额不足，请先充值</ms-text>
-  <ms-text :lines="1" selectable variant="secondary">
-    这是一段很长的可复制文案，超出一行时省略，仍可长按选中复制整段内容。
-  </ms-text>
+  <ms-text selectable variant="secondary">长按或拖选可复制此段文本</ms-text>
+  <ms-text variant="primary" @click="onTextClick">点击触发事件反馈</ms-text>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 function onTextClick() : void {
   console.log('onTextClick')
 }

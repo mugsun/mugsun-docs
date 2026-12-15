@@ -28,7 +28,7 @@ demo: pages/demo/feedback/guide
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 type Mode = 'popover' | 'dialog'
 
 const current = ref(-1)

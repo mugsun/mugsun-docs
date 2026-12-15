@@ -12,36 +12,32 @@ demo: pages/demo/feedback/fab
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础用法 -->
-  <ms-fab local inset="sm" @click="onFabClick" />
-  <ms-fab local inset="sm" text="新建" @click="onFabClick" />
-  <!-- 定位 -->
-  <ms-fab local inset="sm" position="bottom-right" />
-  <ms-fab local inset="sm" position="bottom-left" />
-  <ms-fab local inset="sm" position="bottom-center" />
-  <!-- 状态 -->
-  <ms-fab local inset="sm" expandable @expand-change="onExpandChange">
-    <text @click="onMenuTap('添加')">添加</text>
-    <text @click="onMenuTap('收藏')">收藏</text>
-    <text @click="onMenuTap('分享')">分享</text>
-  </ms-fab>
-  <ms-fab local inset="sm" disabled @click="onFabClick" />
-  <!-- 组件深度 -->
-  <ms-fab local inset="lg" position="top-right" icon="edit-line" @click="onFabClick" />
-  <ms-fab local inset="lg" position="top-left" icon="customer-service-line" />
+  <!-- 基础样式与定位 -->
+  <ms-fab local inset="sm" position="bottom-left" text="新建" @click="onFabClick" />
+  <ms-fab local inset="sm" position="bottom-right" @click="onFabClick" />
+  <ms-fab local inset="sm" position="bottom-center" icon="customer-service-line" text="客服" @click="onFabClick" />
+  <!-- 可展开菜单 -->
   <ms-fab
     local
     inset="sm"
+    position="bottom-left"
     expandable
     v-model:expanded="modelExpanded"
     @expand-change="onExpandChange"
   >
     <text @click="onMenuTap('添加')">添加</text>
     <text @click="onMenuTap('收藏')">收藏</text>
+    <text @click="onMenuTap('分享')">分享</text>
   </ms-fab>
+  <ms-fab local inset="sm" position="bottom-right" expandable :expanded="true" icon="edit-line">
+    <text @click="onMenuTap('新建文档')">新建文档</text>
+    <text @click="onMenuTap('导入')">导入</text>
+  </ms-fab>
+  <!-- 禁用状态 -->
+  <ms-fab local inset="sm" position="bottom-right" disabled @click="onFabClick" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const modelExpanded = ref(false)
 
 function onFabClick() : void {

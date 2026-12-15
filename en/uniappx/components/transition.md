@@ -14,63 +14,38 @@ Pick the effect with `name`: fade, zoom, or a slide from one of four directions.
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-transition :visible="fadeVisible">
+  <!-- 预设效果 -->
+  <ms-transition :visible="fadeVisible" :name="activeName" :duration="300">
     <view>
-      <text>Fade in/out content</text>
+      <text>当前效果：{{ activeName }}</text>
     </view>
   </ms-transition>
-  <ms-transition :visible="slideVisible" name="slide-right" :duration="300">
+  <!-- 首次进场与隐藏销毁 -->
+  <ms-transition :visible="true" appear name="zoom">
     <view>
-      <text>Slide in from right</text>
-    </view>
-  </ms-transition>
-  <!-- Styles -->
-  <ms-transition :visible="true" :appear="true" name="zoom">
-    <view>
-      <text>Zooms in when opened</text>
+      <text>appear · 页面加载即缩放进场</text>
     </view>
   </ms-transition>
   <ms-transition
     :visible="destroyVisible"
-    :destroy-on-hide="true"
+    destroy-on-hide
     name="slide-up"
     @after-leave="onDestroyed"
   >
     <view>
-      <text>Leaves no content when hidden</text>
-    </view>
-  </ms-transition>
-  <!-- Advanced -->
-  <ms-transition :visible="leftVisible" name="slide-left" :duration="300">
-    <view>
-      <text>Slide in from left</text>
-    </view>
-  </ms-transition>
-  <ms-transition :visible="downVisible" name="slide-down" :duration="300">
-    <view>
-      <text>Slide down content</text>
-    </view>
-  </ms-transition>
-  <ms-transition :visible="zoomVisible" name="zoom" :duration="300">
-    <view>
-      <text>Zoom transition content</text>
+      <text>destroy-on-hide · 隐藏后不保留节点</text>
     </view>
   </ms-transition>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
+type TransitionName = 'fade' | 'zoom' | 'slide-left' | 'slide-right' | 'slide-up' | 'slide-down'
+
+const activeName = ref('fade' as TransitionName)
+
 const destroyVisible = ref(true)
 
-const downVisible = ref(true)
-
 const fadeVisible = ref(true)
-
-const leftVisible = ref(true)
-
-const slideVisible = ref(true)
-
-const zoomVisible = ref(true)
 
 function onDestroyed() : void {
   console.log('onDestroyed')

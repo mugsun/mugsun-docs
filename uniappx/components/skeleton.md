@@ -14,20 +14,29 @@ demo: pages/demo/display/skeleton
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 骨架屏类型 -->
+  <!-- 基础形态 -->
   <ms-skeleton theme="avatar" />
-  <ms-skeleton theme="image" />
   <ms-skeleton theme="text" />
-  <!-- 组合布局 -->
-  <ms-skeleton theme="paragraph" />
-  <!-- 组件动效 -->
-  <ms-skeleton theme="paragraph" animation="none" />
-  <ms-skeleton theme="paragraph" animation="flashed" />
-  <!-- 组件深度 -->
+  <ms-skeleton theme="image" />
+  <!-- 卡片与呼吸动效 -->
   <ms-skeleton theme="card" :row="3" animation="flashed" />
-  <ms-skeleton theme="paragraph" :row="5" />
-  <ms-skeleton theme="text" :row="2" :delay="400" :loading="true" />
+  <ms-skeleton theme="image" animation="flashed" />
+  <ms-skeleton theme="image" animation="flashed" />
+  <!-- 加载态切换 -->
+  <ms-skeleton :loading="skLoading" theme="card" :row="2" animation="flashed">
+    <view>
+      <ms-avatar text="M" />
+      <view>
+        <text>真实内容已就绪</text>
+        <text>当 loading 为 false 时无缝切入默认插槽。</text>
+      </view>
+    </view>
+  </ms-skeleton>
 </template>
+
+<script setup lang="ts">
+const skLoading = ref(true)
+</script>
 ```
 <!-- demo-snippets:end -->
 

@@ -14,19 +14,19 @@ It can carry text placed left, center or right, or custom content through the de
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Plain divider -->
+  <!-- 基础与文案对齐 -->
   <ms-divider />
-  <!-- Alignment -->
-  <ms-divider text="Left" align="left" />
-  <ms-divider text="Center" align="center" />
-  <ms-divider text="Right" align="right" />
-  <!-- Vertical -->
-  <ms-divider layout="vertical" />
-  <ms-divider layout="vertical" />
-  <!-- Dashed -->
+  <ms-divider text="左对齐" align="left" />
+  <ms-divider text="居中" align="center" />
+  <!-- 虚线与插槽 -->
   <ms-divider dashed />
-  <ms-divider dashed text="Text" align="left" />
-  <ms-divider dashed text="Text" align="center" />
+  <ms-divider dashed text="虚线文案" />
+  <ms-divider>
+    <ms-tag size="sm" theme="primary">自定义插槽</ms-tag>
+  </ms-divider>
+  <!-- 垂直分割线 -->
+  <ms-divider layout="vertical" />
+  <ms-divider layout="vertical" dashed />
 </template>
 ```
 <!-- demo-snippets:end -->

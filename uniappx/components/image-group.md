@@ -12,54 +12,27 @@ demo: pages/demo/display/image-group
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 布局 -->
-  <ms-image-group
-    :list="listBasic"
-    @click="onClick"
-  />
+  <!-- 三列与两列布局 -->
+  <ms-image-group :list="listBasic" @click="onClick" />
   <ms-image-group :list="listTwo" :columns="2" />
-  <!-- 标签 -->
+  <!-- 标签与数量折叠 -->
   <ms-image-group :list="listLabeled" label-mode="inset" />
   <ms-image-group :list="listLabeled" label-mode="outer" />
-  <!-- 数量限制 -->
   <ms-image-group :list="listMany" :max-count="3" />
-  <!-- 组件深度 -->
-  <ms-image-group :list="listBasic" :preview="false" @click="onClick" />
-  <ms-image-group :list="listTwo" :columns="2" mode="aspectFit" disabled />
-  <ms-image-group :list="listMany" :columns="2" :max-count="2" />
+  <!-- 禁用状态 -->
+  <ms-image-group :list="listLabeled" disabled />
 </template>
 
-<script setup lang="uts">
-const listBasic = [
-  row(IMG1),
-  row(IMG2),
-  row(IMG3),
-  row(IMG1),
-] as UTSJSONObject[]
+<script setup lang="ts">
+const listBasic = [row(IMG1), row(IMG2), row(IMG3)] as Record<string, any>[]
 
-const listLabeled = [
-  row(IMG1, '封面 A'),
-  row(IMG2, '封面 B'),
-  row(IMG3, '封面 C'),
-] as UTSJSONObject[]
+const listLabeled = [row(IMG1, '封面 A'), row(IMG2, '封面 B'), row(IMG3, '封面 C')] as Record<string, any>[]
 
-const listMany = [
-  row(IMG1),
-  row(IMG2),
-  row(IMG3),
-  row(IMG1),
-  row(IMG2),
-  row(IMG3),
-] as UTSJSONObject[]
+const listMany = [row(IMG1), row(IMG2), row(IMG3), row(IMG1), row(IMG2), row(IMG3)] as Record<string, any>[]
 
-const listTwo = [
-  row(IMG2),
-  row(IMG3),
-  row(IMG1),
-  row(IMG2),
-] as UTSJSONObject[]
+const listTwo = [row(IMG2), row(IMG3)] as Record<string, any>[]
 
-function onClick(payload: UTSJSONObject) : void {
+function onClick(payload: Record<string, any>) : void {
   console.log('onClick')
 }
 </script>
@@ -74,7 +47,7 @@ function onClick(payload: UTSJSONObject) : void {
 | columns | `number` | `3` | 每行列数 |
 | mode | `string` | `'aspectFill'` | 图片缩放和裁剪模式 |
 | labelMode | `string` | `'inset'` | 标签位置：`inset` 在图片内，`outer` 在图片外 |
-| maxCount | `number` | `-1` | 最多显示的图片数，`-1` 表示不限制；超出的部分用遮罩提示 |
+| maxCount | `number` | `-1` | 最多显示的图片数，`-1` 不限；超量角标显示 `+N`，预览含全量图集 |
 | preview | `boolean` | `true` | 点击图片是否打开预览 |
 | disabled | `boolean` | `false` | 是否禁用 |
 

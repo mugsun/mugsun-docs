@@ -14,38 +14,25 @@ This is an optional plugin. Install `uni_modules/ms-blur` separately; it does no
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
+  <!-- 浅色与深色 -->
   <ms-blur :blur="blur" tint="light" :radius="12">
-    <text>Toolbar backdrop</text>
-    <text>Translucent fill + blur, for overlays and toolbars</text>
+    <text>工具条底衬</text>
+    <text>模糊半径 {{ blur }}px</text>
   </ms-blur>
   <ms-blur :blur="blur" tint="dark" :radius="12" :opacity="0.7">
-    <text>Dark backdrop</text>
-    <text>For caption bars over images</text>
+    <text>深色底衬</text>
+    <text>用于图片上的说明条</text>
   </ms-blur>
-  <!-- Styles -->
-  <ms-blur :blur="4" tint="light" :radius="8" :padding="8">
-    <text>Light blur 4</text>
+  <!-- 强度与透明度 -->
+  <ms-blur :blur="4" tint="light" :opacity="0.55" :radius="8" :padding="8">
+    <text>轻度模糊 4 · 透明度 0.55</text>
   </ms-blur>
-  <ms-blur :blur="20" tint="light" :radius="8" :padding="8">
-    <text>Medium blur 20</text>
-  </ms-blur>
-  <ms-blur :blur="12" tint="light" :radius="0" :padding="16">
-    <text>Square corners · padding 16</text>
-  </ms-blur>
-  <!-- Advanced -->
-  <ms-blur :blur="16" tint="light" :opacity="0.4" :radius="12" :padding="12">
-    <text>Opacity 0.4</text>
-  </ms-blur>
-  <ms-blur :blur="12" tint="dark" :opacity="0.75" :radius="24" :padding="12">
-    <text>Radius 24</text>
-  </ms-blur>
-  <ms-blur :blur="20" tint="light" :opacity="0.92" :radius="12" :padding="12">
-    <text>Opacity 0.92</text>
+  <ms-blur :blur="28" tint="dark" :opacity="0.75" :radius="20" :padding="10">
+    <text>强模糊 28 · 大圆角 20</text>
   </ms-blur>
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const blur = ref(12)
 </script>
 ```

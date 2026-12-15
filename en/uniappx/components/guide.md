@@ -28,7 +28,7 @@ Bind the current step with `v-model:current`; `-1` hides the tour. Each step nam
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 type Mode = 'popover' | 'dialog'
 
 const current = ref(-1)

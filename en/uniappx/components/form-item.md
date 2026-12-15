@@ -16,51 +16,74 @@ Pass the current value through `value` to take part in validation, covering requ
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-form label-align="right" :label-width="72">
-    <ms-form-item label="Username" name="name" :value="hName">
-      <ms-input v-model="hName" placeholder="Enter username" :bordered="false" />
-    </ms-form-item>
-    <ms-form-item label="Password" name="password" :value="hPassword" :bordered="false">
-      <ms-input
-        v-model="hPassword"
-        type="password"
-        placeholder="Enter password"
-        :bordered="false"
-      />
-    </ms-form-item>
+  <!-- 基础校验 -->
+  <ms-form ref="formRef">
+    <ms-cell-group theme="card">
+      <ms-form-item label="姓名" name="name" :value="name" required>
+        <ms-input v-model="name" placeholder="请输入姓名" clearable />
+      </ms-form-item>
+      <ms-form-item label="手机号" name="phone" :value="phone" required rule="phone">
+        <ms-input v-model="phone" type="number" placeholder="请输入 11 位手机号" clearable />
+      </ms-form-item>
+      <ms-form-item label="邮箱" name="email" :value="email" rule="email">
+        <ms-input v-model="email" placeholder="选填，自动校验格式" clearable />
+      </ms-form-item>
+      <ms-form-item label="接收通知" content-align="right">
+        <ms-switch v-model="notify" />
+      </ms-form-item>
+    </ms-cell-group>
   </ms-form>
+  <!-- 顶部标签 -->
   <ms-form label-align="top">
-    <ms-form-item label="Nickname" name="nick" :value="vNick" :bordered="false">
-      <ms-input v-model="vNick" placeholder="Enter nickname" />
+    <ms-form-item label="项目名称" required>
+      <ms-input v-model="projectName" placeholder="请输入项目名称" />
+    </ms-form-item>
+    <ms-form-item label="项目说明" :bordered="false">
+      <ms-textarea v-model="projectDesc" placeholder="请输入简介" />
     </ms-form-item>
   </ms-form>
-  <!-- States -->
-  <ms-form label-align="left" :label-width="72" colon>
-    <ms-form-item label="Required" name="req" :value="sReq" required help="Required fields show a red asterisk">
-      <ms-input v-model="sReq" placeholder="Enter content" :bordered="false" />
-    </ms-form-item>
-    <ms-form-item label="Help" name="help" :value="sHelp" help="Helper text appears below">
-      <ms-input v-model="sHelp" placeholder="Optional" :bordered="false" />
-    </ms-form-item>
-    <ms-form-item label="Arrow" name="arrow" :value="sArrow" arrow :bordered="false">
-      <ms-input v-model="sArrow" placeholder="Tap to select" readonly :bordered="false" />
-    </ms-form-item>
+  <!-- 行尾操作与禁用 -->
+  <ms-form label-align="left">
+    <ms-cell-group theme="card">
+      <ms-form-item label="验证码" action="获取验证码" @action="onSendCode">
+        <ms-input v-model="code" type="number" placeholder="请输入 6 位验证码" />
+      </ms-form-item>
+      <ms-form-item label="所在城市" :text="city" placeholder="请选择城市" arrow @click="onPickCity" />
+    </ms-cell-group>
+  </ms-form>
+  <ms-form disabled>
+    <ms-cell-group theme="card">
+      <ms-form-item label="只读账号">
+        <ms-input model-value="mugsun@example.com" disabled />
+      </ms-form-item>
+    </ms-cell-group>
   </ms-form>
 </template>
 
-<script setup lang="uts">
-const hName = ref('mugsun')
+<script setup lang="ts">
+const city = ref('')
 
-const hPassword = ref('')
+const code = ref('')
 
-const sArrow = ref('')
+const email = ref('')
 
-const sHelp = ref('')
+const name = ref('')
 
-const sReq = ref('')
+const notify = ref(true)
 
-const vNick = ref('')
+const phone = ref('')
+
+const projectDesc = ref('')
+
+const projectName = ref('')
+
+function onSendCode() : void {
+  console.log('onSendCode')
+}
+
+function onPickCity() : void {
+  console.log('onPickCity')
+}
 </script>
 ```
 <!-- demo-snippets:end -->

@@ -12,11 +12,11 @@ demo: pages/demo/media/drag
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-drag :list="list1" @change="onChange1" @start="onStart">
+  <!-- 列表排序 -->
+  <ms-drag :list="list1" @change="onChange1" @start="onStart" @end="onEnd">
     <ms-drag-item v-for="(item, index) in list1" :key="itemLabel(item)" :order="index">
       <view>
-        <text>长按 {{ itemLabel(item) }} 排序</text>
+        <text>长按条目 {{ itemLabel(item) }} 排序</text>
       </view>
     </ms-drag-item>
   </ms-drag>
@@ -28,68 +28,42 @@ demo: pages/demo/media/drag
       :disabled="index == 1"
     >
       <view>
-        <text>{{ index == 1 ? '固定在第 2 位' : '长按 ' + itemLabel(item) }}</text>
+        <text>{{ index == 1 ? '固定在第 2 位' : '长按条目 ' + itemLabel(item) }}</text>
       </view>
     </ms-drag-item>
   </ms-drag>
-  <!-- 组件样式 -->
-  <ms-drag :col="2" :list="list2">
-    <ms-drag-item v-for="(item, index) in list2" :key="'g2-' + itemLabel(item)" :order="index">
+  <!-- 宫格排序 -->
+  <ms-drag :col="3" :list="list3" @change="onChange3">
+    <ms-drag-item v-for="(item, index) in list3" :key="'g3-' + itemLabel(item)" :order="index">
       <view>
         <text>{{ itemLabel(item) }}</text>
       </view>
     </ms-drag-item>
   </ms-drag>
-  <ms-drag :col="4" :list="list4">
-    <ms-drag-item v-for="(item, index) in list4" :key="'g4-' + itemLabel(item)" :order="index">
+  <ms-drag :list="listDisabled" disabled>
+    <ms-drag-item v-for="(item, index) in listDisabled" :key="'d-' + itemLabel(item)" :order="index">
       <view>
-        <text>{{ itemLabel(item) }}</text>
+        <text>不可拖 · 条目 {{ itemLabel(item) }}</text>
       </view>
     </ms-drag-item>
   </ms-drag>
 </template>
 
-<script setup lang="uts">
-function itemLabel(item: UTSJSONObject): string {
-  const id = item.getNumber('id')
+<script setup lang="ts">
+function itemLabel(item: Record<string, any>): string {
+  const id = item['id'] as number | null
   return id == null ? '?' : id.toString()
 }
 
-const list1 = ref([
-  { id: 1 } as UTSJSONObject,
-  { id: 2 } as UTSJSONObject,
-  { id: 3 } as UTSJSONObject,
-  { id: 4 } as UTSJSONObject,
-] as UTSJSONObject[])
+const list1 = ref(makeItems(4))
 
-const list2 = ref([
-  { id: 1 } as UTSJSONObject,
-  { id: 2 } as UTSJSONObject,
-  { id: 3 } as UTSJSONObject,
-  { id: 4 } as UTSJSONObject,
-  { id: 5 } as UTSJSONObject,
-  { id: 6 } as UTSJSONObject,
-] as UTSJSONObject[])
+const list3 = ref(makeItems(6))
 
-const list4 = ref([
-  { id: 1 } as UTSJSONObject,
-  { id: 2 } as UTSJSONObject,
-  { id: 3 } as UTSJSONObject,
-  { id: 4 } as UTSJSONObject,
-  { id: 5 } as UTSJSONObject,
-  { id: 6 } as UTSJSONObject,
-  { id: 7 } as UTSJSONObject,
-  { id: 8 } as UTSJSONObject,
-] as UTSJSONObject[])
+const listDisabled = ref(makeItems(2))
 
-const listFixed = ref([
-  { id: 1 } as UTSJSONObject,
-  { id: 2 } as UTSJSONObject,
-  { id: 3 } as UTSJSONObject,
-  { id: 4 } as UTSJSONObject,
-] as UTSJSONObject[])
+const listFixed = ref(makeItems(4))
 
-function onChange1(next: UTSJSONObject[]) : void {
+function onChange1(next: Record<string, any>[]) : void {
   console.log('onChange1')
 }
 
@@ -97,8 +71,16 @@ function onStart() : void {
   console.log('onStart')
 }
 
-function onChangeFixed(next: UTSJSONObject[]) : void {
+function onEnd() : void {
+  console.log('onEnd')
+}
+
+function onChangeFixed(next: Record<string, any>[]) : void {
   console.log('onChangeFixed')
+}
+
+function onChange3(next: Record<string, any>[]) : void {
+  console.log('onChange3')
 }
 </script>
 ```

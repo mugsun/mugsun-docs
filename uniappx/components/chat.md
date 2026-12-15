@@ -14,71 +14,51 @@ demo: pages/demo/media/chat
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础对话 -->
   <ms-chat :messages="basic" @message-click="onMessage" @action="onAction" />
-  <ms-chat :messages="named" layout="left" />
-  <!-- 组件状态 -->
-  <ms-chat :messages="pending" />
-  <ms-chat :messages="failed" @retry="onRetry" />
-  <ms-chat :messages="streaming" />
-  <!-- 组件样式 -->
-  <ms-chat :messages="basic" variant="outline" />
-  <ms-chat :messages="basic" variant="text" />
-  <!-- 组件深度 -->
-  <ms-chat :messages="markdownMsgs" />
-  <ms-chat :messages="thinkingMsgs" @thinking-toggle="onThink" />
-  <ms-chat :messages="actionMsgs" @action="onAction" />
+  <!-- Markdown、思考折叠与操作 -->
+  <ms-chat :messages="richMsgs" @thinking-toggle="onThink" @action="onAction" />
+  <!-- 状态与气泡样式 -->
+  <ms-chat :messages="statusMsgs" @retry="onRetry" />
+  <ms-chat :messages="outlineMsgs" variant="outline" layout="left" />
 </template>
 
-<script setup lang="uts">
-const actionMsgs = ref([
-  msg('user', '试试操作栏。'),
-  rich('assistant', '点下方复制、重试、赞或踩，探针会回写。', '助手', '10:31', ''),
-] as UTSJSONObject[])
-
+<script setup lang="ts">
 const basic = ref([
   msg('user', '帮我总结一下这份发布说明。'),
   msg('assistant', '本次新增图表与 Markdown 渲染，并补齐了编辑器与调试面板。'),
-] as UTSJSONObject[])
+] as Record<string, any>[])
 
-const failed = ref([
-  msg('user', '导出一份验收报告。'),
-  rich('assistant', '', '助手', '10:27', 'error'),
-] as UTSJSONObject[])
+const outlineMsgs = ref([
+  rich('user', '左对齐描边气泡示例。', '用户', '10:33', ''),
+  rich('assistant', '适合问答或客服记录展示。', '助手', '10:33', ''),
+] as Record<string, any>[])
 
-const markdownMsgs = ref([msg('user', '用 Markdown 说明能力。'), mdAssistant] as UTSJSONObject[])
+const richMsgs = ref([
+  rich('user', '支持哪些 AI 对话特性？', '产品', '10:28', ''),
+  mdAssistant,
+] as Record<string, any>[])
 
-const named = ref([
-  rich('user', '组件库进度如何？', '产品', '10:24', ''),
-  rich('assistant', '对话组件已加深 Markdown、思考折叠与操作栏。', '助手', '10:25', ''),
-] as UTSJSONObject[])
+const statusMsgs = ref([
+  rich('assistant', '', '助手', '10:30', 'pending'),
+  rich('assistant', '', '助手', '10:31', 'error'),
+  rich('assistant', '正在流式生成发布摘要：', '助手', '10:32', 'streaming'),
+] as Record<string, any>[])
 
-const pending = ref([
-  msg('user', '再帮我列一下未完成项。'),
-  rich('assistant', '', '助手', '10:26', 'pending'),
-] as UTSJSONObject[])
-
-const streaming = ref([
-  msg('user', '写一段发布摘要。'),
-  rich('assistant', '本次交付聚焦对话深度：', '助手', '10:28', 'streaming'),
-] as UTSJSONObject[])
-
-const thinkingMsgs = ref([msg('user', '为什么要加深对话？'), thinkAssistant] as UTSJSONObject[])
-
-function onMessage(payload: UTSJSONObject) : void {
+function onMessage(payload: Record<string, any>) : void {
   console.log('onMessage')
 }
 
-function onAction(payload: UTSJSONObject) : void {
+function onAction(payload: Record<string, any>) : void {
   console.log('onAction')
 }
 
-function onRetry(payload: UTSJSONObject) : void {
-  console.log('onRetry')
+function onThink(payload: Record<string, any>) : void {
+  console.log('onThink')
 }
 
-function onThink(payload: UTSJSONObject) : void {
-  console.log('onThink')
+function onRetry(_payload: Record<string, any>) : void {
+  console.log('onRetry')
 }
 </script>
 ```

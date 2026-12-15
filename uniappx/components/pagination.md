@@ -14,57 +14,43 @@ demo: pages/demo/nav/pagination
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 基础与简易模式 -->
   <ms-pagination
-    :value="fullPage"
+    v-model:value="fullPage"
     :total="1000"
+    show-prev-next
     @change="onFullChange"
   />
   <ms-pagination
-    :value="simplePage"
+    v-model:value="simplePage"
     :total="100"
     simple
     @change="onSimpleChange"
   />
-  <!-- 组件状态 -->
+  <!-- 快速跳转与每页条数 -->
   <ms-pagination
-    :value="3"
-    :total="50"
-    disabled
-  />
-  <!-- 组件深度 -->
-  <ms-pagination
-    :value="navPage"
-    :total="200"
-    show-prev-next
-    @change="onNavChange"
-  />
-  <ms-pagination
-    :value="jumpPage"
+    v-model:value="jumpPage"
     :total="500"
+    :page-size="20"
     show-prev-next
     show-jumper
     @change="onJumpChange"
   />
+  <!-- 禁用状态 -->
   <ms-pagination
-    :value="sizePage"
-    :total="240"
-    :page-size="20"
-    show-prev-next
-    @change="onSizeChange"
+    :value="3"
+    :total="50"
+    show-jumper
+    disabled
   />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const fullPage = ref(5)
 
 const jumpPage = ref(8)
 
-const navPage = ref(2)
-
 const simplePage = ref(1)
-
-const sizePage = ref(1)
 
 function onFullChange(page: number) : void {
   console.log('onFullChange')
@@ -74,16 +60,8 @@ function onSimpleChange(page: number) : void {
   console.log('onSimpleChange')
 }
 
-function onNavChange(page: number) : void {
-  console.log('onNavChange')
-}
-
 function onJumpChange(page: number) : void {
   console.log('onJumpChange')
-}
-
-function onSizeChange(page: number) : void {
-  console.log('onSizeChange')
 }
 </script>
 ```

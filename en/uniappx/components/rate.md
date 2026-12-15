@@ -14,42 +14,39 @@ A text description or the numeric score can be shown beside the stars; with `pla
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-rate v-model="vSolid" />
+  <!-- 基础与半星 -->
+  <ms-rate v-model="vSolid" show-text />
+  <ms-rate v-model="vHalf" allow-half show-score />
+  <ms-rate v-model="vClear" clearable show-text />
+  <!-- 自定义图标与提示 -->
   <ms-rate v-model="vCustom" active-icon="heart-fill" void-icon="heart-line" />
-  <ms-rate v-model="vCount" :count="3" />
-  <!-- States -->
-  <ms-rate v-model="vActive" />
-  <ms-rate :model-value="4" readonly />
-  <ms-rate :model-value="3" disabled />
-  <!-- Sizes -->
+  <ms-rate v-model="vTexts" show-text :texts="customTexts" />
+  <ms-rate v-model="vTipTop" placement="top" />
+  <!-- 三种尺寸 -->
   <ms-rate v-model="vSize" size="sm" />
   <ms-rate v-model="vSize" size="md" />
   <ms-rate v-model="vSize" size="lg" />
-  <!-- Advanced -->
-  <ms-rate v-model="vHalf" allow-half show-score />
-  <ms-rate v-model="vClear" clearable show-text />
-  <ms-rate v-model="vTexts" show-text :texts="customTexts" />
+  <!-- 只读与禁用 -->
+  <ms-rate :model-value="4.5" allow-half readonly show-score />
+  <ms-rate :model-value="3" disabled />
 </template>
 
-<script setup lang="uts">
-const customTexts = ['Terrible', 'Poor', 'Okay', 'Good', 'Great'] as string[]
-
-const vActive = ref(3)
+<script setup lang="ts">
+const customTexts = ['很差', '较差', '一般', '不错', '很棒'] as string[]
 
 const vClear = ref(4)
 
-const vCount = ref(2)
-
-const vCustom = ref(2)
+const vCustom = ref(3)
 
 const vHalf = ref(3.5)
 
 const vSize = ref(3)
 
-const vSolid = ref(3)
+const vSolid = ref(4)
 
 const vTexts = ref(3)
+
+const vTipTop = ref(3)
 </script>
 ```
 <!-- demo-snippets:end -->

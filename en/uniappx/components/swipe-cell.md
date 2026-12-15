@@ -16,58 +16,51 @@ The component does not collapse other open cells for you; do that in the `open` 
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Types -->
-  <ms-swipe-cell :bordered="false" v-model:opened="singleOpened" @open="onOpen" @close="onClose">
+  <!-- 基础左滑 -->
+  <ms-swipe-cell v-model:opened="singleOpened" @open="onOpen" @close="onClose">
     <template #actions>
-      <view @click="onAction('Delete')">
-        <text>Delete</text>
+      <view @click="onAction('删除')">
+        <text>删除</text>
       </view>
     </template>
     <view>
-      <text>Single row · swipe left to delete</text>
+      <text>单操作行 · 左滑删除</text>
     </view>
   </ms-swipe-cell>
   <ms-swipe-cell :bordered="false">
     <template #actions>
-      <view @click="onAction('Favorite')">
-        <text>Favorite</text>
+      <view @click="onAction('收藏')">
+        <text>收藏</text>
       </view>
-      <view @click="onAction('Delete')">
-        <text>Delete</text>
+      <view @click="onAction('删除')">
+        <text>删除</text>
       </view>
     </template>
     <view>
-      <text>Row with two actions</text>
-      <text>Extra info</text>
+      <text>双操作行</text>
+      <text>左滑露出收藏与删除</text>
     </view>
   </ms-swipe-cell>
-  <!-- States -->
-  <ms-swipe-cell :bordered="false" :disabled="true">
+  <!-- 双侧动作与命令式控制 -->
+  <ms-swipe-cell ref="cmdSwipe" :bordered="false" @open="onOpenSide">
+    <template #left>
+      <view @click="onAction('收藏')">
+        <text>收藏</text>
+      </view>
+    </template>
     <template #actions>
-      <view>
-        <text>Delete</text>
+      <view @click="onAction('删除')">
+        <text>删除</text>
       </view>
     </template>
     <view>
-      <text>Row with swipe disabled</text>
-    </view>
-  </ms-swipe-cell>
-  <!-- Content sizes -->
-  <ms-swipe-cell v-for="row in rows" :key="row" :bordered="row < rows.length">
-    <template #actions>
-      <view @click="onAction('Delete')">
-        <text>Delete</text>
-      </view>
-    </template>
-    <view>
-      <text>Large list item {{ row }}</text>
+      <text>左右均可滑动</text>
+      <text>右滑收藏 · 左滑删除</text>
     </view>
   </ms-swipe-cell>
 </template>
 
-<script setup lang="uts">
-const rows = [1, 2, 3]
-
+<script setup lang="ts">
 const singleOpened = ref(false)
 
 function onOpen() : void {
@@ -80,6 +73,10 @@ function onClose() : void {
 
 function onAction(text: string) : void {
   console.log('onAction')
+}
+
+function onOpenSide(side: string) : void {
+  console.log('onOpenSide')
 }
 </script>
 ```

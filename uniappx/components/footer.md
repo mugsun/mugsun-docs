@@ -12,19 +12,14 @@ demo: pages/demo/nav/footer
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
+  <!-- 版权与链接 -->
   <ms-footer text="Copyright © 2026 Mugsun. All Rights Reserved" />
-  <ms-footer
-    text="Copyright © 2026 Mugsun"
-    :links="singleLinks"
-    @link="onLink"
-  />
   <ms-footer
     text="Copyright © 2026 Mugsun"
     :links="multiLinks"
     @link="onLink"
   />
-  <!-- 组件深度 -->
+  <!-- 品牌与自定义插槽 -->
   <ms-footer
     logo-title="Mugsun"
     logo-icon="/static/logo.png"
@@ -34,18 +29,15 @@ demo: pages/demo/nav/footer
     @link="onLink"
   />
   <ms-footer>
-    <text>自定义内容 · 页脚插槽</text>
+    <text>自定义插槽 · 服务支持 09:00–18:00</text>
   </ms-footer>
-  <ms-footer :links="multiLinks" @link="onLink" />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const multiLinks = [
-  { name: '用户协议' } as UTSJSONObject,
-  { name: '隐私政策' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const singleLinks = [{ name: '用户协议' } as UTSJSONObject] as UTSJSONObject[]
+  { name: '用户协议' } as Record<string, any>,
+  { name: '隐私政策' } as Record<string, any>,
+] as Record<string, any>[]
 
 function onLink(index: number) : void {
   console.log('onLink')

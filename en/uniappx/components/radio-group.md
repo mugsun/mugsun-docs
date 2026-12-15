@@ -12,39 +12,41 @@ demo: pages/demo/form/radio
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- Groups -->
-  <ms-radio-group v-model="groupValue">
-    <ms-radio value="a" label="Option A" block />
-    <ms-radio value="b" label="Option B" block />
-    <ms-radio value="c" label="Option C" block />
+  <!-- 基础用法 -->
+  <ms-radio-group v-model="basicVal" @change="onChange">
+    <ms-radio value="a" label="选项一" block />
+    <ms-radio value="b" label="选项二" content="附带补充说明文案" block />
+    <ms-radio value="c" label="选项三" block />
   </ms-radio-group>
-  <ms-radio-group v-model="rowValue" horizontal>
-    <view>
-      <ms-radio value="x" label="Inline 1" />
-    </view>
-    <view>
-      <ms-radio value="y" label="Inline 2" />
-    </view>
+  <!-- 横向与可取消 -->
+  <ms-radio-group v-model="horizVal" horizontal allow-uncheck>
+    <ms-radio value="1" label="微信" />
+    <ms-radio value="2" label="支付宝" />
+    <ms-radio value="3" label="银行卡" />
   </ms-radio-group>
-  <!-- Advanced -->
-  <ms-radio-group v-model="disabledGroup" disabled>
-    <ms-radio value="1" label="Disabled group A" block />
-    <ms-radio value="2" label="Disabled group B" block />
+  <!-- 图标样式与右侧勾选 -->
+  <ms-radio-group v-model="styleVal">
+    <ms-radio value="circle" label="圆形勾选（默认）" icon="circle" placement="right" block />
+    <ms-radio value="dot" label="圆点样式" icon="dot" placement="right" block />
+    <ms-radio value="line" label="线条勾选" icon="line" placement="right" block />
   </ms-radio-group>
-  <ms-radio-group v-model="uncheckGroup" allow-uncheck>
-    <ms-radio value="a" label="In group A" block />
-    <ms-radio value="b" label="In group B" block />
+  <!-- 禁用态 -->
+  <ms-radio-group model-value="a" disabled horizontal>
+    <ms-radio value="a" label="禁用已选" />
+    <ms-radio value="b" label="禁用未选" />
   </ms-radio-group>
 </template>
 
-<script setup lang="uts">
-const disabledGroup = ref('1')
+<script setup lang="ts">
+const basicVal = ref('a')
 
-const groupValue = ref('a')
+const horizVal = ref('1')
 
-const rowValue = ref('x')
+const styleVal = ref('circle')
 
-const uncheckGroup = ref('a')
+function onChange(val: string) : void {
+  console.log('onChange')
+}
 </script>
 ```
 <!-- demo-snippets:end -->

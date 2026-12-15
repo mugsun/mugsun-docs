@@ -12,19 +12,19 @@ demo: pages/demo/display/money
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-money :value="0.01" />
-  <ms-money :value="15568.398" :digit="3" thousand size="lg" />
+  <!-- 格式与符号 -->
+  <ms-money :value="15568.39" thousand size="lg" />
   <ms-money :value="1568" symbol="$" />
-  <!-- 组件状态 -->
-  <ms-money :value="moneyValue" :digit="4" show-cn />
-  <!-- 组件深度 -->
+  <ms-money :value="88" symbol=" 积分" symbol-position="right" tone="primary" />
+  <!-- 语义色与尺寸 -->
   <ms-money :value="1288.5" thousand tone="success" size="lg" />
-  <ms-money :value="-86.2" thousand tone="danger" />
+  <ms-money :value="-86.2" thousand tone="danger" size="md" />
   <ms-money :value="9.9" size="sm" tone="primary" />
+  <!-- 中文大写与动态切换 -->
+  <ms-money :value="moneyValue" :digit="4" show-cn />
 </template>
 
-<script setup lang="uts">
+<script setup lang="ts">
 const moneyValue = ref(1568.3984)
 </script>
 ```

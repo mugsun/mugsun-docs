@@ -14,55 +14,64 @@ demo: pages/demo/basic/config-provider
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 组件类型 -->
-  <ms-config-provider :theme-vars="greenVars" @change="onChange">
-    <ms-button theme="primary" block>容器内按钮</ms-button>
-  </ms-config-provider>
-  <ms-config-provider theme="dark">
+  <!-- 换品牌色 -->
+  <ms-config-provider :theme-vars="brandVars" @change="onChange">
+    <ms-button block>主要按钮</ms-button>
     <view>
-      <text>暗色区块内文字</text>
-      <ms-button theme="primary" block>暗色按钮</ms-button>
+      <view>
+        <ms-button theme="light" size="sm">浅色按钮</ms-button>
+      </view>
+      <view>
+        <ms-button variant="outline" size="sm">描边按钮</ms-button>
+      </view>
+      <view>
+        <ms-button size="sm" disabled>禁用</ms-button>
+      </view>
     </view>
-  </ms-config-provider>
-  <!-- 组件样式 -->
-  <ms-config-provider :theme-vars="orangeVars">
-    <ms-button theme="primary" block>橙色主色</ms-button>
-  </ms-config-provider>
-  <ms-config-provider :theme-vars="textVars">
-    <ms-cell title="标题文字" note="说明文字" />
-  </ms-config-provider>
-  <!-- 组件深度 -->
-  <ms-config-provider :theme-vars="pinkVars" :block="false">
-    <ms-button theme="primary" size="sm">行内按钮</ms-button>
-  </ms-config-provider>
-  <ms-config-provider theme="dark" :theme-vars="darkPrimaryVars">
     <view>
-      <text>暗色 + 自定义主色</text>
-      <ms-button theme="primary" block>暗色换色按钮</ms-button>
+      <view>
+        <ms-tag theme="primary" variant="solid">实心标签</ms-tag>
+      </view>
+      <view>
+        <ms-tag theme="primary">浅色标签</ms-tag>
+      </view>
+      <view>
+        <ms-tag theme="primary" variant="outline">描边标签</ms-tag>
+      </view>
     </view>
+    <ms-alert :closable="false">提示条与按钮同步响应局部品牌色</ms-alert>
   </ms-config-provider>
-  <ms-config-provider :theme-vars="greenVars">
-    <ms-button theme="primary" block>外层主色</ms-button>
+  <!-- 覆盖单个变量与嵌套 -->
+  <ms-config-provider :theme-vars="heroVars">
+    <ms-text bold size="lg">MS-UI</ms-text>
+    <ms-text variant="secondary" size="sm">仅覆盖文字变量，适配深色背景块</ms-text>
+  </ms-config-provider>
+  <ms-config-provider :theme-vars="outerVars">
     <view>
-      <ms-config-provider :theme-vars="orangeVars">
-        <ms-button theme="primary" block>内层覆盖</ms-button>
-      </ms-config-provider>
+      <ms-button block>外层品牌色</ms-button>
     </view>
+    <ms-config-provider :theme-vars="innerVars">
+      <ms-button block>内层覆盖外层</ms-button>
+    </ms-config-provider>
+  </ms-config-provider>
+  <ms-config-provider :theme-vars="innerVars" :block="false">
+    <ms-tag theme="primary">block="false"</ms-tag>
   </ms-config-provider>
 </template>
 
-<script setup lang="uts">
-const darkPrimaryVars = ref(vars('#38bdf8'))
+<script setup lang="ts">
+const brandVars = computed((): Record<string, any> => {
+  const brand = brands[brandIndex.value]
+  return brandOf(brand.light, brand.dark)
+})
 
-const greenVars = ref(vars('#0d9488'))
+const heroVars: Record<string, any> = { 'color-text': '#ffffff', 'color-text-secondary': '#ffffff' }
 
-const orangeVars = ref(vars('#ea580c'))
+const innerVars = computed((): Record<string, any> => brandOf('#ff2d55', '#ff375f'))
 
-const pinkVars = ref(vars('#db2777'))
+const outerVars = computed((): Record<string, any> => brandOf('#5856d6', '#5e5ce6'))
 
-const textVars = ref(new UTSJSONObject())
-
-function onChange(payload: UTSJSONObject) : void {
+function onChange(payload: Record<string, any>) : void {
   console.log('onChange')
 }
 </script>
