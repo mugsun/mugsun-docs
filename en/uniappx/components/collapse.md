@@ -5,137 +5,73 @@ demo: pages/demo/display/collapse
 
 # Collapse
 
-`ms-collapse` is a collapsible panel built from `items`, with an accordion mode and a card style.
+Expandable content sections supporting multi-open panels, accordion mode, and card styling.
 
-The expanded state can be left to the component or controlled with `v-model:value`.
+## Basic & Accordion
 
-## Basic usage
+Pass panel definitions via `items` and bind expanded indexes with `v-model:value`; enable `accordion` to allow only one open panel at a time.
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-collapse
-    :items="baseItems"
-    :value="baseValue"
-    @change="onBaseChange"
-  />
-  <ms-collapse
-    :items="actionItems"
-    @change="onActionChange"
-  />
-  <ms-collapse
-    :items="accordionItems"
-    :value="accordionValue"
-    accordion
-    @change="onAccordionChange"
-  />
-  <ms-collapse
-    :items="disabledItems"
-    @change="onDisabledChange"
-  />
-  <!-- Styles -->
-  <ms-collapse
-    :items="cardItems"
-    :value="cardValue"
-    theme="card"
-    @change="onCardChange"
-  />
-  <ms-collapse :items="baseItems" :expand-icon="false" />
-  <ms-collapse :items="accordionItems" :default-expand-all="true" />
-  <ms-collapse
-    v-model:value="modelValue"
-    :items="baseItems"
-    @change="onModelChange"
-  />
+  <ms-collapse v-model:value="expanded" :items="items" />
+  <ms-collapse v-model:value="single" :items="items" accordion />
 </template>
 
-<script setup lang="uts">
-const accordionItems = [
-  { label: 'Accordion 1', content: longText } as UTSJSONObject,
-  { label: 'Accordion 2', content: longText } as UTSJSONObject,
-  { label: 'Accordion 3', content: longText } as UTSJSONObject,
-] as UTSJSONObject[]
+<script setup lang="ts">
+const expanded = ref<number[]>([0])
+const single = ref<number[]>([0])
 
-const accordionValue = [0] as number[]
-
-const actionItems = [
-  { label: 'Collapse panel title', note: 'Expand', content: longText } as UTSJSONObject,
-  { label: 'With left icon', icon: 'information-line', note: 'Info', content: longText } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const baseItems = [
-  { label: 'Collapse panel title', content: longText } as UTSJSONObject,
-  { label: 'Second panel', content: longText } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const baseValue = [0] as number[]
-
-const cardItems = [
-  { label: 'Card panel 1', content: longText } as UTSJSONObject,
-  { label: 'Card panel 2', content: longText } as UTSJSONObject,
-  { label: 'Card disabled', content: longText, disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const cardValue = [0] as number[]
-
-const disabledItems = [
-  { label: 'Expandable panel', content: longText } as UTSJSONObject,
-  { label: 'Disabled panel', content: longText, disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const modelValue = ref([0] as number[])
-
-function onBaseChange(values: number[]) : void {
-  console.log('onBaseChange')
-}
-
-function onActionChange(values: number[]) : void {
-  console.log('onActionChange')
-}
-
-function onAccordionChange(values: number[]) : void {
-  console.log('onAccordionChange')
-}
-
-function onDisabledChange(values: number[]) : void {
-  console.log('onDisabledChange')
-}
-
-function onCardChange(values: number[]) : void {
-  console.log('onCardChange')
-}
-
-function onModelChange(values: number[]) : void {
-  console.log('onModelChange')
-}
+const items = [
+  { label: 'Panel One', content: 'Content expands naturally while collapsed panels keep only headers.' },
+  { label: 'Panel Two', content: 'Supports multi-open expansion or single-open accordion mode.' },
+] as Record<string, any>[]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Icons, Notes & Card Theme
+
+Add `icon` or trailing `note` per item, switch to `theme="card"` for separated rounded cards, or hide arrows via `:expand-icon="false"`.
+
+```vue
+<template>
+  <ms-collapse v-model:value="cardVal" :items="cardItems" theme="card" />
+</template>
+
+<script setup lang="ts">
+const cardVal = ref<number[]>([0])
+
+const cardItems = [
+  { label: 'FAQ', icon: 'information-line', note: 'Required', content: 'Card theme renders separated bordered panels.' },
+  { label: 'Guide', note: 'Details', content: 'Use default-expand-all to open all panels initially.' },
+  { label: 'Disabled', content: 'Cannot be toggled', disabled: true },
+] as Record<string, any>[]
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| items | `UTSJSONObject[]` | `[]` | Each item: label / content / note / icon / disabled |
-| value | `number[]` | `[]` | Set of expanded item indexes (controlled) |
-| accordion | `boolean` | `false` | Accordion: only one panel open at a time |
-| theme | `string` | `'default'` | Style: default full-bleed / card |
-| expandIcon | `boolean` | `true` | Whether to show the expand arrow |
-| disabled | `boolean` | `false` | Disable the whole group (per-item disabled wins) |
-| defaultExpandAll | `boolean` | `false` | Whether to expand all on first render (when value is omitted) |
+| items | `Record<string, any>[]` | `[]` | Panel items supporting `label`, `content`, `note`, `icon`, `disabled` |
+| value | `number[]` | `[]` | Controlled array of expanded indexes (`v-model:value`) |
+| accordion | `boolean` | `false` | Keep at most one panel open |
+| theme | `'default' \| 'card'` | `'default'` | Visual style: full-width or card |
+| expandIcon | `boolean` | `true` | Show trailing expand arrow |
+| disabled | `boolean` | `false` | Disable all panels |
+| defaultExpandAll | `boolean` | `false` | Expand all panels initially when `value` is empty |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| change | `values: number[]` | Fires when the expanded panels change; `values` holds the indexes of the expanded items |
-| click | `index: number` | Fires when a panel header is tapped; `index` is that item's index. Disabled items do not fire it |
-| update:value | `values: number[]` | Fires when the expanded panels change; used by `v-model:value` |
+| update:value | `(values: number[])` | Emitted on toggle for `v-model:value` |
+| change | `(values: number[])` | Emitted when expanded panels change |
+| click | `(index: number)` | Emitted when a non-disabled header is tapped |
 
 ## Methods
 
-Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+Invoke via component `ref` (see [Calling component methods](/en/uniappx/#methods)).
 
 | Method | Description |
 | --- | --- |
-| `getExpanded(): number[]` | Returns the indexes of the expanded items |
+| `getExpanded(): number[]` | Return currently expanded panel indexes |

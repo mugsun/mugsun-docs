@@ -5,102 +5,116 @@ demo: pages/demo/display/card
 
 # Card
 
-`ms-card` is a content card with a fixed structure: cover image, title, subtitle and body from top to bottom, plus a `footer` slot for actions.
+Structured content card with cover image, title, subtitle, body content, status icon, and footer action slot.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Provide `image` to render a top cover; omit it to start directly from the title. Combine `bordered` and `shadow` to control elevation.
+
 ```vue
 <template>
-  <!-- Basic usage -->
   <ms-card
     image="/static/demo-cover.png"
     image-height="sm"
-    title="Image card title"
-    subtitle="Subtitle text"
-    content="The cover image, title, subtitle and body follow a fixed hierarchy; long body text wraps by line height."
+    title="Media Card"
+    subtitle="Supporting subtitle"
+    content="Cover image, title, subtitle, and body follow a consistent hierarchy."
     bordered
   />
   <ms-card
-    title="Text-only card title"
-    subtitle="Without a cover image, the title is the first line"
-    content="No space is reserved without a cover image; the card height follows its content."
-    bordered
+    title="Text Card"
+    subtitle="No reserved space when image is omitted"
+    content="Height adapts naturally to the body content."
+    shadow
   />
-  <!-- Content and footer -->
-  <ms-card title="Content slot title" subtitle="The body can hold any content" bordered>
-    <view>
-      <view>
-        <ms-tag theme="primary">Tag 1</ms-tag>
-      </view>
-      <view>
-        <ms-tag theme="success">Tag 2</ms-tag>
-      </view>
-    </view>
-  </ms-card>
-  <ms-card title="Footer actions card" subtitle="Action buttons in the footer" bordered>
+</template>
+```
+
+## Slots & Footer Actions
+
+Customize any region using the default slot or `#image`, `#title`, `#subtitle`, and `#footer`.
+
+```vue
+<template>
+  <ms-card title="Task Summary" subtitle="Supports body tags and footer actions" bordered>
+    <ms-tag theme="primary">In Progress</ms-tag>
     <template #footer>
-      <view>
-        <view>
-          <ms-button size="sm" variant="outline" theme="default" @click="onFooter('Cancel')">Cancel</ms-button>
-        </view>
-        <ms-button size="sm" theme="primary" @click="onFooter('OK')">OK</ms-button>
+      <view class="card-actions">
+        <ms-button size="sm" variant="outline" theme="default" @click="onCancel">Cancel</ms-button>
+        <ms-button size="sm" @click="onConfirm">Details</ms-button>
       </view>
     </template>
   </ms-card>
-  <!-- Appearance -->
-  <ms-card title="Outlined card" subtitle="Thin border, suits light backgrounds" bordered />
-  <ms-card title="Shadow card" subtitle="A light shadow adds elevation" shadow />
-  <!-- Status icon -->
-  <ms-card
-    title="With status icon"
-    subtitle="Tapping the top-right icon does not trigger the card click"
-    status-icon="more-line"
-    bordered
-    @status="onStatus"
-  />
-  <ms-card title="No status icon" subtitle="No space is reserved in the top-right without an icon" bordered />
 </template>
 
-<script setup lang="uts">
-function onFooter(action: string) : void {
-  console.log('onFooter')
+<script setup lang="ts">
+function onCancel(): void {
+  uni.showToast({ title: 'Cancelled', icon: 'none' })
 }
 
-function onStatus() : void {
-  console.log('onStatus')
+function onConfirm(): void {
+  uni.showToast({ title: 'Open details', icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Status Icon & Cover Sizes
+
+Set `status-icon` to render a top-right action icon whose tap emits `@status` without bubbling to `@click`.
+
+```vue
+<template>
+  <ms-card
+    image="/static/demo-cover.png"
+    image-height="lg"
+    radius="md"
+    title="Large Cover Card"
+    subtitle="Tap the top-right icon to emit @status independently"
+    status-icon="more-line"
+    bordered
+    @click="onCardTap"
+    @status="onStatusTap"
+  />
+</template>
+
+<script setup lang="ts">
+function onCardTap(): void {
+  uni.showToast({ title: 'Card tapped', icon: 'none' })
+}
+
+function onStatusTap(): void {
+  uni.showToast({ title: 'More actions', icon: 'none' })
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| title | `string` | `''` | Title |
-| subtitle | `string` | `''` | Subtitle |
+| title | `string` | `''` | Card title |
+| subtitle | `string` | `''` | Card subtitle |
 | content | `string` | `''` | Body text |
-| image | `string` | `''` | Cover image URL |
-| imageHeight | `'sm' \| 'md' \| 'lg'` | `'md'` | Cover height tier: sm / md / lg |
-| statusIcon | `string` | `''` | Name of the status icon in the top-right corner; empty hides it |
-| radius | `'md' \| 'lg'` | `'lg'` | Corner radius size |
-| bordered | `boolean` | `false` | Whether to show border |
-| shadow | `boolean` | `false` | Whether shadowed |
+| image | `string` | `''` | Cover image source |
+| imageHeight | `'sm' \| 'md' \| 'lg'` | `'md'` | Cover image height preset |
+| statusIcon | `string` | `''` | Top-right status icon name (hidden when empty) |
+| radius | `'md' \| 'lg'` | `'lg'` | Corner radius preset |
+| bordered | `boolean` | `false` | Show card border |
+| shadow | `boolean` | `false` | Apply card elevation shadow |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| click | — | Fires when the card is tapped |
-| status | — | Fires when the status icon in the top-right corner is tapped |
+| click | — | Emitted when the card is tapped |
+| status | — | Emitted when the top-right status icon is tapped (stops propagation) |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| image | Custom cover area; shows the `image` picture by default |
-| title | Custom title; shows `title` by default |
-| subtitle | Custom subtitle; shows `subtitle` by default |
-| default | Custom body; shows `content` by default |
-| footer | Bottom area of the card, usually for action buttons |
+| image | Custom cover area |
+| title | Custom title row |
+| subtitle | Custom subtitle row |
+| default | Custom body content |
+| footer | Footer actions area |

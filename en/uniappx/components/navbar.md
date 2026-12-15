@@ -5,96 +5,101 @@ demo: pages/demo/nav/navbar
 
 # Navbar
 
-`ms-navbar` is a custom top navigation bar with back and home buttons on the left, a title in the middle and actions on the right.
+Custom top navigation bar with automatic status-bar inset and WeChat mini-program capsule alignment, slots, and transparent fade-in.
 
-Tapping the back or home button only fires an event; do the navigation yourself in `go-back` and `go-home`.
+Back and home buttons emit events only; handle navigation inside `@go-back` and `@go-home`.
 
-## Basic usage
+## Basic & Actions
 
-<!-- demo-snippets:start -->
+Combine `left-arrow`, `home-icon`, and `#right` for common headers; pair `fixed` with `placeholder` to avoid overlapping page content.
+
 ```vue
 <template>
-  <ms-navbar title="Title only" :fixed="false" :safe-area-inset-top="false" />
   <ms-navbar
-    title="With back"
-    left-arrow
-    :fixed="false"
-    :safe-area-inset-top="false"
-    @go-back="onBack"
-  />
-  <ms-navbar
-    title="Back and home"
+    title="Details"
     left-arrow
     home-icon
-    :fixed="false"
-    :safe-area-inset-top="false"
-    @go-back="onBack"
-    @go-home="onHome"
-  />
-  <ms-navbar title="Centered title" left-arrow :fixed="false" :safe-area-inset-top="false" />
-  <ms-navbar
-    title="Left-aligned title"
-    title-align="left"
-    left-arrow
-    :fixed="false"
-    :safe-area-inset-top="false"
-  />
-  <ms-navbar
-    left-arrow
-    left-text="Back with text"
-    :fixed="false"
-    :safe-area-inset-top="false"
-    @go-back="onBack"
-  />
-  <ms-navbar title="Light" left-arrow theme="light" :fixed="false" :safe-area-inset-top="false" />
-  <ms-navbar
-    title="Brand"
-    left-arrow
-    theme="brand"
-    :fixed="false"
-    :safe-area-inset-top="false"
-  />
+    placeholder
+    @go-back="uni.navigateBack()"
+    @go-home="uni.reLaunch({ url: '/pages/index/index' })"
+  >
+    <template #right>
+      <ms-icon name="more-line" size="md" tone="secondary" @click="onMore" />
+    </template>
+  </ms-navbar>
 </template>
 
-<script setup lang="uts">
-function onBack() : void {
-  console.log('onBack')
-}
-
-function onHome() : void {
-  console.log('onHome')
+<script setup lang="ts">
+function onMore(): void {
+  uni.showToast({ title: 'More actions', icon: 'none' })
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Alignment, Truncation & Theme
+
+Supports `title-align="left"`, `left-text`, `title-max-length` truncation, and `theme="brand"`.
+
+```vue
+<template>
+  <ms-navbar title="Brand Navbar" left-arrow theme="brand" :fixed="false" />
+  <ms-navbar title="Long Navigation Title Truncation" :title-max-length="12" left-arrow :fixed="false" />
+  <ms-navbar title="Left Aligned" title-align="left" left-arrow left-text="Back" :fixed="false" />
+</template>
+```
+
+## Transparent Fade-In on Scroll
+
+Set `transparent` to hide the background layer and bottom border; toggling it to `false` fades the bar surface in smoothly.
+
+```vue
+<template>
+  <ms-navbar title="Profile" left-arrow theme="brand" :transparent="!scrolled" :fixed="false" />
+  <scroll-view direction="vertical" @scroll="onScroll">
+    <!-- Page content -->
+  </scroll-view>
+</template>
+
+<script setup lang="ts">
+const scrolled = ref(false)
+
+function onScroll(event: UniScrollEvent): void {
+  const next = event.detail.scrollTop > 16
+  if (next != scrolled.value) {
+    scrolled.value = next
+  }
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| title | `string` | `''` | Title |
-| titleAlign | `'center' \| 'left'` | `'center'` | Title align: center / left |
-| titleMaxLength | `number` | `0` | Max title length; overflow ends with …; 0 = no truncate |
-| leftArrow | `boolean` | `false` | Whether to show left back arrow |
-| leftText | `string` | `''` | Text next to the back arrow; empty shows the arrow only |
-| homeIcon | `boolean` | `false` | Whether to show a home button next to the back button |
-| theme | `'light' \| 'brand'` | `'light'` | Color scheme: light / brand |
-| fixed | `boolean` | `true` | Whether to fix the bar to the top of the page |
-| placeholder | `boolean` | `false` | When fixed, whether to reserve the same height in the page so content is not covered |
-| safeAreaInsetTop | `boolean` | `true` | Whether to reserve top safe area |
-| zIndex | `number` | `500` | z-index |
+| title | `string` | `''` | Navbar title |
+| titleAlign | `'center' \| 'left'` | `'center'` | Title alignment |
+| titleMaxLength | `number` | `0` | Max character length before ellipsis (`0` disables truncation) |
+| leftArrow | `boolean` | `false` | Show back arrow button |
+| leftText | `string` | `''` | Optional text beside the back arrow |
+| homeIcon | `boolean` | `false` | Show home button beside back arrow |
+| theme | `'light' \| 'brand'` | `'light'` | Surface color theme |
+| transparent | `boolean` | `false` | Hide background fill and bottom divider with smooth fade transition |
+| fixed | `boolean` | `true` | Fix navbar to the top of viewport |
+| placeholder | `boolean` | `false` | Reserve equal height in flow when `fixed` is `true` |
+| safeAreaInsetTop | `boolean` | `true` | Reserve status-bar / WeChat capsule top inset |
+| zIndex | `number` | `500` | CSS `z-index` when fixed |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| go-back | — | Fires when the back button is tapped |
-| go-home | — | Fires when the home button is tapped |
+| go-back | — | Emitted when back button is tapped |
+| go-home | — | Emitted when home button is tapped |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| left | Extra content on the left, after the back and home buttons |
-| title | Custom title |
-| right | Actions on the right |
+| left | Extra content on the left side |
+| title | Custom title content |
+| right | Right-side action area |

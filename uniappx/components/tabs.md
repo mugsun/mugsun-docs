@@ -5,155 +5,111 @@ demo: pages/demo/nav/tabs
 
 # Tabs 选项卡
 
-`ms-tabs` 是选项卡，有 line、tag 和 card 三种样式，标签可以均分宽度或横向滚动，支持徽标和内容区。
+同页分组内容切换组件，支持 `line` / `tag` / `card` 三种风格、横向滚动、图标与徽标。
 
-选中项的下标用 `v-model:value` 绑定。
+## 基础与滚动
 
-## 基础用法
+通过 `v-model:value` 绑定当前选中下标；选项较多时设置 `:space-evenly="false"` 开启横向滚动。
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-tabs
-    :items="baseItems"
-    :value="baseIndex"
-    @change="onBaseChange"
-  />
-  <ms-tabs
-    :items="scrollItems"
-    :value="scrollIndex"
-    :space-evenly="false"
-    @change="onScrollChange"
-  />
-  <ms-tabs
-    :items="iconItems"
-    :value="iconIndex"
-    @change="onIconChange"
-  />
-  <ms-tabs
-    :items="statusItems"
-    :value="statusIndex"
-    @change="onStatusChange"
-  />
-  <ms-tabs :items="themeItems" :value="mdIndex" size="md" @change="onMdChange" />
-  <ms-tabs
-    :items="themeItems"
-    :value="lgIndex"
-    size="lg"
-    @change="onLgChange"
-  />
-  <ms-tabs
-    :items="themeItems"
-    :value="tagIndex"
-    theme="tag"
-    @change="onTagChange"
-  />
+  <ms-tabs v-model:value="active" :items="items" />
+  <ms-tabs v-model:value="channel" :items="channels" :space-evenly="false" />
 </template>
 
-<script setup lang="uts">
-const baseIndex = ref(0)
+<script setup lang="ts">
+const active = ref(0)
+const channel = ref(0)
 
-const baseItems = [
-  { label: '选项一' } as UTSJSONObject,
-  { label: '选项二' } as UTSJSONObject,
-  { label: '选项三' } as UTSJSONObject,
-] as UTSJSONObject[]
+const items = [
+  { label: '选项一' },
+  { label: '选项二' },
+  { label: '选项三' },
+] as Record<string, any>[]
 
-const iconIndex = ref(0)
-
-const iconItems = [
-  { label: '首页', icon: 'home-3-line' } as UTSJSONObject,
-  { label: '发现', icon: 'search-line' } as UTSJSONObject,
-  { label: '我的', icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const lgIndex = ref(0)
-
-const mdIndex = ref(0)
-
-const scrollIndex = ref(0)
-
-const scrollItems = [
-  { label: '推荐' } as UTSJSONObject,
-  { label: '热门' } as UTSJSONObject,
-  { label: '新品' } as UTSJSONObject,
-  { label: '服饰' } as UTSJSONObject,
-  { label: '数码' } as UTSJSONObject,
-  { label: '家电' } as UTSJSONObject,
-  { label: '美妆' } as UTSJSONObject,
-  { label: '更多' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const statusIndex = ref(0)
-
-const statusItems = [
-  { label: '可选一' } as UTSJSONObject,
-  { label: '可选二' } as UTSJSONObject,
-  { label: '禁用', disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const tagIndex = ref(0)
-
-const themeItems = [
-  { label: '选项一' } as UTSJSONObject,
-  { label: '选项二' } as UTSJSONObject,
-  { label: '选项三' } as UTSJSONObject,
-  { label: '选项四' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-function onBaseChange(index: number) : void {
-  console.log('onBaseChange')
-}
-
-function onScrollChange(index: number) : void {
-  console.log('onScrollChange')
-}
-
-function onIconChange(index: number) : void {
-  console.log('onIconChange')
-}
-
-function onStatusChange(index: number) : void {
-  console.log('onStatusChange')
-}
-
-function onMdChange(index: number) : void {
-  console.log('onMdChange')
-}
-
-function onLgChange(index: number) : void {
-  console.log('onLgChange')
-}
-
-function onTagChange(index: number) : void {
-  console.log('onTagChange')
-}
+const channels = [
+  { label: '推荐' },
+  { label: '热门' },
+  { label: '新品' },
+  { label: '服饰' },
+  { label: '数码' },
+  { label: '家电' },
+] as Record<string, any>[]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 图标、徽标与内容区
+
+每项支持配置 `icon`、`dot`、`count`、`badge` 与 `content`，开启 `show-content` 后同步渲染面板区域。
+
+```vue
+<template>
+  <ms-tabs v-model:value="tab" :items="richItems" show-content />
+</template>
+
+<script setup lang="ts">
+const tab = ref(0)
+
+const richItems = [
+  { label: '首页', icon: 'home-3-line', content: '首页内容' },
+  { label: '消息', dot: true, content: '未读消息列表' },
+  { label: '通知', count: 8, content: '系统通知记录' },
+] as Record<string, any>[]
+</script>
+```
+
+## 主题、尺寸与禁用
+
+支持 `tag` / `card` 风格、`size="lg"`、隐藏下划线及单项 `disabled`。
+
+```vue
+<template>
+  <ms-tabs v-model:value="tagIdx" :items="items" theme="tag" />
+  <ms-tabs v-model:value="cardIdx" :items="items" theme="card" />
+  <ms-tabs v-model:value="disabledIdx" :items="disabledItems" size="lg" />
+</template>
+
+<script setup lang="ts">
+const tagIdx = ref(0)
+const cardIdx = ref(0)
+const disabledIdx = ref(0)
+
+const items = [
+  { label: '选项一' },
+  { label: '选项二' },
+  { label: '选项三' },
+] as Record<string, any>[]
+
+const disabledItems = [
+  { label: '可选一' },
+  { label: '可选二' },
+  { label: '禁用', disabled: true },
+] as Record<string, any>[]
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| value | `number` | `0` | 选中项的下标，可用 `v-model:value` |
-| items | `UTSJSONObject[]` | `[]` | 选项卡列表，每项含 `label`，可选 `icon` / `count` / `badge` / `dot` / `disabled` / `content` |
-| theme | `'line' \| 'tag' \| 'card'` | `'line'` | 样式：line 下划线 / tag 标签 / card 卡片 |
-| size | `'md' \| 'lg'` | `'md'` | 尺寸 |
-| spaceEvenly | `boolean` | `true` | 标签是否均分宽度；`false` 时按内容宽度排列，可以横向滚动 |
-| showLine | `boolean` | `true` | `line` 样式下是否显示选中项的下划线 |
-| showContent | `boolean` | `false` | 是否显示内容区，内容来自当前项的 `content` 或默认插槽 |
+| value | `number` | `0` | 选中项下标，支持 `v-model:value` |
+| items | `Record<string, any>[]` | `[]` | 选项卡列表，项支持 `label` / `icon` / `count` / `badge` / `dot` / `disabled` / `content` |
+| theme | `'line' \| 'tag' \| 'card'` | `'line'` | 外观风格 |
+| size | `'md' \| 'lg'` | `'md'` | 高度尺寸 |
+| spaceEvenly | `boolean` | `true` | 是否均分宽度；`false` 按内容宽横向滚动 |
+| showLine | `boolean` | `true` | `line` 风格下是否显示激活下划线 |
+| showContent | `boolean` | `false` | 是否渲染下方内容区 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| change | `index: number` | 选中项变化时触发，`index` 是新选中项的下标 |
-| click | `index: number` | 点击任意未禁用的标签时触发，包括当前项 |
-| update:value | `index: number` | 选中项变化时触发，用于 `v-model:value` |
+| update:value | `(index: number)` | 选中项变更，用于 `v-model:value` |
+| change | `(index: number)` | 选中项切换时触发 |
+| click | `(index: number)` | 点击任意未禁用项时触发 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 内容区，`showContent` 为 `true` 时显示，默认是当前项的 `content` |
+| default | 自定义内容区（`showContent` 为 `true` 时生效，默认渲染当前项 `content`） |

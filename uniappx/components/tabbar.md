@@ -5,147 +5,101 @@ demo: pages/demo/nav/tabbar
 
 # Tabbar 底栏
 
-`ms-tabbar` 是底部导航栏，导航项由 `items` 生成，可以带图标和徽标，当前项的下标用 `v-model:value` 绑定。
+页面底部一级导航栏，支持文字、图标、角标徽标、弱选中风格与悬浮胶囊形态。
 
-默认固定在页面底部。`placeholder` 为 `true` 时会在页面里留出同样的高度，避免内容被挡住。
+默认固定于页面底部，配合 `placeholder` 可自动在文档流中留出等高占位。
 
 ## 基础用法
 
-<!-- demo-snippets:start -->
+通过 `items` 配置导航项，`v-model:value` 双向绑定当前选中下标。
+
 ```vue
 <template>
-  <ms-tabbar
-    :items="textItems"
-    :value="textIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onTextChange"
-  />
-  <ms-tabbar
-    :items="iconTextItems"
-    :value="iconTextIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onIconTextChange"
-  />
-  <ms-tabbar
-    :items="iconItems"
-    :value="iconIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onIconChange"
-  />
-  <ms-tabbar
-    :items="iconTextItems"
-    :value="tagIndex"
-    theme="tag"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onTagChange"
-  />
-  <ms-tabbar
-    :items="disabledItems"
-    :value="disabledIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onDisabledChange"
-  />
-  <ms-tabbar
-    :items="textItems"
-    :value="splitIndex"
-    split
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onSplitChange"
-  />
+  <ms-tabbar v-model:value="active" :items="items" placeholder />
 </template>
 
-<script setup lang="uts">
-const disabledIndex = ref(0)
+<script setup lang="ts">
+const active = ref(0)
 
-const disabledItems = [
-  { label: '首页', icon: 'home-3-line' } as UTSJSONObject,
-  { label: '发现', icon: 'search-line' } as UTSJSONObject,
-  { label: '停用', icon: 'megaphone-line', disabled: true } as UTSJSONObject,
-  { label: '我的', icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const iconIndex = ref(0)
-
-const iconItems = [
-  { icon: 'home-3-line' } as UTSJSONObject,
-  { icon: 'search-line' } as UTSJSONObject,
-  { icon: 'megaphone-line' } as UTSJSONObject,
-  { icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const iconTextIndex = ref(0)
-
-const iconTextItems = [
-  { label: '首页', icon: 'home-3-line' } as UTSJSONObject,
-  { label: '发现', icon: 'search-line' } as UTSJSONObject,
-  { label: '消息', icon: 'megaphone-line' } as UTSJSONObject,
-  { label: '我的', icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const splitIndex = ref(0)
-
-const tagIndex = ref(1)
-
-const textIndex = ref(0)
-
-const textItems = [
-  { label: '首页' } as UTSJSONObject,
-  { label: '应用' } as UTSJSONObject,
-  { label: '聊天' } as UTSJSONObject,
-  { label: '我的' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-function onTextChange(index: number) : void {
-  console.log('onTextChange')
-}
-
-function onIconTextChange(index: number) : void {
-  console.log('onIconTextChange')
-}
-
-function onIconChange(index: number) : void {
-  console.log('onIconChange')
-}
-
-function onTagChange(index: number) : void {
-  console.log('onTagChange')
-}
-
-function onDisabledChange(index: number) : void {
-  console.log('onDisabledChange')
-}
-
-function onSplitChange(index: number) : void {
-  console.log('onSplitChange')
-}
+const items = [
+  { label: '首页', icon: 'home-3-line' },
+  { label: '发现', icon: 'search-line' },
+  { label: '消息', icon: 'megaphone-line' },
+  { label: '我的', icon: 'user-3-fill' },
+] as Record<string, any>[]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 徽标与禁用项
+
+每项支持 `count`（数字）、`dot`（红点）、`badge`（文字标签）与 `disabled`。
+
+```vue
+<template>
+  <ms-tabbar v-model:value="active" :items="items" :fixed="false" />
+</template>
+
+<script setup lang="ts">
+const active = ref(0)
+
+const items = [
+  { label: '首页', icon: 'home-3-line', count: 16 },
+  { label: '发现', icon: 'search-line', dot: true },
+  { label: '消息', icon: 'megaphone-line', badge: 'New' },
+  { label: '停用', icon: 'user-3-fill', disabled: true },
+] as Record<string, any>[]
+</script>
+```
+
+## 弱选中、分隔线与悬浮胶囊
+
+设置 `theme="tag"` 使用中性加粗选中态，`split` 显示项间分隔线，`shape="round"` 切换为悬浮胶囊底栏。
+
+```vue
+<template>
+  <ms-tabbar v-model:value="a" :items="items" theme="tag" :fixed="false" />
+  <ms-tabbar v-model:value="b" :items="items" split :fixed="false" />
+  <ms-tabbar v-model:value="c" :items="iconOnly" shape="round" :fixed="false" />
+</template>
+
+<script setup lang="ts">
+const a = ref(1)
+const b = ref(0)
+const c = ref(0)
+
+const items = [
+  { label: '首页', icon: 'home-3-line' },
+  { label: '发现', icon: 'search-line' },
+  { label: '我的', icon: 'user-3-fill' },
+] as Record<string, any>[]
+
+const iconOnly = [
+  { icon: 'home-3-line' },
+  { icon: 'search-line' },
+  { icon: 'megaphone-line' },
+  { icon: 'user-3-fill' },
+] as Record<string, any>[]
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| value | `number` | `0` | 选中项的下标，可用 `v-model:value` |
-| items | `UTSJSONObject[]` | `[]` | 导航项，每项含 `label`，可选 `icon` / `count` / `badge` / `dot` / `disabled` |
-| theme | `'normal' \| 'tag'` | `'normal'` | 选中样式：normal 使用主题色 / tag 只加粗文字 |
-| shape | `'normal' \| 'round'` | `'normal'` | 外形：normal 通栏 / round 悬浮的胶囊 |
+| value | `number` | `0` | 选中项下标，支持 `v-model:value` |
+| items | `Record<string, any>[]` | `[]` | 导航项列表，项支持 `label` / `icon` / `count` / `badge` / `dot` / `disabled` |
+| theme | `'normal' \| 'tag'` | `'normal'` | 选中风格：`normal` 主色 / `tag` 弱选中 |
+| shape | `'normal' \| 'round'` | `'normal'` | 形态：`normal` 通栏 / `round` 悬浮胶囊 |
 | bordered | `boolean` | `true` | 是否显示顶部边框 |
-| split | `boolean` | `false` | 导航项之间是否显示分隔线 |
+| split | `boolean` | `false` | 导航项之间是否显示竖向分隔线 |
 | fixed | `boolean` | `true` | 是否固定在页面底部 |
-| placeholder | `boolean` | `false` | 固定时是否在页面里留出同样的高度，避免内容被挡住 |
+| placeholder | `boolean` | `false` | `fixed` 时是否在文档流占位 |
 | safeAreaInsetBottom | `boolean` | `true` | 是否预留底部安全区 |
-| zIndex | `number` | `400` | 层级 z-index |
+| zIndex | `number` | `400` | 层级 `z-index` |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| change | `index: number` | 选中项变化时触发，`index` 是新选中项的下标 |
-| update:value | `index: number` | 选中项变化时触发，用于 `v-model:value` |
+| update:value | `(index: number)` | 选中项变化，用于 `v-model:value` |
+| change | `(index: number)` | 选中项变化时触发 |

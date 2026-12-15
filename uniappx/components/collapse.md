@@ -5,137 +5,73 @@ demo: pages/demo/display/collapse
 
 # Collapse 折叠
 
-`ms-collapse` 是折叠面板，由 `items` 生成各个面板，支持手风琴模式和卡片样式。
+将内容按分组收起与展开，支持多面板展开、手风琴互斥模式与卡片外观。
 
-展开状态可以交给组件自己维护，也可以用 `v-model:value` 控制。
+## 基础与手风琴
 
-## 基础用法
+通过 `items` 驱动面板列表，支持 `v-model:value` 受控展开；开启 `accordion` 每次仅展开一项。
 
-<!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-collapse
-    :items="baseItems"
-    :value="baseValue"
-    @change="onBaseChange"
-  />
-  <ms-collapse
-    :items="actionItems"
-    @change="onActionChange"
-  />
-  <ms-collapse
-    :items="accordionItems"
-    :value="accordionValue"
-    accordion
-    @change="onAccordionChange"
-  />
-  <ms-collapse
-    :items="disabledItems"
-    @change="onDisabledChange"
-  />
-  <!-- 样式 -->
-  <ms-collapse
-    :items="cardItems"
-    :value="cardValue"
-    theme="card"
-    @change="onCardChange"
-  />
-  <ms-collapse :items="baseItems" :expand-icon="false" />
-  <ms-collapse :items="accordionItems" :default-expand-all="true" />
-  <ms-collapse
-    v-model:value="modelValue"
-    :items="baseItems"
-    @change="onModelChange"
-  />
+  <ms-collapse v-model:value="expanded" :items="items" />
+  <ms-collapse v-model:value="single" :items="items" accordion />
 </template>
 
-<script setup lang="uts">
-const accordionItems = [
-  { label: '手风琴一', content: longText } as UTSJSONObject,
-  { label: '手风琴二', content: longText } as UTSJSONObject,
-  { label: '手风琴三', content: longText } as UTSJSONObject,
-] as UTSJSONObject[]
+<script setup lang="ts">
+const expanded = ref<number[]>([0])
+const single = ref<number[]>([0])
 
-const accordionValue = [0] as number[]
-
-const actionItems = [
-  { label: '折叠面板标题', note: '展开', content: longText } as UTSJSONObject,
-  { label: '带左图标', icon: 'information-line', note: '说明', content: longText } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const baseItems = [
-  { label: '折叠面板标题', content: longText } as UTSJSONObject,
-  { label: '第二个面板', content: longText } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const baseValue = [0] as number[]
-
-const cardItems = [
-  { label: '卡片面板一', content: longText } as UTSJSONObject,
-  { label: '卡片面板二', content: longText } as UTSJSONObject,
-  { label: '卡片停用', content: longText, disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const cardValue = [0] as number[]
-
-const disabledItems = [
-  { label: '可展开面板', content: longText } as UTSJSONObject,
-  { label: '停用面板', content: longText, disabled: true } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const modelValue = ref([0] as number[])
-
-function onBaseChange(values: number[]) : void {
-  console.log('onBaseChange')
-}
-
-function onActionChange(values: number[]) : void {
-  console.log('onActionChange')
-}
-
-function onAccordionChange(values: number[]) : void {
-  console.log('onAccordionChange')
-}
-
-function onDisabledChange(values: number[]) : void {
-  console.log('onDisabledChange')
-}
-
-function onCardChange(values: number[]) : void {
-  console.log('onCardChange')
-}
-
-function onModelChange(values: number[]) : void {
-  console.log('onModelChange')
-}
+const items = [
+  { label: '面板一', content: '展开后高度自然增长，收起后仅保留标题行。' },
+  { label: '面板二', content: '支持多面板同时展开或开启手风琴互斥。' },
+] as Record<string, any>[]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## 图标、说明与卡片风格
+
+项上可配置 `icon` 与右侧 `note`，设置 `theme="card"` 切换为独立卡片分组，`:expand-icon="false"` 隐藏箭头。
+
+```vue
+<template>
+  <ms-collapse v-model:value="cardVal" :items="cardItems" theme="card" />
+</template>
+
+<script setup lang="ts">
+const cardVal = ref<number[]>([0])
+
+const cardItems = [
+  { label: '常见问题', icon: 'information-line', note: '必看', content: '卡片风格自带独立圆角与描边。' },
+  { label: '使用说明', note: '展开', content: '可通过 default-expand-all 默认全部展开。' },
+  { label: '停用项', content: '不可点击展开', disabled: true },
+] as Record<string, any>[]
+</script>
+```
 
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| items | `UTSJSONObject[]` | `[]` | 每项支持 label / content / note / icon / disabled |
-| value | `number[]` | `[]` | 展开的项下标集合（受控） |
-| accordion | `boolean` | `false` | 手风琴：每次只展开一个 |
-| theme | `string` | `'default'` | 风格：default 通栏 / card 卡片 |
-| expandIcon | `boolean` | `true` | 是否显示展开箭头 |
-| disabled | `boolean` | `false` | 整体禁用（项上 disabled 优先） |
-| defaultExpandAll | `boolean` | `false` | 首次是否全部展开（未传 value 时生效） |
+| items | `Record<string, any>[]` | `[]` | 面板数据，每项支持 `label` / `content` / `note` / `icon` / `disabled` |
+| value | `number[]` | `[]` | 展开项下标数组，支持 `v-model:value` |
+| accordion | `boolean` | `false` | 手风琴模式（每次仅展开一项） |
+| theme | `'default' \| 'card'` | `'default'` | 风格：`default` 通栏 / `card` 卡片 |
+| expandIcon | `boolean` | `true` | 是否显示右侧展开箭头 |
+| disabled | `boolean` | `false` | 是否整体禁用 |
+| defaultExpandAll | `boolean` | `false` | 初始全部展开（未传 `value` 时生效） |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| change | `values: number[]` | 展开的面板变化时触发，`values` 是当前展开项的下标 |
-| click | `index: number` | 点击面板标题时触发，`index` 是该项的下标；禁用项不触发 |
-| update:value | `values: number[]` | 展开的面板变化时触发，用于 `v-model:value` |
+| update:value | `(values: number[])` | 展开项变化，用于 `v-model:value` |
+| change | `(values: number[])` | 展开项变化时触发 |
+| click | `(index: number)` | 点击面板标题时触发（禁用项不触发） |
 
 ## 方法
 
-通过组件的 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
+通过组件 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
 
 | 方法 | 说明 |
 | --- | --- |
-| `getExpanded(): number[]` | 返回当前展开项的下标 |
+| `getExpanded(): number[]` | 获取当前展开项下标数组 |

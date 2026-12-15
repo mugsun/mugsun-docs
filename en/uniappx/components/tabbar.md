@@ -5,147 +5,101 @@ demo: pages/demo/nav/tabbar
 
 # Tabbar
 
-`ms-tabbar` is a bottom navigation bar. `items` defines the entries, which can have icons and badges, and `v-model:value` binds the index of the current one.
+Bottom primary navigation bar with labels, icons, badges, muted active style, and floating capsule shape.
 
-It is fixed to the bottom of the page by default. Set `placeholder` to `true` to reserve the same height in the page so content is not covered.
+Fixed to the bottom by default; enable `placeholder` to reserve matching space in normal document flow.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Define items via `items` and bind the active tab index with `v-model:value`.
+
 ```vue
 <template>
-  <ms-tabbar
-    :items="textItems"
-    :value="textIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onTextChange"
-  />
-  <ms-tabbar
-    :items="iconTextItems"
-    :value="iconTextIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onIconTextChange"
-  />
-  <ms-tabbar
-    :items="iconItems"
-    :value="iconIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onIconChange"
-  />
-  <ms-tabbar
-    :items="iconTextItems"
-    :value="tagIndex"
-    theme="tag"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onTagChange"
-  />
-  <ms-tabbar
-    :items="disabledItems"
-    :value="disabledIndex"
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onDisabledChange"
-  />
-  <ms-tabbar
-    :items="textItems"
-    :value="splitIndex"
-    split
-    :fixed="false"
-    :safe-area-inset-bottom="false"
-    @change="onSplitChange"
-  />
+  <ms-tabbar v-model:value="active" :items="items" placeholder />
 </template>
 
-<script setup lang="uts">
-const disabledIndex = ref(0)
+<script setup lang="ts">
+const active = ref(0)
 
-const disabledItems = [
-  { label: 'Home', icon: 'home-3-line' } as UTSJSONObject,
-  { label: 'Discover', icon: 'search-line' } as UTSJSONObject,
-  { label: 'Disabled', icon: 'megaphone-line', disabled: true } as UTSJSONObject,
-  { label: 'Me', icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const iconIndex = ref(0)
-
-const iconItems = [
-  { icon: 'home-3-line' } as UTSJSONObject,
-  { icon: 'search-line' } as UTSJSONObject,
-  { icon: 'megaphone-line' } as UTSJSONObject,
-  { icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const iconTextIndex = ref(0)
-
-const iconTextItems = [
-  { label: 'Home', icon: 'home-3-line' } as UTSJSONObject,
-  { label: 'Discover', icon: 'search-line' } as UTSJSONObject,
-  { label: 'Messages', icon: 'megaphone-line' } as UTSJSONObject,
-  { label: 'Me', icon: 'user-3-fill' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-const splitIndex = ref(0)
-
-const tagIndex = ref(1)
-
-const textIndex = ref(0)
-
-const textItems = [
-  { label: 'Home' } as UTSJSONObject,
-  { label: 'Apps' } as UTSJSONObject,
-  { label: 'Chat' } as UTSJSONObject,
-  { label: 'Me' } as UTSJSONObject,
-] as UTSJSONObject[]
-
-function onTextChange(index: number) : void {
-  console.log('onTextChange')
-}
-
-function onIconTextChange(index: number) : void {
-  console.log('onIconTextChange')
-}
-
-function onIconChange(index: number) : void {
-  console.log('onIconChange')
-}
-
-function onTagChange(index: number) : void {
-  console.log('onTagChange')
-}
-
-function onDisabledChange(index: number) : void {
-  console.log('onDisabledChange')
-}
-
-function onSplitChange(index: number) : void {
-  console.log('onSplitChange')
-}
+const items = [
+  { label: 'Home', icon: 'home-3-line' },
+  { label: 'Explore', icon: 'search-line' },
+  { label: 'Inbox', icon: 'megaphone-line' },
+  { label: 'Profile', icon: 'user-3-fill' },
+] as Record<string, any>[]
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Badges & Disabled Items
+
+Each item accepts `count` (number), `dot` (red dot), `badge` (text label), and `disabled`.
+
+```vue
+<template>
+  <ms-tabbar v-model:value="active" :items="items" :fixed="false" />
+</template>
+
+<script setup lang="ts">
+const active = ref(0)
+
+const items = [
+  { label: 'Home', icon: 'home-3-line', count: 16 },
+  { label: 'Explore', icon: 'search-line', dot: true },
+  { label: 'Inbox', icon: 'megaphone-line', badge: 'New' },
+  { label: 'Disabled', icon: 'user-3-fill', disabled: true },
+] as Record<string, any>[]
+</script>
+```
+
+## Themes, Dividers & Floating Capsule
+
+Use `theme="tag"` for bold neutral selection, `split` for item dividers, and `shape="round"` for a floating pill bar.
+
+```vue
+<template>
+  <ms-tabbar v-model:value="a" :items="items" theme="tag" :fixed="false" />
+  <ms-tabbar v-model:value="b" :items="items" split :fixed="false" />
+  <ms-tabbar v-model:value="c" :items="iconOnly" shape="round" :fixed="false" />
+</template>
+
+<script setup lang="ts">
+const a = ref(1)
+const b = ref(0)
+const c = ref(0)
+
+const items = [
+  { label: 'Home', icon: 'home-3-line' },
+  { label: 'Explore', icon: 'search-line' },
+  { label: 'Profile', icon: 'user-3-fill' },
+] as Record<string, any>[]
+
+const iconOnly = [
+  { icon: 'home-3-line' },
+  { icon: 'search-line' },
+  { icon: 'megaphone-line' },
+  { icon: 'user-3-fill' },
+] as Record<string, any>[]
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| value | `number` | `0` | Index of the selected item. Works with `v-model:value` |
-| items | `UTSJSONObject[]` | `[]` | Entries; each item has `label` and optional `icon` / `count` / `badge` / `dot` / `disabled` |
-| theme | `'normal' \| 'tag'` | `'normal'` | Selected style: normal (theme color) / tag (bold text only) |
-| shape | `'normal' \| 'round'` | `'normal'` | Shape: normal (full width) / round (floating capsule) |
-| bordered | `boolean` | `true` | Whether to show the top border |
-| split | `boolean` | `false` | Whether to show dividers between items |
-| fixed | `boolean` | `true` | Whether to fix the bar to the bottom of the page |
-| placeholder | `boolean` | `false` | When fixed, whether to reserve the same height in the page so content is not covered |
-| safeAreaInsetBottom | `boolean` | `true` | Whether to reserve bottom safe area |
-| zIndex | `number` | `400` | z-index |
+| value | `number` | `0` | Active index; supports `v-model:value` |
+| items | `Record<string, any>[]` | `[]` | Item list supporting `label`, `icon`, `count`, `badge`, `dot`, `disabled` |
+| theme | `'normal' \| 'tag'` | `'normal'` | Active highlight: `normal` primary color / `tag` bold text |
+| shape | `'normal' \| 'round'` | `'normal'` | Layout shape: full-width or floating capsule |
+| bordered | `boolean` | `true` | Show top border |
+| split | `boolean` | `false` | Show vertical dividers between items |
+| fixed | `boolean` | `true` | Fix bar to bottom of viewport |
+| placeholder | `boolean` | `false` | Reserve flow space when `fixed` is `true` |
+| safeAreaInsetBottom | `boolean` | `true` | Add bottom safe-area padding |
+| zIndex | `number` | `400` | CSS `z-index` when fixed |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| change | `index: number` | Fires when the selection changes; `index` is the newly selected item |
-| update:value | `index: number` | Fires when the selection changes; used by `v-model:value` |
+| update:value | `(index: number)` | Emitted on selection change for `v-model:value` |
+| change | `(index: number)` | Emitted when selected tab changes |

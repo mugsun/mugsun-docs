@@ -5,98 +5,116 @@ demo: pages/demo/feedback/upload
 
 # Upload
 
-`ms-upload` shows the picked images in a grid, with add, remove and preview. Bind the file list with `v-model:fileList`.
+Image grid picker and upload status viewer controlled via `v-model:fileList`.
 
-The component only picks images and shows their state; it does not upload anything. Upload in the `add` handler yourself, then update each item's `status` and `percent`.
+The component handles selection, preview, and status rendering only; perform network uploads inside `@add` and update each item's `status` and `percent`.
 
-## Basic usage
+## Basic Usage
 
-<!-- demo-snippets:start -->
+Bind `v-model:fileList` for adding, removing, and native image preview; set `show-name` to display filenames below tiles.
+
 ```vue
 <template>
-  <!-- Types -->
-  <ms-upload v-model:fileList="basicList" :max="9" @remove="onRemove" />
-  <ms-upload v-model:fileList="namedList" :column="3" :show-name="true" />
-  <!-- States -->
-  <ms-upload :file-list="loadingList" :addable="false" />
-  <ms-upload :file-list="failedList" :addable="false" />
-  <ms-upload :file-list="basicList" :disabled="true" />
-  <!-- Size and count -->
-  <ms-upload :file-list="namedList" :column="3" />
-  <ms-upload :file-list="fullList" :max="2" />
-  <!-- Advanced -->
-  <ms-upload :file-list="cameraList" source="camera" :removable="false" :addable="false" />
-  <ms-upload :file-list="namedList" :column="2" />
-  <ms-upload :file-list="namedList" :addable="false" :preview="true" @click="onPreviewClick" />
+  <ms-upload v-model:fileList="files" :max="9" @add="onAdd" />
+  <ms-upload v-model:fileList="namedFiles" :column="3" show-name />
 </template>
 
-<script setup lang="uts">
-const basicList = ref([
-  { url: COVER, status: 'done' } as UTSJSONObject,
-  { url: CROP, status: 'done' } as UTSJSONObject,
-  { url: COVER, status: 'done' } as UTSJSONObject,
+<script setup lang="ts">
+const files = ref<Record<string, any>[]>([
+  { url: '/static/demo-cover.png', status: 'done' },
 ])
 
-const cameraList = [{ url: COVER, name: 'site-photo.jpg', status: 'done' } as UTSJSONObject]
-
-const failedList = [{ url: CROP, status: 'failed' } as UTSJSONObject]
-
-const fullList = [
-  { url: CROP, status: 'done' } as UTSJSONObject,
-  { url: COVER, status: 'done' } as UTSJSONObject,
-]
-
-const loadingList = [
-  { url: CROP, status: 'loading', percent: 68 } as UTSJSONObject,
-  { url: COVER, status: 'loading' } as UTSJSONObject,
-]
-
-const namedList = ref([
-  { url: CROP, name: 'contract-scan.png', status: 'done' } as UTSJSONObject,
-  { url: COVER, name: 'id-card-front.png', status: 'done' } as UTSJSONObject,
+const namedFiles = ref<Record<string, any>[]>([
+  { url: '/static/demo-cover.png', name: 'contract.png', status: 'done' },
 ])
 
-function onRemove(index: number) : void {
-  console.log('onRemove')
-}
-
-function onPreviewClick(index: number) : void {
-  console.log('onPreviewClick')
+function onAdd(picked: Record<string, any>[]): void {
+  // Call uni.uploadFile for picked items and update status / percent
+  console.log('Added images:', picked.length)
 }
 </script>
 ```
-<!-- demo-snippets:end -->
+
+## Status & Disabled
+
+Use `status` (`loading` / `failed` / `done`) and `percent` on each item for progress or failure overlays; `disabled` locks all interactions.
+
+```vue
+<template>
+  <ms-upload :file-list="statusList" :addable="false" />
+  <ms-upload :file-list="doneList" disabled />
+</template>
+
+<script setup lang="ts">
+const statusList = [
+  { url: '/static/demo-crop.png', status: 'loading', percent: 68 },
+  { url: '/static/demo-cover.png', status: 'loading' },
+  { url: '/static/demo-crop.png', status: 'failed' },
+] as Record<string, any>[]
+
+const doneList = [
+  { url: '/static/demo-cover.png', status: 'done' },
+] as Record<string, any>[]
+</script>
+```
+
+## Size Limit & Imperative Choose
+
+Set `size-limit` (bytes) to filter oversized files and emit `@oversize`; call `ref.choose()` to trigger image selection programmatically.
+
+```vue
+<template>
+  <ms-upload
+    ref="uploadRef"
+    v-model:fileList="list"
+    :max="3"
+    :size-limit="204800"
+    :addable="false"
+    @oversize="onOversize"
+  />
+  <ms-button size="sm" @click="uploadRef?.choose()">Choose Image</ms-button>
+</template>
+
+<script setup lang="ts">
+const list = ref<Record<string, any>[]>([])
+const uploadRef = ref<MsUploadComponentPublicInstance | null>(null)
+
+function onOversize(): void {
+  uni.showToast({ title: 'Image exceeds 200KB', icon: 'none' })
+}
+</script>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| fileList | `UTSJSONObject[]` | `[]` | File list. Works with `v-model:fileList`; each item can have `url` / `name` / `status` / `percent`, with `status` one of loading / failed / done |
-| max | `number` | `9` | Maximum number of files; `0` for no limit |
-| column | `number` | `4` | Number of tiles per row |
-| source | `string` | `'both'` | Image source: album / camera / both |
-| showName | `boolean` | `false` | Whether to show the file name below each image |
-| addable | `boolean` | `true` | Whether to show the add button |
-| removable | `boolean` | `true` | Whether to show the remove button; an image that is still uploading cannot be removed |
-| disabled | `boolean` | `false` | Whether disabled |
-| preview | `boolean` | `true` | Whether tapping an image opens the preview |
-| sizeLimit | `number` | `0` | Size limit per file (bytes); `0` for no limit. Files over the limit are left out and `oversize` fires |
+| fileList | `Record<string, any>[]` | `[]` | Controlled file list (`v-model:fileList`); item keys: `url`, `name`, `status`, `percent` |
+| max | `number` | `9` | Max file count (`0` for unlimited) |
+| column | `number` | `4` | Grid columns per row |
+| source | `'album' \| 'camera' \| 'both'` | `'both'` | Image picker source |
+| showName | `boolean` | `false` | Show filename beneath each tile |
+| addable | `boolean` | `true` | Show add tile |
+| removable | `boolean` | `true` | Show remove button (blocked while `loading`) |
+| disabled | `boolean` | `false` | Disable all interactions |
+| preview | `boolean` | `true` | Open native image preview on tap |
+| sizeLimit | `number` | `0` | Per-file max size in bytes (`0` for unlimited) |
 
 ## Events
 
-| Event | Arguments | Description |
+| Event | Payload | Description |
 | --- | --- | --- |
-| update:fileList | `list: UTSJSONObject[]` | Fires when images are added or removed; used by `v-model:fileList` |
-| add | `picked: UTSJSONObject[]` | Fires after images are picked; `picked` holds the new items, each with `url` and `status` |
-| remove | `index: number` | Fires when the remove button is tapped; `index` is the removed item |
-| click | `index: number` | Fires when an image is tapped; `index` is that item. Not fired while disabled |
-| oversize | — | Fires when a file exceeds `sizeLimit`, and also when `choose()` is called after `max` is reached |
+| update:fileList | `(list: Record<string, any>[])` | Emitted on add or remove for `v-model:fileList` |
+| add | `(picked: Record<string, any>[])` | Emitted with newly selected items |
+| remove | `(index: number)` | Emitted when an item is removed |
+| click | `(index: number)` | Emitted when a tile is tapped |
+| oversize | — | Emitted when a file exceeds `sizeLimit` or `max` is reached |
 
 ## Methods
 
-Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+Invoke via component `ref` (see [Calling component methods](/en/uniappx/#methods)).
 
 | Method | Description |
 | --- | --- |
-| `choose()` | Opens the image picker, same as tapping the add button |
-| `getCount(): number` | Returns the current number of files |
+| `choose()` | Open image chooser programmatically |
+| `getCount(): number` | Return current file count |
