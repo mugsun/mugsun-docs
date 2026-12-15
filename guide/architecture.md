@@ -350,7 +350,7 @@ OpenTelemetry 不单独产生另一个跟踪号。
 | 已修（2026-12-14） | 对账查询带当前租户条件（`l.tenant_id = ?`），只列本租户图层；平台超管「查看全部」时保留全量 | 原生 SQL 不走租户插件这一路已收口；其余空间查询读路径见 GIS 文档 | `GisFeatureStore.drift`、`GisSpatialController` |
 | 已修（2026-12-14 二轮） | 非 dev 环境监控口令未配或仍是公开默认值 `mugsun` 时拒绝启动；直连实例的令牌见上一行；CSRF 已开启（Cookie 令牌仓 + 同仓生成喂给 SBA 模板、裸令牌比对；仅 POST /mcp 豁免，理由见部署文档） | 端口仍默认只绑本机；内嵌窗口靠关 X-Frame-Options（靠口令守卫与绑定地址兜住点击劫持面）；实测：登录/首页/退出全流程可用，无令牌 POST 回 403 | `SecurityConfiguration.java`（admin）、`deploy/docker/docker-compose.yml` |
 | 已修（2026-12-14） | 守卫要求在业务数据库事务内调用：去重登记与业务同事务，业务失败回滚时登记一并回滚；无事务调用直接抛错 | 此前无外层事务时登记即提交、业务失败把消息误吞。守卫签名不变，新增前置校验 | `IdempotentConsumerGuard.java`；`JdbcOutboxStore` 完成更新按 worker CAS |
-| 部分已核（2026-12-14） | 单库整套冒烟已按当前代码多轮实跑：构建、配置中心分发与热更新、机器号、登录/改密/验证码、埋点上报可见、跨服务调用、双 system 实例一致性、请求编号三处日志、Nacos 删重建恢复、扰序重启恢复（含 AI 库地址取配置中心值）、634 接口扫尾（584 个要登录的全部 401、公开清单与路由归属全对）逐项均有通过记录；受本机 Docker VM 内存（8GB 跑 19 个 JVM）限制，单次连贯跑完被随机超时打断过数次（每次卡在不同一步、对应服务日志均为超时无异常堆栈），没有一次干净全程跑通。物理分库叠加编排仍未跑 | 不能把「逐项通过」写成「一次全程通过」；内存更大的机器上再跑一次单库全程 + 分库，即可关掉本行 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
+| 部分已核（2026-12-14） | 单库整套冒烟已按当前代码多轮实跑：构建、配置中心分发与热更新、机器号、登录/改密/验证码、埋点上报可见、跨服务调用、双 system 实例一致性、请求编号三处日志、Nacos 删重建恢复、扰序重启恢复（含 AI 库地址取配置中心值）、634 接口扫尾（584 个要登录的全部 401、公开清单与路由归属全对）逐项均有通过记录；受本机 Docker VM 内存（8GB 跑 19 个 JVM）限制，单次连贯跑完被随机超时打断过数次（每次卡在不同一步、对应服务日志均为超时无异常堆栈）。2026-12-15 已在第二台（VM 10GB）单次连贯全程跑通：单库 824 秒、分库叠加全程，退出码均为 0，物理分库 10 库隔离与 Prometheus 12/12 抓取均过。本行就此关掉（证据见状态页待 Docker 清单第 5 条） | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
 | 已修（2026-12-14） | 分区维护任务改锁故障即跳过（`withLockFailClosed`），DETACH 与 DROP 同一事务，并扫描已脱离父表的到期孤儿月表 | 两实例同跑不再互相搬数插重；中断在两句之间下轮也能清掉孤儿 | `TrackPartitionJob.java`、`TrackJobGuard.java` |
 
 本机 core 的 `0.4.0-SNAPSHOT` 有没有发到 Maven 中央仓库，这次没查。
@@ -370,7 +370,7 @@ OpenTelemetry 不单独产生另一个跟踪号。
 | 7 | XSS 打开时跳过 `/inner` | 已做（2026-12-14 核定补证据）：默认仍关闭；打开后 `/inner/**` 在默认跳过清单里整段不改写（正文与参数原样透传）；云侧验签过滤器排在 XSS 改写之前（-160 < -98）。三条断言均有自动化测试（boot 侧透传行为、云侧次序与默认形态） | `XssProperties`、`XssProtectionFilter`、`InnerRequestFilter.ORDER` |
 | 8 | 网关若要多实例，编排里显式使用 Redis 桶。单实例才用内存桶 | 已做（2026-12-14，代码+单测；双实例真 Redis 待补）：Helm 在副本数/HPA 上限大于 1 且不是 REDIS 时拒绝渲染（此前默认 2 副本+MEMORY 静默放大上限）；Compose 单实例默认内存桶、多实例须显式 REDIS+URI（注释写明）；Redis 探测失败的降级警告带桶前缀与原因（30 秒节流）。两个限流器共用同一存储的合计配额有测试（内存替身），真 Redis 双实例待 Docker 恢复后在冒烟里补 | `RedisReactiveRateLimiter`、`templates/deployments.yaml` 校验、`docker-compose.yml` |
 | 9 | `0.4.0` 发布前保持 boot 钉 `0.3.0`，不要同时启用 core 的 XSS starter 和节假日 starter | 已做（2026-12-14）：boot 钉 0.3.0 不变；两仓依赖树实测均只有 i18n/lock/mybatis/web 四个 starter（boot 走自己的 XSS 过滤器与节假日实现，未双开）；根 pom enforcer 新增冻结执行构建期拦下这两个 starter 的直接/传递引入，探针脚本负向验证全过。0.4.0 解冻时须连同测试与本行一起评审 | `mvn dependency:tree`、根 pom `freeze-starter-xss-holidays`、`scripts/check-banned-dependencies.sh` |
-| 10 | 按本页再跑一遍默认单库的 14 个服务冒烟，以及分库叠加编排 | 仍阻塞待 Docker（2026-12-15 清晨本机 Docker 已恢复后两跑均在最后阶段因 8GB VM 资源抖动中断；同日改在第二台 mini2 跑又因其磁盘仅剩 8.8GB、镜像重建吃到 827Mi 而在启动段主动中止并清理回 15GB。逐项检查均有通过记录，唯独单次连贯全程 + 分库叠加未达成，证据见状态页待办清单第 5 条）。单库冒烟已逐项通过的记录在「部分已核」行；本行要的是两次干净全程的退出码，补验方法见状态页待 Docker 清单第 5 条 | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
+| 10 | 按本页再跑一遍默认单库的 14 个服务冒烟，以及分库叠加编排 | 已做（2026-12-15，在第二台 mini2 全程跑通，两次退出码均为 0）：单库 `smoke.sh` 824 秒（双实例一致性、停机切换 15 秒 1119 次访问全成功、Nacos 删重建 29 秒恢复、扰序恢复 192 秒、634 接口全量核对全绿）；分库 `smoke-split-db.sh` 全程通过（10 物理库隔离 + Prometheus 12/12 UP + PromQL 12 条时序）。过程揪出并修复两个真缺陷：监控过滤器不认 Prometheus 的 Bearer 抓取、凭据文件属主须归 nobody（证据见状态页待 Docker 清单第 5 条） | `deploy/docker/smoke.sh`、`docker-compose.split-db.yml` |
 
 ## 可选模块
 

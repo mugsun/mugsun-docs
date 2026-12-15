@@ -48,14 +48,14 @@ Handoff page after two audit-cleanup rounds. New sessions start here, then follo
 - Dameng live test: both DEFAULT clause orderings are accepted (dm8_20260710; container removed).
 - Slice check `scripts/check_split_db_slices.py` passes: 8 slice files, 54 table definitions aligned with the monolith PG baseline.
 - Full-stack smoke ran repeatedly. Every individual check has a passing record.
-  - No single uninterrupted run completed within this machine's 8GB Docker VM, see Architecture's "partly verified" row.
+  - A single uninterrupted full run was achieved on mini2 on 2026-12-15 (see item 5 below).
   - Local Docker Desktop recovered on the morning of 2026-12-15 (started normally from the Dock; VM memory stayed at 8192).
 
 ## What comes next
 
 In the order of [Architecture](/en/guide/architecture) "Next on main": item 4, tenant deletion without a silent AI skip, landed on 2026-12-14 (cloud `a203db9`).
 
-Live-stack verification follows once Docker is back. Item 5, audit logs at full in-flight load, also landed that night (cloud `227eff3`, boot `f57c021`).
+Live-stack verification was completed on the mini2 mini-stack (items 1–4 of the queue below); item 10's full smoke closed on 2026-12-15 (item 5). Item 5, audit logs at full in-flight load, also landed that night (cloud `227eff3`, boot `f57c021`).
 
 At full load, logs spill to synchronous delivery instead of dropping.
 
@@ -65,11 +65,11 @@ Unloaded indexes deny requests, and a failed fetch never overwrites the last goo
 
 Item 7 (XSS /inner skip) and item 8 (gateway multi-instance Redis bucket) followed.
 
-Item 8's live two-instance Redis check waits for Docker.
+Item 8's live two-instance Redis check was completed on mini2 on 2026-12-14 (queue item 4).
 
 Item 9, the 0.4.0 dependency-tree audit with a build-time freeze guard on both starters, followed (boot `94ecf2e`, cloud `a938a19`).
 
-Only item 10, the smoke close-out, remains in the architecture table.
+Item 10, the smoke close-out, completed end-to-end on mini2 on 2026-12-15 — nothing remains open in the architecture table's next-on-main list.
 
 ## Waiting on Docker recovery (each with its verification recipe)
 
@@ -93,6 +93,6 @@ Recovery is clicking the Docker icon in the Dock and letting it start on its own
 2. **Monolith integration tests**: ✅ green under Docker on mini2: `OperLogChainGuardTest` 3/3 (boot `d89ee62` made the fallback-count assertion deterministic); the previously failing `TrackSpatialApiTest` case passes on a clean `-am` build — the local failures were stale local-repo artifacts, not a baseline defect.
 3. **Item 6 cold-start ordering**: ✅ mostly verified (2026-12-14 evening, mini2): with gis started before system, both rule loaders logged the unloaded-and-denying state and kept retrying; window requests returned no data. The clean guard 403 is covered by unit tests; live requests currently surface a 500 from the earlier parameter lookup (no fail-soft on that port yet — a known follow-up), which is still fail-closed.
 4. **Item 8 two-instance Redis**: ✅ verified on mini2: two gateway instances against one Redis shared one 10/60s ceiling (alternating requests were denied in aggregate once the quota was spent, probe requests included); after killing Redis, requests recovered via the local bucket and the log carried the bucket-prefix fallback warning.
-5. **Item 10 smoke close-out (still open)**: two attempts on the morning of 2026-12-15 — the dual-instance run stalled in the shuffled-restart phase (Nacos registration herd, 360s wait expired); the single-instance run reached the final sweep, which first exposed 5 holiday read-only endpoints missing from the roleless allowlist (verified as public calendar data and registered, cloud `12f8ffb`), then hit a develop/Nacos restart window (32 endpoints at 503, no over-permission). A third attempt the same morning ran on mini2 (10GB VM) and was aborted during stack startup to protect the host: image rebuilds consumed its disk from 8.8GB free down to 827Mi (cleanup afterwards restored 15GB free and its Docker was shut down per house rules). Still needs one clean default dual-instance full run plus the split-database overlay on a machine with both memory and ≥20GB free disk, exit codes recorded for both.
+5. **Item 10 smoke close-out (✅ closed — both runs completed end-to-end on mini2, 2026-12-15)**: two attempts on the morning of 2026-12-15 — the dual-instance run stalled in the shuffled-restart phase (Nacos registration herd, 360s wait expired); the single-instance run reached the final sweep, which first exposed 5 holiday read-only endpoints missing from the roleless allowlist (verified as public calendar data and registered, cloud `12f8ffb`), then hit a develop/Nacos restart window (32 endpoints at 503, no over-permission). A third attempt the same morning ran on mini2 (10GB VM) and was aborted during stack startup to protect the host: image rebuilds consumed its disk from 8.8GB free down to 827Mi (cleanup afterwards restored 15GB free and its Docker was shut down per house rules). Closed the same day on mini2 (M4/16GB, Docker VM 10GB, system disk 19GB free at start): single-database `smoke.sh` completed end-to-end in 824s with exit code 0 (dual-instance consistency; 1119 gateway requests over 15s with one system instance down, all successful; Nacos delete-recreate recovery in 29s; shuffled-restart recovery in 192s; full 634-endpoint sweep matched). Split-database `smoke-split-db.sh` also completed with exit code 0 (10 physical databases isolated, gateway end-to-end, Prometheus 12/12 targets UP, PromQL `up==1` returned 12 real series). Disk trace: 19GB free → lowest ≈9GB during image rebuilds (never breached the 4GB guard line) → back to ≈19GB after removing smoke-built images/volumes; nothing of the host's own data was touched. Two real defects were found and fixed on mini2 during these runs (cloud main): the split script never set a monitor password so admin was refused by the password guard (`23dadfb`); the monitor token filter only honored its dedicated header while Prometheus can only send Bearer, and the credentials file must be owned by Prometheus's nobody user (`9f37a48`, `433f68b`, `a810862`). Browser check: with the single-database stack up, its login page was opened on this machine through an SSH tunnel in Chrome — clean first screen, no overflow scrollbars; the split stack got no browser login check (the script tears itself down; its in-script gateway checks all passed) and that is recorded as-is rather than borrowed from the other stack's evidence.
 
 Status follows each repo's main and this page.
