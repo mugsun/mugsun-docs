@@ -32,6 +32,17 @@ demo: pages/demo/media/barrage
 </template>
 
 <script setup lang="ts">
+const seed = [
+  '用户 A 下单成功',
+  '李** 已购买礼包',
+  '欢迎新同学',
+  '活动火热进行中',
+  '不错，推荐',
+  'VIP 用户已到场',
+  '库存告急',
+  '互动加一',
+] as string[]
+
 const fastList = ['快速 A', '快速 B', '快速 C', '快速 D', '快速 E', '快速 F', '快速 G', '快速 H'] as string[]
 
 const list = ref(seed.slice(0) as string[])

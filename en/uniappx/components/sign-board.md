@@ -27,6 +27,10 @@ Call `getImage()` to get the signature as an image.
 </template>
 
 <script setup lang="ts">
+const penIndex = ref(0)
+
+const penValues = ['default', 'pen', 'pencil']
+
 const currentPen = computed((): string => penValues[penIndex.value])
 
 const strokeWidth = ref(8)

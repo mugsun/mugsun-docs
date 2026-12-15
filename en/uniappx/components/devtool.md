@@ -28,6 +28,15 @@ demo: pages/demo/media/devtool
 </template>
 
 <script setup lang="ts">
+function entry(api: string, status: string, time: string, result: string): Record<string, any> {
+  const row: Record<string, any> = {}
+  row['api'] = api
+  row['status'] = status
+  row['time'] = time
+  row['result'] = result
+  return row
+}
+
 const entries = ref([
   entry('/app/home', '200', '128 ms', 'ok'),
   entry('/app/todos', '200', '96 ms', 'ok'),

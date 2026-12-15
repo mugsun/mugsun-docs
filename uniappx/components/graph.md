@@ -30,6 +30,13 @@ demo: pages/demo/media/graph
 </template>
 
 <script setup lang="ts">
+function n(id: string, label: string): Record<string, any> {
+  const item: Record<string, any> = {}
+  item['id'] = id
+  item['label'] = label
+  return item
+}
+
 const emptyEdges = ref([] as Record<string, any>[])
 
 const emptyNodes = ref([] as Record<string, any>[])

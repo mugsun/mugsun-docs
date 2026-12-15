@@ -27,6 +27,8 @@ demo: pages/demo/display/image-viewer
 </template>
 
 <script setup lang="ts">
+const DEMO_IMAGES = ['/static/demo-cover.png', '/static/demo-crop.png', '/static/logo.png'] as string[]
+
 const viewerCloseBtn = ref(false)
 
 const viewerDeleteBtn = ref(false)

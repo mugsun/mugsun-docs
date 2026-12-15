@@ -21,6 +21,8 @@ demo: pages/demo/media/markdown
 </template>
 
 <script setup lang="ts">
+const docA =
+
 const doc = ref(docA)
 
 const richDoc = ref(

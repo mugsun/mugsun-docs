@@ -51,6 +51,19 @@ demo: pages/demo/display/tree
 </template>
 
 <script setup lang="ts">
+function treeNode(
+  id: string,
+  text: string,
+  children: Record<string, any>[] | null = null,
+  disabled: boolean = false,
+): Record<string, any> {
+  const node: Record<string, any> = { id: id, text: text, disabled: disabled }
+  if (children != null) {
+    node['children'] = children
+  }
+  return node
+}
+
 const checkValue = ref(['1-2-1'] as string[])
 
 const customKeyList = [

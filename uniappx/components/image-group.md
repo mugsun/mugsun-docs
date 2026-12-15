@@ -24,6 +24,21 @@ demo: pages/demo/display/image-group
 </template>
 
 <script setup lang="ts">
+const IMG1 = '/static/logo.png'
+
+const IMG2 = '/static/demo-cover.png'
+
+const IMG3 = '/static/demo-crop.png'
+
+function row(url: string, label: string = ''): Record<string, any> {
+  const o: Record<string, any> = {}
+  o['url'] = url
+  if (label.length > 0) {
+    o['label'] = label
+  }
+  return o
+}
+
 const listBasic = [row(IMG1), row(IMG2), row(IMG3)] as Record<string, any>[]
 
 const listLabeled = [row(IMG1, '封面 A'), row(IMG2, '封面 B'), row(IMG3, '封面 C')] as Record<string, any>[]

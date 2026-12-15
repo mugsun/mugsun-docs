@@ -19,6 +19,18 @@ demo: pages/demo/display/tree-flat
 </template>
 
 <script setup lang="ts">
+const leafNone: Record<string, any>[] = []
+
+function node(title: string, kids: Record<string, any>[], opened: boolean = true): Record<string, any> {
+  const row: Record<string, any> = {}
+  row['title'] = title
+  if (kids.length > 0) {
+    row['children'] = kids
+    row['opened'] = opened
+  }
+  return row
+}
+
 const lineType = ref('curve')
 
 const small = ref([

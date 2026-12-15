@@ -21,6 +21,8 @@ This is an optional plugin. Install `uni_modules/ms-markdown` separately; it dep
 </template>
 
 <script setup lang="ts">
+const docA =
+
 const doc = ref(docA)
 
 const richDoc = ref(

@@ -50,6 +50,14 @@ demo: pages/demo/media/drag
 </template>
 
 <script setup lang="ts">
+function makeItems(count: number): Record<string, any>[] {
+  const items: Record<string, any>[] = [] as Record<string, any>[]
+  for (let n = 1; n <= count; n++) {
+    items.push({ id: n } as Record<string, any>)
+  }
+  return items
+}
+
 function itemLabel(item: Record<string, any>): string {
   const id = item['id'] as number | null
   return id == null ? '?' : id.toString()

@@ -30,6 +30,13 @@ This is an optional plugin. Install `uni_modules/ms-graph` separately; it depend
 </template>
 
 <script setup lang="ts">
+function n(id: string, label: string): Record<string, any> {
+  const item: Record<string, any> = {}
+  item['id'] = id
+  item['label'] = label
+  return item
+}
+
 const emptyEdges = ref([] as Record<string, any>[])
 
 const emptyNodes = ref([] as Record<string, any>[])

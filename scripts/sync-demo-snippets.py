@@ -123,15 +123,35 @@ def declarations(script, used):
     def find_decl(name):
         m = re.search(r'^(?:const|let)\s+%s\b[^\n]*' % re.escape(name), script, re.M)
         return statement_at(script, m.start()) if m else None
+    def find_fn(name):
+        m = re.search(r'^function\s+%s\b' % re.escape(name), script, re.M)
+        return statement_at(script, m.start()) if m else None
     for name in sorted(bound - set(handlers)):
         st = find_decl(name)
-        fn = re.search(r'^function\s+%s\b' % re.escape(name), script, re.M)
+        fn = find_fn(name)
         if not st and fn:
-            body = statement_at(script, fn.start())
-            if body.count('\n') <= 12 and name not in seen: out.append(body.rstrip()); seen.add(name)
+            if fn.count('\n') <= 12 and name not in seen: out.append(fn.rstrip()); seen.add(name)
             continue
         if st and st.count('\n') < 60 and not re.search(r'=\s*(async\s*)?(\([^)]*\)|\w+)\s*(:\s*[\w<>\[\]| ]+)?\s*=>', st.split('\n')[0]):
             if name not in seen: out.append(st.rstrip()); seen.add(name)
+    # Resolve transitive top-level const/let/function helpers referenced by copied declarations
+    deps = []
+    for _ in range(3):
+        blob = '\n'.join(deps + out)
+        added = False
+        for tok in sorted(set(re.findall(r'(?<![\w.$])([A-Za-z_]\w*)', re.sub(r"'[^']*'|\"[^\"]*\"|`[^`]*`", '', blob)))):
+            if tok in seen or tok in handlers or tok in JS_WORDS or tok in {'ref', 'computed', 'reactive', 'watch', 'Record', 'String', 'Number', 'Boolean', 'Array', 'Math', 'Date', 'JSON'}:
+                continue
+            st = find_decl(tok)
+            if st and st.count('\n') < 40 and not re.search(r'=\s*(async\s*)?(\([^)]*\)|\w+)\s*(:\s*[\w<>\[\]| ]+)?\s*=>', st.split('\n')[0]):
+                deps.append(st.rstrip()); seen.add(tok); added = True
+                continue
+            fn = find_fn(tok)
+            if fn and fn.count('\n') <= 15:
+                deps.append(fn.rstrip()); seen.add(tok); added = True
+        if not added:
+            break
+    out = deps + out
     for name in handlers:
         if name in seen: continue
         sig = re.search(r'^(?:async\s+)?function\s+%s\s*(\([^)]*\))\s*(:\s*[^{]+)?\{' % re.escape(name), script, re.M)

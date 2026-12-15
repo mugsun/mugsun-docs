@@ -9,6 +9,9 @@
 
 ### 变更
 
+- 修复全量 121 页视觉巡检检出的图标居中与排版问题并重编 H5 演示
+  - 同步 `ms-icons` 字体左轴承修正及 `pagination` / `sidebar` / `chart` / `barcode` 修复
+  - 完善 `sync-demo-snippets.py` 依赖常量提取，补齐 18 组中英示例前置声明
 - 同步 91 组组件中英文档示例、8 个组件 API 变更并重编全量 H5 演示
   - 更新 `sync-demo-snippets.py` 适配新示例页结构，刷新 182 页 TS 示例代码
   - 补齐 `calendar` / `picker-date` / `cascader` 等 8 个组件中英属性与事件说明

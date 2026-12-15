@@ -60,6 +60,25 @@ The container adds no border radius and does not clip its content, so shadows, b
 </template>
 
 <script setup lang="ts">
+type BrandOption = {
+  label: string
+  light: string
+  dark: string
+}
+
+const brandIndex = ref(0)
+
+function brandOf(light: string, dark: string): Record<string, any> {
+  return msThemeDark.value ? msBrandVars({ primary: dark }, true) : msBrandVars({ primary: light })
+}
+
+const brands: BrandOption[] = [
+  { label: '默认蓝', light: '#0088ff', dark: '#0091ff' },
+  { label: '靛蓝', light: '#5856d6', dark: '#5e5ce6' },
+  { label: '粉红', light: '#ff2d55', dark: '#ff375f' },
+  { label: '青绿', light: '#0d9488', dark: '#14b8a6' },
+]
+
 const brandVars = computed((): Record<string, any> => {
   const brand = brands[brandIndex.value]
   return brandOf(brand.light, brand.dark)

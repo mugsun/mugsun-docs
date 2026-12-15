@@ -54,6 +54,19 @@ It fires `scrolltolower` at the bottom; together with `loading` and `finished` t
 </template>
 
 <script setup lang="ts">
+function buildItems(count: number, prefix: string, startId: number): Record<string, any>[] {
+  const list: Record<string, any>[] = [] as Record<string, any>[]
+  for (let i = 0; i < count; i++) {
+    const no = startId + i
+    list.push({
+      id: prefix + '-' + no.toString(),
+      title: prefix + ' 行 ' + no.toString(),
+      desc: '第 ' + no.toString() + ' 条数据',
+    } as Record<string, any>)
+  }
+  return list
+}
+
 const baseItems = ref(buildItems(200, '基础', 1))
 
 const bigItems = ref(buildItems(2000, '大数据', 1))

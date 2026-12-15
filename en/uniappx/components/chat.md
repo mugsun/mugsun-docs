@@ -24,6 +24,35 @@ With `height` set, the list scrolls inside a fixed height and jumps to the botto
 </template>
 
 <script setup lang="ts">
+const mdAssistant = rich(
+  'assistant',
+  '## 能力\n- **Markdown** 正文\n- *思考* 折叠\n- 操作栏 `copy/retry`',
+  '助手',
+  '10:29',
+  '',
+)
+
+function msg(role: string, text: string): Record<string, any> {
+  const row: Record<string, any> = {}
+  row['role'] = role
+  row['text'] = text
+  return row
+}
+
+function rich(
+  role: string,
+  text: string,
+  name: string,
+  datetime: string,
+  status: string,
+): Record<string, any> {
+  const row = msg(role, text)
+  row['name'] = name
+  row['datetime'] = datetime
+  row['status'] = status
+  return row
+}
+
 const basic = ref([
   msg('user', '帮我总结一下这份发布说明。'),
   msg('assistant', '本次新增图表与 Markdown 渲染，并补齐了编辑器与调试面板。'),

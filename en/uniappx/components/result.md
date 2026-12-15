@@ -35,6 +35,19 @@ demo: pages/demo/display/result
 </template>
 
 <script setup lang="ts">
+const themeDescs = [
+  '预计 1–3 个工作日处理完成',
+  '部分字段可能影响后续流程，建议先确认',
+  '请检查网络连接后重新提交',
+  '系统正在后台排队处理，请稍候',
+]
+
+const themeIndex = ref(0)
+
+const themeKeys = ['success', 'warning', 'error', 'default']
+
+const themeTitles = ['提交成功', '请核对信息', '提交失败', '已受理申请']
+
 const currentDesc = computed((): string => themeDescs[themeIndex.value])
 
 const currentTheme = computed((): 'default' | 'success' | 'warning' | 'error' => {

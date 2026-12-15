@@ -50,6 +50,41 @@ demo: pages/demo/media/chart
 </template>
 
 <script setup lang="ts">
+const dauWave = [8200, 8600, 9100, 8800, 9400, 10200, 9800, 11000, 11600, 12100, 11800, 12600]
+
+const gmvWave = [128, 142, 136, 158, 171, 165, 189, 204, 198, 216, 231, 248]
+
+const newWave = [42, 48, 45, 52, 58, 55, 61, 66, 63, 70, 74, 72]
+
+const oldWave = [86, 94, 91, 106, 113, 110, 128, 138, 135, 146, 157, 176]
+
+function point(label: string, x: number, y: number): Record<string, any> {
+  const item: Record<string, any> = {}
+  item['label'] = label
+  item['x'] = x
+  item['y'] = y
+  item['value'] = y
+  return item
+}
+
+function row(label: string, value: number): Record<string, any> {
+  const item: Record<string, any> = {}
+  item['label'] = label
+  item['value'] = value
+  return item
+}
+
+function seriesFrom(base: number[], offset: number): Record<string, any>[] {
+  const rows: Record<string, any>[] = []
+  for (let i = 0; i < weeks.length; i++) {
+    const v = base[(i + offset) % base.length]
+    rows.push(row(weeks[i], v))
+  }
+  return rows
+}
+
+const weeks = ['W01', 'W02', 'W03', 'W04', 'W05', 'W06', 'W07', 'W08', 'W09', 'W10', 'W11', 'W12']
+
 const campaignFunnel = ref([
   row('曝光', 128000),
   row('点击', 18600),

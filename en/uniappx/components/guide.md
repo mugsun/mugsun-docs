@@ -31,6 +31,10 @@ Bind the current step with `v-model:current`; `-1` hides the tour. Each step nam
 <script setup lang="ts">
 type Mode = 'popover' | 'dialog'
 
+const oneStep = [
+  { targetId: 'guide-target-1', title: '搜索入口', content: '点这里可以快速搜索组件与内容。' } as Record<string, any>,
+] as Record<string, any>[]
+
 const current = ref(-1)
 
 const hideBack = ref(false)

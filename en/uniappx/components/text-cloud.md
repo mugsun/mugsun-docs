@@ -21,6 +21,24 @@ demo: pages/demo/display/text-cloud
 </template>
 
 <script setup lang="ts">
+function build(seed: number, palette: string[]): Record<string, any>[] {
+  const rows: Record<string, any>[] = []
+  for (let i = 0; i < words.length; i++) {
+    const row: Record<string, any> = {}
+    row['text'] = words[i]
+    row['weight'] = ((i * 7 + seed) % 20) + 1
+    row['color'] = palette[(i + seed) % palette.length]
+    rows.push(row)
+  }
+  return rows
+}
+
+const words = [
+  '组件库', '跨端适配', '布局', '主题', '深色', '表单', '列表', '手势',
+  '动效', '裁剪', '词云', '图表', '导航', '弹窗', '骨架屏', '虚拟列表',
+  '瀑布流', '树形', '选择器', '轮播', '进度', '标签', '徽标', '头像',
+]
+
 const baseList = ref(build(3, ['#1d4ed8', '#64748b', '#94a3b8'] as string[]))
 
 const colorList = ref(build(8, ['#dc2626', '#0d9488', '#f59e0b', '#0369a1'] as string[]))
