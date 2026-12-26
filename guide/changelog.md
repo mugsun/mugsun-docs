@@ -19,7 +19,7 @@ mugsun 首个全栈正式版本 `1.0.0` 发布，所有公开仓库统一以 MIT
 | mugsun-boot | 提供六套方言单基线 `V1__baseline.sql` 与埋点 `T1__baseline.sql`，完成五大数据库千万级压测及 Oracle、SQL Server 方言适配，见[信创与多数据库](/guide/xinchuang) |
 | mugsun-pc | 发布 `1.0.0`，基于 Vue 3、Vite 7 与 Element Plus，103 页零绕过真 UI E2E 全通过，非 root Nginx 与 CSP 加固，见[管理后台](/pc/) |
 | `@mugsun/track-web` | 发布 `1.0.0` 至 npm，提供 4 个入口（核心 <=8 KB），会话回放默认开启 `maskAllInputs: true` 遮罩全部输入框，见[埋点概述](/track/) |
-| ms-ui | 开源 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.1` / `ms-ui 2.1.0`），含 151 组件与 9 套场景模板，文档站提供 120 篇交互文档与实时 H5，见 [ms-ui](/uniappx/) |
+| ms-ui | 开源 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（已更新至 `v1.0.4`），含 151 组件与 9 套场景模板，文档站全量收录 151 篇交互文档与实时 H5，见 [ms-ui](/uniappx/) |
 | 文档站 | 上线全新 1.0.0 交互式[性能压测基准](/guide/benchmark)、[安全与工程质量](/guide/security)、[信创与多数据库](/guide/xinchuang)、即时[报错速查](/guide/errors)与按域分类的 `llms.txt` |
 
 ## 升级与接入注意点 {#breaking}

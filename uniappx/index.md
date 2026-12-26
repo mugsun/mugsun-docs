@@ -2,9 +2,9 @@
 
 从零面向 uni-app x 蒸汽模式编写的五端 UI 组件库，采用标准 TypeScript，所有组件标签统一以 `ms-` 开头。
 
-仓库 `v1.0.3` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
+仓库 `v1.0.4` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
 
-本站收录 120 篇交互文档与 8 套高频业务场景，页面右侧与下方手机均实时运行最新 H5 演示工程。
+本站已完整收录全部 151 篇组件文档与 9 套场景模板，手机框实时运行最新 H5 演示。
 
 ## 实时交互体验
 
@@ -28,8 +28,8 @@
 - [Button 按钮](/uniappx/components/button) 高频操作按钮，内置无抖动加载、防连点节流与验证码倒计时。
 - [Form 表单](/uniappx/components/form) 支持集中 `model`、并发异步校验与校验失败自动滚动定位。
 - [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗主题、品牌色、字号缩放与性能分级。
-- [Chart 图表](/uniappx/components/chart) 八种跨端图表，App 与小程序走原生 2D Canvas，Web 直通 ECharts 6。
-- [场景模板](/uniappx/scenes/) 八套可整页复制的业务页面骨架，打开右侧手机即可直接交互。
+- [Chart 图表](/uniappx/components/chart) 八种跨端图表，五端内置 2D Canvas 零依赖直出，Web 可选接入 ECharts 6。
+- [场景模板](/uniappx/scenes/) 九套可整页复制的生产场景模板，打开右侧手机即可直接交互。
 
 </div>
 
@@ -208,39 +208,35 @@ page { --ms-color-primary: #5050d0; }
 
 ## 仓库组成与扩展包总览
 
-仓库内 `ms-ui` 2.1.0 核心含 137 组件、`ms-kits` 2.0.0 含 6 组件，另配 8 个扩展包，共 151 组件。
+仓库 `v1.0.4` 含核心包 `ms-ui`（137 组件）、`ms-kits`（6 组件）与 8 个扩展包，共 151 组件。
 
 核心包不引入相机、网页容器等敏感权限；按需导入任意扩展包时，HBuilderX 会自动安装 `ms-ui`。
 
 | 模块 | 版本 | 组件数 | 定位与覆盖范围 |
 | --- | --- | --- | --- |
-| `ms-ui`（核心包） | `2.1.0` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已收录 112 篇，其余 25 个见下表） |
-| `ms-kits`（业务合规） | `2.0.0` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
-| `ms-blur` | `2.0.0` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
-| `ms-camera` | `2.0.0` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
-| `ms-chart` | `2.0.0` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，App/小程序原生 2D Canvas，Web 完整 ECharts 6 |
-| `ms-editor` | `2.0.0` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
-| `ms-graph` | `2.0.0` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
-| `ms-markdown` | `2.0.0` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
-| `ms-svg` | `2.0.0` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
-| `ms-webview` | `2.0.0` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
+| `ms-ui`（核心包） | `1.0.4` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已全量收录 137 篇） |
+| `ms-kits`（业务合规） | `1.0.4` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
+| `ms-blur` | `1.0.4` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
+| `ms-camera` | `1.0.4` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
+| `ms-chart` | `1.0.4` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，五端零依赖原生 2D Canvas，Web 可选 ECharts 6 |
+| `ms-editor` | `1.0.4` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
+| `ms-graph` | `1.0.4` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
+| `ms-markdown` | `1.0.4` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
+| `ms-svg` | `1.0.4` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
+| `ms-webview` | `1.0.4` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
+| [Auth Bar 登录协议栏](/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
+| [China Input 证件车牌输入](/uniappx/components/china-input) | `ms-china-input` · ms-kits |
+| [Pay Sheet 收银台](/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |
+| [Permission Banner 权限说明浮层](/uniappx/components/permission-banner) | `ms-permission-banner` · ms-kits |
+| [Privacy Modal 隐私弹窗](/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
+| [Share Sheet 分享海报面板](/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
 
-::: details 仓库新增的 25 个 ms-ui 2.1.0 核心组件与 6 个 ms-kits 合规组件
-下列组件已随 `mugsun-uniappx-ui` 发布，可在[在线 H5 演示](/demo/index.html)直接体验，独立文档页持续补齐中：
 
-| 分组 | 组件标签 |
-| --- | --- |
-| 页面与布局壳（8） | `ms-page`、`ms-list-page`、`ms-action-bar`、`ms-footer-bar`、`ms-floating-panel`、`ms-feedback-host`、`ms-safe-area`、`ms-space` |
-| AI 对话与媒体（9） | `ms-chat-composer`、`ms-thinking`、`ms-prompts`、`ms-citation`、`ms-ai-toolbar`、`ms-attachment-bar`、`ms-voice-input`、`ms-audio`、`ms-cropper` |
-| 数据与输入增强（8） | `ms-descriptions`、`ms-timeline`、`ms-html`、`ms-copy`、`ms-read-more`、`ms-otp-input`、`ms-verify-code`、`ms-between-time` |
-| `ms-kits` 合规套件（6） | `ms-privacy-modal`、`ms-permission-banner`、`ms-china-input`、`ms-pay-sheet`、`ms-auth-bar`、`ms-share-sheet` |
-:::
+## 全部组件索引（151 篇）
 
-## 文档已收录组件索引（120 篇）
+下表收录全部 151 篇组件文档，也可打开<a href="/demo/index.html" target="_blank">完整演示</a>。
 
-下表收录全部 120 篇带实时预览的组件文档，也可打开<a href="/demo/index.html" target="_blank">完整演示</a>。
-
-### 基础（16）
+### 基础（19）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -260,8 +256,11 @@ page { --ms-color-primary: #5050d0; }
 | [Tag 标签](/uniappx/components/tag) | `ms-tag` |
 | [Text 文本](/uniappx/components/text) | `ms-text` |
 | [Transition 过渡](/uniappx/components/transition) | `ms-transition` |
+| [Copy 复制](/uniappx/components/copy) | `ms-copy` |
+| [Safe Area 安全区](/uniappx/components/safe-area) | `ms-safe-area` |
+| [Space 间距](/uniappx/components/space) | `ms-space` |
 
-### 表单（27）
+### 表单（30）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -292,8 +291,11 @@ page { --ms-color-primary: #5050d0; }
 | [Switch 开关](/uniappx/components/switch) | `ms-switch` |
 | [Textarea 多行输入](/uniappx/components/textarea) | `ms-textarea` |
 | [Weekbar 周选择条](/uniappx/components/weekbar) | `ms-weekbar` |
+| [Between Time 时段选择](/uniappx/components/between-time) | `ms-between-time` |
+| [OTP Input 分格验证码](/uniappx/components/otp-input) | `ms-otp-input` |
+| [Verify Code 获取验证码](/uniappx/components/verify-code) | `ms-verify-code` |
 
-### 导航布局（18）
+### 导航布局（21）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -315,8 +317,11 @@ page { --ms-color-primary: #5050d0; }
 | [Tabbar 底栏](/uniappx/components/tabbar) | `ms-tabbar` |
 | [Tabs 选项卡](/uniappx/components/tabs) | `ms-tabs` |
 | [Title 标题](/uniappx/components/title) | `ms-title` |
+| [Action Bar 底部操作栏](/uniappx/components/action-bar) | `ms-action-bar` |
+| [Footer Bar 吸底栏](/uniappx/components/footer-bar) | `ms-footer-bar` |
+| [Page 页面容器](/uniappx/components/page) | `ms-page` |
 
-### 展示（28）
+### 展示（34）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -348,8 +353,14 @@ page { --ms-color-primary: #5050d0; }
 | [Virtual List 虚拟列表](/uniappx/components/virtual-list) | `ms-virtual-list` |
 | [Waterfall 瀑布流](/uniappx/components/waterfall) | `ms-waterfall` |
 | [Watermark 水印](/uniappx/components/watermark) | `ms-watermark` |
+| [Cropper 图片裁剪](/uniappx/components/cropper) | `ms-cropper` |
+| [Descriptions 描述列表](/uniappx/components/descriptions) | `ms-descriptions` |
+| [Html 富文本](/uniappx/components/html) | `ms-html` |
+| [List Page 分页列表](/uniappx/components/list-page) | `ms-list-page` |
+| [Read More 展开全文](/uniappx/components/read-more) | `ms-read-more` |
+| [Timeline 时间轴](/uniappx/components/timeline) | `ms-timeline` |
 
-### 反馈（16）
+### 反馈（18）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -369,6 +380,8 @@ page { --ms-color-primary: #5050d0; }
 | [Swipe Cell 滑动单元格](/uniappx/components/swipe-cell) | `ms-swipe-cell` |
 | [Toast 轻提示](/uniappx/components/toast) | `ms-toast` |
 | [Upload 上传](/uniappx/components/upload) | `ms-upload` |
+| [Feedback Host 反馈宿主](/uniappx/components/feedback-host) | `ms-feedback-host` |
+| [Floating Panel 浮动面板](/uniappx/components/floating-panel) | `ms-floating-panel` |
 
 ### 媒体与高级交互（7）
 
@@ -381,6 +394,14 @@ page { --ms-color-primary: #5050d0; }
 | [Drag Item 拖拽项](/uniappx/components/drag-item) | `ms-drag-item` |
 | [Finger 手势](/uniappx/components/finger) | `ms-finger` |
 | [View To Full 全屏](/uniappx/components/view-tofull) | `ms-view-tofull` |
+| [AI Toolbar AI 工具栏](/uniappx/components/ai-toolbar) | `ms-ai-toolbar` |
+| [Attachment Bar 附件栏](/uniappx/components/attachment-bar) | `ms-attachment-bar` |
+| [Audio 音频播放](/uniappx/components/audio) | `ms-audio` |
+| [Chat Composer 对话输入栏](/uniappx/components/chat-composer) | `ms-chat-composer` |
+| [Citation 引用角标](/uniappx/components/citation) | `ms-citation` |
+| [Prompts 提示词胶囊](/uniappx/components/prompts) | `ms-prompts` |
+| [Thinking 深度思考](/uniappx/components/thinking) | `ms-thinking` |
+| [Voice Input 语音输入](/uniappx/components/voice-input) | `ms-voice-input` |
 
 ### 可选扩展包（8）
 

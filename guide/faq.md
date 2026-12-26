@@ -42,9 +42,9 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### `ms-ui` 的源码和组件数量是多少？
 
-源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.1`），含 151 个组件与 9 套场景模板。
+源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.4`），含 151 个组件与 9 套场景模板。
 
-文档站提供 120 篇带实时 H5 预览的组件文档与 8 套场景说明，见 [ms-ui 概述](/uniappx/)。
+文档站提供全部 151 篇带实时 H5 预览的组件文档与 9 套场景说明，见 [ms-ui 概述](/uniappx/)。
 
 ## 启动、构建与多库切换
 

@@ -264,6 +264,10 @@ export function generateLlmsArtifacts(siteConfig: SiteConfig): void {
 
   writeFileEnsured(path.join(outDir, 'llms.txt'), buildLlmsIndex(zhPages, base, false))
   writeFileEnsured(path.join(outDir, 'en', 'llms.txt'), buildLlmsIndex(enPages, base, true))
+  const zhUniPages = zhPages.filter((p) => p.relPath.startsWith('uniappx/'))
+  const enUniPages = enPages.filter((p) => p.relPath.startsWith('en/uniappx/'))
+  writeFileEnsured(path.join(outDir, 'uniappx', 'llms.txt'), buildLlmsIndex(zhUniPages, base, false))
+  writeFileEnsured(path.join(outDir, 'en', 'uniappx', 'llms.txt'), buildLlmsIndex(enUniPages, base, true))
   writeFileEnsured(
     path.join(outDir, 'uniappx', 'llms-full.txt'),
     buildUniappxFull(zhPages, false),

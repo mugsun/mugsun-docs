@@ -32,13 +32,13 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [mugsun-boot](/en/boot/) | Modular backend (single JAR) | `1.0.0` | JDK 21, Spring Boot 4, MyBatis-Flex |
 | [mugsun-pc](/en/pc/) | Admin console (103 verified pages) | `1.0.0` | Vue 3, Vite 7, Element Plus |
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
-| [ms-ui](/en/uniappx/) | uni-app x UI library (151 components) | `v1.0.3` | uni-app x Vapor mode, uvue, TypeScript |
+| [ms-ui](/en/uniappx/) | uni-app x UI library (151 components) | `v1.0.4` | uni-app x Vapor mode, uvue, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 16 Starters | `1.0.0` | Maven Central (`com.mugsun`) |
 | [mugsun-start](/en/start/) | Project generator | In dev | Spring Initializr |
 
 Every repository is MIT-licensed. Adopt the complete platform, or import `mugsun-core`, `@mugsun/track-web`, or `ms-ui` independently.
 
-`ms-ui` lives at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui); this docs site provides 120 interactive component pages and 8 scene guides.
+`ms-ui` lives at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui); this docs site provides 151 interactive component pages and 9 scene guides.
 
 ## How it runs
 

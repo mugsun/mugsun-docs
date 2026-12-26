@@ -6,7 +6,7 @@ title: 场景模板
 
 不必从零拼装十几个基础组件：`mugsun-uniappx-ui` 仓库内置 9 套整页场景模板，已处理好暗色主题、安全区、空态加载与返回键栈。
 
-本站收录其中 8 套高频业务模板，点进任意页面即可在右侧手机直接体验交互，并复制精简骨架落入工程。
+本站已完整收录全部 9 套场景模板，点进任意页面即可在右侧手机直接体验交互，并复制精简骨架落入工程。
 
 ## 业务场景目录
 
@@ -20,6 +20,7 @@ title: 场景模板
 - [搜索页](./nav-search-header) 吸顶搜索栏、历史记录胶囊、热词推荐与清空确认弹窗。
 - [筛选抽屉面板](./drawer-panel) 草稿态复合筛选弹层、标签多选、布尔开关与结果一键重置。
 - [设置页](./settings) 彩色图标分组单元格、开关偏好、外观语言面板与退出确认。
+- [性能压测实验室](./perf-lab) 实时 FPS 监测、低端机视效降级、4K 列表与长文档压测。
 
 </div>
 
@@ -35,11 +36,11 @@ title: 场景模板
 | [搜索页](./nav-search-header) | 全站关键词检索与历史记录 | `ms-navbar`、`ms-search`、`ms-tag`、`ms-segmented`、`ms-empty` | `pages/scene/nav-search-header.uvue` |
 | [筛选抽屉面板](./drawer-panel) | 列表复合过滤与排序面板 | `ms-popup`、`ms-segmented`、`ms-tag`、`ms-switch`、`ms-empty` | `pages/scene/drawer-panel.uvue` |
 | [设置页](./settings) | 偏好开关与账户退出页 | `ms-cell-group`、`ms-switch`、`ms-action-sheet`、`ms-modal` | `pages/scene/settings.uvue` |
-| 性能压测实验室（仓库内置） | 低端机降级与长列表帧率压测 | `ms-blur`、`ms-list-page`、`ms-waterfall`、`ms-markdown`、`ms-floating-panel` | `pages/scene/perf-lab.uvue` |
+| [性能压测实验室](./perf-lab) | 低端机降级与长列表帧率压测 | `ms-blur`、`ms-list-page`、`ms-waterfall`、`ms-markdown`、`ms-floating-panel` | `pages/scene/perf-lab.uvue` |
 
-## 仓库第 9 套模板：性能压测实验室
+## 性能压测实验室
 
-发布前需要在真机摸底帧率与低端机表现时，可直接运行仓库内置的 `pages/scene/perf-lab.uvue`（未单列为业务页）。
+发布前需要在真机摸底帧率与低端机表现时，可打开[性能压测实验室](./perf-lab)直接交互体验。
 
 该页提供五项压测视角：视效降级、4,000 行列表、千卡瀑布流、长文档与 120Hz 拖拽。
 

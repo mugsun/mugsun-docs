@@ -117,7 +117,7 @@ landing:
     - value: 5 databases
       label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
     - value: 151 components
-      label: ms-ui cross-platform library with 9 scene templates and 120 interactive H5 docs pages
+      label: ms-ui cross-platform library with 9 scene templates and 151 interactive H5 docs pages
     - value: 100%
       label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
@@ -314,7 +314,7 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.0.3
+        role: Mobile UI · v1.0.4
         text: uni-app x Vapor-mode library with 151 components, 9 scene templates, and live H5 previews in the docs.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
@@ -451,7 +451,7 @@ landing:
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.0.3
+            note: Mobile v1.0.4
             link: /en/uniappx/
           - text: mugsun-core
             note: Shared 1.0.0

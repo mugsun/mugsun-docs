@@ -116,7 +116,7 @@ landing:
     - value: 5 大数据库
       label: PG、MySQL、openGauss、达梦与金仓千万级压测零报错，另含 Oracle 与 SQL Server 方言
     - value: 151 个组件
-      label: ms-ui 跨端组件库含 9 套场景模板，文档站内置 120 篇实时 H5 交互页
+      label: ms-ui 跨端组件库含 9 套场景模板，文档站已全量收录 151 篇实时 H5 交互页
     - value: 100%
       label: 13 个核心安全类 PITest 变异测试通过率，0 严重 CVE 与 103 页真 UI E2E
   showcase:
@@ -314,7 +314,7 @@ landing:
         link: /track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: 移动端组件库 · v1.0.3
+        role: 移动端组件库 · v1.0.4
         text: uni-app x 蒸汽模式组件库，含 151 组件与 9 套场景模板，文档站支持实时 H5 体验。
         tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
@@ -452,7 +452,7 @@ landing:
             note: 埋点 SDK 1.0.0
             link: /track/
           - text: ms-ui
-            note: 移动端 v1.0.3
+            note: 移动端 v1.0.4
             link: /uniappx/
           - text: mugsun-core
             note: 公共库 1.0.0

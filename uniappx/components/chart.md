@@ -5,9 +5,11 @@ demo: pages/demo/media/chart
 
 # Chart 图表
 
-双引擎跨端图表扩展包：App 与小程序用原生 2D Canvas（零 `<web-view>`），Web 端挂载 ECharts 6。
+五端跨端图表扩展包：默认内置原生 2D Canvas 引擎零依赖直出，Web 端可选按需接入 Apache ECharts 6。
 
-引入 `uni_modules/ms-chart`（自动依赖 `ms-ui`）即可使用八种常用图表简写；仅编译 Web 端时需要额外安装 `echarts`。
+引入 `uni_modules/ms-chart`（自动依赖 `ms-ui`）即可零依赖绘制八种常用图表，无需额外 `npm install`。
+
+Web 端如需完整 ECharts 6 能力，可按需安装 `echarts` 并调用 `enableMsChartECharts()`。
 
 ## 基础用法
 

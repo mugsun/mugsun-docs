@@ -2,9 +2,9 @@
 
 A five-platform UI library built from the ground up for uni-app x Vapor mode in standard TypeScript, with every component tag prefixed by `ms-`.
 
-Repository release `v1.0.3` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
+Repository release `v1.0.4` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
 
-Browse 120 interactive component guides and 8 business scene templates below; every embedded phone runs the live H5 build of the latest demo app.
+Browse all 151 interactive component guides and 9 scene templates below; every embedded phone runs the live H5 build of the latest `v1.0.4` demo app.
 
 ## Try it live
 
@@ -204,39 +204,35 @@ Requires HBuilderX `5.38` or later; `5.39+` is recommended to unlock iOS 26 nati
 
 ## Repository packages and extension overview
 
-Inside the repository, core `ms-ui` 2.1.0 ships 137 components, `ms-kits` 2.0.0 adds 6 compliance components, and 8 optional feature packs add 1 each—151 components total.
+Release `v1.0.4` ships core `ms-ui` (137 components), `ms-kits` (6 compliance components), and 8 optional feature packs (1 each)—151 components total.
 
 The core package requests zero sensitive permissions. Heavy or store-compliance features live in optional packs that declare `ms-ui` as an automatic dependency.
 
 | Package | Version | Components | Scope |
 | --- | --- | --- | --- |
-| `ms-ui` (Core) | `2.1.0` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (112 documented here; 25 newer components listed below) |
-| `ms-kits` (Compliance) | `2.0.0` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
-| `ms-blur` | `2.0.0` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
-| `ms-camera` | `2.0.0` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
-| `ms-chart` | `2.0.0` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; native 2D Canvas on App/MP and full ECharts 6 on Web |
-| `ms-editor` | `2.0.0` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
-| `ms-graph` | `2.0.0` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
-| `ms-markdown` | `2.0.0` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
-| `ms-svg` | `2.0.0` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
-| `ms-webview` | `2.0.0` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
+| `ms-ui` (Core) | `1.0.4` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
+| `ms-kits` (Compliance) | `1.0.4` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
+| `ms-blur` | `1.0.4` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
+| `ms-camera` | `1.0.4` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
+| `ms-chart` | `1.0.4` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; zero-dep 2D Canvas on all 5 platforms with optional ECharts 6 on Web |
+| `ms-editor` | `1.0.4` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
+| `ms-graph` | `1.0.4` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
+| `ms-markdown` | `1.0.4` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
+| `ms-svg` | `1.0.4` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
+| `ms-webview` | `1.0.4` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
+| [Auth Bar](/en/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
+| [China Input](/en/uniappx/components/china-input) | `ms-china-input` · ms-kits |
+| [Pay Sheet](/en/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |
+| [Permission Banner](/en/uniappx/components/permission-banner) | `ms-permission-banner` · ms-kits |
+| [Privacy Modal](/en/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
+| [Share Sheet](/en/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
 
-::: details 25 newer ms-ui 2.1.0 core components and 6 ms-kits components in the repo
-All of these are live in `mugsun-uniappx-ui` and the [H5 demo app](/demo/index.html); dedicated component docs pages are being expanded progressively:
 
-| Group | Component tags |
-| --- | --- |
-| Page & Layout Shells (8) | `ms-page`, `ms-list-page`, `ms-action-bar`, `ms-footer-bar`, `ms-floating-panel`, `ms-feedback-host`, `ms-safe-area`, `ms-space` |
-| AI Chat & Media (9) | `ms-chat-composer`, `ms-thinking`, `ms-prompts`, `ms-citation`, `ms-ai-toolbar`, `ms-attachment-bar`, `ms-voice-input`, `ms-audio`, `ms-cropper` |
-| Data & Input Utilities (8) | `ms-descriptions`, `ms-timeline`, `ms-html`, `ms-copy`, `ms-read-more`, `ms-otp-input`, `ms-verify-code`, `ms-between-time` |
-| `ms-kits` Compliance Kit (6) | `ms-privacy-modal`, `ms-permission-banner`, `ms-china-input`, `ms-pay-sheet`, `ms-auth-bar`, `ms-share-sheet` |
-:::
+## Complete component index (151 pages)
 
-## Documented component index (120 pages)
+All 151 interactive component pages are indexed below. You can also launch the <a href="/demo/index.html" target="_blank">full H5 demo app</a> in a new tab.
 
-All 120 interactive component pages are indexed below. You can also launch the <a href="/demo/index.html" target="_blank">full H5 demo app</a> in a new tab.
-
-### Basic (16)
+### Basic (19)
 
 | Component | Tag |
 | --- | --- |
@@ -256,8 +252,11 @@ All 120 interactive component pages are indexed below. You can also launch the <
 | [Tag](/en/uniappx/components/tag) | `ms-tag` |
 | [Text](/en/uniappx/components/text) | `ms-text` |
 | [Transition](/en/uniappx/components/transition) | `ms-transition` |
+| [Copy](/en/uniappx/components/copy) | `ms-copy` |
+| [Safe Area](/en/uniappx/components/safe-area) | `ms-safe-area` |
+| [Space](/en/uniappx/components/space) | `ms-space` |
 
-### Form (27)
+### Form (30)
 
 | Component | Tag |
 | --- | --- |
@@ -288,8 +287,11 @@ All 120 interactive component pages are indexed below. You can also launch the <
 | [Switch](/en/uniappx/components/switch) | `ms-switch` |
 | [Textarea](/en/uniappx/components/textarea) | `ms-textarea` |
 | [Weekbar](/en/uniappx/components/weekbar) | `ms-weekbar` |
+| [Between Time](/en/uniappx/components/between-time) | `ms-between-time` |
+| [OTP Input](/en/uniappx/components/otp-input) | `ms-otp-input` |
+| [Verify Code](/en/uniappx/components/verify-code) | `ms-verify-code` |
 
-### Navigation & Layout (18)
+### Navigation & Layout (21)
 
 | Component | Tag |
 | --- | --- |
@@ -311,8 +313,11 @@ All 120 interactive component pages are indexed below. You can also launch the <
 | [Tabbar](/en/uniappx/components/tabbar) | `ms-tabbar` |
 | [Tabs](/en/uniappx/components/tabs) | `ms-tabs` |
 | [Title](/en/uniappx/components/title) | `ms-title` |
+| [Action Bar](/en/uniappx/components/action-bar) | `ms-action-bar` |
+| [Footer Bar](/en/uniappx/components/footer-bar) | `ms-footer-bar` |
+| [Page](/en/uniappx/components/page) | `ms-page` |
 
-### Display (28)
+### Display (34)
 
 | Component | Tag |
 | --- | --- |
@@ -344,8 +349,14 @@ All 120 interactive component pages are indexed below. You can also launch the <
 | [Virtual List](/en/uniappx/components/virtual-list) | `ms-virtual-list` |
 | [Waterfall](/en/uniappx/components/waterfall) | `ms-waterfall` |
 | [Watermark](/en/uniappx/components/watermark) | `ms-watermark` |
+| [Cropper](/en/uniappx/components/cropper) | `ms-cropper` |
+| [Descriptions](/en/uniappx/components/descriptions) | `ms-descriptions` |
+| [Html](/en/uniappx/components/html) | `ms-html` |
+| [List Page](/en/uniappx/components/list-page) | `ms-list-page` |
+| [Read More](/en/uniappx/components/read-more) | `ms-read-more` |
+| [Timeline](/en/uniappx/components/timeline) | `ms-timeline` |
 
-### Feedback (16)
+### Feedback (18)
 
 | Component | Tag |
 | --- | --- |
@@ -365,6 +376,8 @@ All 120 interactive component pages are indexed below. You can also launch the <
 | [Swipe Cell](/en/uniappx/components/swipe-cell) | `ms-swipe-cell` |
 | [Toast](/en/uniappx/components/toast) | `ms-toast` |
 | [Upload](/en/uniappx/components/upload) | `ms-upload` |
+| [Feedback Host](/en/uniappx/components/feedback-host) | `ms-feedback-host` |
+| [Floating Panel](/en/uniappx/components/floating-panel) | `ms-floating-panel` |
 
 ### Media & Advanced (7)
 
@@ -377,6 +390,14 @@ All 120 interactive component pages are indexed below. You can also launch the <
 | [Drag Item](/en/uniappx/components/drag-item) | `ms-drag-item` |
 | [Finger](/en/uniappx/components/finger) | `ms-finger` |
 | [View To Full](/en/uniappx/components/view-tofull) | `ms-view-tofull` |
+| [AI Toolbar](/en/uniappx/components/ai-toolbar) | `ms-ai-toolbar` |
+| [Attachment Bar](/en/uniappx/components/attachment-bar) | `ms-attachment-bar` |
+| [Audio](/en/uniappx/components/audio) | `ms-audio` |
+| [Chat Composer](/en/uniappx/components/chat-composer) | `ms-chat-composer` |
+| [Citation](/en/uniappx/components/citation) | `ms-citation` |
+| [Prompts](/en/uniappx/components/prompts) | `ms-prompts` |
+| [Thinking](/en/uniappx/components/thinking) | `ms-thinking` |
+| [Voice Input](/en/uniappx/components/voice-input) | `ms-voice-input` |
 
 ### Optional extension packs (8)
 
