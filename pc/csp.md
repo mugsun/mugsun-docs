@@ -1,6 +1,8 @@
 # 内容安全策略（CSP）
 
-管理后台 Nginx 镜像默认下发内容安全策略（CSP）响应头：先以只报告模式核验，再切换为严格拦截模式上线。
+管理后台非 root Nginx 镜像内置双头 CSP：先用 `report-only` 核验零违规，再切 `enforce` 上线。
+
+本页给出灰度切换步骤、四个环境变量白名单规则、双头策略明细与端到端检查脚本。
 
 ## 开启拦截模式
 
@@ -105,10 +107,11 @@ manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; fra
 - 禁止在 `index.html` 写内联脚本，主题初始化脚本独立存放于 `/theme-init.js`。
 - 图标全部读取本地离线集，运行时不向 `api.iconify.design` 发起外域请求。
 
-::: details 新增图标后重新生成离线图标集
-前端源码用到的图标会被自动扫描；仅配置在后端菜单表中的图标，先追加到 `scripts/offline-icons.extra.txt`。
-
-再按 `scripts/gen-offline-icons.mjs` 文件顶部的命令重新生成离线集并提交仓库。
+::: details 新增图标与常见 CSP 踩坑排障
+- 前端源码里的图标会自动扫描；仅在后端菜单表配置的图标，先追加到 `scripts/offline-icons.extra.txt`。
+- 改完后按 `scripts/gen-offline-icons.mjs` 顶部命令重生成离线图标集并提交。
+- 表单设计器里手写公式会触发 `script-src 'self'` 拦截（禁用 `eval`），请改用组件事件或后端规则。
+- `pnpm dev` 不下发 CSP 头，验拦截须跑镜像或 `scripts/ci/run-csp-e2e.sh`。
 :::
 
 ## 检查拦截模式 {#check}

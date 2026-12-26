@@ -1,6 +1,8 @@
 # Import an existing table
 
-When a business table already exists in the database, introspect and import it under **System Management -> Code Generation**, then customize its template and column settings.
+Already have tables in your database? Introspect their schema under **System Management -> Code Generation** and wire up templates, controls, and dictionaries in minutes.
+
+Re-importing or clicking **Sync** refreshes columns incrementally from the live schema without overwriting your manual control or comment edits.
 
 ## Import workflow
 
@@ -51,6 +53,12 @@ Click **Configure** on any imported row to customize template and column options
 After importing a table (or confirming a dynamic modeling table), click **Configure**, adjust a control or toggle, and click **Save**.
 
 Open **Preview** on that row to confirm the generated files reflect your saved settings immediately.
+
+::: details Troubleshooting missing tables and external datasources
+- Table missing from the picker: tables with protected prefixes (`sys_`, `flyway_`, `flow_`, `ai_`, `gis_`, `track_`) are filtered out automatically.
+- Refreshing after `ALTER TABLE`: click **Sync** on the existing row to pull in newly added columns while keeping your saved controls and dict bindings intact.
+- External datasource rejected with `400`: verify the JDBC URL passes `JdbcUrlValidator` (no embedded protocols or risky parameters) and responds within the connection probe timeout.
+:::
 
 ## Next steps
 

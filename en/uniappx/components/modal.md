@@ -5,11 +5,13 @@ demo: pages/demo/feedback/modal
 
 # Modal
 
-Centered dialog supporting async `beforeConfirm` guards with timeout safety, built-in Prompt input mode, and automatic scrolling for long content.
+Centered modal dialog built for destructive confirmations, async server submissions with timeout recovery, and lightweight inline prompts.
+
+For bottom option menus use [Action Sheet](./action-sheet), and for non-blocking status feedback use [Toast](./toast).
 
 ## Confirmation and danger theme
 
-Works with both `v-model` and `v-model:visible`. Use `theme="danger"` for destructive actions and `button-layout="vertical"` for stacked buttons.
+Works with `v-model` and `v-model:visible`. Mark irreversible actions with `theme="danger"`, or switch to `button-layout="vertical"` when button labels are long:
 
 ```vue
 <template>
@@ -36,7 +38,7 @@ function onDelete(): void {
 
 ## Async confirmation (`beforeConfirm`)
 
-Provide a `beforeConfirm` callback returning `Promise<boolean>`. While pending, the button spins and dismiss gestures are locked automatically; returning `true` closes the modal.
+Return a `Promise<boolean>` from `beforeConfirm` to run an API call before closing—the confirm button spins and all dismiss gestures lock automatically until it resolves:
 
 ```vue
 <template>

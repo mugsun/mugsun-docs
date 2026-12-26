@@ -4,7 +4,7 @@ pageClass: ms-first-col-nowrap
 
 # Brand guidelines
 
-This page lists every version of the mugsun logo, says where each one is used, and explains how the admin console switches the logo by theme color.
+This page lists every version of the mugsun logo, explains where each asset is used, and documents how the admin console switches the logo by theme color.
 
 The source files are under `public/brand/` in the docs repository. Click a file name in the table below to open or download it.
 
@@ -46,7 +46,7 @@ The file names are `mugsun-icon-<color>-onlight.png` and `mugsun-icon-<color>-on
 
 ## Sign-in pages of the admin console {#pc-auth-pages}
 
-The sign-in, sign-up and forgot-password pages of the admin console show the logo by the rules above:
+The admin console's sign-in, sign-up, and forgot-password pages follow the rules above:
 
 - Light mode uses the light-background version of the current theme color, and dark mode uses the dark-background version.
 - When you switch the theme color or light and dark mode in the top-right corner, the logo changes at once without a reload. Narrow screens hide the color picker, so you can only switch light and dark mode.

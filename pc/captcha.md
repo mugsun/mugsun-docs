@@ -1,8 +1,8 @@
 # 行为验证码
 
-登录、注册、忘记密码和发短信验证码之前，管理后台会弹出一道行为验证码，做对了才提交。
+登录、注册、找回密码与发送短信前，管理后台通过默认封闭的 `useCaptchaGate` 弹出五类行为验证，校验通过换取一次性令牌再提交请求。
 
-这一页讲用户看到什么、每种题怎么做，以及出错时页面怎么反应。后端的规则见[后端的行为验证码](/boot/captcha)。
+本页给出交互规则、错误码处理、Vue 3 表单接入配方与无后端调试方法；服务端规则见[后端的行为验证码](/boot/captcha)。
 
 ![登录页点「登录」后弹出的「安全验证」弹窗，题目是滑块拼图](/screenshots/pc/captcha-dialog.png)
 
@@ -123,16 +123,21 @@
 <script setup lang="ts">
   import CaptchaDialog from '@/components/core/captcha/CaptchaDialog.vue'
   import CaptchaConfigError from '@/components/core/captcha/CaptchaConfigError.vue'
-  import { useCaptchaGate, isCaptchaCancelled } from '@/hooks/core/useCaptchaGate'
+  import {
+    useCaptchaGate,
+    isCaptchaCancelled,
+    isCaptchaNotReady
+  } from '@/hooks/core/useCaptchaGate'
 
   const gate = useCaptchaGate('login', { tenantId: () => form.tenantId })
   onMounted(() => gate.loadConfig())
 
   async function submit() {
     try {
+      // 提交若返回 40013，gate.run 自动重弹一次验证并重放请求
       await gate.run((captchaToken) => fetchLogin({ ...form, captchaToken }))
     } catch (error) {
-      if (isCaptchaCancelled(error)) return
+      if (isCaptchaCancelled(error) || isCaptchaNotReady(error)) return
       throw error
     }
   }
@@ -153,9 +158,14 @@
 </template>
 ```
 
-- 场景只有四个，分别是 `login`、`register`、`sms` 和 `forget`。
-- 用户关掉弹窗时，`run` 抛出的错误用 `isCaptchaCancelled` 能认出来，直接返回就行。
-- 验证码还没准备好就提交时，`run` 抛出的错误用 `isCaptchaNotReady` 能认出来。
+- 场景仅支持 `login`、`register`、`sms` 与 `forget` 四种。
+- 用户中途关窗抛 `CaptchaCancelledError`，配置未就绪强提交抛 `CaptchaNotReadyError`，用上述守卫函数安静返回即可。
+
+::: details 表单接入常见坑与排障
+- 别绕过 `gate.ready` 或省掉 `loadConfig()`；失败时表单会展示 `X-Trace-Id`。
+- 登录页支持切换租户时，`tenantId` 必须传响应式函数 `() => form.tenantId`，否则无法随租户刷新开关。
+- `VITE_CAPTCHA_MOCK=true` 只能在本地命令行临时传入，禁止写入 `.env*` 文件。
+:::
 
 ## 不连后端调试界面 {#mock}
 

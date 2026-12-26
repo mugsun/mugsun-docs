@@ -1,6 +1,6 @@
 # Dictionaries and parameters
 
-Dictionaries centralize fixed option sets such as statuses and types so pages fetch them by code. System parameters store dynamic key-value settings; both sync across instances via two-level JetCache.
+Centralize option sets, colored UI tags, and dynamic runtime settings backed by JetCache two-level caching (`BOTH` + `syncLocal`) for instant cluster-wide updates.
 
 ![Dictionaries page: dictionary types with child items showing key, sort order, and colored tags](/screenshots/features/dict.png)
 
@@ -12,10 +12,10 @@ Dictionaries centralize fixed option sets such as statuses and types so pages fe
 | Business Dictionaries | Tenant-specific option sets | Isolated per tenant | `sys_dict_biz` |
 | Parameters | Key-value runtime parameters | Platform-wide | `sys_param` |
 
-- Dictionary items support tag colors rendered automatically in admin console tables.
+- Dictionary items carry optional tag colors rendered automatically in admin console tables.
 - Both `DictService` and `ParamService` use JetCache two-level caching (`BOTH` + `syncLocal`) for immediate multi-instance invalidation.
-- Business dictionaries isolate tenant-specific enumerations from platform defaults.
-- Parameters whose keys contain sensitive keywords hide their plaintext values across list, detail, and value APIs.
+- Business dictionaries keep tenant-specific enumerations isolated from platform defaults.
+- Parameters whose keys contain sensitive keywords hide plaintext values across list, detail, and value APIs.
 
 Seven built-in platform dictionaries:
 
@@ -31,7 +31,15 @@ Seven built-in platform dictionaries:
 
 ## Enable it
 
-Dictionaries and parameters work out of the box. Multi-instance invalidation uses the Redis broadcast channel `jetcache.remote.default.broadcastChannel` (default `mugsun`).
+Dictionaries and parameters work out of the box. Multi-instance invalidation broadcasts over `jetcache.remote.default.broadcastChannel` (default `mugsun`):
+
+```yaml
+jetcache:
+  remote:
+    default:
+      type: redis.lettuce
+      broadcastChannel: mugsun
+```
 
 ## Use it
 
@@ -39,7 +47,7 @@ Dictionaries and parameters work out of the box. Multi-instance invalidation use
 
 1. Open System Settings → Dictionaries and click **Add Dictionary** to create a type with a code and name.
 2. Click **Add Child** on that type row and fill in the label, key value, and optional tag color.
-3. Store only the key value in business tables while displaying labels and colored tags in the UI.
+3. Store only the key value in business tables while rendering labels and colored tags in the UI.
 
 ### Use a dictionary in a page
 
@@ -66,7 +74,7 @@ const { user_sex: sexOptions } = useDict(DICT_CODE.USER_SEX)
 <ArtDictTag :code="DICT_CODE.USER_STATUS" :value="row.status" />
 ```
 
-Dictionary keys come back as strings, so cast numeric fields as shown above. `ArtDictTag` falls back to the raw value if no item matches, and concurrent requests in the same frame are batched into one HTTP call.
+Dictionary keys return as strings, so cast numeric fields as shown above. `ArtDictTag` falls back to the raw value if no item matches, and concurrent requests in the same render frame coalesce into a single batch HTTP call.
 
 Register new codes in `DICT_CODE` under `src/utils/constants/dict.ts`. Fetch tenant business dictionaries via `GET /system/dict-biz/dictionary?code=<code>`.
 
@@ -79,7 +87,7 @@ List<SysDict> items = dictService.listItems("user_status");
 String label = dictService.translate("user_status", "1");
 ```
 
-`translate` returns the input unchanged when no item matches. Dictionary entries cache as JSON under the `dict:item:v2:` prefix for safe cross-instance deserialization.
+`translate` returns the input unchanged when no item matches. Dictionary entries serialize as JSON under the `dict:item:v2:` prefix for safe cross-instance upgrades.
 
 ### Read and write parameters
 
@@ -87,9 +95,10 @@ Open System Settings → Parameters and click **Add Parameter** with a name, key
 
 ```java
 String slowMs = paramService.getValue("monitor.access-log.slow-ms");
+paramService.setValue("monitor.access-log.slow-ms", "1500");
 ```
 
-Missing keys return `null` so callers decide defaults. Use `paramService.setValue(key, value)` to upsert a parameter and evict its cache.
+Missing keys return `null` so callers provide defaults; `setValue` upserts the row and evicts both cache tiers immediately.
 
 ![Parameters page: one row per parameter with sensitive values shown as hidden](/screenshots/features/param.png)
 
@@ -99,14 +108,21 @@ Keys containing any of the keywords below never expose plaintext in list, detail
 password  secret  token  accesskey  apikey  security  auth
 ```
 
-Keys such as `security.login.fail-max` are masked the same way.
+Keys such as `security.login.fail-max` are masked automatically.
 
 ## Notes
 
 - Platform dictionaries and parameters are editable only by the platform super admin (read-only for other tenants); business dictionaries are managed per tenant.
 - Write permissions are `sys:dict:save`, `sys:dict:remove`, `sys:param:save`, and `sys:param:remove`.
 - Dictionary codes, item keys, and parameter keys are immutable after creation; sealed dictionaries or types with children cannot be deleted.
-- Open browser tabs cache loaded dictionaries in Pinia until the page is refreshed.
+- Open browser tabs cache loaded dictionaries in Pinia until the page reloads.
+
+::: details Production pitfalls: JetCache BOTH + syncLocal eviction and AOP self-calls
+- When overriding `jetcache.remote.default` in environment configs, keep both `type` and `broadcastChannel`. Missing `broadcastChannel` breaks `syncLocal` invalidation across instances, leaving stale local values for up to 1 hour.
+- Both `DictService` and `ParamService` wrap cache access in `TenantContext.ignore(...)` so platform-wide rows share one tenant-neutral key prefix (`-`) instead of caching per tenant and missing cross-tenant evictions.
+- Both services invoke `@Cached` and `@CacheInvalidate` methods via an injected `ObjectProvider` self-proxy; calling annotated methods via `this` bypasses Spring AOP and skips caching/eviction altogether.
+- Storing JSON strings under `dict:item:v2:` prevents `ClassCastException` during rolling upgrades when entity fields change.
+:::
 
 ## Verify
 

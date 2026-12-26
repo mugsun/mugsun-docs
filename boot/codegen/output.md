@@ -1,6 +1,8 @@
 # 预览和下载产物
 
-字段配置完成后，在「系统管理 → 代码生成」点「预览」分页查看生成代码，点「下载」获取经过路径安全校验的 zip 产物包。
+配置完字段后，在「系统管理 → 代码生成」在线分页审查全部生成源码，确认无误再下载 zip 放入前后端仓库。
+
+产物自带 Spring Boot 4 注解、MyBatis-Flex 查询、Vue 3 + Element Plus 视图与菜单授权 SQL。
 
 ![代码预览弹窗：每个生成的文件一个页签，当前显示实体类](/screenshots/codegen/gen-preview.png)
 
@@ -70,6 +72,13 @@
 点击「预览」，弹窗按后端源码、前端视图与接口类型以及菜单 SQL 分页展示产物。
 
 确认无误后点击「下载 zip」保存压缩包。
+
+::: details 落地后的 4 步核对清单
+- 后端归位：Java 文件放入 `mugsun-boot-core/src/main/java/...`，用 `./mvnw compile` 验证。
+- 前端归位：`.vue` 与 `.ts` 移入 `mugsun-pc/src/` 对应目录，在前端执行 `pnpm typecheck`。
+- 菜单可见：执行 `sql/<table>_menu.sql` 后，若侧边栏未立即出现，在「角色管理」重新勾选授权并刷新页面。
+- 叠加数据权限：如需按部门或本人过滤，在生成的 `GET /page` 加 `@DataScope` 并登记受控表。
+:::
 
 ## 下一步
 

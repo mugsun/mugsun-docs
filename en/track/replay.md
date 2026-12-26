@@ -1,10 +1,36 @@
 # Replay and user drilldown
 
-Session Replay records what a user did on the page and plays it back. User Drilldown lists every event of a user or a visitor over a period of time, API requests included.
+When a user reports that checkout failed or a button did nothing without clear steps to reproduce, these two pages reconstruct the exact session.
 
-Both pages are under the Tracking menu. Replay needs Session replay turned on for the application and the replay plugin registered in the frontend; see [Plugins](/en/track/plugins#session-replay).
+Session Replay plays back DOM interactions on screen, while User Drilldown lists every click, error, API request, and captured response body for a user or visitor.
+
+Both pages live under the Tracking menu. Replay requires turning on "Session replay" for the app and registering `replayPlugin()`; see [Plugins](/en/track/plugins#session-replay).
 
 ![The player drawer of Session Replay: the session information at the top, the recorded page in the middle, and the progress bar, the speeds and the event marker bar at the bottom](/readme/track-replay-en.png)
+
+## Recipe: find and replay a failed checkout session
+
+When support reports a failed checkout for a specific customer, follow these four steps to pinpoint the failure in under three minutes:
+
+<div class="ms-steps">
+
+### Locate the failing session
+
+Open User Drilldown, pick the app, search by "System user", and query the last 24 hours. For an anonymous visitor, open Session Replay and toggle "With errors only".
+
+### Inspect the failed API call and response body
+
+Expand the checkout session group on the timeline, find the `$error` or failed `api_request` row, and click "View response body" to check the backend error code and message.
+
+### Jump straight to the failure moment in replay
+
+Click "Replay" on the session header, then click the red error marker on the event bar below the scrubber to jump directly to the user actions right before the failure.
+
+### Verify the audit trail
+
+Every replay block read and response body view writes an entry in System Settings → Operation Logs so sensitive inspections remain auditable.
+
+</div>
 
 ## The replay list
 
@@ -44,9 +70,7 @@ Besides the replay list, three other places open the same player drawer:
 - The timeline in User Drilldown, where sessions with a recording have a Replay button.
 - Links with the `sessionId` and `appKey` parameters, such as the session links given by [Ask analytics](/en/track/ask).
 
-Replays are sensitive data. During playback, every recording block that is read makes the backend write an operation log entry.
-
-The entry is titled `查看会话回放` (view session replay).
+Replays are sensitive data. During playback, every recording block that is read makes the backend write an operation log entry recording the session replay view.
 
 `@mugsun/track-web` `1.0.0` masks all input values by default (`maskAllInputs: true`), while page text is still recorded verbatim.
 
@@ -71,6 +95,13 @@ The two daily quotas are shared by replays and API response bodies and follow th
 When a quota is used up or space runs short, `STORAGE_FULL` shows up in Integration health; see [Your first event](/en/track/first-event#integration-health).
 
 Expired recordings are cleaned up once a day, going by the start time of the session. See [Integration](/en/track/apps#system-parameters) for these parameters.
+
+::: details Troubleshooting missing chunks, blank canvas, and STORAGE_FULL
+- Missing blocks banner in the player: closing a tab triggers `pagehide`, which caps plain-text replay beacons at 44 KB total (32 KB per chunk). Overflow is dropped, and the player skips ahead to the next 3-minute full snapshot if present.
+- Charts or signature pads render blank: `replayPlugin()` permanently disables `recordCanvas`, so `<canvas>` drawings are never captured.
+- `STORAGE_FULL` in Integration health: combined daily replay and response-body volume hit the UTC daily cap, or local disk free space fell below 5 GB. Check for traffic spikes or raise the `track.storage.*` parameters.
+- Events exist but no "Replay" button appears: confirm "Session replay" is on for the app, `replayPlugin()` is registered, and (when sample rate is `0`) an `$error` occurred in that session.
+:::
 
 ## User Drilldown
 
@@ -133,9 +164,7 @@ API events exist only when the application has API monitoring turned on, and res
 
 Response bodies are kept for 7 days by default and 30 at most, changed with Response body retention in the application form. The limit for a single response body defaults to 1 MB.
 
-Each time a response body is viewed, the backend writes an operation log entry.
-
-The entry is titled `查看接口响应体` (view API response body).
+Each time a response body is viewed, the backend writes an operation log entry recording the API response body view.
 
 ## Permissions
 

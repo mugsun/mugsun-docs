@@ -1,13 +1,13 @@
 # 动态限流
 
-动态限流基于 Bucket4j 实现，按接口路径、HTTP 方法和四个维度控制请求配额。规则在管理后台保存后，经 Redis 广播在全集群即时生效。
+在不改业务代码的前提下，按路径、方法与四维度动态管控接口配额并实时全集群生效。
 
 ## 能做什么
 
-- 在「系统管理 → 限流规则」维护精确路径或 Ant 通配符规则（如 `/system/user/**`）。
-- 按 HTTP 方法（`ALL` 或指定 `GET`/`POST`/`PUT`/`DELETE`/`PATCH`）和四个维度分别限流。
-- 随时启停或修改配额，无须重启进程；修改窗口或次数后立即切换新令牌桶。
-- 命中多条规则时全部校验，防止宽泛规则遮挡严格规则。
+- 在「系统管理 → 限流规则」维护精确路径或 Ant 通配符（如 `/system/user/**`）。
+- 按 HTTP 方法（`ALL` 或指定方法）与四个维度分别限制请求频次。
+- 随时启停或调整配额，无须重启进程；改窗口或次数后自动切换新令牌桶。
+- 命中多条规则时全部校验，防止宽泛规则遮挡更严格的规则。
 - 在「触发日志」按规则编码、请求路径或客户端 IP 查询拦截记录，支持清空。
 
 | 限流维度 | 计数键 | 未登录时的处理 |
@@ -19,7 +19,7 @@
 
 ## 启用
 
-无需额外配置，随后端默认启用。启动时 `RateLimitRuleRegistry` 加载 `sys_rate_limit` 中已启用的规则。
+无需额外配置，随后端默认启用。启动时 `RateLimitRuleRegistry` 加载 `sys_rate_limit`。
 
 `RateLimitBucketEngine` 按运行环境自动选择令牌桶存储方式：
 
@@ -28,7 +28,9 @@
 | 标准 Redis / 集群 | Bucket4j + Lettuce CAS 分布式桶 | 经 `mugsun:ratelimit:reload` 频道广播重载 |
 | 本地缺 Redis 降级 | 进程内 LRU 内存桶（上限 10000 个） | 仅当前进程即时生效 |
 
-分布式桶键格式为 `mugsun:rl:dyn:<规则ID>:<窗口秒>:<配额>:<目标键>`，因此调整配额无需手工清桶。
+分布式桶键格式为 `mugsun:rl:dyn:<规则ID>:<窗口秒>:<配额>:<目标键>`。
+
+因此修改窗口或配额后立即切到新键生效，无需手工清理旧桶。
 
 ## 使用
 
@@ -36,17 +38,30 @@
 
 ### 新增限流规则
 
-打开「系统管理 → 限流规则」，点「新增规则」并填写名称、编码与路径匹配条件。
+打开「系统管理 → 限流规则」，点「新增规则」并填写名称、编码与路径模式。
 
 ### 设定配额窗口
 
-填写时间窗口秒数和允许次数（例如 60 秒 60 次），确认状态为「启用」后保存。
+填写窗口秒数与允许次数（如 60 秒 60 次），保持状态启用后保存。
 
 ### 核对拦截响应
 
-超限时 `RateLimitInterceptor` 返回 `429` 与 `Retry-After` 响应头，并异步写触发日志。
+超限时 `RateLimitInterceptor` 返回 `429` 与 `Retry-After` 头，并异步记日志。
 
 </div>
+
+也可通过管理接口直接提交规则（保存后自动广播重载）：
+
+```bash
+curl -s -X POST http://localhost:8080/system/rate-limit/submit \
+  -H "Authorization: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ruleName":"登录防刷","ruleCode":"auth-login-ip","pathPattern":"/auth/login","httpMethod":"POST","limitType":"IP","limitCount":10,"windowSeconds":60,"status":1}'
+```
+
+```json
+{"code":200,"success":true,"data":null,"msg":"限流规则已保存并即时生效","dataType":null}
+```
 
 管理接口权限码：
 
@@ -59,24 +74,30 @@
 
 ## 注意事项
 
-- `/system/rate-limit/**`、`/actuator/health/**` 和 `/error` 受内置白名单保护，不会被限流锁死。
+- `/system/rate-limit/**`、`/actuator/health/**` 与 `/error` 受内置白名单保护。
 - 规则管理接口仅平台超管可访问，普通租户管理员无权修改。
 - 只读演示模式下不写入 `sys_rate_limit_log`。
-- 反向代理后须配置[可信代理](/boot/open-api#客户端-ip-与可信代理)，否则 `IP` 维度只能看到代理地址。
-- 应用层限流适合业务配额，连接数与请求体上限仍建议在网关或反向代理层控制。
+- 反代后须配[可信代理](/boot/open-api#客户端-ip-与可信代理)，否则 `IP` 维度只见代理 IP。
+- 应用层限流管业务配额，连接数与请求体上限仍建议在网关或反代控制。
 
-::: details Redis 临时故障时的降级与安全类规则策略
-在生产模式（非本地内存降级）下，若 Redis 临时不可用：
-
-- 普通业务规则自动退回本机 LRU 内存桶并记 `WARN` 日志，不会整段放行。
-- 含认证关键字（`/auth/`、`login`、`captcha` 等）的安全类规则直接拒绝（Fail-Closed）。
+::: details 生产踩坑：Redis 断连时的 Fail-Closed 安全规则策略
+- 生产环境 Redis 暂不可用时，普通规则退回本机 LRU 桶（上限 10000）并记 `WARN`。
+- 含 `/auth/`、`login` 或 `captcha`，或含 `sms-code`、`register` 与 `password` 即安全规则。
+- 安全类规则在 Redis 故障时一律 Fail-Closed 拒绝，防止登录口在故障期被撞库。
+- 本机桶满时仅淘汰最久未访问项，不整表清空，防攻击者刷键洗白配额。
 :::
 
 ## 验证
 
-新增一条针对 `/ping`、60 秒允许 5 次、维度 `IP` 的规则，连续请求 6 次。
+新增一条针对 `/ping`、60 秒 5 次、维度 `IP` 的规则，连续请求 6 次查看响应头：
 
-前 5 次返回 `200`，第 6 次返回 `429` 且响应头包含 `Retry-After`。查看落库的拦截记录：
+```bash
+for i in $(seq 1 6); do
+  curl -s -o /dev/null -w "#$i HTTP %{http_code}\n" http://localhost:8080/ping
+done
+```
+
+前 5 次返回 `200`，第 6 次返回 `429` 且带 `Retry-After` 响应头。查看落库日志：
 
 ```sql
 SELECT rule_code, request_path, http_method, limit_key, client_ip, create_time

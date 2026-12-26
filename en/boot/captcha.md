@@ -1,8 +1,10 @@
 # Behavioral captcha
 
-Login, registration, password reset, and SMS verification code endpoints require the built-in behavioral captcha by default, with zero third-party SaaS dependencies.
+Login, registration, password reset, and SMS verification code endpoints are protected by a built-in five-type behavioral captcha with zero third-party SaaS dependencies.
 
-This page covers the backend challenge types, endpoints, settings, rate limits, and error codes. For the frontend widget, see [Behavioral captcha in the admin console](/en/pc/captcha).
+This page covers backend challenge types, endpoints, rate limits, and private assets. For the UI widget, see [Behavioral captcha in the admin console](/en/pc/captcha).
+
+![Behavioral captcha modal displaying the slider puzzle challenge](/screenshots/pc/captcha-dialog.png)
 
 ## Five challenge types
 
@@ -124,9 +126,18 @@ Captcha errors return HTTP `200` with `R.code` (verify body max 32KB; oversized 
 | `40015` | Keyboard challenge requested while neither `SLIDER` nor `ROTATE` is enabled |
 | `40016` | Enabled challenge types unavailable (e.g., broken icon manifest); do not auto-retry |
 
-::: details Forgot-password anti-enumeration, SMS order, and Redis keys
+::: details Forgot-password anti-enumeration, SMS order, curl check, and Redis keys
+Quickly verify captcha challenge generation from the terminal (signing in without `captchaToken` returns `40013`):
+
+```bash
+curl -s 'http://localhost:8080/auth/captcha/config?scene=login'
+curl -s -X POST http://localhost:8080/auth/captcha/challenge \
+  -H 'Content-Type: application/json' -d '{"scene":"login"}' | jq '{type: .data.type, captchaId: .data.captchaId}'
+```
+
 - `/auth/forget-code` sends email asynchronously and always returns the same generic success message regardless of account existence or SMTP state to prevent user enumeration.
 - `/auth/sms-code` checks in order: IP burst (30/min) → read-only daily quota → consume `captchaToken` → phone burst (5/min) → atomic daily quota → send, so invalid tokens never exhaust a victim's phone quota.
+- Keep `bind-ua: true` in production; enable `bind-ip` selectively because mobile carriers rotate egress IPs frequently.
 - Redis keys live under `mugsun:captcha:v2:` (`challenge:`, `token:`, `rl:*`, `fail:*`, `lock:<ip>` with IPv6 `:` replaced by `_`). Unlock an IP via `redis-cli DEL 'mugsun:captcha:v2:lock:<ip>'`.
 :::
 

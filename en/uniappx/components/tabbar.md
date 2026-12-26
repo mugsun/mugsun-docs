@@ -5,61 +5,88 @@ demo: pages/demo/nav/tabbar
 
 # Tabbar
 
-Bottom primary navigation bar with labels, icons, badges, muted active style, and floating capsule shape.
+Bottom primary navigation bar with named tabs, active icon swapping, badges, a raised center action button, route guards, and automatic safe-area placeholder spacing.
 
-Fixed to the bottom by default; enable `placeholder` to reserve matching space in normal document flow.
+Use `ms-tabbar` for top-level app sections; for in-page secondary switching, use [Tabs](./tabs).
 
-## Basic Usage
+## Basic usage and badges
 
-Define items via `items` and bind the active tab index with `v-model:value`.
+Bind `v-model` to an index or item `name`, and configure per-item `activeIcon`, `count`, `dot`, `badge`, and `disabled`:
 
 ```vue
 <template>
-  <ms-tabbar v-model:value="active" :items="items" placeholder />
+  <ms-tabbar v-model="active" :items="items" @double-click="onDoubleTap" />
 </template>
 
 <script setup lang="ts">
-const active = ref(0)
+const active = ref('home')
 
-const items = [
-  { label: 'Home', icon: 'home-3-line' },
-  { label: 'Explore', icon: 'search-line' },
-  { label: 'Inbox', icon: 'megaphone-line' },
-  { label: 'Profile', icon: 'user-3-fill' },
-] as Record<string, any>[]
+const items: Record<string, any>[] = [
+  { label: 'Home', name: 'home', icon: 'home-3-line', activeIcon: 'home-3-fill' },
+  { label: 'Inbox', name: 'inbox', icon: 'megaphone-line', count: 16 },
+  { label: 'Explore', name: 'explore', icon: 'search-line', dot: true },
+  { label: 'Profile', name: 'me', icon: 'user-3-line', activeIcon: 'user-3-fill', badge: 'New' },
+]
+
+function onDoubleTap(name: string | number): void {
+  if (name == 'home') uni.pageScrollTo({ scrollTop: 0, duration: 200 })
+}
 </script>
 ```
 
-## Badges & Disabled Items
+## Center action button, glass blur, and route guard
 
-Each item accepts `count` (number), `dot` (red dot), `badge` (text label), and `disabled`.
+Enable `mid-button` for a floating center CTA, attach `before-change` to guard protected tabs, and set `route` with `pagePath` for automatic navigation:
 
 ```vue
 <template>
-  <ms-tabbar v-model:value="active" :items="items" :fixed="false" />
+  <ms-tabbar
+    v-model="active"
+    :items="routeItems"
+    mid-button
+    mid-icon="add-line"
+    mid-label="Post"
+    blur
+    route
+    :before-change="guardTab"
+    @mid-click="onPublish"
+  />
 </template>
 
 <script setup lang="ts">
-const active = ref(0)
+const active = ref('home')
+const loggedIn = ref(true)
 
-const items = [
-  { label: 'Home', icon: 'home-3-line', count: 16 },
-  { label: 'Explore', icon: 'search-line', dot: true },
-  { label: 'Inbox', icon: 'megaphone-line', badge: 'New' },
-  { label: 'Disabled', icon: 'user-3-fill', disabled: true },
-] as Record<string, any>[]
+const routeItems: Record<string, any>[] = [
+  { label: 'Home', name: 'home', icon: 'home-3-line', pagePath: '/pages/index/index' },
+  { label: 'Tasks', name: 'task', icon: 'file-list-line', pagePath: '/pages/task/index' },
+  { label: 'Inbox', name: 'msg', icon: 'megaphone-line', pagePath: '/pages/msg/index' },
+  { label: 'Me', name: 'me', icon: 'user-3-line', pagePath: '/pages/me/index' },
+]
+
+async function guardTab(next: number | string): Promise<boolean> {
+  if (next == 'me' && !loggedIn.value) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return false
+  }
+  return true
+}
+
+function onPublish(): void {
+  uni.navigateTo({ url: '/pages/post/create' })
+}
 </script>
 ```
 
-## Themes, Dividers & Floating Capsule
+## Floating capsule, tag theme, and dividers
 
-Use `theme="tag"` for bold neutral selection, `split` for item dividers, and `shape="round"` for a floating pill bar.
+Switch to a floating pill with `shape="round"`, neutral bold selection with `theme="tag"`, or item dividers with `split`:
 
 ```vue
 <template>
-  <ms-tabbar v-model:value="a" :items="items" theme="tag" :fixed="false" />
-  <ms-tabbar v-model:value="b" :items="items" split :fixed="false" />
-  <ms-tabbar v-model:value="c" :items="iconOnly" shape="round" :fixed="false" />
+  <ms-tabbar v-model="a" :items="simpleItems" theme="tag" :fixed="false" />
+  <ms-tabbar v-model="b" :items="simpleItems" split :fixed="false" />
+  <ms-tabbar v-model="c" :items="iconOnly" shape="round" :fixed="false" />
 </template>
 
 <script setup lang="ts">
@@ -67,39 +94,74 @@ const a = ref(1)
 const b = ref(0)
 const c = ref(0)
 
-const items = [
+const simpleItems: Record<string, any>[] = [
   { label: 'Home', icon: 'home-3-line' },
   { label: 'Explore', icon: 'search-line' },
   { label: 'Profile', icon: 'user-3-fill' },
-] as Record<string, any>[]
+]
 
-const iconOnly = [
+const iconOnly: Record<string, any>[] = [
   { icon: 'home-3-line' },
   { icon: 'search-line' },
   { icon: 'megaphone-line' },
   { icon: 'user-3-fill' },
-] as Record<string, any>[]
+]
 </script>
 ```
+
+::: details Cross-platform tips and gotchas
+- `placeholder` defaults to `true`, dynamically computing total height with bottom safe-area insets and reporting changes via `@height-change` and `getHeight()`.
+- Frosted `blur` applies `backdrop-filter` on Web and WeChat Mini Program and gracefully falls back when the runtime performance tier disables glass effects.
+- Tapping the same tab twice within `320ms` emits `double-click`, useful for scroll-to-top or feed refresh shortcuts.
+- When `route` is enabled and an item defines `pagePath`, `ms-tabbar` tries `uni.switchTab` first and falls back to `uni.navigateTo`.
+- On Web, Left/Right arrows plus `Home` and `End` move focus across enabled tabs automatically.
+:::
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| value | `number` | `0` | Active index; supports `v-model:value` |
-| items | `Record<string, any>[]` | `[]` | Item list supporting `label`, `icon`, `count`, `badge`, `dot`, `disabled` |
-| theme | `'normal' \| 'tag'` | `'normal'` | Active highlight: `normal` primary color / `tag` bold text |
-| shape | `'normal' \| 'round'` | `'normal'` | Layout shape: full-width or floating capsule |
-| bordered | `boolean` | `true` | Show top border |
-| split | `boolean` | `false` | Show vertical dividers between items |
-| fixed | `boolean` | `true` | Fix bar to bottom of viewport |
-| placeholder | `boolean` | `false` | Reserve flow space when `fixed` is `true` |
-| safeAreaInsetBottom | `boolean` | `true` | Add bottom safe-area padding |
+| modelValue / value | `number \| string \| null` | `null` | Active index or item `name`; uncontrolled when omitted |
+| items | `Record<string, any>[]` | `[]` | Items `{ label, name?, icon?, activeIcon?, count?, badge?, dot?, disabled?, pagePath? }` |
+| theme | `'normal' \| 'tag'` | `'normal'` | Active highlight: `normal` brand tint or `tag` bold neutral |
+| shape | `'normal' \| 'round'` | `'normal'` | Full-width bar or floating capsule |
+| bordered | `boolean` | `true` | Shows top border when `shape="normal"` |
+| split | `boolean` | `false` | Renders vertical dividers between items |
+| fixed | `boolean` | `true` | Fixes the bar to the bottom edge |
+| placeholder | `boolean` | `true` | Reserves matching height in document flow when `fixed` is `true` |
+| safeAreaInsetBottom | `boolean` | `true` | Reserves bottom safe-area padding |
 | zIndex | `number` | `400` | CSS `z-index` when fixed |
+| route | `boolean` | `false` | Automatically navigates using each item's `pagePath` |
+| beforeChange | `((next: number \| string, item: TabbarItem) => boolean \| Promise<boolean>) \| null` | `null` | Sync or async guard before switching; return `false` to cancel |
+| blur | `boolean` | `false` | Enables frosted translucent background |
+| midButton | `boolean` | `false` | Inserts a raised primary button in the center |
+| midIcon | `string` | `'add-line'` | Icon name inside the raised center button |
+| midLabel | `string` | `''` | Optional short label under the center button |
+| haptic | `boolean` | `true` | Haptic feedback on tab switch and center button press |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 
-| Event | Payload | Description |
+| Event | Arguments | Description |
 | --- | --- | --- |
-| update:value | `(index: number)` | Emitted on selection change for `v-model:value` |
-| change | `(index: number)` | Emitted when selected tab changes |
+| update:modelValue / update:value | `(val: number \| string)` | Syncs active index or `name` |
+| change | `(val: number \| string)` | Fires after tab change commits |
+| click | `(val: number \| string)` | Fires on tapping any enabled tab |
+| double-click | `(val: number \| string)` | Fires on double-tapping the same tab within `320ms` |
+| mid-click | — | Fires when the raised center button is tapped |
+| height-change | `(height: number)` | Fires on mount and whenever total bar height (including safe area) changes |
+
+## Slots
+
+| Slot | Scope | Description |
+| --- | --- | --- |
+| item | `{ item, index, active }` | Custom renderer for each tab item |
+| mid-button | — | Custom content for the raised center slot |
+
+## Methods
+
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
+| Method | Description |
+| --- | --- |
+| `getHeight(): number` | Returns current total bar height including bottom safe area (px) |

@@ -1,8 +1,8 @@
 # UI self-check and quality gates
 
-The admin console ships two automated verification layers: a backend-free Playwright UI self-check (required CI gate `UI self-check`) and live-backend smoke, menu patrol, contract and mutation gates.
+The admin console ships two automated verification layers: a backend-free Playwright UI self-check across four locale/theme projects (required CI gate `UI self-check`), plus live-backend smoke, menu patrol, contract and mutation gates.
 
-Run the matching local checks before committing changes to forms, dialogs, standalone apps or core HTTP utilities.
+Follow the three-step local check below before committing changes to forms, dialogs, standalone apps or core HTTP utilities.
 
 ## What UI self-check verifies
 
@@ -46,6 +46,25 @@ Install Chromium only on the first run. The runner starts and stops a dev server
 
 - Setting `UI_CHECK_ONLY` disables minimum dialog and validation count floors.
 - On Linux, install CJK fonts (`sudo apt-get install -y fonts-noto-cjk`) so Chinese label widths measure accurately.
+
+### Three-step local pre-commit check
+
+```bash
+# 1. Fast check on the touched route only
+UI_CHECK_ONLY='^/system/role' pnpm test:ui-check form-layout --project zh-light
+
+# 2. Full four-project locale and theme matrix
+pnpm test:ui-check
+
+# 3. Live smoke and zero-eval guard when touching auth, routes or HTTP utilities
+pnpm test:smoke && pnpm check:dist-eval
+```
+
+::: details Troubleshooting false positives and baseline drift
+- Missing `fonts-noto-cjk` on Linux causes Chinese labels to measure wider than expected and trigger false truncation errors.
+- Adding or removing dialogs or required fields must update `BASELINE` in `form-layout.spec.ts` in the same commit.
+- A dialog count mismatch between ZH and EN usually means a non-standard button label needs to be added to `ADD_RE` or `NOT_DIALOG`.
+:::
 
 ### Reading results and coverage floors {#coverage}
 

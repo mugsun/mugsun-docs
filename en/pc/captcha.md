@@ -1,8 +1,8 @@
 # Behavioral captcha
 
-Before sign-in, registration, password reset and SMS codes, the admin console shows a behavioral captcha. The request is sent only after the user solves it.
+Before sign-in, registration, password reset and SMS code requests, the admin console enforces a fail-closed `useCaptchaGate` challenge that issues a one-time verification token before submitting.
 
-This page covers what users see, how to solve each challenge type, and how the page reacts to errors. For the server-side rules, see [Behavioral captcha](/en/boot/captcha) in the backend docs.
+This page covers interaction rules, error handling, the Vue 3 integration recipe and backend-free UI debugging; see [Behavioral captcha](/en/boot/captcha) for server rules.
 
 ![The Security Check dialog opened by the Login button on the sign-in page, showing a slider puzzle](/screenshots/pc/captcha-dialog.png)
 
@@ -123,16 +123,21 @@ This is how the sign-in page uses it. For another form, change the scene name an
 <script setup lang="ts">
   import CaptchaDialog from '@/components/core/captcha/CaptchaDialog.vue'
   import CaptchaConfigError from '@/components/core/captcha/CaptchaConfigError.vue'
-  import { useCaptchaGate, isCaptchaCancelled } from '@/hooks/core/useCaptchaGate'
+  import {
+    useCaptchaGate,
+    isCaptchaCancelled,
+    isCaptchaNotReady
+  } from '@/hooks/core/useCaptchaGate'
 
   const gate = useCaptchaGate('login', { tenantId: () => form.tenantId })
   onMounted(() => gate.loadConfig())
 
   async function submit() {
     try {
+      // If submit returns 40013, gate.run automatically reopens once and retries
       await gate.run((captchaToken) => fetchLogin({ ...form, captchaToken }))
     } catch (error) {
-      if (isCaptchaCancelled(error)) return
+      if (isCaptchaCancelled(error) || isCaptchaNotReady(error)) return
       throw error
     }
   }
@@ -153,9 +158,14 @@ This is how the sign-in page uses it. For another form, change the scene name an
 </template>
 ```
 
-- There are only four scenes: `login`, `register`, `sms` and `forget`.
-- When the user closes the dialog, `run` throws an error that `isCaptchaCancelled` recognizes. Just return.
-- When the form is submitted before the captcha is ready, `run` throws an error that `isCaptchaNotReady` recognizes.
+- Only four scenes are supported: `login`, `register`, `sms` and `forget`.
+- Closing the dialog throws `CaptchaCancelledError` and submitting before config loads throws `CaptchaNotReadyError`; guard both and return quietly.
+
+::: details Common integration pitfalls
+- Never remove `:disabled="!gate.ready.value"` or skip `gate.loadConfig()`; on config errors `CaptchaConfigError` displays the request `X-Trace-Id` for backend log lookup.
+- On multi-tenant forms, pass `tenantId` as a getter (`() => form.tenantId`) so switching tenants refreshes tenant-level captcha settings.
+- Pass `VITE_CAPTCHA_MOCK=true` only on the CLI during local UI work; never commit it to `.env*` files.
+:::
 
 ## Debug the UI without a backend {#mock}
 

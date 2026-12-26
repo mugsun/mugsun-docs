@@ -1,15 +1,15 @@
 # 服务监控与缓存管理
 
-服务监控页实时展示后端内存、CPU 与请求量，并支持导出业务库表结构文档。缓存管理页仅对白名单内的业务缓存前缀提供查看与清理。
+实时观测 JVM 与 HTTP 指标、导出库表 Markdown 文档，并在白名单边界内清理业务缓存。
 
 ![服务监控页：五张指标卡片，右上角是数据库文档和刷新两个按钮](/screenshots/features/monitor.png)
 
 ## 能做什么
 
-- 服务监控页以五张卡片展示 JVM 内存、CPU 与线程、运行时长及 HTTP 请求指标。
-- 开放 Spring Boot Actuator 探活、就绪探针及 Prometheus 抓取端点。
+- 服务监控页用五张卡片展示 JVM 内存、CPU 与线程，以及运行时长和 HTTP 指标。
+- 开放 Spring Boot Actuator 存活与就绪探针，以及 Prometheus 抓取端点。
 - 「数据库文档」将业务库全部表结构导出为 Markdown 文件（`DbDocService`）。
-- 缓存管理页按白名单分组浏览 Redis 键，支持查看单键值、删除单键与清空分组。
+- 缓存管理页按显式白名单分组浏览 Redis 键，支持查值、删单键与清空分组。
 
 ## 启用
 
@@ -38,11 +38,24 @@ management:
 | `/actuator/metrics` | 登录 + `sys:monitor:list` | 查询全部或指定 Micrometer 指标 |
 | `/actuator/prometheus` | 登录 + `sys:monitor:list` | Prometheus 文本格式指标抓取 |
 
+Kubernetes 探针可直接指向 `/actuator/health/liveness` 与 `readiness`：
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: 8080
+readinessProbe:
+  httpGet:
+    path: /actuator/health/readiness
+    port: 8080
+```
+
 ## 使用
 
 ### 查看进程指标
 
-打开「系统管理 → 服务监控」，页面直接拉取以下指标，点「刷新」重新采样：
+打开「系统管理 → 服务监控」，页面直接拉取以下指标，点「刷新」重采样：
 
 | 指标卡片 | Actuator 指标名 | 说明 |
 | --- | --- | --- |
@@ -64,11 +77,11 @@ management:
 
 ### 浏览与清理缓存
 
-打开「系统管理 → 缓存管理」（权限码 `sys:cache:manage`），左侧列出允许管理的缓存分组，右侧按分组分页展示键列表。
+打开「系统管理 → 缓存管理」（`sys:cache:manage`），左侧列分组，右侧分页列键。
 
 ![缓存管理页：左边是两个缓存分组，右边是 mugsun:serial 分组下的三个键](/screenshots/features/cache.png)
 
-出于安全边界，`CacheKeyWhitelist` 采用显式白名单，仅放行以下 5 个业务缓存前缀：
+出于安全边界，`CacheKeyWhitelist.ALLOWED_GROUPS` 仅显式放行 5 个前缀：
 
 | 白名单分组前缀 | 缓存用途 |
 | --- | --- |
@@ -84,14 +97,21 @@ management:
 ## 注意事项
 
 - 缓存管理与数据库文档接口仅限平台超管访问。
-- 令牌（`Authorization:*`、`mugsun:auth:*`）、TOTP 键与限流桶均不在白名单内，默认拒绝操作。
-- 清理 `mugsun:serial` 下的计数器不会导致重号，下次生成会从数据库记录的末值续接。
+- 认证令牌、TOTP 键、限流桶与埋点队列均不在白名单内，一律默认拒绝。
+- 清理 `mugsun:serial` 计数器不会重号，下次生成自动从数据库末值续接。
 - 数据库文档仅扫描业务主库，不包含独立埋点库 `mugsun_track`。
-- 调用受保护的 Actuator 端点时，`Authorization` 请求头直接传令牌原值，不要加 `Bearer ` 前缀。
+- 调用受保护 Actuator 端点时，`Authorization` 传原值，不要加 `Bearer `。
+
+::: details 生产踩坑：白名单拦截、Prometheus 抓取鉴权与健康探针
+- `CacheKeyWhitelist.allowedGroup` 拒绝任何通配符及 5 个白名单外的前缀。
+- 定时缓存清理任务 `CacheEvictProcessor` 复用同一白名单，不会误删认证键。
+- Prometheus 抓 `/actuator/prometheus` 须传裸令牌，加 `Bearer ` 前缀会失败。
+- Kubernetes 应分设 `liveness` 与 `readiness`，防 Redis 抖动触发重启循环。
+:::
 
 ## 验证
 
-无需登录即可访问存活与就绪探针：
+无需登录即可验证存活与就绪探针：
 
 ```bash
 curl -s http://localhost:8080/actuator/health
@@ -101,15 +121,10 @@ curl -s http://localhost:8080/actuator/health
 {"status":"UP","groups":["liveness","readiness"]}
 ```
 
-携带登录令牌读取线程指标：
+携带裸令牌读取线程指标与允许管理的缓存分组：
 
 ```bash
 curl -s http://localhost:8080/actuator/metrics/jvm.threads.live -H "Authorization: $TOKEN"
-```
-
-列出白名单内的缓存分组与键数量：
-
-```bash
 curl -s http://localhost:8080/system/cache/groups -H "Authorization: $TOKEN"
 ```
 

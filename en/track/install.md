@@ -219,9 +219,9 @@ Newly fetched settings take effect on the **next startup**, never mid-session. W
 Setting `fetchRemoteConfig: false` only stops fetching new settings; previously cached local settings still apply on startup.
 
 ::: details Common initialization questions
-- **Vue 3 with both `router` and a custom `plugins` array**: pass `pageviewPlugin({ manual: true })` so initial page loads are not double-counted.
-- **Remote switch changes did not apply mid-session**: fetched remote settings cache locally and activate on the next startup to keep sessions consistent.
-- **`identify` stayed anonymous**: confirm `headers` attaches the live login token; the backend rejects client-only user IDs without a matching token.
+- Vue 3 with both `router` and a custom `plugins` array: pass `pageviewPlugin({ manual: true })` so initial page loads are not double-counted.
+- Remote switch changes did not apply mid-session: fetched remote settings cache locally and activate on the next startup to keep sessions consistent.
+- `identify` stayed anonymous: confirm `headers` attaches the live login token; the backend rejects client-only user IDs without a matching token.
 :::
 
 ## Error filtering and API failures

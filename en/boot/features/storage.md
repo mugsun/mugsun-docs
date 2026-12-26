@@ -1,12 +1,12 @@
 # Object storage
 
-Attachment storage is managed under Storage Settings on top of x-file-storage. The backend supports local disk and S3-compatible object stores with presigned uploads and upload safety checks.
+Switch attachments per tenant across local disk and seven S3-compatible providers with two-stage presigned uploads and strict upload guards.
 
 ![Storage Settings page: three storage configs with local disk enabled](/screenshots/features/storage.png)
 
 ## What it does
 
-The backend defines 8 storage providers in `OssConstants`, switchable per tenant in the admin console.
+The backend registers 8 storage providers in `OssConstants`, switchable per tenant in the admin console.
 
 | Category | Provider | Protocol and addressing style |
 | --- | --- | --- |
@@ -19,14 +19,14 @@ The backend defines 8 storage providers in `OssConstants`, switchable per tenant
 | `qiniu` | Qiniu Kodo | S3 compatible, path-style default, region auto-detected |
 | `s3` | AWS S3 and compatible | S3v4 compatible, path-style default, custom region supported |
 
-- Register multiple configs per tenant and keep one active at a time; switching takes effect on the next upload.
-- Use **Probe** before enabling to test local write permission or remote endpoint connectivity.
-- Clients can upload directly to cloud storage through two-stage presigned URLs to offload backend bandwidth.
-- Every upload and download enforces extension allowlists, magic-byte checks, safe MIME types, and traversal guards.
+- Register multiple configs per tenant with one active at a time; switching applies immediately to the next upload.
+- Run **Probe** before enabling to test local write permission or remote TCP reachability.
+- Offload upload bandwidth via two-stage presigned URLs directly to cloud object storage.
+- Enforce extension allowlists, magic-byte inspection, rewritten MIME types, and traversal guards on every transfer.
 
 ## Enable it
 
-When no database config is active, uploads fall back to the default local storage in `application.yml`.
+When no database config is enabled, uploads fall back to the default local storage in `application.yml`:
 
 ```yaml
 dromara:
@@ -39,7 +39,7 @@ dromara:
         storage-path: /tmp/mugsun-files/
 ```
 
-Two additional settings govern local signed access and probe SSRF protection.
+Three additional settings govern signed local links and SSRF protection for probes:
 
 | Setting | Env / Default | Purpose |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Two additional settings govern local signed access and probe SSRF protection.
 | `mugsun.file.local-access.expire-seconds` | `300` | Expiry in seconds for signed local private links |
 | `mugsun.oss.outbound.allow-hosts` | Empty list | Allowlisted private hosts for `/system/oss/probe` |
 
-When `enable-access: true` is used in `prod`, a 32+ character signing secret is required. Every instance in a multi-instance deployment must share the same secret.
+In `prod` with `enable-access: true`, a 32+ character signing secret is mandatory and must match across every instance.
 
 ## Use it
 
@@ -57,7 +57,7 @@ When `enable-access: true` is used in `prod`, a 32+ character signing secret is 
 
 ### Add a storage config
 
-Open System Settings → Storage Settings and fill in name, code, category, endpoint, credentials, and bucket.
+Open System Settings → Storage Settings and enter name, code, category, endpoint, credentials, and bucket.
 
 ### Run the probe
 
@@ -65,26 +65,48 @@ Click **Probe**. Local storage performs a write-and-delete test; remote storage 
 
 ### Enable the config
 
-Once the probe passes, click **Enable**. Other configs in the same tenant are disabled automatically and new uploads use the active provider.
+Once the probe passes, click **Enable**. Other configs in the same tenant disable automatically and new uploads switch immediately.
 
 </div>
 
 ### Two-stage presigned upload
 
-For cloud providers that support presigned URLs, clients upload directly via `FileController`.
+For providers supporting presigned URLs, upload directly in three steps via `FileController`:
 
 <div class="ms-flow ms-flow--3">
 
-1. Call `POST /system/file/presigned-put` to obtain a PUT URL and a one-time ticket.
-2. Upload the file directly with `PUT` to the `tmp/` staging prefix using the signed headers.
+1. Call `POST /system/file/presigned-put` to obtain a PUT URL and one-time ticket.
+2. Upload the bytes directly with `PUT` to the `tmp/` staging prefix using the signed headers.
 3. Call `POST /system/file/create` to consume the ticket, copy to a final key, verify bytes, and register.
 
 </div>
 
-- Presigned requests bind `Content-Length`, `Content-Type`, and `Content-Disposition: attachment`.
-- Tickets live in Redis under `mugsun:oss:presigned:` for 900 seconds and are consumed atomically with `GETDEL`.
-- The backend copies the staged object to a new server-generated UUID key and verifies size, MIME type, and file-header magic bytes before registration.
-- When the active provider does not support presigned URLs, the endpoint returns `supported: false` and the frontend falls back to multipart upload.
+Step 1 — request a presigned PUT URL and one-time ticket (`accessLevel` defaults to `private`):
+
+```bash
+curl -s -X POST http://localhost:8080/system/file/presigned-put \
+  -H "Authorization: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"filename":"report.pdf","fileSize":10240,"accessLevel":"private"}'
+```
+
+```json
+{"code":200,"success":true,"data":{"supported":true,"url":"https://oss.example.com/bucket/tmp/<uuid>.pdf?...","headers":{"Content-Length":"10240","Content-Type":"application/pdf","Content-Disposition":"attachment"},"ticket":"<one-time-ticket>","expiresIn":900},"msg":"Operation succeeded","dataType":null}
+```
+
+Step 2 — `PUT` the exact bytes with the returned `headers`, then Step 3 — consume the ticket and finalize registration:
+
+```bash
+curl -s -X POST http://localhost:8080/system/file/create \
+  -H "Authorization: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ticket":"<one-time-ticket>"}'
+```
+
+- Presigned signatures bind `Content-Length`, `Content-Type`, and `Content-Disposition: attachment`; altering any header invalidates the signature.
+- Tickets live in Redis under `mugsun:oss:presigned:` for 900 seconds and are consumed atomically via `GETDEL`.
+- The server copies the staged object to a fresh UUID key and verifies byte size, MIME type, and file-header magic bytes before inserting `sys_attach`.
+- When the active provider does not support presigned URLs (such as `local`), the endpoint returns `supported: false` and the UI falls back to multipart upload.
 
 ### Path traversal and MIME safety
 
@@ -100,16 +122,17 @@ For attachment upload limits, download rules, and permission codes, see [Permiss
 
 ## Notes
 
-- SecretKey is never returned in list or detail responses; leave it blank on edit to keep the existing value.
+- SecretKey is never returned in list or detail responses; leave it blank on edit to preserve the stored value.
 - Endpoints for Huawei OBS, Tencent COS, and Qiniu Kodo must include the region segment or set `region` explicitly.
 - Keep the `tmp/` staging prefix non-public, uncached by CDN, and covered by a 1-day bucket lifecycle rule.
 - Signed download expiry for private cloud files is controlled by system parameter `oss.presigned-url-expire-seconds`.
 - Storage configuration endpoints are restricted to the platform super admin.
 
-::: details Troubleshooting: private MinIO or RustFS fails Probe
-`/system/oss/probe` validates endpoints with `OutboundUrlValidator` and blocks private or loopback addresses by default.
-
-Add internal MinIO or RustFS hostnames to `mugsun.oss.outbound.allow-hosts`. Cloud metadata addresses remain blocked in all cases.
+::: details Production pitfalls: RustFS path-style, probe SSRF, and tmp/ cleanup
+- Both `rustfs` and `minio` default to `pathStyle=1` (path-style addressing). Only set `pathStyle=0` if you configure wildcard virtual-host DNS; mismatches cause DNS failures or signature errors.
+- `/system/oss/probe` runs `OutboundUrlValidator` and blocks private or loopback addresses by default. Add internal MinIO or RustFS hostnames to `mugsun.oss.outbound.allow-hosts`; cloud metadata IPs stay blocked unconditionally.
+- Failed staging objects or old `tmp/` keys left after copy enter `PendingObjectCleaner` (Redis list `mugsun:oss:pending-delete`), which retries every 10 minutes up to 20 attempts and double-checks `sys_attach` so registered objects are never deleted.
+- If a browser abandons an upload after `PUT` without calling `/system/file/create`, the backend never learns of the object—always configure a 1-day bucket lifecycle rule on `tmp/` as a safety net.
 :::
 
 ## Verify

@@ -106,6 +106,14 @@ java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=pro
 | `429` | `DEMO_BUSY` | 导出、下载或 SSE 并发数达上限 |
 | `503` | `DEMO_CAPACITY` | 埋点库达容量上限暂停采集 |
 
+部署完成后可用两条命令验证只读拦截生效（查询返回 `200`，任意写接口返回 `403` 与 `DEMO_READONLY`）：
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8088/api/ping
+curl -s -w '\n%{http_code}\n' -X POST http://127.0.0.1:8088/api/system/user/submit \
+  -H "Authorization: $VISITOR_TOKEN" -H 'Content-Type: application/json' -d '{}'
+```
+
 ### 可调限流与并发上限 {#request-limits}
 
 | 环境变量 | 默认值 | 说明 |

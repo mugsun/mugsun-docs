@@ -1,6 +1,8 @@
 # Enable on an endpoint
 
-Data permissions take effect only inside query methods annotated with `@DataScope`, and only on tables registered in `DataScopeTables`.
+Add `@DataScope` to any paginated or list query to inject role-based row predicates automatically without hand-building department filters.
+
+Filtering activates only inside `@DataScope`-annotated methods and only on tables registered in `DataScopeTables`.
 
 ## Annotate query methods
 
@@ -92,6 +94,13 @@ WHERE is_deleted = 0 AND dept_id = 2001;
 ```
 
 The built-in user pagination endpoint already carries `@DataScope` and can be verified directly using the steps on the previous page.
+
+::: details Common pitfalls and boundaries
+- Fetch single records with `noteMapper.selectOneByQuery(QueryWrapper.create().eq("id", id))` instead of `selectOneById`, because `selectOneById` bypasses `prepareAuth`.
+- `userDataScopeGuard.operatorScope()` relies on the `@DataScope` AOP proxy; never self-invoke it with `this.operatorScope()` inside the same class.
+- For `CUSTOM_SQL` roles, `CustomSqlDataRule` wraps every fragment in parentheses so a top-level `OR` never bypasses tenant or soft-delete predicates.
+- When paired with `@TenantRouted`, datasource routing and tenant isolation always run before `@DataScope` predicates are appended.
+:::
 
 ## Next steps
 

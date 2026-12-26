@@ -1,6 +1,8 @@
 # Data and API scope rules
 
-Beyond role-level data scopes, platform superadmins can manage two live rule catalogs at runtime: table-level row ceilings in `sys_data_scope` and endpoint-level role allowlists in `sys_api_scope`.
+Tighten row visibility on a table or add a role allowlist to a sensitive endpoint at runtime—no code changes or redeployments required.
+
+Platform superadmins manage both live catalogs in `sys_data_scope` (table ceilings) and `sys_api_scope` (endpoint role allowlists).
 
 ## Data scope ceiling rules (`sys_data_scope`)
 
@@ -65,6 +67,19 @@ WHERE tenant_id = '000000' AND is_deleted = 0 AND dept_id = 2001;
 ```
 
 If the admin has no department, 0 rows are returned. Disabling the rule immediately restores full-tenant visibility.
+
+::: details Endpoint rule curl recipe and anti-lockout guards
+Create an endpoint allowlist rule for `/system/user/export` as platform superadmin:
+
+```bash
+curl -s -X POST http://localhost:8080/system/api-scope/submit \
+  -H "Authorization: $ADMIN_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"resourceCode":"user:export:guard","scopePath":"/system/user/export","scopeType":1,"status":1}'
+```
+
+- Public auth endpoints (`/auth/login`, `/auth/captcha*`, `/auth/register`, and password recovery) are rejected at save time so misconfiguration can never lock out the platform.
+- `sys_data_scope` ceilings only narrow access, never widen it; both indexes fail closed while `isLoaded()` is `false`.
+:::
 
 ## Next steps
 

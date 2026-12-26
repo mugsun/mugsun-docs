@@ -1,6 +1,8 @@
 # 数据权限与接口规则
 
-除角色范围外，平台超管可在运行时维护两张规则表：`sys_data_scope` 与 `sys_api_scope`。
+不用改代码或重新发版：平台超管可在运行时动态收紧单表可见上限，或给敏感接口叠加角色白名单。
+
+两类动态规则分别落在 `sys_data_scope`（表级行上限）与 `sys_api_scope`（接口路径门控）。
 
 ## 数据权限规则（`sys_data_scope`）
 
@@ -67,6 +69,19 @@ WHERE tenant_id = '000000' AND is_deleted = 0 AND dept_id = 2001;
 ```
 
 若管理员未归属部门，则返回 0 条；将规则改为停用后，管理员立即恢复查看全部用户。
+
+::: details 接口规则调试与防锁死说明
+通过接口为 `/system/user/export` 增加一条路径白名单规则（需平台超管令牌）：
+
+```bash
+curl -s -X POST http://localhost:8080/system/api-scope/submit \
+  -H "Authorization: $ADMIN_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"resourceCode":"user:export:guard","scopePath":"/system/user/export","scopeType":1,"status":1}'
+```
+
+- `/auth/login`、`/auth/captcha*`、`/auth/register` 与找回密码路径禁止写入规则，避免误配导致全站无法登录。
+- `sys_data_scope` 只收紧不放宽；未就绪快照（`isLoaded() == false`）期间均 fail-closed 拒绝。
+:::
 
 ## 下一步
 

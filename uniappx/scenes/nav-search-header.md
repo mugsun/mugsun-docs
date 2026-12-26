@@ -5,25 +5,21 @@ demo: pages/scene/nav-search-header
 
 # 搜索页
 
-吸顶搜索头与结果页模板，整合历史搜索记录、热门标签、结果排序分段、骨架过渡与清空历史确认。
+吸顶搜索头与结果检索模板，串联关键词输入、本地历史胶囊、热门词推荐与清空确认弹窗。
+
+适合全站搜索、知识库检索与商品查询页；右侧手机可直接输入关键词、点选历史胶囊与体验清空确认。
 
 ## 组件组合
 
 | 组件 | 标签 | 在本页的职责 |
 | --- | --- | --- |
 | [Navbar 顶栏](../components/navbar) | `ms-navbar` | 顶部返回箭头与页面标题 |
-| [Search 搜索](../components/search) | `ms-search` | 关键词输入、软键盘搜索确认与右侧操作按钮 |
-| [Tag 标签](../components/tag) | `ms-tag` | 展示历史搜索胶囊与热门关键词推荐 |
-| [Segmented 分段](../components/segmented) | `ms-segmented` | 搜索结果页切换综合、最新或分类排序 |
+| [Search 搜索](../components/search) | `ms-search` | 关键词录入、软键盘搜索确认与右侧操作按钮 |
+| [Tag 标签](../components/tag) | `ms-tag` | 展示历史搜索记录胶囊与热门关键词 |
+| [Segmented 分段](../components/segmented) | `ms-segmented` | 搜索结果页切换综合、最新与热门排序 |
 | [Skeleton 骨架屏](../components/skeleton) | `ms-skeleton` | 提交检索后的短暂加载骨架占位 |
-| [Empty 空状态](../components/empty) | `ms-empty` | 无匹配结果时引导更换关键词 |
-| [Modal 对话框](../components/modal) | `ms-modal` | 清空全部搜索历史前的危险操作二次确认 |
-
-## 交互要点
-
-- 监听 `ms-search` 的 `@confirm` 与 `@action` 共用同一搜索方法，同时支持软键盘确认键与点击「搜索」按钮。
-- 提交关键词后去重并前置写入历史列表（建议截断保留最近 10 条），点选任意历史或热词自动回填并触发检索。
-- 清空关键词时自动退回历史与热词发现态，避免停留在空白结果列表。
+| [Empty 空状态](../components/empty) | `ms-empty` | 无匹配结果时引导更换搜索词 |
+| [Modal 对话框](../components/modal) | `ms-modal` | 清空全部历史记录前的危险二次确认 |
 
 ## 页面骨架
 
@@ -37,7 +33,7 @@ demo: pages/scene/nav-search-header
       placeholder="搜索笔记、作者"
       @confirm="onSubmit"
       @action="onSubmit"
-      @clear="searched = false"
+      @clear="onClearKeyword"
     />
 
     <view v-if="!searched" class="search-discover">
@@ -55,7 +51,7 @@ demo: pages/scene/nav-search-header
     </view>
 
     <view v-else class="search-result">
-      <ms-segmented v-model:value="sortIndex" :options="sorts" block size="sm" />
+      <ms-segmented v-model:value="sortIndex" :options="sorts" block size="sm" @change="onSubmit" />
       <ms-skeleton v-if="loading" :rows="3" />
       <ms-empty v-else-if="results.length == 0" icon="search-line" description="未找到相关内容" />
     </view>
@@ -75,6 +71,7 @@ demo: pages/scene/nav-search-header
 <script setup lang="ts">
 import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
 
+const HISTORY_KEY = 'ms_search_history'
 const pageClass = computed((): string => msThemeClass('search-page'))
 const keyword = ref('')
 const searched = ref(false)
@@ -84,14 +81,23 @@ const sortIndex = ref(0)
 const sorts = ['综合', '最新', '热门']
 const history = ref<string[]>(['uni-app x', '暗色主题', '表单校验'])
 const results = ref<Record<string, any>[]>([])
+let searchSeq = 0
+
+function saveHistory(list: string[]): void {
+  history.value = list
+  uni.setStorageSync(HISTORY_KEY, list)
+}
 
 function onSubmit(): void {
   const q = keyword.value.trim()
   if (q.length == 0) return
-  history.value = [q].concat(history.value.filter((item) => item != q)).slice(0, 10)
+  saveHistory([q].concat(history.value.filter((item) => item != q)).slice(0, 10))
+  const seq = ++searchSeq
   searched.value = true
   loading.value = true
+  // 替换为真实搜索接口，用 searchSeq 拦截过期返回
   setTimeout(() => {
+    if (seq != searchSeq) return
     loading.value = false
   }, 350)
 }
@@ -101,8 +107,14 @@ function pickWord(word: string): void {
   onSubmit()
 }
 
+function onClearKeyword(): void {
+  searchSeq++
+  searched.value = false
+  loading.value = false
+}
+
 function clearHistory(): void {
-  history.value = []
+  saveHistory([])
 }
 
 onPageShow(() => {
@@ -111,7 +123,15 @@ onPageShow(() => {
 </script>
 ```
 
-::: details 跨端与定制建议
-- 搜索历史建议通过 `uni.setStorageSync` 持久化，多账号登录应用需按用户 ID 分隔存储键防止串号。
-- 关键词联想建议加 200–300ms 防抖并记录请求序号，丢弃过期返回以防结果闪烁。
+## 接入真实接口与状态管理
+
+- `@confirm` 与 `@action` 绑定同一检索方法，软键盘搜索键与右侧「搜索」按钮行为完全一致。
+- 用单调递增的 `searchSeq` 标记每次查询，切换排序或快速重搜时自动忽略晚到的旧结果。
+- 历史记录自动去重、前置并截断保留 10 条，清空关键词时立即切回历史与热词发现态。
+- 如接入实时输入联想，在 `@update:modelValue` 上做 250ms 防抖并复用 `searchSeq` 防乱序。
+
+::: details 跨端提示与避坑
+- 多账号应用请将 `HISTORY_KEY` 按用户 ID 拼接（如 `ms_search_history_${userId}`），退出登录时清理防止串号。
+- 使用 `ms-navbar` 替代原生导航栏时，在 `pages.json` 设 `"navigationStyle": "custom"`。
+- 关键词联想列表与结果列表均建议在滚动开始时调 `uni.hideKeyboard()` 收起软键盘，扩大可视区。
 :::

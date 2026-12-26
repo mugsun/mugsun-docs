@@ -1,16 +1,14 @@
 # 报表
 
-报表模块基于无状态 JSON 图表与白名单数据集 SPI（`SystemAnalyticsPort`），前端用 ECharts 渲染。
-
-全链路零 `HttpSession` 依赖，天然支持多实例水平扩展。
+通过白名单只读数据集 SPI 与无状态 JSON 模板快速出图，免手写裸 SQL 并支持集群扩容。
 
 ![报表预览弹窗：一张饼图显示用户状态分布，一张柱状图显示各租户的用户数](/screenshots/features/report.png)
 
 ## 能做什么
 
-- 在「报表管理」编排多图报表（单张最多 12 张图），自由搭配饼图、柱状图与折线图。
-- 按白名单数据集实时聚合数据，支持按关键字（`keyword`）和条数（`limit`）过滤。
-- 提供整包汇总接口（`GET /system/report/summary`），一次返回定义、各图数据及合计与最大值。
+- 在「报表管理」编排多图报表（单张最多 12 张），自由组合饼图、柱状图与折线图。
+- 按白名单数据集实时聚合，支持 `keyword` 关键字与 `limit` 条数过滤。
+- 提供整包汇总接口（`GET /system/report/summary`），一次返回定义、数据与合计。
 - 支持无状态导出 CSV（含 UTF-8 BOM 并防公式注入）与 JSON 文件。
 
 `LocalSystemAnalyticsPort` 内置 5 个只读统计数据集：
@@ -37,25 +35,39 @@
 
 ### 配置多张图表
 
-添加图表项，从下拉列表选择内置数据集键和图表类型，保存定义。
+添加图表项，从下拉列表选择白名单数据集键和图表类型，保存定义。
 
 ### 预览与导出
 
-在列表点击「预览」实时渲染 ECharts 图表，或调用 `/system/report/export` 下载 CSV/JSON。
+在列表点「预览」渲染 ECharts 图表，或调用接口拉取汇总与导出文件。
 
 </div>
 
-新增统计维度时，由持有对应业务表的模块在 `SystemAnalyticsPort` 注册白名单数据集，不要在控制器中拼接裸 SQL。
+先列出当前账号可见的白名单数据集，再按报表编号拉取整包汇总：
+
+```bash
+curl -s http://localhost:8080/system/report/datasets -H "Authorization: $TOKEN"
+curl -s "http://localhost:8080/system/report/summary?id=1" -H "Authorization: $TOKEN"
+```
+
+新增统计维度时，由持有源表的模块在 `SystemAnalyticsPort` 注册白名单数据集，勿在控制器拼接裸 SQL。
 
 ## 注意事项
 
-- 报表严格限制引用已登记的白名单数据集，不支持用户手工录入 SQL。
-- 报表管理与 `tenant_user` 仅平台超管可访问，权限码为 `sys:report:list`、`save` 与 `remove`。
-- 导出 CSV 时会对公式前缀字符（`= + - @`）加单引号，防止电子表格公式注入。
+- 报表仅允许引用已登记的白名单数据集，绝不接受用户手工输入 SQL。
+- 报表管理与 `tenant_user` 仅平台超管可用，权限为 `sys:report:list`、`save` 与 `remove`。
+- 导出 CSV 时会对 `= + - @` 开头单元格加单引号，防电子表格公式注入。
+
+::: details 生产踩坑：数据集白名单校验、图表上限与公式注入防护
+- 保存报表时后端正则校验 `charts` JSON 中的所有 `dataset` 键，引用未注册数据集会直接拒绝保存。
+- 单张报表最多编排 12 张图，且查询完全无 `HttpSession` 状态，多实例负载均衡无须配置会话粘滞。
+- 租户级用户无法查看 `tenant_user` 跨租户数据集；扩展自定义业务数据集时请复用 MyBatis-Flex 查询确保自动带租户隔离。
+- 导出 CSV 自带 UTF-8 BOM，Windows Excel 双击打开不乱码，且危险公式前缀已自动转义。
+:::
 
 ## 验证
 
-预览单个数据集，或按报表编号导出 CSV：
+预览单个数据集，或按数据集键导出 CSV（传 `format=json` 可导出 JSON）：
 
 ```bash
 curl -s "http://localhost:8080/system/report/preview-dataset?key=user_status" -H "Authorization: $TOKEN"
@@ -64,8 +76,6 @@ curl -s "http://localhost:8080/system/report/preview-dataset?key=user_status" -H
 ```json
 {"code":200,"success":true,"data":[{"name":"启用","key":"enabled","value":1}],"msg":"操作成功","dataType":null}
 ```
-
-导出为 CSV（传入 `format=json` 可导出 JSON）：
 
 ```bash
 curl -s "http://localhost:8080/system/report/export?key=user_status&format=csv" -H "Authorization: $TOKEN"

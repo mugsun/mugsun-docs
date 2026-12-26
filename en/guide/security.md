@@ -35,6 +35,8 @@ SaaS products often start on shared tables for cost efficiency, then graduate re
 
 Every permission, tenant context, and `@DataScope` check runs fail-closed on the backend: missing context denies the query rather than leaking cross-tenant rows.
 
+<AuthFlowDiagram />
+
 | Defense Layer | Mechanism | Guide |
 | --- | --- | --- |
 | Session & login defense | Sa-Token, behavioral captcha, `LoginLockService`, `PlaintextPasswordTlsGate` | [Sessions & clients](/en/boot/features/session) |
@@ -48,6 +50,8 @@ Every permission, tenant context, and `@DataScope` check runs fail-closed on the
 ## Tamper-Evident Audit Chain and MLPS 2.0 Level 3
 
 Plain audit tables can be silently edited by anyone with database access. `OperationLogService` chains every operation log entry on write so tampering is immediately detectable:
+
+![Operation log hash-chain verification dialog checking SM3 hashes and SM2 signatures](/screenshots/features/log-oper-verify.png)
 
 - Each row records `record_hash = SM3(fields || prev_hash)` signed with a dedicated SM2 audit keypair.
 - Replicas lock the chain head inside the transaction to prevent forks, and one-click console verification pinpoints the first altered ID (166/166 verified on MySQL 8.4).
@@ -79,9 +83,9 @@ High line coverage alone is easy to game with weak assertions. To guarantee secu
 
 <div class="ms-cards">
 
+- [Production & go-live](/en/guide/production) Production topology, key generation, health probes, and launch checklist.
 - [Security checklist](/en/boot/security-checklist) Execute read-only verification commands with saved checkboxes.
 - [Keys and encryption](/en/boot/crypto-keys) Configure SM2, SM4-GCM, blind indexes, and Argon2id.
-- [Performance benchmarks](/en/guide/benchmark) See 10M-row performance with full security enabled.
 - [Xinchuang & multi-DB](/en/guide/xinchuang) See how GM/T crypto pairs with domestic OS, JDK, and databases.
 
 </div>

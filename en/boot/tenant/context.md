@@ -1,8 +1,8 @@
 # Switch tenants in code
 
-HTTP request threads receive their active tenant from the login session or open token, so business code rarely needs to set it manually.
+HTTP requests inherit a tenant from the session or open token, but scheduled jobs, virtual-thread async tasks, and outbox relays have no session and must declare a tenant scope explicitly.
 
-Scheduled jobs, startup runners, async tasks, and cross-tenant reports have no login session and must declare a tenant scope explicitly.
+Querying a tenant-isolated table without an active scope fails closed with `TenantException`, preventing silent cross-tenant reads.
 
 ## Run under a specific tenant
 
@@ -98,6 +98,17 @@ Wrap it in `TenantContext.ignore(...)` and the count matches the cross-tenant to
 ```sql
 SELECT count(*) FROM sys_user WHERE is_deleted = 0;
 ```
+
+::: details Async virtual-thread pitfalls
+- `CompletableFuture.supplyAsync(...)` defaults to the common `ForkJoinPool` and drops both tenant context and MDC—pass the Spring `TaskExecutor` wired with `TenantTaskDecorator`:
+
+```java
+CompletableFuture.supplyAsync(() -> userMapper.selectCountByQuery(QueryWrapper.create()), taskExecutor);
+```
+
+- `TenantContext.ignore` bypasses only `tenant_id`, never `@DataScope`; nest `DataScopeContext.without(...)` as well when an internal count must skip both.
+- Never call `TenantManager.withoutTenantCondition` directly; `TenantSurfaceGuardTest` enforces `TenantContext.ignore` as the sole bypass entry point.
+:::
 
 ## Next steps
 

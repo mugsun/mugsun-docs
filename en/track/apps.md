@@ -1,8 +1,8 @@
 # Integration
 
-Integration manages tracking applications and their collection settings. Each application has an AppKey, which the frontend uses to initialize the SDK.
+Create tracking applications to obtain an `appKey`, toggle replay, API monitoring, or error alerts without redeploying, upload sourcemaps, and inspect ingestion health.
 
-The page is under the Tracking menu and has five tabs:
+Located under Tracking → Integration, the page is organized into five tabs:
 
 | Tab | What it is for |
 | --- | --- |
@@ -67,6 +67,14 @@ On the browser side they wait for the SDK to fetch the settings again. The SDK f
 See [Install & setup](/en/track/install#how-backend-settings-combine-with-code) for which one wins when an option is set both in the form and in code.
 
 After an application is deleted, the collection endpoint no longer accepts what it sends.
+
+::: details Remote config and operations pitfalls
+- Why a toggled switch does not affect open tabs immediately: the SDK applies the previously cached `/track/config` synchronously at boot, then fetches the latest config asynchronously for the next startup.
+- Backend toggle seems ignored: options passed explicitly in `createTracker()` (such as `apiMonitorEnabled` or `apiBodyMaskEnabled`) take precedence over console settings; omit them in code to manage remotely.
+- Multi-instance propagation lag: saving an app or disabling an event evicts the local instance cache immediately, while peer backend instances catch up within 30 seconds.
+- Visual selection fails after refreshing the admin console: the 30-minute selection token lives only in page memory, so click "Start visual selection" again after a reload.
+- Office NAT hits HTTP 429 or replays trigger `STORAGE_FULL`: raise `track.collect.rate-limit` (default 600 req/min per IP and app) or `track.storage.*` under System Settings → Parameters.
+:::
 
 ## Event definitions
 

@@ -112,7 +112,9 @@ function readPageMeta(srcDir: string, relPath: string, base: string): PageMeta |
 function classifySection(relPath: string, isEn: boolean): string {
   const local = isEn ? relPath.replace(/^en\//, '') : relPath
   if (local === 'demo.md' || local.startsWith('guide/')) {
-    return isEn ? 'Guide, Benchmarks, Security & Xinchuang' : '指南、压测、安全与信创'
+    return isEn
+      ? 'Guide, Production, Benchmarks & Security'
+      : '指南、生产部署、压测与安全'
   }
   if (local.startsWith('boot/')) {
     return isEn ? 'Backend (mugsun-boot)' : '后端（mugsun-boot）'
@@ -144,7 +146,7 @@ function classifySection(relPath: string, isEn: boolean): string {
 function sectionOrder(isEn: boolean): string[] {
   return isEn
     ? [
-        'Guide, Benchmarks, Security & Xinchuang',
+        'Guide, Production, Benchmarks & Security',
         'Backend (mugsun-boot)',
         'Admin Console (mugsun-pc)',
         'Product Analytics (@mugsun/track-web)',
@@ -156,7 +158,7 @@ function sectionOrder(isEn: boolean): string[] {
         'Reference',
       ]
     : [
-        '指南、压测、安全与信创',
+        '指南、生产部署、压测与安全',
         '后端（mugsun-boot）',
         '管理后台（mugsun-pc）',
         '埋点分析（@mugsun/track-web）',

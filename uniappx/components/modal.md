@@ -5,11 +5,13 @@ demo: pages/demo/feedback/modal
 
 # Modal 对话框
 
-居中模态对话框，支持异步 `beforeConfirm` 拦截与超时保护、内置 Prompt 输入模式及超长正文自动滚动。
+居中模态对话框，适合高危删除确认、异步接口提交与轻量化输入弹窗，内置超时解锁与超长正文滚动。
+
+需要列表多选或底部轻量菜单时改用 [Action Sheet 动作面板](./action-sheet)，纯提示消息用 [Toast 轻提示](./toast)。
 
 ## 基础确认与危险操作
 
-支持 `v-model` 与 `v-model:visible`；高危传 `theme="danger"`，也可切竖排按钮。
+支持 `v-model` 与 `v-model:visible`；不可逆操作传 `theme="danger"`，文案较长可切竖排按钮：
 
 ```vue
 <template>
@@ -36,7 +38,7 @@ function onDelete(): void {
 
 ## 异步确认钩子（`beforeConfirm`）
 
-传入返回 `Promise<boolean>` 的 `beforeConfirm`，点击确认自动展示加载态并锁定遮罩与返回键，返回 `true` 后关闭。
+传入返回 `Promise<boolean>` 的 `beforeConfirm`，确认时自动转圈并锁定遮罩与返回键，返回 `true` 才关闭：
 
 ```vue
 <template>
@@ -63,7 +65,7 @@ async function handleBeforeConfirm(): Promise<boolean> {
 
 ## 内置 Prompt 输入模式
 
-开启 `editable` 在弹窗内渲染输入框，在 `@confirm` 与 `beforeConfirm` 获取输入值。
+开启 `editable` 即可在弹窗内直接收集单行文本，并在 `@confirm` 或 `beforeConfirm` 中拿到最新输入值：
 
 ```vue
 <template>

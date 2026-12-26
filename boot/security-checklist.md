@@ -1,8 +1,8 @@
 # 安全清单（上线前）
 
-对外开放公网访问前，按本页逐项核对。所有自检命令均为只读操作，不会修改运行中的数据。
+配合[生产部署与上线指南](/guide/production)使用：公网放量前逐项跑一遍只读自检，不会改动任何业务数据。
 
-页面上的复选框可逐项勾选，勾选状态保存在当前浏览器本地。
+页面复选框支持本地勾选留痕，勾选状态仅保存在当前浏览器。
 
 ## 开始之前
 
@@ -102,6 +102,7 @@ CODE -X POST https://your-host/api/mcp -H 'Content-Type: application/json' \
 
 <div class="ms-cards">
 
+- [生产部署与上线指南](/guide/production) 推荐拓扑、JVM 与连接池调优、探针与备份回滚步骤。
 - [安全与工程质量](/guide/security) 查看四层安全纵深、100% 核心变异测试与 OIDC 供应链门禁。
 - [配置参考](/boot/configuration) 核对本页提及的全部配置项与豁免规则。
 - [密钥与加密](/boot/crypto-keys) 查看五类密钥格式与离线轮换步骤。

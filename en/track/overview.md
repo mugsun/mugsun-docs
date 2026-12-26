@@ -1,10 +1,10 @@
 # Overview and event analysis
 
-Overview shows the traffic of one application as a whole: how many people came, which pages they viewed and where they came from. Event Analysis counts events by name and shows the events that have just arrived.
+Use these two pages to monitor overall traffic, spot high-bounce entry pages, watch live online sessions, and verify newly instrumented events in seconds.
 
-Both pages are under the Tracking menu. Pick an application first, then a time range: Today, Last 7 days or Last 30 days.
+Both pages live under the Tracking menu. Pick an application first, then select Today, Last 7 days, or Last 30 days.
 
-The selected application and time range are remembered in the browser, and the other Tracking pages reuse them.
+The selected application and time range persist in browser storage and carry across the other Tracking pages.
 
 ![The Overview page: six metric cards at the top, the visit trend and Online now in the middle, Pages and three distribution charts below](/readme/track-overview-en.png)
 
@@ -70,12 +70,12 @@ To see where users go after they come in through an entry page, use [Path analys
 
 ### Regions and the heatmap
 
-Regions needs IP location lookup turned on in the backend; see [IP location](/en/boot/configuration#ip-location). While it is off, all events fall into a single row.
+Regions needs IP location lookup turned on in the backend; see [IP location](/en/boot/configuration#ip-location). While it is off, all events fall into a single unknown row.
 
-Two row names come from the backend as they are, in Chinese:
+Two fallback bucket labels come directly from the backend:
 
-- `未知` (unknown): the province cannot be resolved, or the lookup is off.
-- `内网` (intranet): a private network address, once the lookup is on.
+- Unknown bucket: used when IP geolocation is off or the province cannot be resolved.
+- Intranet bucket: used for private network addresses once IP geolocation lookup is turned on.
 
 The Visit heatmap needs all three of the following:
 
@@ -124,6 +124,14 @@ The cache lives in the memory of each backend instance. With several instances, 
 With Today, the trend chart reads results that are aggregated once a minute. A new event waits for the next aggregation and then for the cache to expire, so it appears on the chart about two minutes later.
 
 The time range goes by the time the backend received the event. Events resent after a network outage are counted on the day they arrive.
+
+::: details Cache lag and metric mismatch pitfalls
+- Clicking Refresh does not update Overview immediately: metric cards, distributions, trends, and Pages stay in a 45-second per-instance local cache; use the 5-second Redis Real-time event stream to verify live hits.
+- "Today" trend lags ~2 minutes behind real-time events: 5-minute buckets wait for the 1-minute rollup job plus up to 45 seconds of local cache.
+- Bounce rate on metric cards differs from Entry pages: metric cards count settled sessions only, while Entry pages cover all sessions in the selected range.
+- Event Analysis filter finds nothing: the box matches exact full event names only, not substrings.
+- Regions shows only the unknown bucket, or Visit heatmap is hidden: enable IP geolocation lookup for Regions; Visit heatmap requires all three of app precise location + `geoPlugin()`, the frontend map module, and the backend map service.
+:::
 
 ## Permissions
 

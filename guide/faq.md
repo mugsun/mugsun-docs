@@ -18,6 +18,8 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 | 切到 MySQL、openGauss、达梦或金仓启动失败 | [如何切换国产数据库与 MySQL](#switch-db) |
 | 新开浏览器标签页提示需要重新登录 | [为什么新开标签页要重新登录](#new-tab-login) |
 | 多实例下部分用户收不到推送或附件打不开 | [多实例站内信与附件签名](#multi-instance) |
+| Nginx 反代后 WebSocket 断连或 AI 流式卡顿 | [Nginx 反代 WebSocket 与 SSE 配置](#nginx-ws) |
+| 生产环境需要轮换 `MUGSUN_SM4_KEY` | [生产如何轮换 SM4 主密钥](#sm4-rotate) |
 | 想在本机复现压测数据或查看原始脚本 | [如何复现性能压测](#repro-bench) |
 
 ## 产品与许可
@@ -40,11 +42,11 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 管理后台暂未部署公网演示站，三条 Docker 命令即可在本机完整运行，见[在线演示](/demo#local)。
 
-### `ms-ui` 的源码和组件数量是多少？
+### `ms-ui` 的源码、组件数量与 HBuilderX 版本要求？
 
-源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.1`），含 151 个组件与 9 套场景模板。
+源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.3`），含 151 个组件与 9 套场景模板。
 
-文档站提供 120 篇带实时 H5 预览的组件文档与 8 套场景说明，见 [ms-ui 概述](/uniappx/)。
+需 `HBuilderX 5.38+`（推荐 `5.39+`）并开启蒸汽模式；文档站提供 120 篇带实时 H5 预览的组件页，见 [ms-ui 概述](/uniappx/)。
 
 ## 启动、构建与多库切换
 
@@ -170,6 +172,32 @@ Redis 口令中的 `@` `:` `/` `?` `#` `%` 会自动百分号编码，无需手�
 ### 为什么登录高并发时可能返回 503？
 
 `1.0.0` 使用并发受控 Argon2id（`KdfBoundedPasswordEncoder`），防止高并发登录耗尽虚拟线程内存，见[安全与工程质量](/guide/security)。
+
+### Nginx 反代后，站内信 WebSocket 断连或 AI 流式输出卡住？ {#nginx-ws}
+
+自建 Nginx 转发 `/api/` 时漏配了协议升级头或未关闭缓冲，导致 WebSocket 建连失败或 SSE 攒满才输出。
+
+请补齐 `proxy_http_version 1.1` 与 `Upgrade`/`Connection` 头，避免建连失败。
+
+同时设 `proxy_buffering off` 与 `proxy_read_timeout 300s`，模板见[生产部署](/guide/production)。
+
+### Docker 非 root 容器挂载目录报 `Permission denied`？
+
+`mugsun-pc` 镜像基于 `nginx-unprivileged`（`uid=101`），挂载宿主机目录时需提前调整属主或写权限。
+
+使用 `docker-compose.full.yml` 时，切勿保留数据库卷却单删 secrets 卷，否则随机口令重建后无法鉴权。
+
+### 生产环境如何安全轮换 `MUGSUN_SM4_KEY`？ {#sm4-rotate}
+
+切勿直接改环境变量后重启，启动自检 `Sm4KeySelfCheck` 会因解不开旧密文直接拦截。
+
+请先离线备份主库，再运行 `Sm4KeyMigrationTool` 批量重加密全部密文列，步骤见[密钥与加密](/boot/crypto-keys#migrate)。
+
+### 开发与生产如何控制 Redis 降级或集群模式？
+
+开发环境默认 `mugsun.redis.mode=auto`，未起 Redis 时自动回退本地缓存；生产环境始终强制依赖 Redis 并忽略降级开关。
+
+如需在开发环境也强制连接 Redis，显式设置 `mugsun.redis.mode=redis` 即可，见[配置参考](/boot/configuration)。
 
 ### 如何复现性能压测？ {#repro-bench}
 

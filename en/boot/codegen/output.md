@@ -1,6 +1,8 @@
 # Preview and download
 
-Once column settings are ready, click **Preview** under **System Management -> Code Generation** to inspect every file tab by tab, or click **Download** to grab the zip bundle.
+Inspect every generated backend, frontend, and SQL file tab by tab under **System Management -> Code Generation**, then download the Zip Slip-verified archive straight into your repositories.
+
+Every bundle ships with Spring Boot 4 annotations, MyBatis-Flex queries, Vue 3 + Element Plus views, and menu grant SQL.
 
 ![Code preview dialog showing tabs for each generated file with the entity class open](/screenshots/codegen/gen-preview.png)
 
@@ -60,6 +62,13 @@ Execute `sql/<table>_menu.sql` (includes `list`, `save`, and `remove` codes; adj
 ## Verify
 
 Click **Preview** on a configured row to inspect the `entity`, `mapper`, `controller`, `vue`, `api`, `type`, and `menu` tabs, then click **Download zip** to save the archive.
+
+::: details 4-step post-unpack integration checklist
+- Backend placement: verify Java files live under `mugsun-boot/mugsun-boot-core/src/main/java/...` and compile cleanly via `./mvnw -pl mugsun-boot-server -am compile`.
+- Frontend placement: move `.vue` and `.ts` files into `mugsun-pc/src/` and run `pnpm typecheck` in `mugsun-pc`.
+- Menu visibility: after running `sql/<table>_menu.sql`, grant the new menu and buttons under **Roles** and refresh the admin console.
+- Row-level filtering: add `@DataScope` to the generated `GET /page` handler and register the table if department or owner scoping is required.
+:::
 
 ## Next steps
 

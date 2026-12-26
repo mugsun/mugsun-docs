@@ -168,10 +168,18 @@ flyway -url="jdbc:dm://<host>:5236?schema=<schema>" -user=<user> -password=<pass
 
 :::
 
+::: details 3-minute post-upgrade verification checklist
+1. Check readiness: `curl -s http://localhost:8080/actuator/health/readiness` returns `UP`.
+2. Check crypto logs: confirm the SM4 startup self-check succeeded with zero SM4 decryption errors.
+3. Verify compliance: call `GET /system/security/compliance-report` as platform superadmin and confirm all 6 controls report `PASS`.
+4. Verify baseline state: confirm `V1` succeeded in `flyway_schema_history` (or `sys_changelog` shows `1.0.0` on openGauss).
+:::
+
 ## Next steps
 
 <div class="ms-cards">
 
+- [Production Deployment & Go-Live](/en/guide/production) Topology, secret injection, probes, and rollback procedures.
 - [Versions](/en/guide/upgrade/) Full `1.0.0` release matrix and compatibility notes.
 - [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4) Serialization migration checklist.
 - [Security checklist](/en/boot/security-checklist) Run read-only verification before launch.

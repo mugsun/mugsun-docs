@@ -5,11 +5,15 @@ demo: pages/demo/basic/config-provider
 
 # Config Provider
 
-Scoped theme and runtime context container supporting dark/light inversion, shorthand brand colors, large-font scaling, locale, haptics, reduced motion, and performance tier isolation.
+Scoped theme and runtime context container for overriding appearance, brand colors, font scale, locale, haptics, reduced motion, and performance tiers on any subtree.
+
+Use it to embed a dark preview card inside a light page, apply per-tenant branding at runtime, or clamp heavy sections to a low-end visual tier.
 
 The container adds no border radius and does not clip overflow, so shadows and badges render freely. Wrap an explicit dark block in a rounded `view` with `overflow: hidden` when rounded corners are needed.
 
 ## Basic usage
+
+The live phone demo covers default inheritance, dynamic brand palettes, nested overrides, and the `primary` shorthand prop:
 
 <!-- demo-snippets:start -->
 ```vue
@@ -102,11 +106,11 @@ function onChange(payload: Record<string, any>) : void {
 ```
 <!-- demo-snippets:end -->
 
-## Brand colors {#brand}
+## Brand colors and subtree isolation {#brand}
 
-The quickest approach is passing `primary`, `danger`, `success`, or `warning` directly—the provider derives soft surface, disabled, and WCAG-contrast foreground colors automatically for the active light or dark context.
+For instant rebranding, pass `primary`, `danger`, `success`, or `warning` directly—the provider derives tinted surfaces, disabled tones, and WCAG-contrast text colors for the active light or dark context.
 
-You can also pre-compute variables with `msBrandVars()` and pass them via `:theme-vars` or bind them to the page root `:style`:
+You can also pre-compute variables with `msBrandVars()` and pass them via `:theme-vars` or bind them onto the page root `:style`:
 
 ```vue
 <template>

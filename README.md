@@ -42,7 +42,7 @@
 
 </details>
 
-本站托管 Mugsun 全栈中英文文档（215 页中文与 215 页英文一一对应），并随构建生成 `llms.txt` 与在线演示。
+本站托管 Mugsun 全栈中英文文档（216 页中文与 216 页英文一一对应），并随构建生成 `llms.txt` 与在线演示。
 
 ## 60 秒本地预览与写作
 
@@ -99,7 +99,7 @@ pnpm run docs:preview
 
 ```mermaid
 flowchart LR
-  SRC["中英 Markdown 与公共素材（430 页）"] --> BUILD["VitePress 2 构建与 llms.txt"]
+  SRC["中英 Markdown 与公共素材（432 页）"] --> BUILD["VitePress 2 构建与 llms.txt"]
   BUILD --> CI["Docs CI 行宽、死链与安全门禁"]
   CI --> PAGES["GitHub Pages（docs.mugsun.com）"]
 ```
@@ -108,7 +108,7 @@ flowchart LR
 
 | 目录 / 入口 | 线上路由 | 说明 |
 | --- | --- | --- |
-| `guide/` | [快速开始](https://docs.mugsun.com/guide/getting-started) · [架构](https://docs.mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、压测、安全质量、信创多库、报错、FAQ 与升级（12 页×双语） |
+| `guide/` | [快速开始](https://docs.mugsun.com/guide/getting-started) · [架构](https://docs.mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、生产上线、压测、安全、信创、报错、FAQ 与升级（13 页×双语） |
 | `guide/benchmark.md` | [性能压测](https://docs.mugsun.com/guide/benchmark) | 五大数据库三档规模压测基准、自适应交互图表 + 103 页明细矩阵 |
 | `core/` | [公共库文档](https://docs.mugsun.com/core/) | `mugsun-core`（`v1.0.0`）Maven BOM、核心工具包与 16 个 Starter |
 | `boot/` | [后端文档](https://docs.mugsun.com/boot/) | `mugsun-boot`（`v1.0.0`）权限、多租户、工作流、GIS、AI 与六库方言（40 页×双语） |
@@ -118,7 +118,7 @@ flowchart LR
 | `start/` | [项目生成器](https://docs.mugsun.com/start/) | 开发中（工程初始化向导预览，当前仅支持本地运行与通用骨架） |
 | `demo.md` & `public/` | [在线演示页](https://docs.mugsun.com/demo) · [H5 组件演示](https://docs.mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
 | `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
-| `en/` | [English Site](https://docs.mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（215 页） |
+| `en/` | [English Site](https://docs.mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（216 页） |
 | `docs/STYLE.md` | 仓库内部 | 文档写作硬指标、术语口径、截图规范与提交前自查清单 |
 
 ## 自动化文档质量门禁

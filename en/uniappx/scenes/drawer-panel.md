@@ -5,24 +5,20 @@ demo: pages/scene/drawer-panel
 
 # Filter Drawer
 
-Multi-criteria filter template using a bottom or side popup to edit draft filter criteria with checkable tags, boolean switches, and reset/apply actions.
+Multi-criteria filter template isolating edits inside a draft-state bottom or side popup with checkable tags, boolean toggles, and one-tap result reset.
+
+Ideal for catalog filtering, ticket queues, and order queries—test draft editing, backdrop cancel, and active-filter badges in the right-hand preview.
 
 ## Component Composition
 
 | Component | Tag | Role in this scene |
 | --- | --- | --- |
-| [Segmented](../components/segmented) | `ms-segmented` | Switches sort order or time range presets |
-| [Popup](../components/popup) | `ms-popup` | Presents the filter sheet from the bottom or right with overlay handling |
-| [Tag](../components/tag) | `ms-tag` | Multi-select filter pills and active selection indicators |
+| [Segmented](../components/segmented) | `ms-segmented` | Controls sort order on the bar and time window inside the sheet |
+| [Popup](../components/popup) | `ms-popup` | Slides out the filter sheet from bottom or right with back-stack handling |
+| [Tag](../components/tag) | `ms-tag` | Multi-select category pills inside the filter panel |
 | [Switch](../components/switch) | `ms-switch` | Boolean filter toggles such as in-stock only |
-| [Button](../components/button) | `ms-button` | Sticky Reset and Apply actions at the panel footer |
-| [Empty](../components/empty) | `ms-empty` | Zero-result placeholder with one-tap filter reset |
-
-## Interaction Recipe
-
-- Keep edits in draft refs (`draft*`) inside the popup and commit them only on Apply so dismissing the sheet never mutates live results.
-- Set `:body-swipe-to-close="false"` on `ms-popup` when the filter body scrolls vertically so scroll gestures never close the sheet accidentally.
-- Wire the reset handler directly to `ms-empty` so users can recover from over-filtered queries in one tap.
+| [Button](../components/button) | `ms-button` | Footer Reset and Apply actions plus active-count trigger |
+| [Empty](../components/empty) | `ms-empty` | Zero-match fallback with one-tap filter reset |
 
 ## Page Skeleton
 
@@ -30,8 +26,10 @@ Multi-criteria filter template using a bottom or side popup to edit draft filter
 <template>
   <view :class="pageClass">
     <view class="filter-bar">
-      <ms-segmented v-model:value="sortIndex" :options="sorts" size="sm" />
-      <ms-button size="sm" variant="outline" icon="filter-3-line" @click="openPanel">Filter</ms-button>
+      <ms-segmented v-model:value="sortIndex" :options="sorts" size="sm" @change="fetchList" />
+      <ms-button size="sm" variant="outline" icon="filter-3-line" @click="openPanel">
+        {{ activeFilterCount > 0 ? 'Filter (' + activeFilterCount + ')' : 'Filter' }}
+      </ms-button>
     </view>
 
     <ms-empty
@@ -76,7 +74,7 @@ Multi-criteria filter template using a bottom or side popup to edit draft filter
 </template>
 
 <script setup lang="ts">
-import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
+import { handleMsBackPress, msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('drawer-page'))
 const panelOpen = ref(false)
@@ -93,6 +91,10 @@ const draftSelected = ref<string[]>(['UI Kit'])
 const draftInStock = ref(false)
 const resultCount = ref(12)
 
+const activeFilterCount = computed((): number => {
+  return (period.value > 0 ? 1 : 0) + selected.value.length + (inStockOnly.value ? 1 : 0)
+})
+
 function openPanel(): void {
   draftPeriod.value = period.value
   draftSelected.value = selected.value.slice()
@@ -106,6 +108,11 @@ function toggleTag(tag: string): void {
   } else {
     draftSelected.value = draftSelected.value.concat([tag])
   }
+}
+
+function fetchList(): void {
+  // Query backend with sortIndex, period, selected, inStockOnly and reset page to 1
+  resultCount.value = selected.value.length == 0 ? 12 : selected.value.length * 3
 }
 
 function onResetDraft(): void {
@@ -123,17 +130,27 @@ function onApply(): void {
   period.value = draftPeriod.value
   selected.value = draftSelected.value.slice()
   inStockOnly.value = draftInStock.value
-  resultCount.value = selected.value.length == 0 ? 12 : selected.value.length * 3
   panelOpen.value = false
+  fetchList()
 }
 
 onPageShow(() => {
   syncMsNavBar()
 })
+
+onBackPress((): boolean => handleMsBackPress())
 </script>
 ```
 
-::: details Cross-platform and customization tips
-- Switch `placement` to `"right"` on `ms-popup` for a right-hand drawer, or use the dedicated [Drawer](../components/drawer) component.
-- Wiring `onBackPress(() => handleMsBackPress())` on App lets the hardware back button dismiss the filter popup before leaving the page.
+## Wiring Real APIs and State
+
+- Copy active filters into `draft*` refs on open so dismissing the sheet discards uncommitted edits without touching live results.
+- Surface `activeFilterCount` on the trigger button so users immediately see when filters are active without reopening the drawer.
+- Reset pagination to `page = 1` inside `fetchList()` whenever filters apply or sort order changes.
+- Bind `onReset` straight to `ms-empty` so users recover from zero-result combinations in one tap.
+
+::: details Cross-platform tips and gotchas
+- Keep `:body-swipe-to-close="false"` on `ms-popup` whenever the filter body scrolls vertically so scroll gestures never close the sheet accidentally.
+- Switch `placement` to `"right"` for a side drawer, or swap in the dedicated [Drawer](../components/drawer) component.
+- Wiring `onBackPress(() => handleMsBackPress())` on App ensures the hardware back key closes the filter popup before leaving the route.
 :::

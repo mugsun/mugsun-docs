@@ -5,9 +5,13 @@ demo: pages/demo/display/virtual-list
 
 # Virtual List
 
-Fixed-height virtualized list featuring container-height auto-fit, a persistent `#sticky` header slot, pull-to-refresh, bottom pagination, and 100k+ row virtual height compression.
+Fixed-height virtualized list that mounts only visible and overscan rows—supporting container-height auto-fit, a persistent `#sticky` filter bar, pull-to-refresh, and 100k+ row virtual height compression.
+
+Reach for `ms-virtual-list` for fast single-column lists from hundreds to tens of thousands of items; for multi-column comparisons and frozen columns, use [Table](./table).
 
 ## Basic usage
+
+The live phone preview demonstrates three patterns: a 200-row list, a 5,000-row index jump, and a full-height ticket feed with `#top` and `#sticky` headers:
 
 <!-- demo-snippets:start -->
 ```vue
@@ -87,7 +91,7 @@ function onBigScroll(payload: Record<string, any>) : void {
 
 ## Pull-to-refresh and custom row slot
 
-Combine `refresher-enabled`, `show-load-more`, and the scoped default slot for paginated custom rows.
+Combine `fit-container`, `refresher-enabled`, `show-load-more`, and the scoped default slot for paginated custom rows:
 
 ```vue
 <template>

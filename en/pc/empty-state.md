@@ -1,6 +1,8 @@
 # Empty states
 
-Every empty or error region in the admin console uses `ArtEmptyState`, combining a dual-tone custom SVG illustration (`ArtIllustration`), guidance copy and optional action buttons.
+Every empty and failure region in the admin console uses `ArtEmptyState`, combining eight dual-tone custom SVG illustrations (`ArtIllustration`), guidance copy and action slots across light and dark modes.
+
+This page covers `ArtTable` empty/retry wiring, standalone card usage and common pitfalls.
 
 ## Where it is used
 
@@ -15,10 +17,22 @@ Every empty or error region in the admin console uses `ArtEmptyState`, combining
 
 ## In a list {#in-table}
 
-List views only need to pass `empty-text` to `ArtTable`; the empty state is built into the table component:
+`ArtTable` mounts `ArtEmptyState` internally: pass `empty-text` for empty guidance, `error-message` to switch to the error illustration, and `#empty-actions` for a Retry or Create button:
 
 ```vue
-<ArtTable :data="data" :columns="columns" :empty-text="emptyText" />
+<ArtTable
+  :loading="loading"
+  :data="data"
+  :columns="columns"
+  :empty-text="emptyText"
+  :error-message="errorMessage"
+>
+  <template #empty-actions>
+    <ElButton v-if="errorMessage" type="primary" @click="reload">
+      {{ $t('common.retry') }}
+    </ElButton>
+  </template>
+</ArtTable>
 ```
 
 ```ts
@@ -32,10 +46,10 @@ const emptyText = computed(() =>
 | Prop or slot | Description |
 | --- | --- |
 | `empty-text` | Guidance shown when there is no data; defaults to "No Data" |
-| `error-message` | Request failure reason; switches to the error illustration when set |
+| `error-message` | Request failure reason; switches to `error-state` when non-empty |
 | `empty-actions` slot | Action buttons such as Add or Retry |
 
-- The empty state stays hidden while the table is loading.
+- Passing `:loading="loading"` keeps the empty state hidden while fetching so it never flickers.
 
 ## Elsewhere {#standalone}
 
@@ -69,6 +83,12 @@ import ArtEmptyState from '@/components/core/others/art-empty-state/index.vue'
 
 - Place buttons in the `actions` slot; `page` renders medium illustrations (15px title) and `compact` renders small ones (14px title).
 - Always pull production copy from i18n with `$t`.
+
+::: details Common empty-state pitfalls
+- Wrap standalone cards and charts with `v-if="!loading && list.length === 0"` so the empty illustration never flashes before initial data arrives.
+- Switch to `empty-search` copy when filters return zero rows so users adjust filters instead of assuming no records exist.
+- Prefer explicit `scene` values on new pages rather than the legacy `icon` compatibility prop.
+:::
 
 ## Next steps
 

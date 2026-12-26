@@ -96,6 +96,14 @@ Demo mode never runs migrations itself; on startup it verifies schema versions o
 | `429` | `DEMO_BUSY` | Concurrent export, download, or SSE cap reached |
 | `503` | `DEMO_CAPACITY` | Tracking database reached its size cap |
 
+Verify read-only enforcement in seconds after launch (`GET` returns `200`, while any write returns `403` with `DEMO_READONLY`):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8088/api/ping
+curl -s -w '\n%{http_code}\n' -X POST http://127.0.0.1:8088/api/system/user/submit \
+  -H "Authorization: $VISITOR_TOKEN" -H 'Content-Type: application/json' -d '{}'
+```
+
 ### Tunable rate and concurrency limits {#request-limits}
 
 | Environment variable | Default | Description |

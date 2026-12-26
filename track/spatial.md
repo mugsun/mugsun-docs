@@ -1,8 +1,10 @@
 # 空间行为
 
-「空间行为」把带坐标的事件画到地图上。可以看哪些地方事件多，也可以点开单个事件，跳到当时的会话回放。
+门店签到、外勤巡检或区域营销活动想知道事件集中在哪条街、哪个商圈，用「空间行为」在地图上直接下钻分析。
 
-页面在「埋点分析 → 空间行为」。它用的是 SDK 上报的精确坐标，和数据概览里按 IP 判断的地域分布不是一回事，区别见 [GIS 与地图](/pc/gis#track)。
+页面在「埋点分析 → 空间行为」，按缩放级别从 11 公里热力格平滑缩到 11 米事件点，还能从地图单点一键跳进会话回放。
+
+它使用 SDK 上报的精确坐标，与数据概览里按 IP 归属地聚合的省份分布相互独立，区别见 [GIS 与地图](/pc/gis#track)。
 
 ## 先让事件带上坐标
 
@@ -57,6 +59,36 @@ tracker.track('store_checkin', { geo_lon: 116.3975, geo_lat: 39.9087 })
 坐标按 WGS84 算。后端把经纬度四舍五入到 4 位小数再存，大约 11 米。
 
 超出范围或者不是数字的坐标会被丢掉，事件本身照常入库。
+
+## 实战：从门店签到热力下钻到单点回放
+
+以下示例演示如何上报门店签到事件，并从城市级热力逐层放大定位单次异常会话：
+
+<div class="ms-steps">
+
+### 上报带坐标的门店签到事件
+
+用户同意定位后 `geoPlugin()` 会自动附带坐标；也可在业务签到事件里直接传入 WGS84 坐标：
+
+```ts
+tracker.track('store_checkin', {
+  geo_lon: 116.3975,
+  geo_lat: 39.9087,
+  store_id: 'BJ-01',
+})
+```
+
+### 从 11 公里热力格缩到 11 米
+
+在「空间行为」选中应用、时间范围并筛选事件 `store_checkin`，先看「聚合热力」。
+
+缩放级别 `<= 5` 为 11 公里粗格；持续放大到 `>= 12` 级，地图自动重查并细化到 11 米级网格。
+
+### 切到事件点并直达会话回放
+
+切到「事件点」点击具体标记，右侧「选中点」显示事件名、坐标、页面与时间；点「查看回放」直达该会话录屏。
+
+</div>
 
 ## 在后台查看
 
@@ -158,7 +190,27 @@ tracker.track('store_checkin', { geo_lon: 116.3975, geo_lat: 39.9087 })
 
 时间范围按租户的看板时区算，看的是事件到达后端的时间。
 
-`funnelId` `funnelSteps` `windowHours` 是预留参数，只校验格式。`convertedOnly=true` 直接返回空结果。
+`funnelId`、`funnelSteps` 与 `windowHours` 为预留项，仅校验格式；`convertedOnly=true` 返回空结果。
+
+也可直接用 `curl` 按矩形视野验证事件点接口：
+
+```bash
+curl -G "https://api.example.com/system/track/spatial" \
+  -H "Authorization: <your-token>" \
+  --data-urlencode "appKey=ak_your_app" \
+  --data-urlencode "mode=points" \
+  --data-urlencode "eventNames=store_checkin" \
+  --data-urlencode "gridPrecision=4" \
+  --data-urlencode "bbox=116.30,39.85,116.50,39.98"
+```
+
+::: details 隐私清理、精度与常见排查
+- 登出防串位：调用 `tracker.reset()` 自动清掉 `geo_lon`、`geo_lat` 与 `geo_acc`，不带给下一位用户。
+- 拒绝授权怎么处理：用户拒绝定位或定位失败时，SDK 立即清空旧地理超属性，且本会话不再重复弹窗。
+- 坐标精度与脱敏：后端统一圆整到 4 位小数（约 11 米），接口绝不返回 IP 和 `geo_acc`。
+- `userId` 丢失精度：`userId` 以字符串下发，前端切勿转成 Number，防止雪花 ID 超出 53 位精度。
+- 勾选「仅转化」查不到数据：工具栏的漏斗筛选项目前为预留项，取消勾选即可正常出数；另注意单用户每分钟限流 60 次。
+:::
 
 ## 演示数据
 

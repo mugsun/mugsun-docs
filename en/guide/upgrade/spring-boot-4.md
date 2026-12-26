@@ -113,6 +113,7 @@ Update `TestRestTemplate` and Testcontainers coordinates in integration tests:
 <div class="ms-cards">
 
 - [Versions](/en/guide/upgrade/) Official `1.0.0` repository versions and SQL baselines.
+- [Production & go-live](/en/guide/production) Production env vars, health probes, Nginx rules, and launch checklist.
 - [Backend upgrade guide](/en/boot/upgrade) Single-baseline migration and security defaults.
 - [Changelog](/en/guide/changelog) Highlights of the `1.0.0` GA release.
 

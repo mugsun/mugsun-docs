@@ -1,8 +1,8 @@
 # UI 自检与质量门禁
 
-管理后台内置两层自动化验证：无后端 UI 自检（CI 必过项 `UI self-check`），以及直连后端的冒烟、巡检与变异门禁。
+管理后台提供两层自动化门禁：无后端 Playwright UI 自检（CI 必过），以及直连后端的冒烟、巡检与变异测试。
 
-改动表单、弹窗、独立挂载组件或核心请求模块后，先在本地跑完对应检查再提交。
+改动表单、弹窗、独立挂载组件或核心 HTTP 工具后，按下方三步在本地验证通过再提交。
 
 ## 无后端 UI 自检检查什么
 
@@ -15,7 +15,7 @@
 | `flow-user-select.spec.ts` | 校验待办工作台与审批中心的选人弹窗 |
 
 - 测试位于 `e2e-ui/`，所有接口在浏览器内 Mock，无需后端与数据库，视口固定 1440×900。
-- 每条用例均在 `zh-light`、`en-light`、`zh-dark`、`en-dark` 四套组合下运行。
+- 每条用例均在中英双语 × 亮暗主题四套组合（如 `zh-light`、`en-dark`）下运行。
 
 ### 表单布局与焦点细则 {#form-layout}
 
@@ -46,6 +46,25 @@ pnpm test:ui-check
 
 - 设置 `UI_CHECK_ONLY` 后会放开弹窗数与提示数下限校验。
 - Linux 宿主机须预先安装中文字体（`sudo apt-get install -y fonts-noto-cjk`），否则中文标签宽度偏移会触发误报。
+
+### 改完页面的本地三步快检
+
+```bash
+# 1. 只跑改动的路由（秒级反馈）
+UI_CHECK_ONLY='^/system/role' pnpm test:ui-check form-layout --project zh-light
+
+# 2. 跑齐四套语言与明暗主题矩阵
+pnpm test:ui-check
+
+# 3. 涉及登录、路由或 HTTP 核心工具时，补跑真链路冒烟与零 eval 守卫
+pnpm test:smoke && pnpm check:dist-eval
+```
+
+::: details 本地误报与基线漂移排障
+- Linux 无中文字体时中文标签会回退为等宽/西文字体导致误报溢出，装完 `fonts-noto-cjk` 后重跑即可消除。
+- 增删弹窗或必填字段触发基线报错时，在同一次提交里同步更新 `form-layout.spec.ts` 的 `BASELINE`。
+- 中英文打开的弹窗数不一致，通常是非标准新增按钮文字未加入 `ADD_RE` 或未登记到 `NOT_DIALOG`。
+:::
 
 ### 阅读输出与基线守卫 {#coverage}
 

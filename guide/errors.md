@@ -345,6 +345,26 @@ mugsun.login-lock.store=memory 不能用于生产，请改为 redis
 
 生产环境验证码与登录锁状态须存 Redis，删掉 `memory` 覆盖配置或显式改为 `redis`。
 
+### 生产环境禁止开启 API 文档
+
+```text
+生产环境（未激活 dev/test/local 时按生产对待，见 DeployProfiles）禁止开启 API 文档（springdoc.api-docs.enabled=true）
+```
+
+`ProdHardeningGuard` 拦截了在生产模式下暴露 OpenAPI 文档的风险配置。
+
+请激活 `prod` 或设 `springdoc.api-docs.enabled=false`；本机开发请用 `dev`。
+
+### 盲索引密钥与 SM4 主密钥重复
+
+```text
+MUGSUN_SM4_INDEX_KEY 不得与 MUGSUN_SM4_KEY 相同，请使用独立密钥
+```
+
+`BlindIndexService` 强制字段加密密钥与 HMAC-SM3 盲索引密钥分离。
+
+请用 `openssl rand -hex 32` 单独生成 `MUGSUN_SM4_INDEX_KEY`，或留空由主密钥域分隔 HKDF 派生。
+
 ### 缺少前端地址
 
 ```text
@@ -375,6 +395,16 @@ SET ROLE ... requires password
 
 openGauss 请用 `gsql` 手动导入 `db/migration-og/V1__baseline.sql`，见[信创与多数据库](/guide/xinchuang)。
 
+### openGauss 6.0 默认认证 SCRAM 报错
+
+```text
+Invalid SCRAM client initialization
+```
+
+内置 PostgreSQL JDBC 驱动不兼容 openGauss 6.0 默认认证方式。
+
+请前置 `org.opengauss:opengauss-jdbc:6.0.0` 并关 Flyway，见[信创与多数据库](/guide/xinchuang)。
+
 ### 缺少国产库或 MySQL 驱动
 
 ```text
@@ -397,6 +427,16 @@ Failed to load driver class ...
 | 服务器内部错误，请稍后重试 | HTTP 500（无 `msg`） | 查看后端日志与 `X-Trace-Id` |
 | 网关错误 / 服务不可用 / 超时 | HTTP 502 / 503 / 504 | 检查后端进程存活、反代地址或调大代理超时 |
 | 网络连接异常，请检查网络连接 | 无响应 | 核对网络连通性、后端端口与跨域配置 |
+
+### WebSocket 握手失败（400 / 401 / 426）
+
+```text
+WebSocket connection failed
+```
+
+管理后台站内信走一次性票据握手（`POST /auth/ws-ticket`，300 秒有效），不再接受 URL `?token=` 参数。
+
+若反代返回 400 或 426，请确认 Nginx `/api/` 已配置 `Upgrade` 与 `Connection` 头，见[生产部署与上线指南](/guide/production)。
 
 ## 没有找到你的报错
 

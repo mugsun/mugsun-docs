@@ -1,29 +1,29 @@
 # 站内信与公告
 
-站内信面向指定用户发送，通知公告面向全体或指定部门与人员发布。两者均通过一次性票据鉴权的 WebSocket 通道实时推送。
+向指定用户发送站内信或定向发布公告，并经一次性票据鉴权 WebSocket 实时送达。
 
 ![我的消息页：每条消息一行，列出类型、状态和发送时间](/screenshots/features/message.png)
 
 ## 能做什么
 
-- 在「发送站内信」选择收件人并填写正文，或套用「消息模板」发送。
-- 收件人在「我的消息」阅读与筛选，顶栏铃铛实时更新未读数，支持单条或全部已读。
-- 在「通知公告」发布并置顶公告，可限定可见用户或部门，并统计已读人员与阅读次数。
-- 普通用户在「我的通知」仅查看自己可见范围内的公告。
+- 在「发送站内信」选定收件人并填写正文，或套用「消息模板」发送。
+- 收件人在「我的消息」阅读与筛选，顶栏铃铛实时刷新未读数，支持批量已读。
+- 在「通知公告」发布并置顶公告，可限定可见用户或部门，并统计阅读记录。
+- 普通用户在「我的通知」仅能看到自己可见范围内的公告。
 
 ## 启用
 
-站内信与公告随后端默认启用。客户端建立 WebSocket 连接分两步完成，长效访问令牌不会出现在 URL 查询串中：
+站内信与公告随后端默认启用。建连分两步完成，访问令牌不进入 URL 查询串：
 
 <div class="ms-flow ms-flow--3">
 
-1. 登录态调用 `POST /auth/ws-ticket` 换取一次性握手票据（有效期 300 秒）。
+1. 登录态调 `POST /auth/ws-ticket` 换取一次性握手票据（有效期 300 秒）。
 2. 客户端连接 `ws://localhost:8080/ws/message?ticket=<一次性票据>`。
-3. `WsHandshakeInterceptor` 原子消费票据并校验会话与租户状态，通过后建连。
+3. `WsHandshakeInterceptor` 原子消费票据并复核会话与租户，通过后建连。
 
 </div>
 
-多实例部署时保持默认的集群扇出配置，消息经 Redis 发布订阅频道 `mugsun:ws:broadcast` 转发至各节点：
+多实例部署时保持默认的集群扇出配置，消息经 `mugsun:ws:broadcast` 广播：
 
 ```yaml
 mugsun:
@@ -35,9 +35,24 @@ mugsun:
 
 ## 使用
 
-管理后台已内置换票、自动重连与心跳保活，无需额外前端代码。
+管理后台已内置换票、断线重连与心跳保活，自研前端可按以下模式建连：
 
-后端发站内信可调 `POST /system/message/send`，或用[短信与邮件](./notify)的 `NotifySendApi` 走 `in_app` 渠道。
+```ts
+const { data } = await fetch('/auth/ws-ticket', {
+  method: 'POST',
+  headers: { Authorization: token }
+}).then(r => r.json())
+
+const ws = new WebSocket(`ws://localhost:8080/ws/message?ticket=${data.ticket}`)
+ws.onmessage = (e) => {
+  if (e.data === 'pong') return
+  const frame = JSON.parse(e.data)
+  console.log(frame.type, frame.data)
+}
+setInterval(() => ws.readyState === 1 && ws.send('ping'), 30000)
+```
+
+后端发站内信可调 `POST /system/message/send`，或调[短信与邮件](./notify)的 `NotifySendApi`。
 
 服务端推送帧类型与心跳协议：
 
@@ -50,17 +65,28 @@ mugsun:
 
 ## 注意事项
 
-- 发送站内信与管理消息模板需 `sys:message:manage` 权限，管理公告需 `sys:notice:manage` 权限。
-- 旧版 `?token=` 直连方式已下线；票据过期、已被使用、会话失效或租户停用时握手均会被拒绝。
-- 定向公告严格校验可见范围，无权用户即使知道公告编号也按不存在处理。
+- 发送站内信与管理模板需 `sys:message:manage`，管理公告需 `sys:notice:manage`。
+- 旧版 `?token=` 直连已下线；票据过期、重用或会话失效均会在握手阶段拒绝。
+- 定向公告严格校验可见范围，无权用户即使知道编号也按不存在处理。
 - 只读演示模式下，除 `ping` 心跳外的 WebSocket 入站消息一律丢弃。
+
+::: details 生产踩坑：300 秒一次性票据、多实例扇出与反代超时
+- 票据仅 300 秒有效且握手时一次性消费；重连前必须重新调 `POST /auth/ws-ticket`。
+- 切勿对 WebSocket 握手开启自动重试或缓存，否则第一次消费后重试必定握手失败。
+- 多实例若误设为 `sender-type: local`，只有发信节点能收到推送，其余节点静默漏推。
+- Nginx 等反代须转发 `Upgrade` 与 `Connection` 头，且 `proxy_read_timeout` 须大于心跳间隔。
+:::
 
 ## 验证
 
-先换取一次握手票据，验证建连凭证签发正常：
+先换取一次握手票据，核对返回 `ticket` 与 `expiresIn: 300`：
 
 ```bash
 curl -s -X POST http://localhost:8080/auth/ws-ticket -H "Authorization: $TOKEN"
+```
+
+```json
+{"code":200,"success":true,"data":{"ticket":"<one-time-ws-ticket>","expiresIn":300},"msg":"操作成功","dataType":null}
 ```
 
 再给自己发送一条测试站内信：
@@ -68,14 +94,14 @@ curl -s -X POST http://localhost:8080/auth/ws-ticket -H "Authorization: $TOKEN"
 ```bash
 curl -s -X POST http://localhost:8080/system/message/send \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"title":"测试消息","content":"站内信测试","recipientIds":["<你的用户 id>"]}'
+  -d '{"title":"测试消息","content":"站内信测试","recipientIds":["<your-user-id>"]}'
 ```
 
-接口返回已发送人数，顶栏未读数同步加一。可在数据库核对未读条数：
+接口返回已发送人数，顶栏未读数同步加一。在数据库核对未读条数：
 
 ```sql
 SELECT count(*) FROM sys_message_user
-WHERE user_id = <你的用户 id> AND is_read = 0 AND is_deleted = 0;
+WHERE user_id = <your-user-id> AND is_read = 0 AND is_deleted = 0;
 ```
 
 ## 下一步

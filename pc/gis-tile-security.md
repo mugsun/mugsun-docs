@@ -1,8 +1,8 @@
 # 底图瓦片代理安全
 
-浏览器要的底图瓦片都由后端转发，接口是 `/system/gis/tile/**`，登录后才能访问。厂商的密钥因此不会进浏览器。
+所有底图瓦片统一经登录鉴权的 `/system/gis/tile/**` 后端代理转发，防止厂商密钥泄漏，并阻断基于瓦片 URL 的 SSRF 与响应嗅探攻击。
 
-这一页列出转发时默认做的几项防护，以及失败时返回什么。
+本页给出六层默认防护、共享出口限流调优与单条 `curl` 响应头验真方法。
 
 ## 防护一览
 
@@ -34,6 +34,11 @@ mugsun:
 - 计数存在后端进程的内存里。部署多个实例时，上限按单个实例算。
 - 一屏地图通常几十张瓦片，默认值够正常浏览用。
 - 很多用户从同一个出口 IP 访问时，调大 `rate-limit-per-ip`。
+
+::: details 共享办公出口 IP 与多实例调优
+- 计数器按进程内存维护；多副本部署时，单用户有效上限近似为单实例上限乘以副本数。
+- 多人共用公司 NAT 出口 IP 时，先调高 `MUGSUN_GIS_TILE_RATE_PER_IP`，并配好代理转发头。
+:::
 
 ## 只放行图片 {#images-only}
 
@@ -102,6 +107,30 @@ mugsun:
 - 日志不记地址、查询参数和密钥。搜 `GIS tile proxy failed` 能找到这些日志。
 - 最后三种是正常情况，不记日志。
 - 管理后台根据这些响应，在地图上提示「底图没有加载出来」，见[排障](/pc/gis-basemap#troubleshooting)。
+
+### 一条命令验证瓦片响应头
+
+携带有效登录令牌请求一张 0 级瓦片，直接核对安全响应头与错误原因码：
+
+```bash
+curl -i -o /dev/null \
+  -H "Authorization: <ACCESS_TOKEN>" \
+  http://localhost:8080/system/gis/tile/xyz/default/0/0/0
+```
+
+```text
+# 成功：返回 200 图片并缓存一天
+HTTP/1.1 200 OK
+Content-Type: image/png
+Cache-Control: private, max-age=86400
+X-Content-Type-Options: nosniff
+
+# 失败示例（例如命中白名单拦截）：空响应体 + 原因头
+HTTP/1.1 403 Forbidden
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+X-Mugsun-Tile-Error: host-not-allowed
+```
 
 ## 下一步
 

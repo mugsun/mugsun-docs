@@ -10,6 +10,8 @@
 这是接入方的法定义务。SDK 默认开启采集不代表用户已同意，请以公司法务意见为准。
 :::
 
+<TrackPipelineDiagram />
+
 ## 默认行为
 
 `1.0.0` 默认尊重 DNT、遮罩回放输入框（`maskAllInputs: true`）、脱敏 URL 与响应体凭证键。
@@ -221,6 +223,8 @@ const tracker = createTracker({
 同时核对后台应用表单里的「响应体脱敏」开关：代码未显式设置 `apiBodyMaskEnabled` 时，SDK 下次启动按后台配置执行。
 
 若要一并跳过已处理业务错误，再加 `skipHandledErrors: true`。
+
+![开启文字与输入遮罩后的会话回放界面，页面正文显示为星号](/screenshots/track/track-replay-masked.png)
 
 ## 查看权限与保留期
 

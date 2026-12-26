@@ -1,8 +1,8 @@
 # Form validation
 
-The add and edit dialogs of the admin console check required fields in the browser first. If you save with a field left empty, a red message appears under the field and no request is sent.
+Admin console forms validate in two layers: Element Plus catches missing or malformed fields before sending a request, and the backend validates again and returns HTTP 400 on invalid payloads.
 
-The backend still validates again and answers an invalid request with 400.
+This page compares the two standard patterns (`requiredRule` vs `computed<FormRules>`) and lists common pitfalls.
 
 ## Rules
 
@@ -21,15 +21,13 @@ The backend still validates again and answers an invalid request with 400.
 
 ## Two ways to write it
 
-| Way | Where it is used |
-| --- | --- |
-| The `requiredRule` function | Ten management pages in the AI center, such as apps, knowledge bases and models |
-| A `rules` object on the form | Pages under system management, such as users, roles and regions |
+| Pattern | When to pick it | Where it lives |
+| --- | --- | --- |
+| `requiredRule` helper | Required-only fields (includes `whitespace: true` and reactive i18n) | `modules/ai/views/shared/formRules.ts` (10 AI center pages) |
+| `computed<FormRules>` object | Required checks combined with regex, length or custom validators | System pages (users, roles, regions, etc.) |
 
-- `requiredRule` is defined in `modules/ai/views/shared/formRules.ts`.
-- A `rules` object lives in the file of its own page.
-- Both ways behave the same. Pick either one for a new page.
-- Every message goes through i18n, with one entry in Chinese and one in English.
+- Both behave identically for users; pick based on whether the field needs format rules.
+- Every validation message must go through i18n with matching ZH and EN entries.
 
 ## With requiredRule {#required-rule}
 
@@ -114,6 +112,12 @@ const rules = computed<FormRules>(() => ({
 
 ::: warning required alone does not validate
 With `<ElFormItem required>` and no `prop`, Element Plus only draws the asterisk and does not validate. An empty form goes straight to the backend.
+:::
+
+::: details Common validation pitfalls
+- Skipping `nextTick(() => formRef.value?.clearValidate())` when reopening a dialog leaves stale red errors from the previous record.
+- Passing a hardcoded label string to `requiredRule` leaks that language into the other locale; always pass `$t(...)`.
+- Defining `rules` as a plain object instead of `computed<FormRules>` keeps old error messages frozen after switching locales.
 :::
 
 ## Next steps

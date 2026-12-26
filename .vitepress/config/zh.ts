@@ -26,6 +26,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
             items: [
               { text: '安全与工程质量', link: '/guide/security' },
               { text: '信创与多数据库', link: '/guide/xinchuang' },
+              { text: '生产部署与上线', link: '/guide/production' },
               { text: '在线演示', link: '/demo' },
             ],
           },
@@ -53,11 +54,12 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           ],
         },
         {
-          text: '工程实证',
+          text: '工程实证与上线',
           items: [
             { text: '性能压测基准', link: '/guide/benchmark' },
             { text: '安全与工程质量', link: '/guide/security' },
             { text: '信创与多数据库', link: '/guide/xinchuang' },
+            { text: '生产部署与上线', link: '/guide/production' },
           ],
         },
         {

@@ -10,7 +10,7 @@ After picking a project type and optional modules, it previews the directory lay
 `start.mugsun.com` is not deployed yet. To run or build on mugsun today, clone `mugsun-boot` directly and follow [Getting started](/en/guide/getting-started).
 :::
 
-![Wizard UI](/readme/start-wizard.png)
+![Wizard UI](/readme/start-wizard-en.png)
 
 The screenshot above shows the wizard running locally with built-in mock metadata.
 

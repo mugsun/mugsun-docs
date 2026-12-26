@@ -3065,7 +3065,7 @@ html:not(.dark) .ms-home .hud-pos {
 /* SM crypto: three algorithms at work, and the databases it runs on */
 .ms-home .fx-enc {
   display: grid;
-  grid-template-columns: 76px 76px minmax(0, 1fr);
+  grid-template-columns: 76px 96px minmax(0, 1fr);
   column-gap: 10px;
   align-items: baseline;
   padding: 3px 0;

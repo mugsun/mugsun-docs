@@ -1,8 +1,8 @@
 # Basemaps and allow-list
 
-Basemaps are set up under GIS → Basemap. This page covers which basemaps are supported, how to set them up, and what to check when the map does not show.
+Browsers fetch tiles exclusively from the same-origin backend proxy, keeping SM4-GCM-encrypted vendor keys off the client and constraining custom XYZ tiles with a server-side host allow-list and SSRF blocks.
 
-The browser only asks the backend for tiles, and the backend fetches them from the provider. Keys are stored encrypted on the server and never shown on the page.
+This page covers supported providers, a production rollout checklist, host allow-list config and grey-map troubleshooting.
 
 ## Supported basemaps
 
@@ -97,6 +97,13 @@ mugsun:
 - The backend re-checks the URL on every fetch. Only `https` and the default port are allowed, with no user name and no IP literal.
 - If the host resolves to an internal, loopback or cloud metadata address, the request is rejected.
 - Three more special ranges are blocked by default. For the switches, see [Tile proxy security](/en/pc/gis-tile-security#blocked-ranges).
+
+::: details Production basemap rollout checklist
+- Disable the public OSM preset (`MUGSUN_GIS_XYZ_DEFAULT_PRESET=""`) and configure a commercial provider or self-hosted XYZ tile server.
+- Set `MUGSUN_GIS_XYZ_USER_AGENT` to your application name and contact details so upstream tile servers do not throttle your traffic.
+- Allow outbound HTTPS from the backend to the vendor tile and geocoding hosts listed below, and keep backend processes off fake-ip proxies.
+- If publishing maps in mainland China, add the required map review number in your application UI.
+:::
 
 ## When no basemap is available {#empty}
 

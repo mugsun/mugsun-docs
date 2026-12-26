@@ -1,8 +1,8 @@
 # Funnels and retention
 
-Funnel Analysis shows how many people completed several things in order and how many dropped out at each step. Retention Analysis shows whether new people come back after a few days.
+Measure where users drop off across key flows such as `product_view` → `add_cart` → `order_paid`, and track whether new user cohorts return on D+1, D+7, or D+30.
 
-Both pages are under the Tracking menu, and both count people, not devices.
+Both pages live under the Tracking menu and count merged people across devices rather than raw browser devices.
 
 ![The Funnel Analysis page: the funnel steps at the top, the conversion funnel chart at the lower left and the step details at the lower right](/screenshots/track/track-funnel.png)
 
@@ -94,6 +94,14 @@ Pick an application and a time range and click Search. The New-user retention gr
 - A darker cell means higher retention. Days that have not come yet show "·", decided by the date in the browser's time zone.
 
 Retention only asks whether someone came back on that day, not whether they came every day in between. A person active on D+3 may have been absent on D+1 and D+2.
+
+::: details Metric differences and common pitfalls
+- Why Overview UV does not match Funnel or Retention user counts: Overview UV deduplicates devices by `distinct_id`, whereas Funnels and Retention merge a user's devices via `identify()` and retroactively include pre-login events from those devices.
+- Conversion window is per step transition: a 24-hour window limits each adjacent pair (`step 1 -> 2` and `step 2 -> 3`), not the total time from step 1 to the last step.
+- Step 1 anchors on the first occurrence only: if a user drops out past the conversion window and retries later, subsequent steps do not count.
+- Returning dormant users counted as new: Retention looks back 30 days only, so a user returning after > 30 inactive days enters a new cohort.
+- Steps reset on reload or new event missing: funnel steps are not persisted, the event dropdown lists up to 500 defined events, and results stay in a 45-second backend cache.
+:::
 
 ## Permissions
 

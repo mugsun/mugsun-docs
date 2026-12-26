@@ -1,8 +1,8 @@
 # GIS 与地图
 
-「地理信息」是管理后台里的一组地图页面，用来看地图、画图形、管理图层和做空间分析。
+管理后台内置 OpenLayers 二维地图与 Cesium 三维地球，支持标绘、图层管理、椭球空间分析与可复用地图组件。
 
-这一页先列出有哪些页面，再讲怎么画出第一张图，最后说明按米计算的结果有多准。
+本页依次介绍页面入口、首次制图流程、Vue 组件复用、椭球按米精度与模块开关。
 
 ![地图页，左边是画图工具，上边是场景、搜索和底图切换](/screenshots/gis/gis-workspace.png)
 
@@ -99,7 +99,7 @@
 | WMS | 填服务地址和「WMS 图层名」 |
 | 三维切片 | 填 `tileset.json` 的地址。内置的示例填 `hosted:demo-city` |
 
-- 矢量数据可以是 GeoJSON，也可以是带 `lon` 和 `lat` 的数组，还可以是 WKT、CSV、KML 或 GPX。
+- 矢量数据支持 GeoJSON、经纬度数组，以及 WKT、CSV、KML 或 GPX。
 - 坐标按 WGS84 入库，其他字段原样保留。
 - 点「校验格式」先看能识别出多少个要素，再点「保存」。
 - 一次最多导入 8000 个要素和 20 万个顶点，文本最多 2MB。
@@ -136,7 +136,7 @@
 | 简化 | 「简化容差」，0 到 1 |
 | 其余六种 | 不用填 |
 
-- 其余六种是质心、外包矩形和凸包，以及面积、长度和融合。
+- 其余六种为质心、外包矩形、凸包，以及面积、长度与融合。
 - 运算在服务端用 JTS 做。输入先统一成 WGS84 的 GeoJSON。
 - 结果画在地图上。点「存为图层」存进图层库，点「叠加」带到地图页。
 - 按米算的结果有多准，见下一节。
@@ -151,7 +151,7 @@
 | 空间分析里选了源图层、没有粘贴数据时的「缓冲」和「包含」 | 交给图层查询，在数据库里计算 | 交给图层查询的 Java 路径 |
 | 空间分析的其他情况，以及带 `engine=java` 的请求 | Java 路径 | Java 路径 |
 
-- 没有 PostGIS 的数据库（如 MySQL、openGauss、达梦、金仓等）自动走 Java 路径，见[信创与多数据库](/guide/xinchuang)。
+- 没有 PostGIS 的数据库（MySQL、openGauss、达梦与金仓等）自动走 Java 路径，见[信创与多数据库](/guide/xinchuang)。
 - 地图页右上角的标签显示「PostGIS」或者「Java 回落」，表示数据库有没有 PostGIS。
 - 图层查询接口和分析接口都接受 `engine=java`，强制走 Java 路径，用来诊断和对比。
 - `engine=java` 只有平台超管能用，其他人带上它会返回 403。
@@ -343,6 +343,37 @@ RFC 7946 把两个顶点之间的边看成经纬度平面上的直线，这里�
 - 精确坐标默认不采集。在「接入管理」里打开应用的「精确位置」后，SDK 会先征求用户的定位授权。
 - 地图页「更多」里的「埋点热力」，叠加的也是这些精确坐标。
 - 详细说明见[空间行为](/track/spatial)。
+
+## 在业务页面复用地图组件
+
+`modules/gis/components/` 提供开箱即用的轻量地图组件，自动复用租户底图并内置瓦片异常提示，无需手写地图初始化：
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import GisPick, { type GisPickValue } from '@/../modules/gis/components/GisPick.vue'
+  import GisHeatMap from '@/../modules/gis/components/GisHeatMap.vue'
+
+  const location = ref<GisPickValue | null>(null)
+  const heatPoints = ref([{ lon: 116.397, lat: 39.908, weight: 12 }])
+</script>
+
+<template>
+  <!-- 表单点选经纬度，自动反向解析地址 -->
+  <GisPick v-model="location" />
+  <!-- 280px 紧凑热力图卡片，自动适配点位视野 -->
+  <GisHeatMap :points="heatPoints" />
+</template>
+```
+
+- `GisPick` 兼容 `v-model` 对象或 JSON 字符串入参，清空或选点均触发 `update:modelValue` 与 `change`。
+- 两个组件已自带 `ol/ol.css` 与 `GisTileErrorHint`，可直接在弹窗或表单设计器中独立挂载。
+
+::: details 二维/三维切换与大图层避坑
+- 标绘与测距测面仅在二维可用；切三维前先保存场景，地形开关需先配置系统参数 `gis.terrain.url`。
+- 有 PostGIS 且要素不少于 2000 个时自动切矢量瓦片，只拉当前视野且不支持整层导出。
+- 无需地图功能的项目在前端构建设 `VITE_ENABLE_GIS=false`，可彻底剔除 OpenLayers 与 Cesium 产物体积。
+:::
 
 ## 开关和权限 {#switches}
 

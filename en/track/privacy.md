@@ -10,6 +10,8 @@ Data protection laws such as China's Personal Information Protection Law require
 This obligation rests on the integrator. Default SDK collection does not imply user consent; follow your legal counsel.
 :::
 
+<TrackPipelineDiagram />
+
 ## Defaults
 
 In `1.0.0`, the SDK respects DNT by default, masks all replay input values (`maskAllInputs: true`), and redacts credential keys in URLs and response bodies.
@@ -221,6 +223,8 @@ const tracker = createTracker({
 Also verify "Response body masking" in the admin console: when `apiBodyMaskEnabled` is omitted in code, the SDK uses the backend switch on its next startup.
 
 Add `skipHandledErrors: true` as well if you want to skip handled business errors.
+
+![Session replay with text and input masking enabled, rendering page text as asterisks](/screenshots/track/track-replay-masked.png)
 
 ## View permissions and retention
 

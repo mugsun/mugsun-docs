@@ -5,11 +5,15 @@ demo: pages/demo/basic/config-provider
 
 # Config Provider 主题配置
 
-局部主题与运行时上下文容器，支持明暗反转、快捷品牌色、适老化大字、语言、触觉、减弱动效与性能档位隔离。
+局部主题与运行时上下文容器，可按子树覆盖明暗模式、品牌色与字号，或单独指定语言和性能分级。
 
-容器不裁切子元素，阴影与角标照常显示；需圆角时在外层 `view` 加圆角与溢出裁切。
+适合在亮色页里嵌入深色预览卡、按多租户动态换肤，或对重型子树单独开启低配降级。
+
+容器不裁切子元素，阴影与角标照常显示；需要圆角时在外层 `view` 加圆角与溢出裁切。
 
 ## 基础用法
+
+右侧手机演示涵盖默认继承、多品牌色切换、嵌套覆盖与 `primary` 快捷属性：
 
 <!-- demo-snippets:start -->
 ```vue
@@ -102,11 +106,11 @@ function onChange(payload: Record<string, any>) : void {
 ```
 <!-- demo-snippets:end -->
 
-## 换品牌色 {#brand}
+## 换品牌色与子树隔离 {#brand}
 
-最简写法是直接传 `primary` / `danger` / `success` / `warning`，自动派生色阶与字色。
+最简用法是直接传 `primary`、`danger`、`success` 或 `warning`，组件按当前亮暗自动派生浅底与前景色。
 
-也可调用 `msBrandVars()` 提前算好变量表传给 `:theme-vars`（或直接绑到页面根节点 `:style`）：
+动态换肤也可先用 `msBrandVars()` 生成变量表再传给 `:theme-vars`，或直接绑到页面根节点 `:style`：
 
 ```vue
 <template>

@@ -66,6 +66,8 @@ tracker.track('button_click', { name: 'buy' })
 
 ## 数据怎么流动
 
+<TrackPipelineDiagram />
+
 <div class="ms-flow ms-flow--3">
 
 1. SDK 采集事件，先写 IndexedDB 离线队列，再成批上报。

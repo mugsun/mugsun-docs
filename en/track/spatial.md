@@ -1,8 +1,10 @@
 # Spatial behavior
 
-Spatial behavior plots events that carry coordinates on a map. You can see where events concentrate, or open a single event and jump to the session replay of that moment.
+When tracking store check-ins, field inspections, or regional campaigns, use Spatial behavior to plot geolocated events on an interactive map.
 
-The page is under Tracking → Spatial behavior. It uses the precise coordinates reported by the SDK, which is a different thing from the region distribution on Overview derived from the IP address; see [GIS and maps](/en/pc/gis#track) for the difference.
+Zoom smoothly from 11 km heat grids down to 11 m precision, then click any event dot to jump straight into Session Replay or User Drilldown.
+
+The page lives under Tracking → Spatial behavior. It uses precise SDK coordinates rather than IP-based province lookups on Overview; see [GIS and maps](/en/pc/gis#track).
 
 ## Get coordinates onto events first
 
@@ -57,6 +59,36 @@ tracker.track('store_checkin', { geo_lon: 116.3975, geo_lat: 39.9087 })
 Coordinates are WGS84. The backend rounds longitude and latitude to 4 decimal places before storing them, which is about 11 meters.
 
 Coordinates that are out of range or not numbers are dropped, while the event itself is stored as usual.
+
+## Recipe: from store check-in heatmap to single-session replay
+
+This walkthrough tracks store check-ins, zooms from a city-wide heatmap to street level, and opens the exact session replay for a single check-in:
+
+<div class="ms-steps">
+
+### Report geolocated check-in events
+
+After browser consent, `geoPlugin()` attaches coordinates automatically. You can also send WGS84 coordinates directly on a custom event:
+
+```ts
+tracker.track('store_checkin', {
+  geo_lon: 116.3975,
+  geo_lat: 39.9087,
+  store_id: 'BJ-01',
+})
+```
+
+### Zoom from 11 km cells down to 11 m
+
+Open Spatial behavior, pick the app and time range, filter `eventNames` to `store_checkin`, and start in "Aggregate heat".
+
+At zoom `<= 5`, each cell spans ~11 km. Zoom in past level `12` and the map automatically re-queries at precision 4 (~11 m cells).
+
+### Switch to event points and jump to replay
+
+Switch to "Event points" and click any dot to inspect its event name, coordinates, page, and timestamp—then click "Open replay" to play back that exact session.
+
+</div>
 
 ## Viewing in the admin console
 
@@ -158,7 +190,27 @@ Each point carries the fields below. The API returns neither the IP address nor 
 
 The time range follows the dashboard time zone of the tenant and looks at the time events reached the backend.
 
-`funnelId` `funnelSteps` `windowHours` are reserved parameters and only have their format validated. `convertedOnly=true` returns an empty result directly.
+`funnelId`, `funnelSteps`, and `windowHours` are reserved parameters whose format is validated only; `convertedOnly=true` returns an empty result.
+
+Verify the endpoint directly with `curl` over a bounding box:
+
+```bash
+curl -G "https://api.example.com/system/track/spatial" \
+  -H "Authorization: <your-token>" \
+  --data-urlencode "appKey=ak_your_app" \
+  --data-urlencode "mode=points" \
+  --data-urlencode "eventNames=store_checkin" \
+  --data-urlencode "gridPrecision=4" \
+  --data-urlencode "bbox=116.30,39.85,116.50,39.98"
+```
+
+::: details Privacy cleanup, precision, and common pitfalls
+- Logout geo cleanup: calling `tracker.reset()` on logout or account switch automatically removes `geo_lon`, `geo_lat`, and `geo_acc` super-properties so coordinates never leak to the next user.
+- Geolocation denial: if the user denies permission or location fails, the SDK clears any stale geo super-properties and will not prompt again during that session.
+- Server-side rounding and redaction: WGS84 coordinates are rounded to 4 decimal places (~11 m), and `/system/track/spatial` never returns IP addresses or `geo_acc`.
+- Preserve `userId` as a string: never cast `userId` to a JavaScript Number, or 64-bit Snowflake IDs lose precision.
+- Empty result with "Converted only": funnel filter controls are reserved; leave "Converted only" unchecked. Each user is rate-limited to 60 spatial requests per minute.
+:::
 
 ## Demo data
 

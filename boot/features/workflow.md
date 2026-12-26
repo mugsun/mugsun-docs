@@ -1,20 +1,22 @@
 # 工作流
 
-工作流基于 Warm-Flow 引擎，支持可视化画图与多级审批。流程中可插入 AI 预审节点，先由 AI 应用评估单据，再转交人工审批。
+在业务单据需要多级人工审批或 AI 预审把关时，用 Warm-Flow 编排并落库追踪。
 
 ![流程定义页：每个流程一行，右侧是发起按钮](/screenshots/pc/workflow-definitions.png)
 
 ## 能做什么
 
 - 在「流程设计」可视化编排审批节点、条件分支、并行分支与 AI 节点。
-- 支持流程的发布、启停与删除，也可直接复制出新版本。
+- 支持流程的发布、启停与删除，也可直接复制出新版本迭代。
 - 在「审批中心」办理待办，查看我发起的、已办的与抄送任务。
-- 办理支持通过与退回、转办与委派；流程还支持加减签、撤回及作废和抄送。
+- 办理支持通过、退回与转办，也支持委派、加减签，以及撤回、作废和抄送。
 - 节点可绑定[表单](./form)，按节点控制字段的只读、可写或隐藏。
 
 ## 启用
 
-工作流随后端默认启用，核心表由 Flyway 单基线迁移创建。启用 AI 预审节点需满足两项前提：
+工作流随后端默认启用，核心表由 Flyway 单基线迁移创建。
+
+启用 AI 预审节点需满足两项前提：
 
 - 已启用 `mugsun-boot-ai` 模块（`LocalAiFlowApprovalPort` 生效）。
 - 本租户下存在已启用的 `workflow` 或 `chatflow` 类型 AI 应用。
@@ -25,7 +27,7 @@
 
 ### 设计并发布流程
 
-平台超管进入「系统管理 → 流程设计」，配置流程编码、节点与候选人后发布。
+平台超管进入「系统管理 → 流程设计」，配置编码、节点与候选人后发布。
 
 ### 发起流程
 
@@ -39,17 +41,30 @@
 
 ### 管理运行中流程
 
-在「运行中的流程」查看未办结实例，持 `sys:flow:running:terminate` 权限可终止实例。
+在「运行中的流程」查看未办结实例，持 `sys:flow:running:terminate` 可终止。
 
 </div>
 
-业务代码发起流程可调用 `POST /system/flow/start-by/{flowCode}/{businessId}`。
+业务代码或前端也可通过接口携带变量直接发起流程：
 
-审批人完全由流程定义决定，请求参数不可指定审批人。同一编码和业务单号存在运行中实例时会拒绝重复发起，办结、终止或撤销后可复用。
+```bash
+curl -s -X POST "http://localhost:8080/system/flow/start-by/leave/LV-2026-001" \
+  -H "Authorization: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"days":3,"reason":"年假申请"}'
+```
+
+```json
+{"code":200,"success":true,"data":189460988842000201,"msg":"操作成功","dataType":null}
+```
+
+审批人完全由流程定义决定，请求参数不可指定审批人。
+
+同编码同业务单号存在未办结实例时拒绝重复发起，办结、终止或撤销后可复用。
 
 ## AI 预审节点 {#ai-approval}
 
-进入 AI 预审节点时，`AiApprovalNodeListener` 经 `AiFlowApprovalPort` 执行绑定的 AI 应用，并写回流程变量。
+进入 AI 预审节点时，`AiApprovalNodeListener` 调 `AiFlowApprovalPort` 写回变量。
 
 | 执行结果 | 流程走向 |
 | --- | --- |
@@ -57,7 +72,7 @@
 | 执行成功但 `ai_pass` 为 `false` | 记 `AI_NOT_PASSED` 并保留结论变量，按[失败策略](#ai-approval-failure)处置 |
 | 执行失败或超时 | 记错误码并按[失败策略](#ai-approval-failure)处置 |
 
-业务未通过不会静默放行，下游节点无需再补条件判断。后续审批人可查看 AI 摘要、是否建议通过及理由。
+业务未通过不会静默放行，下游无需补条件节点，审批人可查看 AI 摘要与理由。
 
 ### 绑定应用
 
@@ -77,15 +92,15 @@
 
 ### 入参 `inputMap`
 
-`inputMap` 显式声明「流程变量名 → AI 入参名」的映射关系，入参名留空则同名传递：
+`inputMap` 声明「流程变量名 → AI 入参名」的映射，留空则同名传递：
 
 - 仅传递映射中声明且流程变量中存在的键；空对象 `{}` 表示不传任何入参。
 - 未配置映射时不会把全量流程变量透传给 AI。
-- 审批记录保留入参摘要，键名含 `password`、`token`、`secret` 等词时自动脱敏为 `***`。
+- 审批记录保留入参摘要，含 `password`、`token` 或 `secret` 的键自动脱敏。
 
 ### 出参 `outputMap`
 
-`outputMap` 声明「AI 输出名 → 流程变量名」的写回映射。目标键严格限定在白名单内：
+`outputMap` 声明「AI 输出名 → 流程变量名」的写回映射，目标键受白名单约束：
 
 | 流程变量 | 说明 |
 | --- | --- |
@@ -95,7 +110,9 @@
 | `ai_run_id` | 本次 AI 运行编号，成功时系统自动写入 |
 | `ai_ext_*` | 自定义扩展键，前缀后仅允许字母、数字与下划线 |
 
-名单外的目标键在发布时报错、运行时丢弃，防止 AI 覆盖业务审批变量。不填 `outputMap` 时自动按同名写回前三项。
+名单外的目标键在发布时报错、运行时丢弃，防止 AI 覆盖业务审批变量。
+
+不填 `outputMap` 时自动按同名写回前三项。
 
 ### 超时和失败策略 {#ai-approval-failure}
 
@@ -125,7 +142,7 @@
 
 ### 不允许的节点 {#ai-approval-forbidden}
 
-绑定到审批流的 AI 应用禁止包含外部副作用节点，命中即返回 `AI_CAPABILITY_DENIED`：
+绑定到审批流的 AI 应用禁止包含外部副作用节点，命中即报 `AI_CAPABILITY_DENIED`：
 
 | 禁止类别 | 节点类型 |
 | --- | --- |
@@ -139,7 +156,7 @@
 
 ### 运行记录 `aiTrace`
 
-AI 节点自动通过、退回或转办时，都会把 `aiTrace` 写入历史审批扩展字段，可在「审批中心」查看：
+AI 节点自动通过、退回或转办时，都会把 `aiTrace` 写入历史审批扩展字段：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -149,18 +166,22 @@ AI 节点自动通过、退回或转办时，都会把 `aiTrace` 写入历史审
 | `errorCode` / `errorMsg` | 失败码与错误说明，正常通过时为空 |
 | `durationMs` | 本次执行耗时（毫秒） |
 
-当 `onFailure` 为 `stay` 时任务尚未办结，可在流程变量中查看 `ai_error_code` 和 `ai_error_msg`。
+当 `onFailure` 为 `stay` 时任务未办结，可在流程变量查 `ai_error_code` 与 `ai_error_msg`。
 
-::: details 本地预审演示数据与限制
-- 本地将 `mugsun.lab.seed-fronttest` 设为 `true` 可自动写入预审演示应用与流程 `ai-preaudit`，生产禁开。
-- AI 应用不能反向发起审批流；应用修改后下一次预审直接按最新编排运行。
+::: details 生产踩坑：Warm-Flow 非事务回调与 AI_NOT_PASSED 行为
+- Warm-Flow 引擎推进与监听器不与外部长耗时调用共事务，须前置校验。
+- 业务前置条件须在调 `FlowEngine` 写库前完成，勿依赖流转后回滚。
+- 发起锁 `mugsun:flow:start:` 在 AI 预审期间自动续期，防并发重提。
+- `ai_pass=false` 不会静默放行，会记 `AI_NOT_PASSED` 并走 `onFailure`。
+- 如需人工复核而非退回，请将 `onFailure` 配成 `transfer:role:` 或 `stay`。
+- 本地开 `mugsun.lab.seed-fronttest` 可写演示流程 `ai-preaudit`，生产禁开。
 :::
 
 ## 循环和并行节点 {#ai-flow-control}
 
-AI 应用编排内置 `foreach` 与 `parallel` 控制节点（见 `AiFlowControlConstants`），由 AI 引擎独立调度。
+AI 应用编排内置 `foreach` 与 `parallel` 控制节点，由 AI 引擎独立调度。
 
-设计器画布操作见[设计器](/pc/designer#ai-flow-control)。
+相关常量见 `AiFlowControlConstants`，画布操作见[设计器](/pc/designer#ai-flow-control)。
 
 | 节点类型 | 设计器名称 | 作用 |
 | --- | --- | --- |
@@ -180,7 +201,7 @@ AI 应用编排内置 `foreach` 与 `parallel` 控制节点（见 `AiFlowControl
 | `outputVar` | `foreachResults` | 汇总结果写入的变量名 |
 | `onItemFailure` | `continue` | 单轮失败策略：`continue` 继续下一轮，`abort` 立即终止 |
 
-各轮串行执行并共用变量上下文；`bodyNodeIds` 节点通过属性面板关联，无须在画布连线，且不可嵌套控制节点。
+各轮串行执行并共用变量上下文；`bodyNodeIds` 在属性面板关联，不可嵌套控制节点。
 
 ### 并行 `parallel`
 
@@ -199,7 +220,7 @@ AI 应用编排内置 `foreach` 与 `parallel` 控制节点（见 `AiFlowControl
 
 ### 错误码与演示数据
 
-`foreach` 运行详情含 `iterations` 与 `truncated`，`parallel` 含 `branches` 与 `partial`。
+`foreach` 含 `iterations` 与 `truncated`，`parallel` 含 `branches` 与 `partial`。
 
 | 错误码 | 触发条件 |
 | --- | --- |
@@ -213,7 +234,9 @@ AI 应用编排内置 `foreach` 与 `parallel` 控制节点（见 `AiFlowControl
 | `AI_PARALLEL_BRANCH_FAILED` | 某条分支失败（记在该分支结果内） |
 | `EXECUTE_ERROR` | 其他未归类执行错误 |
 
-[AI 预审节点](#ai-approval)绑定的应用可包含 `foreach` 与 `parallel`，[不允许的节点](#ai-approval-forbidden)校验同样覆盖循环体和分支内部。
+[AI 预审节点](#ai-approval)绑定的应用可含 `foreach` 与 `parallel`。
+
+[不允许的节点](#ai-approval-forbidden)校验同样覆盖循环体和分支内部。
 
 ::: details 控制节点演示数据与已知限制
 - 本地开启 `mugsun.lab.seed-fronttest` 后，还会写入三套控制节点演示应用与流程 `ai-foreach-preaudit`。
@@ -224,8 +247,8 @@ AI 应用编排内置 `foreach` 与 `parallel` 控制节点（见 `AiFlowControl
 
 - 流程设计、发布与定义管理仅平台超管可操作。
 - 发起流程不要求额外权限码；办理任务仅限当前节点指派的审批人。
-- 已发布流程不可原地修改，调整时用相同编码重新设计并发布，旧版本自动下线。
-- AI 预审节点默认办理人为流程发起人，`onFailure=stay` 时任务会进入发起人待办。
+- 已发布流程不可原地修改，调整时用相同编码重新发布，旧版本自动下线。
+- AI 预审节点默认办理人为发起人，`onFailure=stay` 时任务进入发起人待办。
 
 ## 验证
 
