@@ -314,7 +314,7 @@ landing:
         link: /track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: 移动端组件库 · v1.0.1
+        role: 移动端组件库 · v1.0.3
         text: uni-app x 蒸汽模式组件库，含 151 组件与 9 套场景模板，文档站支持实时 H5 体验。
         tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
@@ -452,7 +452,7 @@ landing:
             note: 埋点 SDK 1.0.0
             link: /track/
           - text: ms-ui
-            note: 移动端 v1.0.1
+            note: 移动端 v1.0.3
             link: /uniappx/
           - text: mugsun-core
             note: 公共库 1.0.0

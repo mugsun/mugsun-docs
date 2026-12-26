@@ -12,7 +12,7 @@ const t = computed(() =>
         clientsTitle: 'CLIENTS & INTEGRATIONS',
         clients: [
           { name: 'mugsun-pc', note: 'Vue 3 · Element Plus · 103 Pages', via: '/api · SM2/SM4' },
-          { name: 'ms-ui / mugsun-app', note: 'uni-app x · 151 Components', via: 'App / MP / H5' },
+          { name: 'ms-ui', note: 'uni-app x · 151 Components', via: 'App / MP / H5' },
           { name: '@mugsun/track-web', note: 'Browser SDK · rrweb Replay', via: '/track/collect' },
           { name: 'Open Platform & MCP', note: 'OAuth2 · API Key · AI MCP', via: '/open · /api/mcp' },
         ],
@@ -49,7 +49,7 @@ const t = computed(() =>
         clientsTitle: '接入端与生态集成',
         clients: [
           { name: 'mugsun-pc', note: 'Vue 3 · Element Plus · 103 页', via: '/api · 国密传输' },
-          { name: 'ms-ui / mugsun-app', note: 'uni-app x · 151 个组件', via: 'App / 小程序 / H5' },
+          { name: 'ms-ui', note: 'uni-app x · 151 个组件', via: 'App / 小程序 / H5' },
           { name: '@mugsun/track-web', note: '埋点 SDK · rrweb 会话回放', via: '/track/collect' },
           { name: '开放平台与 MCP', note: 'OAuth2 · API Key · AI MCP', via: '/open · /api/mcp' },
         ],
