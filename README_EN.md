@@ -42,7 +42,7 @@
 
 </details>
 
-Source repository for the bilingual Mugsun documentation portal (215 Chinese pages at root and 215 mirrored English pages under `en/`), shipping with auto-generated `llms.txt`, benchmark charts, and an embedded H5 component playground.
+Source repository for the bilingual Mugsun documentation portal (216 Chinese pages at root and 216 mirrored English pages under `en/`), shipping with auto-generated `llms.txt`, benchmark charts, and an embedded H5 component playground.
 
 ## 60-Second Local Preview & Writing
 
@@ -97,7 +97,7 @@ pnpm run docs:preview
 
 ```mermaid
 flowchart LR
-  SRC["ZH/EN Markdown & Assets (494 pages)"] --> BUILD["VitePress 2 Build & llms.txt"]
+  SRC["ZH/EN Markdown & Assets (496 pages)"] --> BUILD["VitePress 2 Build & llms.txt"]
   BUILD --> CI["Docs CI Width, Link & Security Gates"]
   CI --> PAGES["GitHub Pages (docs.mugsun.com)"]
 ```
@@ -106,7 +106,7 @@ flowchart LR
 
 | Path / Entry | Live Route | Contents |
 | --- | --- | --- |
-| `guide/` | [Quick Start](https://docs.mugsun.com/en/guide/getting-started) · [Architecture](https://docs.mugsun.com/en/guide/architecture) | Introduction, quickstart, architecture, benchmarks, security, Xinchuang, errors, FAQ, and upgrades (12 pages × 2) |
+| `guide/` | [Quick Start](https://docs.mugsun.com/en/guide/getting-started) · [Architecture](https://docs.mugsun.com/en/guide/architecture) | Introduction, quickstart, architecture, production go-live, benchmarks, security, Xinchuang, errors, FAQ, and upgrades (13 pages × 2) |
 | `guide/benchmark.md` | [Benchmarks](https://docs.mugsun.com/en/guide/benchmark) | 5-database, 3-scale benchmark suite, interactive SVG charts + 103-route data explorer |
 | `core/` | [Core Docs](https://docs.mugsun.com/en/core/) | `mugsun-core` (`v1.0.0`) Maven Central BOM, zero-Spring core tool, and 16 starters |
 | `boot/` | [Backend Docs](https://docs.mugsun.com/en/boot/) | `mugsun-boot` (`v1.0.0`) RBAC, multi-tenancy, workflow, GIS, AI, and 6 SQL dialects (40 pages × 2) |
@@ -116,7 +116,7 @@ flowchart LR
 | `start/` | [Project Generator](https://docs.mugsun.com/en/start/) | Work-in-progress project initializer preview (local-only generic skeleton) |
 | `demo.md` & `public/` | [Live Demo Guide](https://docs.mugsun.com/en/demo) · [H5 Playground](https://docs.mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
 | `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | Bilingual `zh.ts`/`en.ts` navigation and build-time `llms.txt` generation |
-| `en/` | [English Portal](https://docs.mugsun.com/en/) | 1:1 English mirror of every documentation section (215 pages) |
+| `en/` | [English Portal](https://docs.mugsun.com/en/) | 1:1 English mirror of every documentation section (216 pages) |
 | `docs/STYLE.md` | Repo internal | Hard length budgets, terminology standards, screenshot specs, and pre-PR checklist |
 
 ## Automated Docs Quality Gates

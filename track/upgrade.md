@@ -35,6 +35,13 @@ SDK `1.0.0` 的隐私默认口径与严格遮罩预设见[隐私与合规](/trac
 Flyway 锁（`postgresql.transactional.lock=false`）与索引构建均用会话锁，transaction 模式不可靠。
 :::
 
+::: details 方言差异与连接排障
+- PG 与 MySQL 8 基线差异：PG 按月分区并经 `T4` 与后台补建索引；MySQL 8 用 17 张非分区表直接建索引。
+- 启动报缺 `CREATEDB`（`42501`）：执行 `ALTER USER <账号> CREATEDB`，或手工建好 `mugsun_track` 再启动。
+- 默认 `Asia/Shanghai` 需回填 UV 吗：不需要，仅 UTC 时区读 `track_stats_day`，其余时区直查明细。
+- 多节点并发启动为何稍慢：后到节点会自动等待 Flyway 锁（最多约 10 分钟），待首节点完成单基线初始化后继续。
+:::
+
 ## 回填历史 UV
 
 当前 UV 统一按设备（`distinct_id`）去重。如果旧版库里留有按登录用户合并的日汇总数据，可用回填任务重算历史日表。

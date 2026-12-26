@@ -1,8 +1,8 @@
 # 表单校验
 
-管理后台的新建和编辑弹窗，都先在浏览器里做必填校验。没填就点保存时，字段下面出现红字提示，不发请求。
+管理后台表单采用双层校验：前端在提交前用 Element Plus 拦截空填与格式错误，后端仍独立校验并对非法入参返回 400。
 
-后端仍然会再校验一遍，不合规的请求返回 400。
+本页给出两种标准写法（`requiredRule` 与 `computed<FormRules>`）的选用场景及避坑要点。
 
 ## 规则
 
@@ -21,15 +21,13 @@
 
 ## 两种写法
 
-| 写法 | 用在哪 |
-| --- | --- |
-| `requiredRule` 函数 | AI 中心的十个管理页面，例如应用、知识库和模型 |
-| 表单上的 `rules` 对象 | 系统管理的页面，例如用户、角色和行政区划 |
+| 写法 | 适用场景 | 代码位置 |
+| --- | --- | --- |
+| `requiredRule` 函数 | 仅需必填校验（自带去空格与动态多语言） | `modules/ai/views/shared/formRules.ts`（AI 中心十个页面） |
+| `computed<FormRules>` 对象 | 必填叠加正则、长度或自定义格式校验 | 各系统管理页面（用户、角色与行政区划等） |
 
-- `requiredRule` 定义在 `modules/ai/views/shared/formRules.ts`。
-- `rules` 对象写在各个页面自己的文件里。
-- 两种写法的效果一样，新页面任选一种。
-- 提示文字都要走 i18n，中文和英文各写一份。
+- 两种写法体验一致，新页面按是否需要格式校验直接选用。
+- 提示文字必须走 i18n，中英文词条同步维护。
 
 ## 用 requiredRule 写 {#required-rule}
 
@@ -114,6 +112,12 @@ const rules = computed<FormRules>(() => ({
 
 ::: warning 只写 required 不会校验
 只写 `<ElFormItem required>`、不写 `prop` 时，Element Plus 只画星号，不做校验。空着提交会直接发到后端。
+:::
+
+::: details 表单校验常见避坑
+- 打开编辑弹窗忘记 `nextTick(() => formRef.value?.clearValidate())`，会残留上一次的红字提示。
+- 直接向 `requiredRule('名称')` 传入写死中文，会导致英文界面拼出混杂文案，必须传 `$t(...)`。
+- `rules` 未包在 `computed` 里时，在线切换中英文后已渲染的校验提示不会随之刷新。
 :::
 
 ## 下一步

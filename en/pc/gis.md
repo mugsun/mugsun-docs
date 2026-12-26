@@ -1,8 +1,8 @@
 # GIS and maps
 
-GIS is a group of map pages in the admin console for viewing maps, drawing shapes, managing layers and running spatial analysis.
+The admin console ships an OpenLayers 2D map and Cesium 3D globe workspace for sketching, layer management, ellipsoidal spatial analysis and reusable Vue map components.
 
-This page lists the pages first, then shows how to draw your first map, and ends with how accurate the results measured in meters are.
+This page covers the module pages, your first map workflow, Vue component reuse, ellipsoidal meter accuracy and module switches.
 
 ![The Map page, with drawing tools on the left and the scene, search and basemap controls on top](/screenshots/gis/gis-workspace.png)
 
@@ -343,6 +343,37 @@ Tracking uses maps in three places, and the data sources differ.
 - Precise coordinates are not collected by default. After you turn on Precise location for an app under Integration, the SDK asks the user for location permission first.
 - Analytics heat under More on the Map page overlays the same precise coordinates.
 - For details, see [Spatial behavior](/en/track/spatial).
+
+## Reusing map components in Vue pages
+
+`modules/gis/components/` exports lightweight components that reuse the active tenant basemap and include built-in tile error banners with no manual map setup:
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import GisPick, { type GisPickValue } from '@/../modules/gis/components/GisPick.vue'
+  import GisHeatMap from '@/../modules/gis/components/GisHeatMap.vue'
+
+  const location = ref<GisPickValue | null>(null)
+  const heatPoints = ref([{ lon: 116.397, lat: 39.908, weight: 12 }])
+</script>
+
+<template>
+  <!-- Form coordinate picker with automatic reverse geocoding -->
+  <GisPick v-model="location" />
+  <!-- Compact 280px heatmap card that auto-fits point bounds -->
+  <GisHeatMap :points="heatPoints" />
+</template>
+```
+
+- `GisPick` accepts a `GisPickValue` object or JSON string via `v-model` and emits both `update:modelValue` and `change`.
+- Both components import `ol/ol.css` and mount `GisTileErrorHint` internally, so they work standalone inside dialogs and the form designer.
+
+::: details Pitfalls: 2D/3D switching and large layers
+- Drawing and measuring work in 2D only; save your scene before switching to 3D, and configure `gis.terrain.url` under Parameters before enabling 3D terrain.
+- With PostGIS enabled, layers with 2,000 or more features automatically switch to viewport-scoped vector tiles and disable full-layer export.
+- Projects that do not need GIS can build with `VITE_ENABLE_GIS=false` to exclude OpenLayers and Cesium bundles completely.
+:::
 
 ## Switches and permissions {#switches}
 

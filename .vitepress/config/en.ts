@@ -26,6 +26,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
             items: [
               { text: 'Security & quality', link: '/en/guide/security' },
               { text: 'Xinchuang & multi-DB', link: '/en/guide/xinchuang' },
+              { text: 'Production & go-live', link: '/en/guide/production' },
               { text: 'Live demo', link: '/en/demo' },
             ],
           },
@@ -271,11 +272,12 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           ],
         },
         {
-          text: 'Engineering proof',
+          text: 'Proof & go-live',
           items: [
             { text: 'Performance benchmarks', link: '/en/guide/benchmark' },
             { text: 'Security & quality', link: '/en/guide/security' },
             { text: 'Xinchuang & multi-DB', link: '/en/guide/xinchuang' },
+            { text: 'Production & go-live', link: '/en/guide/production' },
           ],
         },
         {

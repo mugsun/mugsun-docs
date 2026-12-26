@@ -341,6 +341,26 @@ mugsun.login-lock.store=memory 不能用于生产，请改为 redis
 
 Remove the `memory` override or explicitly set both stores to `redis` for production deployments.
 
+### API docs forbidden in production
+
+```text
+生产环境（未激活 dev/test/local 时按生产对待，见 DeployProfiles）禁止开启 API 文档（springdoc.api-docs.enabled=true）
+```
+
+`ProdHardeningGuard` blocks launching with Swagger/OpenAPI exposed in production mode.
+
+Activate `--spring.profiles.active=prod` or set `springdoc.api-docs.enabled=false`; use `dev` for local development.
+
+### Blind-index key matches master SM4 key
+
+```text
+MUGSUN_SM4_INDEX_KEY 不得与 MUGSUN_SM4_KEY 相同，请使用独立密钥
+```
+
+`BlindIndexService` enforces strict key separation between column encryption and HMAC-SM3 blind indexes.
+
+Generate a separate key with `openssl rand -hex 32`, or leave `MUGSUN_SM4_INDEX_KEY` unset to derive a domain-separated HKDF subkey.
+
 ### Missing frontend URL
 
 ```text
@@ -371,6 +391,16 @@ Community Flyway's PostgreSQL driver issues `SET ROLE` without a password, which
 
 Load `db/migration-og/V1__baseline.sql` manually via `gsql`; see [Xinchuang & multi-DB](/en/guide/xinchuang).
 
+### openGauss 6.0 SCRAM authentication error
+
+```text
+Invalid SCRAM client initialization
+```
+
+The bundled PostgreSQL JDBC driver fails on openGauss 6.0 default SCRAM authentication.
+
+Prepend `org.opengauss:opengauss-jdbc:6.0.0` to the startup classpath and pass `--spring.flyway.enabled=false`; see [Xinchuang & multi-DB](/en/guide/xinchuang).
+
 ### Missing MySQL or domestic JDBC driver
 
 ```text
@@ -393,6 +423,16 @@ When a backend error includes `msg`, the console shows it directly (except 401).
 | Internal server error | 500 (no `msg`) | Inspect backend logs with `X-Trace-Id` |
 | Gateway error / unavailable / timeout | 502 / 503 / 504 | Verify backend health, proxy target, or proxy timeout |
 | Network connection failed | No response | Check network connectivity, backend port, and CORS |
+
+### WebSocket handshake failed (400 / 401 / 426)
+
+```text
+WebSocket connection failed
+```
+
+Live notifications authenticate with a one-time 300s ticket from `POST /auth/ws-ticket` instead of a `?token=` query parameter.
+
+If a proxy returns 400 or 426, verify Nginx `/api/` passes `Upgrade` and `Connection` headers; see [Production & go-live](/en/guide/production).
 
 ## Still stuck?
 

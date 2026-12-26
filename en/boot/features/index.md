@@ -1,6 +1,6 @@
 # Features
 
-The backend ships with the built-in business and operations modules below, one page each. Open any feature to check its setup, usage, and verification steps.
+Browse all 16 built-in backend modules by use case; every page includes production config, working recipes, and verification steps.
 
 ## Workflow and forms
 
@@ -65,4 +65,10 @@ GIS, Tracking, and AI are optional modules that can be excluded at build time; s
 
 Most System Settings pages in this section are restricted to the platform super admin; see [Tenants and plans](/en/boot/tenant/manage).
 
-Sign in as the platform super admin in the admin console to access all system configuration and operations views.
+Sign in as the platform super admin in the admin console to access all configuration and operations views.
+
+::: details Quick chooser: picking between similar modules
+- Choose [Workflow](./workflow) for human approvals, rejections, CC, or AI pre-checks; choose [Rule chains](./rule) for synchronous backend orchestration.
+- Choose [Scheduled tasks](./job) when ops teams manage schedules and inspect run history; use Spring `@Scheduled` for lightweight internal ticks.
+- Use Form Designer for ad-hoc submissions or workflow node forms, and Online Forms for zero-code CRUD over existing business tables (both under [Forms](./form)).
+:::

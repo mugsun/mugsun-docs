@@ -1,15 +1,15 @@
 # Serial numbers
 
-Serial number rules generate formatted business codes such as order and contract numbers, with configurable yearly, monthly, or daily resets backed by Redis increments or database row locks.
+Generate formatted order, contract, and ticket numbers with daily, monthly, or yearly resets backed by atomic Redis increments or database row locks.
 
 ![Serial Numbers page: one row per rule showing pattern, reset cycle, and current sequence](/screenshots/features/serial-number.png)
 
 ## What it does
 
-- Compose patterns using `[yyyy]`, `[mm]`, and `[dd]` date tokens plus `[nnnnn]` sequence tokens (number of `n`s defines zero-padding width).
+- Compose patterns using `[yyyy]`, `[mm]`, and `[dd]` date tokens plus `[nnnnn]` zero-padded sequence tokens (number of `n`s sets digit width).
 - Choose among never, yearly, monthly, or daily reset cycles.
 - Configure an initial sequence value and an optional random step ceiling per increment.
-- Persist the latest number and generation count per rule and date in `sys_serial_number_record`.
+- Persist the latest number and cumulative count per rule and date in `sys_serial_number_record`.
 
 Two built-in sample rules:
 
@@ -20,7 +20,7 @@ Two built-in sample rules:
 
 ## Enable it
 
-Serial numbers start automatically with the backend. Sequences default to `RedisSerialNumberGenerator` (Redis atomic increment); switch to `DbSerialNumberGenerator` (database row lock) in `application.yml` when needed:
+Serial numbers start automatically with the backend using `RedisSerialNumberGenerator` (atomic Redis Lua increments). Switch to `DbSerialNumberGenerator` (database row lock) in `application.yml` when needed:
 
 ```yaml
 mugsun:
@@ -30,15 +30,39 @@ mugsun:
 
 ## Use it
 
-1. Open System Settings → Serial Numbers and create a rule with code, name, pattern, and reset cycle.
-2. Inject `SerialNumberService` in backend code and call `generate("ORDER")` or `generate("ORDER", 10)` for batches.
-3. Or call `POST /system/serial-number/generate?code=ORDER&count=2` over HTTP.
+<div class="ms-steps">
+
+### Define a rule pattern
+
+Open System Settings → Serial Numbers and create a rule with code, name, pattern, and reset cycle.
+
+### Generate numbers in Java
+
+Inject `SerialNumberService` to mint one number or a batch:
+
+```java
+String orderNo = serialNumberService.generate("ORDER");
+List<String> batch = serialNumberService.generate("ORDER", 10);
+```
+
+### Test via HTTP
+
+Call `POST /system/serial-number/generate?code=ORDER&count=2` to verify formatting and sequence advancement.
+
+</div>
 
 ## Notes
 
-- A single batch generates at most `1000` numbers (`SerialNumberService.MAX_COUNT`).
+- Each batch generates at most `1000` numbers (`SerialNumberService.MAX_COUNT`).
 - Permissions are `sys:serial:list`, `sys:serial:save`, `sys:serial:remove`, and `sys:serial:generate`.
-- Redis counters live under `mugsun:serial`; clearing them in [Cache Management](./monitor) resumes safely from `sys_serial_number_record` without issuing duplicates.
+- Redis counters live under `mugsun:serial:`; evicting them in [Cache Management](./monitor) safely warms up from the database without issuing duplicates.
+
+::: details Production pitfalls: Redis vs DB lock, safe cache eviction, and sequence gaps
+- `provider: redis` delivers high concurrency via atomic Lua scripts, but numbers allocated before a rolled-back business transaction are not reclaimed—expect small gaps under rollback.
+- `provider: db` serializes generation inside a transaction with `SELECT ... FOR UPDATE`; use it when you lack Redis or need strict transaction coupling, and watch lock contention on hot rule codes.
+- Clearing `mugsun:serial` in [Cache Management](./monitor) is safe: `RedisSerialNumberGenerator` warms the counter back up from the persisted database tail before incrementing.
+- Setting a non-zero random step intentionally introduces gaps to obscure business volume; keep random step at `0` for accounting or invoice series that require contiguous numbers.
+:::
 
 ## Verify
 

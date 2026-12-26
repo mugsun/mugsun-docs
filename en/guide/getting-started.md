@@ -35,7 +35,7 @@ Open <http://127.0.0.1:8088>, sign in with `admin` and the printed password, the
 </div>
 
 ::: warning For local evaluation only
-Before exposing a server publicly, supply dedicated secrets, an initial password, and trusted proxies. See [Configuration](/en/boot/configuration) and [Security checklist](/en/boot/security-checklist).
+Before going public, follow [Production & go-live](/en/guide/production) to inject secrets and proxy rules, then verify [Security checklist](/en/boot/security-checklist).
 :::
 
 | Common need | How |

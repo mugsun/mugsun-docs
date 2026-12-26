@@ -113,6 +113,7 @@ Spring Framework 7 的 `HttpHeaders` 不再实现 `Map`，检查请求头存在�
 <div class="ms-cards">
 
 - [版本总览](/guide/upgrade/) 查看 `1.0.0` 各仓发布版本与单基线路径。
+- [生产部署与上线](/guide/production) 获取生产环境变量、探针、反代模板与上线前检查清单。
 - [后端升级指南](/boot/upgrade) 查看单基线建库、multipart 白名单与安全开关。
 - [更新日志](/guide/changelog) 查看 `1.0.0` 全栈正式版发布摘要。
 

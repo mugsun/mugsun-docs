@@ -1,19 +1,19 @@
 # Server monitor and cache
 
-Server Monitor displays live JVM memory, CPU, and HTTP traffic metrics and exports database schema docs. Cache Management lets you inspect and evict Redis keys strictly within an explicit business allowlist.
+Inspect live JVM and HTTP metrics, export business database Markdown docs, and manage Redis caches strictly inside a 5-prefix allowlist.
 
 ![Server Monitor page: five metric cards with Database Docs and Refresh buttons at top right](/screenshots/features/monitor.png)
 
 ## What it does
 
-- Show five metric cards for JVM memory, process CPU, live threads, uptime, and HTTP request volume.
+- Display five live metric cards covering JVM memory, process CPU, live threads, uptime, and HTTP request volume.
 - Expose Spring Boot Actuator liveness/readiness probes and a Prometheus scrape endpoint.
 - Export all business database table schemas to Markdown via `DbDocService`.
-- Browse, inspect, and clear Redis keys grouped by allowlisted business prefixes.
+- Browse, inspect, and evict Redis keys strictly within allowlisted business cache groups.
 
 ## Enable it
 
-Both views start with the backend automatically. Actuator exposure is configured in `application.yml`:
+Both features start automatically with the backend. Actuator exposure is configured in `application.yml`:
 
 ```yaml
 management:
@@ -37,6 +37,19 @@ management:
 | `/actuator/info` | Public | Basic application metadata |
 | `/actuator/metrics` | Login + `sys:monitor:list` | List and inspect Micrometer metrics |
 | `/actuator/prometheus` | Login + `sys:monitor:list` | Scrape metrics in Prometheus text format |
+
+Wire Kubernetes probes directly to the dedicated Actuator probe paths:
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: 8080
+readinessProbe:
+  httpGet:
+    path: /actuator/health/readiness
+    port: 8080
+```
 
 ## Use it
 
@@ -62,11 +75,11 @@ Each table becomes a section listing column names, types, nullability, and SQL c
 
 ### Inspect and clear cache keys
 
-Open System Settings → Cache Management (`sys:cache:manage`). The left pane lists allowed cache groups and the right pane shows keys in the selected group.
+Open System Settings → Cache Management (`sys:cache:manage`). The left pane lists allowed cache groups and the right pane paginates keys inside the chosen group.
 
 ![Cache Management page: cache groups on the left and keys under mugsun:serial on the right](/screenshots/features/cache.png)
 
-For security isolation, `CacheKeyWhitelist` enforces an explicit allowlist of 5 business prefixes only:
+For defense in depth, `CacheKeyWhitelist.ALLOWED_GROUPS` explicitly permits only 5 business prefixes:
 
 | Allowed prefix | Usage |
 | --- | --- |
@@ -76,16 +89,22 @@ For security isolation, `CacheKeyWhitelist` enforces an explicit allowlist of 5 
 | `mugsun:param` | System parameter cache entries |
 | `mugsun:region` | Administrative region cache entries |
 
-- Click **View** to see key type, TTL in seconds (`-1` means no expiry), and string value.
+- Click **View** to see key type, remaining TTL in seconds (`-1` means no expiry), and string value.
 - Click **Clear** or **Clear Group** to delete matching Redis keys immediately.
 
 ## Notes
 
 - Cache Management and Database Docs are restricted to the platform super admin.
-- Auth tokens (`Authorization:*`, `mugsun:auth:*`), TOTP replay keys, rate-limit buckets, and tracking queues are outside the allowlist and cannot be inspected or deleted here.
-- Clearing `mugsun:serial` counters never causes duplicate numbers; the next call resumes from the last database record.
+- Auth tokens (`Authorization:*`, `mugsun:auth:*`), TOTP replay keys, rate-limit buckets, and tracking queues sit outside the allowlist and are denied by default.
+- Clearing `mugsun:serial` counters never causes duplicate numbers; the next call resumes safely from the last database record.
 - Database Docs covers the primary business database only and excludes the separate `mugsun_track` database.
-- Send the raw token in the `Authorization` header when calling protected Actuator endpoints; do not prepend `Bearer `.
+- Pass the raw token in the `Authorization` header when calling protected Actuator endpoints—do not prepend `Bearer `.
+
+::: details Production pitfalls: strict cache allowlist, Prometheus auth, and split probes
+- `CacheKeyWhitelist.allowedGroup` rejects wildcards (`*`, `?`, `[`, `{`) and any prefix outside the exact 5 groups; scheduled cleanup (`CacheEvictProcessor`) enforces the identical allowlist.
+- When scraping `/actuator/prometheus` from Prometheus, send a raw `Authorization` token carrying `sys:monitor:list`; adding a `Bearer ` prefix fails authentication.
+- Point Kubernetes `livenessProbe` and `readinessProbe` at `/actuator/health/liveness` and `/actuator/health/readiness` separately so a transient Redis blip stops traffic without triggering crash-loop restarts.
+:::
 
 ## Verify
 
@@ -99,15 +118,10 @@ curl -s http://localhost:8080/actuator/health
 {"status":"UP","groups":["liveness","readiness"]}
 ```
 
-Read a metric with an authorized token:
+Read live thread metrics and list allowlisted cache groups with a raw token:
 
 ```bash
 curl -s http://localhost:8080/actuator/metrics/jvm.threads.live -H "Authorization: $TOKEN"
-```
-
-List allowlisted cache groups and key counts:
-
-```bash
 curl -s http://localhost:8080/system/cache/groups -H "Authorization: $TOKEN"
 ```
 

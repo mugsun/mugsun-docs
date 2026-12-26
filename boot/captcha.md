@@ -1,8 +1,10 @@
 # 行为验证码
 
-登录、注册、忘记密码发码和发送短信验证码默认开启内置行为验证码，不依赖外部商业服务。
+登录、注册、忘记密码与短信发码默认启用内置五题型行为验证码，无需购买第三方商业验证服务。
 
-这一页说明后端的五种题型、接口流程、配置项、限流与错误码；前端渲染与交互见[管理后台的行为验证码](/pc/captcha)。
+这一页讲后端题型、接口流程、限流与生产素材替换；前端交互见[管理后台的行为验证码](/pc/captcha)。
+
+![行为验证码弹窗：滑块拼图与轨迹验证](/screenshots/pc/captcha-dialog.png)
 
 ## 五种题型
 
@@ -126,10 +128,19 @@ mugsun:
 | `40015` | 键盘模式取题但租户未启用 `SLIDER` 或 `ROTATE` |
 | `40016` | 当前租户启用的题型不可用（如仅启图标且清单损坏），勿自动重试 |
 
-::: details 忘记密码、短信发码顺序与 Redis 键说明
+::: details 忘记密码、短信发码顺序、curl 自检与 Redis 键
+快速自检行为验证码是否生效（未带 `captchaToken` 调登录应返回 `40013`）：
+
+```bash
+curl -s 'http://localhost:8080/auth/captcha/config?scene=login'
+curl -s -X POST http://localhost:8080/auth/captcha/challenge \
+  -H 'Content-Type: application/json' -d '{"scene":"login"}' | jq '{type: .data.type, captchaId: .data.captchaId}'
+```
+
 - `/auth/forget-code` 无论账号是否存在或邮件是否发出，一律异步发信并返回「如账号存在，验证码已发送至绑定邮箱」，防账号枚举。
 - `/auth/sms-code` 按序检查：IP 短窗口（30/分）→ 日配额 → 核销令牌 → 手机号短窗口（5/分）→ 扣日配额。
 - 未带有效令牌不会消耗目标手机号配额，避免他人恶意刷光配额。
+- 生产环境建议保留 `bind-ua: true`；`bind-ip` 在移动网络切换基站时易误伤，按需开启。
 - Redis 状态键均在 `mugsun:captcha:v2:` 前缀下（IPv6 `:` 替换为 `_`）。
 - 手动解锁指定 IP：`redis-cli DEL 'mugsun:captcha:v2:lock:<ip>'`。
 :::

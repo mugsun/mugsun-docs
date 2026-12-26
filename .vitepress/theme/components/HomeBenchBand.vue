@@ -495,7 +495,7 @@ const copy = computed(() =>
 }
 
 .ms-hb-db-metrics code.is-pass {
-  color: #16a34a;
+  color: #15803d;
 }
 
 .ms-hb-foot {

@@ -71,8 +71,8 @@ See [Read-only demo mode](/en/boot/demo-mode) for commands, allow-listed routes,
 <div class="ms-cards">
 
 - [Getting started](/en/guide/getting-started) Run from source or customize ports and timezones.
+- [Production & go-live](/en/guide/production) Topology, secret generation, and interactive launch checklist.
 - [ms-ui overview](/en/uniappx/) Browse all 151 interactive component pages and 9 scene guides.
-- [Performance benchmarks](/en/guide/benchmark) Inspect 10M-row benchmark results across all 103 routes.
 - [Read-only demo mode](/en/boot/demo-mode) Configure a safe public demo environment.
 
 </div>

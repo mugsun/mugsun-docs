@@ -5,11 +5,13 @@ demo: pages/demo/nav/tabs
 
 # Tabs 选项卡
 
-同页分组导航组件，支持下标或字符串 `name` 绑定、`line`/`tag`/`card` 三种风格、异步切换拦截与手势横滑。
+同页分组导航组件，支持数字下标或字符串 `name` 绑定、`line` / `tag` / `card` 三种风格、异步离开拦截与手势横滑。
+
+仅需 2–4 个紧凑切换项（如登录模式或排序）时用 [Segmented 分段](./segmented)；多频道与徽标场景优先用 `ms-tabs`。
 
 ## 基础与居中横滚
 
-支持 `v-model`、`v-model:value` 与字符串数组；设 `:space-evenly="false"` 开启居中横滚。
+支持 `v-model`、`v-model:value` 与字符串数组；频道超过四项时设 `:space-evenly="false"` 开启横滚并自动居中：
 
 ```vue
 <template>
@@ -43,7 +45,7 @@ function onChannelChange(name: string | number): void {
 
 ## 图标、徽标、异步拦截与手势横滑
 
-支持 `activeIcon`、红点与数字徽标；配 `before-change`、`show-content` 与 `swipeable`。
+支持 `activeIcon`、红点与数字徽标；草稿未保存时用 `before-change` 拦截，配 `swipeable` 滑页：
 
 ```vue
 <template>
@@ -93,7 +95,7 @@ const cardIdx = ref(0)
 ::: details 跨端提示与避坑
 - 初始藏在弹层或 `v-show="false"` 内时，显示后调 `tabsRef.value?.resize()` 校准滑块。
 - 联动外部 `<swiper>` 时，在 `@transition` 调 `setProgress(floatIndex)` 驱动指示条。
-- Web 端已内置 `ArrowLeft`、`ArrowRight`、`Home`、`End` 键盘导航，自动跳过 `disabled` 标签。
+- Web 端内置方向键及 `Home` / `End` 键盘导航，会自动跳过 `disabled` 标签。
 - 放在圆角卡片底部时可设 `:bordered="false"` 隐藏底部分割线，避免贴合圆角边。
 :::
 

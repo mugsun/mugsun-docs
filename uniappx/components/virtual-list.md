@@ -5,9 +5,13 @@ demo: pages/demo/display/virtual-list
 
 # Virtual List 虚拟列表
 
-固定行高的高性能虚拟长列表，支持自适应容器高度、持久吸顶 `#sticky` 插槽、下拉刷新、触底分页与十万级虚拟高度压缩。
+固定行高的虚拟长列表，只挂载视口与缓冲行，支持自适应容器高、持久吸顶 `#sticky` 与十万行高度压缩。
+
+需要几百到数万行单列高速滚动时用 `ms-virtual-list`；多列排序与冻结列改用 [Table 表格](./table)。
 
 ## 基础用法
+
+右侧手机运行三个真实场景：200 条基础列表、5,000 条快速跳转与带 `#top` / `#sticky` 吸顶筛选栏的工单列表：
 
 <!-- demo-snippets:start -->
 ```vue
@@ -87,7 +91,7 @@ function onBigScroll(payload: Record<string, any>) : void {
 
 ## 下拉刷新与自定义行插槽
 
-配合 `refresher-enabled`、`show-load-more` 与默认作用域插槽，可构建带下拉同步与分页加载的自定义行列表。
+开启 `fit-container` 占满容器高，配 `refresher-enabled` 与默认作用域插槽即可做分页列表：
 
 ```vue
 <template>

@@ -1,6 +1,8 @@
 # AI-assisted modeling
 
-Under **System Management -> Dynamic Tables**, enter a description and `AiModelService` produces an editable table draft. Nothing is written to metadata or the database until a human confirms it.
+When you do not have a database table yet, describe the domain under **System Management -> Dynamic Tables** and let `AiModelService` generate an editable schema draft.
+
+Nothing touches metadata or the database until a human reviews the draft and explicitly confirms it.
 
 ## Writing a description
 
@@ -84,6 +86,14 @@ curl -s -X POST http://localhost:8080/system/gen/ai/draft \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"description":"product_comment Product Comment; score Score int"}'
 ```
+
+Expected response: a JSON draft containing `table` metadata and `columns` (pre-populated with `id`, audit columns, and `tenant_id`).
+
+::: details Tips for cleaner LLM modeling drafts
+- Mention the table purpose, key numeric/date types, and status enum values in one paragraph (e.g., "Store inspection log with store code, inspection date, integer score, status enum pending/verified, and multiline remarks").
+- Avoid protected prefixes (`sys_`, `ai_`, `gis_`, `track_`) or `DdlService` will reject table creation on confirm.
+- Fields mentioning both date and time infer `LocalDateTime` first; switch back to `LocalDate` directly in the draft table if needed.
+:::
 
 ## Next steps
 

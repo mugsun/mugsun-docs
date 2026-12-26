@@ -1,6 +1,8 @@
 # 空状态
 
-管理后台的无数据与失败区域统一使用 `ArtEmptyState`，由双色 SVG 插画、引导文案与可选按钮组成。
+管理后台的无数据与失败区域统一用 `ArtEmptyState`，内置 8 套双色 SVG 插画并自动适配亮暗主题。
+
+本页给出 `ArtTable` 表格空态/失败重试写法、独立卡片复用方式与常见避坑。
 
 ## 用在哪里
 
@@ -15,10 +17,22 @@
 
 ## 在列表里用 {#in-table}
 
-列表页只需向 `ArtTable` 传入 `empty-text`，空状态已内置于表格组件中：
+`ArtTable` 已内置 `ArtEmptyState`，传 `empty-text` 与 `error-message` 即可切空态和重试：
 
 ```vue
-<ArtTable :data="data" :columns="columns" :empty-text="emptyText" />
+<ArtTable
+  :loading="loading"
+  :data="data"
+  :columns="columns"
+  :empty-text="emptyText"
+  :error-message="errorMessage"
+>
+  <template #empty-actions>
+    <ElButton v-if="errorMessage" type="primary" @click="reload">
+      {{ $t('common.retry') }}
+    </ElButton>
+  </template>
+</ArtTable>
 ```
 
 ```ts
@@ -32,10 +46,10 @@ const emptyText = computed(() =>
 | 属性或插槽 | 说明 |
 | --- | --- |
 | `empty-text` | 无数据时的引导文案，默认「暂无数据」 |
-| `error-message` | 请求失败原因，传入后自动切换为错误态插画 |
+| `error-message` | 请求失败原因，非空时自动切换 `error-state` 错误态插画 |
 | `empty-actions` 插槽 | 放置引导按钮，例如新增或重试 |
 
-- 表格仍在加载时不显示空状态。
+- 传入 `:loading="loading"` 后，表格加载期间自动隐藏空状态，避免闪现。
 
 ## 在其他地方用 {#standalone}
 
@@ -69,6 +83,12 @@ import ArtEmptyState from '@/components/core/others/art-empty-state/index.vue'
 
 - 操作按钮放在 `actions` 插槽中；`page` 使用中号插画（标题 15px），`compact` 使用小号插画（标题 14px）。
 - 正式页面文案一律通过 `$t` 从多语言词条读取。
+
+::: details 空状态常见避坑
+- 独立卡片与图表须外包 `v-if="!loading && list.length === 0"`，避免首屏数据未返回时闪出空态插画。
+- 筛选无结果时切换 `empty-search` 文案或场景，避免用户误以为系统没有任何业务数据。
+- 新页面优先显式传 `scene`，不要依赖旧版 `icon` 兼容属性。
+:::
 
 ## 下一步
 

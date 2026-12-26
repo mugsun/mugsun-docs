@@ -5,11 +5,13 @@ demo: pages/demo/nav/tabs
 
 # Tabs
 
-In-page navigation supporting numeric indexes or string `name` identifiers, `line`/`tag`/`card` themes, async `beforeChange` guards, and swipeable content panels.
+In-page navigation tabs supporting numeric indexes or semantic string `name` values, `line`/`tag`/`card` styles, async `beforeChange` guards, and swipeable content panels.
+
+For compact 2–4 option toggles (such as sort modes), use [Segmented](./segmented); reach for `ms-tabs` when you need scrollable channels, badges, or swipeable panes.
 
 ## Basic and scrollable tabs
 
-Supports `v-model` and `v-model:value`, plus shorthand string arrays. Set `:space-evenly="false"` for horizontally scrollable tabs that auto-center on selection.
+Bind via `v-model` or `v-model:value` with either plain strings or item objects. Set `:space-evenly="false"` when displaying more than four channels so active tabs auto-center smoothly:
 
 ```vue
 <template>

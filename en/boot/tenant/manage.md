@@ -1,6 +1,8 @@
 # Tenants and plans
 
-Platform superadmins manage tenants, plans, and tenant datasources under **Tenant Operations** in the admin console.
+From one-click tenant onboarding and server-side plan enforcement to hot-switching dedicated databases or schemas, this guide covers the full multi-tenant lifecycle.
+
+Platform superadmins manage tenants, plans, and tenant datasources centrally under **Tenant Operations** in the admin console.
 
 ![Tenant management page listing each tenant with its plan, account limit, status, and expiry time](/screenshots/tenant/tenant-list.png)
 
@@ -118,6 +120,13 @@ curl -s "http://localhost:8080/system/role/page?pageNum=1&pageSize=10" -H "Autho
 ```
 
 When the plan includes only `User` and `Dept`, the user page succeeds while the role page returns `code: 403` with the plan restriction message.
+
+::: details Production operations pitfalls
+- Enabling a dedicated schema returns `400`: saving an enabled datasource runs a 3-second `testConnection` and dialect schema existence probe—create the target schema first.
+- Spoofing `X-Tenant-Id` fails closed: `TenantGuardInterceptor` compares the header against the authenticated session tenant and rejects mismatches immediately.
+- Cleanup after deleting a tenant: after commit, the backend unregisters live Hikari pools, invokes all `TenantCredentialPurger` beans, and revokes Redis OAuth tokens.
+- Multi-instance plan refresh: tenant/plan caches evict immediately on the writing node and expire across peer nodes within the 60-second TTL.
+:::
 
 ## Next steps
 

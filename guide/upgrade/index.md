@@ -18,17 +18,18 @@ description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移
 | mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
-| mugsun-uniappx-ui | `1.0.1`（`ms-ui 2.1.0`） | `v1.0.1` | GitHub Releases / DCloud 插件市场 |
+| mugsun-uniappx-ui | `1.0.3`（`ms-ui 2.1.0`） | `v1.0.3` | GitHub Releases / DCloud 插件市场 |
 | mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/) |
 
 `mugsun-core` 与 `mugsun-boot` `1.0.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
 
 `mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 1.0.0`，无需本地安装。
 
-`mugsun-start`（`0.1.0-SNAPSHOT`）与移动端参考骨架 `mugsun-app` 均处于开发中，暂未发布正式版。
+`mugsun-start`（`0.1.0-SNAPSHOT`）仍处于开发中，暂未发布正式版。
 
 ## 专项升级与技术说明
 
+- [生产部署与上线](/guide/production)：密钥生成、Nginx WebSocket/SSE、JVM 与库调优及可勾选清单。
 - [Spring Boot 4 与 Jackson 3](./spring-boot-4)：二开工程对接 `1.0.0` 时的构件改名、包路径与序列化规则。
 - [后端升级指南](/boot/upgrade)：单基线建库、multipart 白名单、自助注册默认关闭与权限码说明。
 - [埋点模块升级](/track/upgrade)：埋点库单基线建库、历史 UV 回填与用户时间线索引说明。

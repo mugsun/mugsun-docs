@@ -20,7 +20,7 @@ First unified `1.0.0` GA release across all public mugsun repositories under the
 | mugsun-pc | Released `1.0.0` on Vue 3, Vite 7, and Element Plus with 103/103 real-UI Playwright E2E passing, non-root Nginx, and CSP hardening. See [Admin console](/en/pc/) |
 | `@mugsun/track-web` | Published `1.0.0` to npm with 4 entry points (core `<= 8 KB`), session replay defaulting to `maskAllInputs: true`, and Web Vitals. See [Analytics overview](/en/track/) |
 | ms-ui | Open-sourced [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (updated to `v1.0.4`) with 151 components and 9 scene templates; docs provide all 151 interactive pages and live H5 previews. See [ms-ui](/en/uniappx/) |
-| Docs | Launched rewritten `1.0.0` docs with interactive [Benchmarks](/en/guide/benchmark), [Security & quality](/en/guide/security), [Xinchuang & multi-DB](/en/guide/xinchuang), instant [Error reference](/en/guide/errors), and domain-grouped `llms.txt` |
+| Docs | Launched rewritten `1.0.0` docs with [Production & go-live](/en/guide/production), interactive [Benchmarks](/en/guide/benchmark), [Security & quality](/en/guide/security), [Xinchuang & multi-DB](/en/guide/xinchuang), instant [Error reference](/en/guide/errors), and domain-grouped `llms.txt` |
 
 ## Key conventions and migration notes {#breaking}
 

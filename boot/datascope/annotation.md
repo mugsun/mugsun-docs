@@ -1,6 +1,8 @@
 # 在接口上启用
 
-数据权限只在标了 `@DataScope` 的查询方法内激活，且只过滤已在 `DataScopeTables` 登记的受控表。
+给分页或列表查询加 `@DataScope`，无需手写拼接部门条件即可按角色自动过滤数据行。
+
+注解只在标了 `@DataScope` 的查询方法内激活，且只过滤已登记在 `DataScopeTables` 的受控表。
 
 ## 标注查询方法
 
@@ -94,6 +96,13 @@ WHERE is_deleted = 0 AND dept_id = 2001;
 ```
 
 内置的用户分页接口已标注 `@DataScope`，可直接按上一页的步骤完成实测。
+
+::: details 常见踩坑与生产边界
+- 按主键查详情请改用 `QueryWrapper.create().eq("id", id)`，`selectOneById` 不走 `prepareAuth`。
+- `userDataScopeGuard.operatorScope()` 依赖 AOP 代理，禁止在同类内部用 `this` 自调。
+- 角色配置 `CUSTOM_SQL` 时，`CustomSqlDataRule` 会自动包括号，避免顶层 `OR` 穿透租户隔离或逻辑删除条件。
+- 与 `@TenantRouted` 混用时，先完成数据源路由与租户隔离，再注入数据权限条件。
+:::
 
 ## 下一步
 

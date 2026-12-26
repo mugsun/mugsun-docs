@@ -5,11 +5,13 @@ demo: pages/demo/form/picker
 
 # Picker 选择器
 
-滚轮选择器，支持单列字符串简写、多列禁用项自动回弹、单位后缀、一行表单触发行与内嵌滚轮模式。
+原生滚轮选择器，支持字符串简写、多列联动与禁用项自动回弹，传 `field-label` 即可一行生成表单选择行。
+
+适合城市、学历、周期等固定选项；需要日期范围或关键词搜索时改用 [Picker Date](./picker-date) 或 [Picker Selected](./picker-selected)。
 
 ## 开箱表单行与弹层选择
 
-传入 `field-label` 即可一行生成内置 `ms-cell` 触发行，也可用默认插槽自定义触发区域并绑定 `v-model`。
+在卡片表单里只需传入 `field-label` 即可自动渲染内置 `ms-cell` 触发行，无需手写外层点击壳：
 
 ```vue
 <template>
@@ -33,7 +35,7 @@ const cityValue = ref<number[]>([1])
 
 ## 多列、单位后缀与禁用项
 
-用 `column` 划分多列，禁用项停滚自动回弹，`column-units` 追加滚轮展示单位。
+通过 `column` 划分多列，标记 `disabled: true` 的项停滚后自动弹回最近可用项，`column-units` 仅用于滚轮展示后缀：
 
 ```vue
 <template>

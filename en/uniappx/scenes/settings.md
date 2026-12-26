@@ -5,7 +5,9 @@ demo: pages/scene/settings
 
 # Settings Page
 
-System preferences template with grouped colored-icon cells, notification toggles, theme and language action sheets, cache clearing, and a sign-out confirmation dialog.
+System preferences template combining grouped colored-icon cells, notification and large-font toggles, live theme and locale sheets, and an async sign-out dialog.
+
+Ideal for profile settings and appearance studios—test Dark/Light mode, language switching, and accessible large text live in the right-hand preview.
 
 ## Component Composition
 
@@ -13,16 +15,10 @@ System preferences template with grouped colored-icon cells, notification toggle
 | --- | --- | --- |
 | [Cell Group](../components/cell-group) | `ms-cell-group` | Organizes notifications, appearance, language, and account into cards |
 | [Cell](../components/cell) | `ms-cell` | Renders colored icon tiles, current values (`note`), and chevrons |
-| [Switch](../components/switch) | `ms-switch` | Placed in `#note` to toggle notification preferences |
-| [Action Sheet](../components/action-sheet) | `ms-action-sheet` | Picks appearance mode (System/Light/Dark) and locale |
-| [Modal](../components/modal) | `ms-modal` | Confirms destructive actions like clearing cache or signing out |
-| [Progress](../components/progress) | `ms-progress` | Optional bar showing local cache footprint |
-
-## Interaction Recipe
-
-- Invoke `setMsTheme()` and `setMsLocale()` directly on selection so every `ms-ui` component updates theme and built-in labels immediately.
-- Combine `ms-cell-group theme="card"` with `icon-theme` on `ms-cell` for a native settings layout.
-- Mark irreversible actions with `theme="danger"` and `show-cancel` on `ms-modal` to prevent accidental sign-outs.
+| [Switch](../components/switch) | `ms-switch` | Embedded in `#note` for push and large-text toggles |
+| [Action Sheet](../components/action-sheet) | `ms-action-sheet` | Picks appearance mode (System/Light/Dark) and interface locale |
+| [Modal](../components/modal) | `ms-modal` | Danger async confirmation before clearing cache or signing out |
+| [Progress](../components/progress) | `ms-progress` | Optional bar showing local cache usage |
 
 ## Page Skeleton
 
@@ -35,7 +31,12 @@ System preferences template with grouped colored-icon cells, notification toggle
       <ms-cell-group theme="card" title="Notifications & Appearance">
         <ms-cell icon="notification-3-line" icon-theme="danger" title="Push Notifications">
           <template #note>
-            <ms-switch v-model="pushEnabled" />
+            <ms-switch v-model="pushEnabled" @change="onTogglePush" />
+          </template>
+        </ms-cell>
+        <ms-cell icon="font-size-2" icon-theme="warning" title="Large Text">
+          <template #note>
+            <ms-switch :model-value="isLargeFont" @update:model-value="onToggleFont" />
           </template>
         </ms-cell>
         <ms-cell
@@ -80,21 +81,30 @@ System preferences template with grouped colored-icon cells, notification toggle
       theme="danger"
       confirm-text="Sign out"
       show-cancel
-      @confirm="onLogout"
+      :before-confirm="onConfirmLogout"
     />
   </view>
 </template>
 
 <script setup lang="ts">
-import { msThemeClass, setMsLocale, setMsTheme, syncMsNavBar } from '@/uni_modules/ms-ui'
+import {
+  msFontScale,
+  msThemeClass,
+  msThemeMode,
+  setMsFontScale,
+  setMsLocale,
+  setMsTheme,
+  syncMsNavBar,
+} from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('settings-page'))
 const pushEnabled = ref(true)
-const themeLabel = ref('System')
 const langLabel = ref('English')
 const showTheme = ref(false)
 const showLang = ref(false)
 const showLogout = ref(false)
+
+const isLargeFont = computed((): boolean => msFontScale.value == 'lg')
 
 const themeOptions: Record<string, any>[] = [
   { label: 'System', value: 'auto' },
@@ -102,15 +112,27 @@ const themeOptions: Record<string, any>[] = [
   { label: 'Dark', value: 'dark' },
 ]
 
+const themeLabel = computed((): string => {
+  const hit = themeOptions.find((item) => item['value'] == msThemeMode.value)
+  return hit != null ? (hit['label'] as string) : 'System'
+})
+
 const langOptions: Record<string, any>[] = [
   { label: '简体中文', value: 'zh-CN' },
   { label: 'English', value: 'en-US' },
 ]
 
+function onTogglePush(val: boolean): void {
+  // Sync preference to backend; roll back pushEnabled.value = !val on failure
+  console.log('pushEnabled:', val)
+}
+
+function onToggleFont(val: boolean): void {
+  setMsFontScale(val ? 'lg' : 'normal')
+}
+
 function onPickTheme(index: number): void {
-  const opt = themeOptions[index]
-  themeLabel.value = opt['label'] as string
-  setMsTheme(opt['value'] as 'auto' | 'light' | 'dark')
+  setMsTheme(themeOptions[index]['value'] as 'auto' | 'light' | 'dark')
 }
 
 function onPickLang(index: number): void {
@@ -119,8 +141,11 @@ function onPickLang(index: number): void {
   setMsLocale(opt['value'] as 'zh-CN' | 'en-US')
 }
 
-function onLogout(): void {
+async function onConfirmLogout(): Promise<boolean> {
+  // Revoke server session, clear local tokens/caches, then reLaunch to login
+  await new Promise((resolve) => setTimeout(resolve, 400))
   uni.showToast({ title: 'Signed out', icon: 'none' })
+  return true
 }
 
 onPageShow(() => {
@@ -129,7 +154,15 @@ onPageShow(() => {
 </script>
 ```
 
-::: details Cross-platform and customization tips
-- Expose brand presets and accessible large-text toggles in the same card by calling `setMsBrandPreset()` and `setMsFontScale()`.
-- `setMsTheme()` updates the current page's native navigation bar immediately; previously stacked pages resync via `syncMsNavBar()` in `onPageShow`.
+## Wiring Real APIs and State
+
+- Read `msThemeMode` and `msFontScale` directly and call `setMsTheme()`, `setMsLocale()`, and `setMsFontScale()` so every `ms-ui` component updates and persists immediately.
+- Wire sign-out into `ms-modal`'s `before-confirm` async hook to revoke server sessions before wiping local tokens and account-scoped storage.
+- For server-backed switches like push notifications, update optimistically and revert `pushEnabled` if the API call fails.
+- To expose brand presets, add one more row calling `setMsBrandPreset()` across the four built-in palettes.
+
+::: details Cross-platform tips and gotchas
+- `setMsTheme()` updates the active page's native navigation bar immediately; previously stacked pages resync through `onPageShow -> syncMsNavBar()`.
+- Mobile store compliance guidelines generally require Privacy Settings and Permanent Account Deletion rows inside Settings—add them to the Account card.
+- When changing locale, call both `setMsLocale()` and `uni.setLocale()` so system dialogs and `ms-ui` labels stay in sync.
 :::

@@ -1,6 +1,8 @@
 # Plugins
 
-The SDK core handles queuing, sessions, identity, and transport while plugins handle collection. Six default plugins work out of the box and four optional plugins are registered on demand.
+Six default plugins automatically capture page views, clicks, exposures, Web Vitals, and errors right after initialization.
+
+Add the four optional plugins on demand when you need session replays, API monitoring, codeless visual tagging, or precise location heatmaps.
 
 ## At a glance
 
@@ -47,6 +49,45 @@ const tracker = createTracker({
 Registering only installs the plugin. Replay, API monitoring, and precise location also depend on their application switches under "Integration"; with the switch off, the plugin stays idle.
 
 In Vue apps that pass `router` and also provide a custom `plugins` array, configure `pageviewPlugin({ manual: true })` so the router drives page views.
+
+### Recommended production preset
+
+Production apps commonly combine error-triggered replays, API monitoring, and strict privacy masking. Copy this preset as a starting point:
+
+```ts
+import {
+  createTracker,
+  defaultPlugins,
+  apiMonitorPlugin,
+} from '@mugsun/track-web'
+import { replayPlugin } from '@mugsun/track-web/replay'
+
+export const tracker = createTracker({
+  endpoint: 'https://api.example.com',
+  appKey: 'your-app-key',
+  release: import.meta.env.VITE_APP_VERSION,
+  // Mask personal fields (phone, email, ID/bank cards) in API response bodies
+  apiBodyMaskEnabled: true,
+  // Exclude matching regions from both auto-capture and session replay
+  maskSelectors: ['.user-card', '#id-number'],
+  plugins: [
+    ...defaultPlugins(),
+    apiMonitorPlugin(),
+    // maskAllInputs defaults to true in 1.0.0; add text masking where needed
+    replayPlugin({
+      maskAllInputs: true,
+      maskTextSelector: '.sensitive-panel',
+    }),
+  ],
+})
+```
+
+```html
+<!-- Mark individual sensitive cards directly without maintaining global selectors -->
+<section data-track-mask>Verified identity and payout account details</section>
+```
+
+Set "Replay sample rate" to `0` in Integration to upload replays only when a session hits an `$error`, saving storage while preserving failure context.
 
 ## Default plugins
 
@@ -174,6 +215,14 @@ Below is a session recorded with text masking enabled: page text becomes asteris
 `maskTextSelector` masks text nodes only; attributes such as `placeholder` and `title` are recorded as is, which is why the search placeholder stays visible above.
 
 If an attribute holds sensitive text, add `data-track-mask` to the element so the entire subtree is omitted.
+
+::: details Common plugin and replay pitfalls
+- Missing tail chunks on tab close: `pagehide` caps plain-text replay beacons at 44 KB total (32 KB per chunk); overflow is dropped and the player jumps to the next 3-minute full snapshot.
+- Blank canvas areas: `recordCanvas` is hardcoded to `false`, so charts or signature pads rendered on `<canvas>` are never recorded.
+- Placeholders still readable under text masking: `maskTextSelector` masks text nodes only; add `data-track-mask` when attributes like `placeholder` or `title` contain sensitive text.
+- Uploads paused with `STORAGE_FULL`: daily replay/body quotas or the 5 GB disk floor were reached; see [Replay and user drilldown](/en/track/replay).
+- Duplicate `$pageview` events in Vue: when passing both `router` and a custom `plugins` array, configure `pageviewPlugin({ manual: true })`.
+:::
 
 ## API monitoring
 

@@ -1,6 +1,8 @@
 # Content Security Policy (CSP)
 
-The admin console Nginx image emits CSP headers out of the box: start in report-only mode to audit your pages, then switch to blocking mode for production.
+The non-root admin console Nginx image ships dual-header CSP out of the box: audit routes in `report-only` mode first, then switch to zero-`eval` `enforce` blocking for production.
+
+This page covers the rollout steps, startup allow-list rules, dual-header directives and the automated CSP end-to-end check.
 
 ## Turn on blocking
 
@@ -105,10 +107,10 @@ The backend ships `/api/csp-report` only in [read-only demo mode](/en/boot/demo-
 - Keep inline scripts out of `index.html`; theme bootstrap runs from `/theme-init.js`.
 - Icons load exclusively from the offline bundle with zero calls to `api.iconify.design`.
 
-::: details Regenerating the offline icon bundle
-Icons referenced in frontend code are scanned automatically. Icons defined only in backend menu rows go into `scripts/offline-icons.extra.txt`.
-
-Follow the command at the top of `scripts/gen-offline-icons.mjs` to rebuild and commit the offline icon bundle.
+::: details Offline icons and common CSP pitfalls
+- Icons referenced in frontend source are scanned automatically; icons stored only in backend menu tables must be listed in `scripts/offline-icons.extra.txt` and rebuilt with the command at the top of `scripts/gen-offline-icons.mjs`.
+- Inline formulas in FormCreate violate `script-src 'self'` (no `eval`); move dynamic logic to component events or backend rules.
+- Neither `pnpm dev` nor `pnpm serve` emits CSP headers; always validate blocking mode against the Nginx container or `scripts/ci/run-csp-e2e.sh`.
 :::
 
 ## Check blocking mode {#check}

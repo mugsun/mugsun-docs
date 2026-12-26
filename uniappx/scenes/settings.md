@@ -5,24 +5,20 @@ demo: pages/scene/settings
 
 # 设置页
 
-系统设置与偏好管理模板，包含彩色图标分组列表、推送开关、外观与语言动作面板、缓存清理及退出确认弹窗。
+系统设置与偏好管理模板，整合彩色图标分组列表、推送开关、外观与语言实时切换及退出确认弹窗。
+
+适合个人中心设置页与外观偏好页；右侧手机可直接切换深浅模式、中英文语言与大字号并实时预览。
 
 ## 组件组合
 
 | 组件 | 标签 | 在本页的职责 |
 | --- | --- | --- |
-| [Cell Group 单元格组](../components/cell-group) | `ms-cell-group` | 将通知、外观、语言与账户操作归类为圆角卡片分组 |
-| [Cell 单元格](../components/cell) | `ms-cell` | 承载彩色图标、当前状态回显（`note`）与右侧箭头 |
-| [Switch 开关](../components/switch) | `ms-switch` | 放入 `#note` 插槽控制推送与通知偏好 |
+| [Cell Group 单元格组](../components/cell-group) | `ms-cell-group` | 将通知、外观、语言与账户操作归类为圆角卡片组 |
+| [Cell 单元格](../components/cell) | `ms-cell` | 承载彩色图标、当前状态回显（`note`）与右箭头 |
+| [Switch 开关](../components/switch) | `ms-switch` | 放入 `#note` 插槽控制消息推送与适老化大字开关 |
 | [Action Sheet 动作面板](../components/action-sheet) | `ms-action-sheet` | 底部单选外观模式（跟随系统/浅色/深色）与语言 |
-| [Modal 对话框](../components/modal) | `ms-modal` | 清除缓存与退出账号等高危操作的二次确认 |
+| [Modal 对话框](../components/modal) | `ms-modal` | 清除缓存与退出当前账号的高危二次确认 |
 | [Progress 进度条](../components/progress) | `ms-progress` | 可选展示本地缓存占用比例 |
-
-## 交互要点
-
-- 外观切换直接调用 `setMsTheme()`，语言切换调用 `setMsLocale()`，全站所有 `ms-ui` 组件文案与主题即时联动。
-- 使用 `ms-cell-group theme="card"` 配合 `ms-cell` 的 `icon-theme`，快速呈现贴近系统设置页的视觉层次。
-- 退出登录等不可逆操作统一加 `theme="danger"` 与 `show-cancel`，避免误触直接登出。
 
 ## 页面骨架
 
@@ -35,7 +31,12 @@ demo: pages/scene/settings
       <ms-cell-group theme="card" title="通知与外观">
         <ms-cell icon="notification-3-line" icon-theme="danger" title="消息推送">
           <template #note>
-            <ms-switch v-model="pushEnabled" />
+            <ms-switch v-model="pushEnabled" @change="onTogglePush" />
+          </template>
+        </ms-cell>
+        <ms-cell icon="font-size-2" icon-theme="warning" title="适老化大字">
+          <template #note>
+            <ms-switch :model-value="isLargeFont" @update:model-value="onToggleFont" />
           </template>
         </ms-cell>
         <ms-cell
@@ -80,21 +81,30 @@ demo: pages/scene/settings
       theme="danger"
       confirm-text="退出"
       show-cancel
-      @confirm="onLogout"
+      :before-confirm="onConfirmLogout"
     />
   </view>
 </template>
 
 <script setup lang="ts">
-import { msThemeClass, setMsLocale, setMsTheme, syncMsNavBar } from '@/uni_modules/ms-ui'
+import {
+  msFontScale,
+  msThemeClass,
+  msThemeMode,
+  setMsFontScale,
+  setMsLocale,
+  setMsTheme,
+  syncMsNavBar,
+} from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('settings-page'))
 const pushEnabled = ref(true)
-const themeLabel = ref('跟随系统')
 const langLabel = ref('简体中文')
 const showTheme = ref(false)
 const showLang = ref(false)
 const showLogout = ref(false)
+
+const isLargeFont = computed((): boolean => msFontScale.value == 'lg')
 
 const themeOptions: Record<string, any>[] = [
   { label: '跟随系统', value: 'auto' },
@@ -102,15 +112,27 @@ const themeOptions: Record<string, any>[] = [
   { label: '深色模式', value: 'dark' },
 ]
 
+const themeLabel = computed((): string => {
+  const hit = themeOptions.find((item) => item['value'] == msThemeMode.value)
+  return hit != null ? (hit['label'] as string) : '跟随系统'
+})
+
 const langOptions: Record<string, any>[] = [
   { label: '简体中文', value: 'zh-CN' },
   { label: 'English', value: 'en-US' },
 ]
 
+function onTogglePush(val: boolean): void {
+  // 替换为真实推送偏好接口；失败时回滚 pushEnabled.value = !val
+  console.log('pushEnabled:', val)
+}
+
+function onToggleFont(val: boolean): void {
+  setMsFontScale(val ? 'lg' : 'normal')
+}
+
 function onPickTheme(index: number): void {
-  const opt = themeOptions[index]
-  themeLabel.value = opt['label'] as string
-  setMsTheme(opt['value'] as 'auto' | 'light' | 'dark')
+  setMsTheme(themeOptions[index]['value'] as 'auto' | 'light' | 'dark')
 }
 
 function onPickLang(index: number): void {
@@ -119,8 +141,11 @@ function onPickLang(index: number): void {
   setMsLocale(opt['value'] as 'zh-CN' | 'en-US')
 }
 
-function onLogout(): void {
+async function onConfirmLogout(): Promise<boolean> {
+  // 调用登出接口、清理本地 token 与账号缓存后 reLaunch 到登录页
+  await new Promise((resolve) => setTimeout(resolve, 400))
   uni.showToast({ title: '已退出登录', icon: 'none' })
+  return true
 }
 
 onPageShow(() => {
@@ -129,7 +154,15 @@ onPageShow(() => {
 </script>
 ```
 
-::: details 跨端与定制建议
-- 若还支持四套品牌预设或适老化大字模式，可在同一分组中新增入口调用 `setMsBrandPreset()` 与 `setMsFontScale()`。
-- 切外观时 `setMsTheme()` 会同步当前顶栏，返回他页由 `onPageShow` 的 `syncMsNavBar()` 刷新。
+## 接入真实接口与状态管理
+
+- 外观模式、语言与大字号直接读取 `msThemeMode` / `msFontScale` 并调用对应 `setMs*` 方法，全站组件即时同步并自动持久化。
+- 退出登录接入 `ms-modal` 的 `before-confirm` 异步钩子，先吊销服务端会话再清空本地登录态与敏感缓存。
+- 远程偏好开关（如消息推送）建议先切开关再异步提交，接口失败时提示并回滚 `pushEnabled`。
+- 需要品牌预设切换时，在同一分组增加入口调用 `setMsBrandPreset()`（支持四套内置预设）。
+
+::: details 跨端提示与避坑
+- 切外观时 `setMsTheme()` 刷新当前顶栏；返回他页由 `onPageShow` 的 `syncMsNavBar()` 同步。
+- 国内应用商店审核通常要求在设置页提供「隐私权限管理」与「永久注销账号」入口，可在账户分组内扩展跳转。
+- 切语言时除调用 `setMsLocale()` 外，如应用自身使用 `uni.setLocale()` 建议双向同步保持原生系统弹窗语言一致。
 :::

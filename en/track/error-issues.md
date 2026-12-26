@@ -1,8 +1,8 @@
 # Error issues
 
-Error Monitoring lists errors by fingerprint and answers which errors exist right now. Error issues add the handling on top of that: who is on it, whether it has been fixed, and whether it came back after the fix.
+After every frontend release, use Error Issues to see which bugs are brand new, which resolved errors regressed, and who owns each fix.
 
-The page is under Tracking → Error Issues. You never create an issue by hand; the backend creates and updates them as error events arrive.
+The page lives under Tracking → Error Issues. Issues are never created manually: the backend creates and updates them automatically as `$error` events arrive.
 
 ## The life of an issue
 
@@ -80,6 +80,14 @@ Click Assign and choose a person. After the fix click "Mark resolved", and click
 If the latest occurrence has a session, "Open session replay" shows what the user was doing at that time. "View business user" jumps to User Drilldown, where you can see what this person did before and after.
 
 </div>
+
+::: details Release triage tips and common pitfalls
+- Post-deploy triage: filter by the newly shipped `release` plus status `OPEN`, then toggle "Regressed only" to spot regressions within minutes.
+- Release filter returns nothing: check that `release` is passed in `createTracker()`. Errors without a release tag cannot be filtered by version.
+- Session and user counts differ slightly from Error Monitoring: `eventCount` is exact, while `sessionCount` and `userCount` are lightweight running estimates incremented only when adjacent events differ.
+- Assign, resolve, and reopen buttons are missing: grant `sys:track-error-issue:edit` under Tracking → Error Monitoring in Role Management.
+- API returns "not found" even with a valid `id`: `GET /detail` and all three `POST` actions require both `id` and `appKey`, scoped to the current tenant.
+:::
 
 ## Permissions
 

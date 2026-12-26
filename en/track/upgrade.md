@@ -35,6 +35,13 @@ At startup, `TrackFlywayConfig` automatically ensures the isolated `mugsun_track
 Both the tracking Flyway lock (`postgresql.transactional.lock=false`) and partition index jobs rely on session-level advisory locks, which are unsafe in transaction mode.
 :::
 
+::: details Dialect differences, time zones, and connection pitfalls
+- PostgreSQL vs MySQL 8 `T1__baseline.sql`: PostgreSQL partitions `track_event` monthly and attaches timeline indexes lock-free via non-transactional `T4` plus a background job; MySQL 8 creates 17 equivalent non-partitioned tables with standard composite indexes and skips partition maintenance automatically.
+- Startup fails with missing `CREATEDB` privilege (SQLState `42501`): grant `ALTER USER <user> CREATEDB` or pre-create the `mugsun_track` database manually before starting.
+- Do default `Asia/Shanghai` deployments need UV backfill: no—only UTC dashboards read `track_stats_day`; non-UTC time zones query raw events directly.
+- Multi-node concurrent startup pauses briefly: secondary nodes wait on the Flyway lock for up to ~10 minutes until the first node finishes baseline migration.
+:::
+
 ## Backfilling historical UV
 
 UV is deduplicated per device (`distinct_id`). If an older database kept daily rollups computed by signed-in user, run the backfill job to recompute historical rows.
@@ -71,10 +78,11 @@ com.mugsun.boot.track.powerjob.TrackUvBackfillProcessor
 
 ### Verify the result
 
-Each run logs a Chinese summary line; the backfill is complete only when it begins with the completion prefix shown below:
+Each run logs a summary line containing `run_id=uvbf-...`, application and day counts, changed rows, and the backup table name (`track_stats_day_uv_backup`). The backfill is finished only when the completion summary line appears:
 
 ```text
-UV 回填完成：run_id=uvbf-20261120T180500Z-1a2b，应用 3 个，重算 270 天（有日表行但明细已清理、保留原值 0 天），改动 1520 行（旧值已备份到 track_stats_day_uv_backup）
+# Example log fields emitted on completion:
+# run_id=uvbf-20261120T180500Z-1a2b, apps=3, days=270, updated=1520, backup=track_stats_day_uv_backup
 ```
 
 PowerJob marks success only after all work completes. Pausing at window end or a single-day timeout reports failure so the next run resumes from the cursor.
@@ -201,10 +209,11 @@ Each partition builds two indexes, scaling roughly with row count:
 | 3 million rows, 507 MB | ~40 seconds (idle PostgreSQL 16 benchmark) |
 | 100 million rows | ~20–30 minutes (extrapolated; slower under live writes) |
 
-Each finished partition logs its duration in milliseconds:
+Each finished partition logs its partition name and elapsed time in milliseconds:
 
 ```text
-时间线索引后台补建：分区 track_event_2026_10 完成（41250 ms）
+# Example partition completion log entry:
+# partition=track_event_2026_10 elapsed=41250 ms
 ```
 
 Stopping the app cancels the active build; any resulting invalid index is automatically dropped and rebuilt next run.

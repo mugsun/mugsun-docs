@@ -5,27 +5,23 @@ demo: pages/scene/feed-list
 
 # Message Feed
 
-Inbox and notification feed template combining live keyword search, unread filtering, pull-to-refresh, mutually exclusive swipe actions, and undoable deletions.
+Notification inbox and conversation list template combining live search, unread filtering, mutually exclusive swipe actions, and timed undo recovery.
+
+Ideal for message centers, approval alerts, and support threads—try swiping a row, undoing a delete, and toggling unread filters in the right-hand preview.
 
 ## Component Composition
 
 | Component | Tag | Role in this scene |
 | --- | --- | --- |
-| [Navbar](../components/navbar) | `ms-navbar` | Page header with title and optional mark-all-read action |
-| [Search](../components/search) | `ms-search` | Filters messages live by title or summary |
-| [Segmented](../components/segmented) | `ms-segmented` | Toggles between All and Unread message views |
-| [Pull Refresh](../components/pull-refresh) | `ms-pull-refresh` | Handles pull-down sync and scroll events |
+| [Navbar](../components/navbar) | `ms-navbar` | Page header with title and optional mark-all-read button |
+| [Search](../components/search) | `ms-search` | Filters threads live by title or summary |
+| [Segmented](../components/segmented) | `ms-segmented` | Switches between All and Unread message views |
+| [Pull Refresh](../components/pull-refresh) | `ms-pull-refresh` | Handles pull-down sync, scroll dismiss, and pagination |
 | [Swipe Cell](../components/swipe-cell) | `ms-swipe-cell` | Reveals row actions on left swipe with single-row exclusivity |
-| [Badge](../components/badge) | `ms-badge` | Displays unread count on each thread |
-| [Snackbar](../components/snackbar) | `ms-snackbar` | Bottom undo bar immediately after deleting or archiving |
-| [Skeleton](../components/skeleton) | `ms-skeleton` | Placeholder rows during initial fetch |
-| [Empty](../components/empty) | `ms-empty` | Empty state when search or unread filter yields no matches |
-
-## Interaction Recipe
-
-- Track `openedId` and bind `:opened="openedId == item['id']"` so opening one swipe cell closes any previously opened row.
-- Cache the removed row snapshot before deleting so the `ms-snackbar` undo button restores it cleanly.
-- Clear `openedId` on `@scroll` so open action trays collapse automatically once the user scrolls.
+| [Badge](../components/badge) | `ms-badge` | Displays per-thread unread counters |
+| [Snackbar](../components/snackbar) | `ms-snackbar` | Bottom timed undo bar right after removing a row |
+| [Skeleton](../components/skeleton) | `ms-skeleton` | Smooth placeholder rows on initial fetch |
+| [Empty](../components/empty) | `ms-empty` | Empty state when search or unread filter finds zero items |
 
 ## Page Skeleton
 
@@ -68,6 +64,7 @@ Inbox and notification feed template combining live keyword search, unread filte
       content="Message deleted"
       placement="bottom"
       action-text="Undo"
+      :duration="4000"
       @action="onUndo"
     />
   </view>
@@ -84,7 +81,7 @@ const loading = ref(false)
 const refreshing = ref(false)
 const openedId = ref('')
 const showUndo = ref(false)
-const lastRemoved = ref<Record<string, any> | null>(null)
+const lastRemoved = ref<{ item: Record<string, any>; index: number } | null>(null)
 
 const list = ref<Record<string, any>[]>([
   { id: '1', title: 'System Notice', desc: 'Release 1.0.0 is now available', unread: 2 },
@@ -99,14 +96,16 @@ const filtered = computed((): Record<string, any>[] => {
 })
 
 function onRefresh(): void {
+  // Replace with your live inbox refresh API
   setTimeout(() => {
     refreshing.value = false
   }, 500)
 }
 
 function onRemove(id: string): void {
-  const found = list.value.find((it) => it['id'] == id) ?? null
-  lastRemoved.value = found
+  const index = list.value.findIndex((it) => it['id'] == id)
+  if (index < 0) return
+  lastRemoved.value = { item: list.value[index], index }
   openedId.value = ''
   list.value = list.value.filter((it) => it['id'] != id)
   showUndo.value = true
@@ -114,7 +113,9 @@ function onRemove(id: string): void {
 
 function onUndo(): void {
   if (lastRemoved.value != null) {
-    list.value = [lastRemoved.value].concat(list.value)
+    const next = list.value.slice()
+    next.splice(lastRemoved.value.index, 0, lastRemoved.value.item)
+    list.value = next
     lastRemoved.value = null
   }
   showUndo.value = false
@@ -126,7 +127,15 @@ onPageShow(() => {
 </script>
 ```
 
-::: details Cross-platform and customization tips
-- Pair long-press row actions with [Action Sheet](../components/action-sheet) for secondary choices like pin, mute, or mark unread.
-- For inboxes exceeding 200 threads, paginate on the server or swap in [Virtual List](../components/virtual-list) to keep node counts low.
+## Wiring Real APIs and State
+
+- Bind `:opened="openedId == item['id']"` to keep swipe trays mutually exclusive, and clear `openedId` on `@scroll` so open trays collapse as the user scrolls.
+- Store both the deleted item and its original index so tapping Undo splices it back in place, or commit the server delete once the snackbar dismisses.
+- Listen to `@scrolltolower` on `ms-pull-refresh` with a `loadingMore` guard when paginating server-side threads.
+- When returning from a message detail screen, clear `unread` on that specific row inside `onPageShow` instead of reloading the entire feed.
+
+::: details Cross-platform tips and gotchas
+- Pair long-press row actions with [Action Sheet](../components/action-sheet) for extra operations like pin, mute, or mark unread.
+- For inboxes exceeding 200 items, paginate on the server or swap in [Virtual List](../components/virtual-list) to keep node memory low.
+- When using `fill` on `ms-pull-refresh`, give the outer page `height: 100%; flex-direction: column` so the scroll viewport fills the remaining height cleanly.
 :::

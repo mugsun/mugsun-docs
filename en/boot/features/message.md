@@ -1,15 +1,15 @@
 # Messages and announcements
 
-In-app messages target specific recipients, while announcements broadcast to all users or scoped departments and accounts. Both push in real time over a ticket-authenticated WebSocket channel.
+Deliver direct in-app messages and scoped announcements in real time over a one-time ticket WebSocket channel with Redis multi-node fanout.
 
 ![My Messages page: one row per message showing type, read status, and sent time](/screenshots/features/message.png)
 
 ## What it does
 
-- Send direct messages to chosen recipients with custom content or reusable message templates.
-- Track live unread counts on the header bell icon and mark single or all messages as read under My Messages.
-- Publish pinned or scoped announcements restricted to specific users or departments, with read receipts and read counts.
-- Show each user only the announcements within their visibility scope under My Notices.
+- Send direct messages to chosen recipients with freeform content or reusable message templates.
+- Update the header bell unread counter live and mark individual or all messages read under My Messages.
+- Publish pinned or scoped announcements restricted to specific users or departments, complete with read receipts and view counts.
+- Show each user only announcements within their visibility scope under My Notices.
 
 ## Enable it
 
@@ -17,13 +17,13 @@ Messages and announcements start with the backend automatically. WebSocket hands
 
 <div class="ms-flow ms-flow--3">
 
-1. Call `POST /auth/ws-ticket` with your `Authorization` header to obtain a one-time ticket (300-second TTL).
+1. Call `POST /auth/ws-ticket` with your `Authorization` header to mint a one-time ticket (300-second TTL).
 2. Connect to `ws://localhost:8080/ws/message?ticket=<one-time-ticket>`.
-3. `WsHandshakeInterceptor` atomically consumes the ticket, rechecks session and tenant status, and opens the socket.
+3. `WsHandshakeInterceptor` consumes the ticket atomically, rechecks session and tenant state, and opens the socket.
 
 </div>
 
-In multi-instance deployments, keep the default Redis fanout mode so messages broadcast across nodes via `mugsun:ws:broadcast`:
+In multi-instance deployments, keep the default Redis fanout mode so frames broadcast across nodes via `mugsun:ws:broadcast`:
 
 ```yaml
 mugsun:
@@ -35,9 +35,24 @@ Use `local` only for single-instance local debugging.
 
 ## Use it
 
-The admin console handles ticket exchange, reconnection, and heartbeats automatically.
+The admin console handles ticket exchange, reconnection, and heartbeats automatically. Custom frontends can connect with the same flow:
 
-From backend code, send an in-app message via `POST /system/message/send` or use `NotifySendApi` from [SMS and mail](./notify) with the `in_app` channel.
+```ts
+const { data } = await fetch('/auth/ws-ticket', {
+  method: 'POST',
+  headers: { Authorization: token }
+}).then(r => r.json())
+
+const ws = new WebSocket(`ws://localhost:8080/ws/message?ticket=${data.ticket}`)
+ws.onmessage = (e) => {
+  if (e.data === 'pong') return
+  const frame = JSON.parse(e.data)
+  console.log(frame.type, frame.data)
+}
+setInterval(() => ws.readyState === 1 && ws.send('ping'), 30000)
+```
+
+From backend services, send an in-app message via `POST /system/message/send` or through `NotifySendApi` from [SMS and mail](./notify) with the `in_app` channel.
 
 WebSocket frame types and heartbeat protocol:
 
@@ -53,14 +68,25 @@ WebSocket frame types and heartbeat protocol:
 - Sending messages or managing templates requires `sys:message:manage`; managing announcements requires `sys:notice:manage`.
 - Legacy `?token=` WebSocket URLs are disabled; expired, reused, revoked-session, or disabled-tenant handshakes are rejected.
 - Scoped announcements enforce visibility strictly; unauthorized users receive a not-found response even by ID.
-- In read-only demo mode, all inbound WebSocket payloads except `ping` heartbeats are ignored.
+- In read-only demo mode, all inbound WebSocket payloads except `ping` heartbeats are discarded.
+
+::: details Production pitfalls: 300s ticket expiry, multi-node Pub/Sub, and proxy timeouts
+- Handshake tickets expire after 300 seconds and are burned atomically on first use. Always mint a fresh ticket via `POST /auth/ws-ticket` on every reconnect attempt.
+- Never configure proxy retries or caching on `/ws/message`; a second handshake with the same ticket is rejected immediately.
+- Leaving `mugsun.websocket.sender-type: local` in a multi-instance cluster causes pushes to reach only clients connected to the sending node—always use `redis` in production so `mugsun:ws:broadcast` fans out everywhere.
+- Reverse proxies such as Nginx must forward `Upgrade` and `Connection` headers and set `proxy_read_timeout` longer than your `ping` heartbeat interval.
+:::
 
 ## Verify
 
-Request a one-time WebSocket handshake ticket:
+Request a one-time WebSocket handshake ticket and confirm `ticket` and `expiresIn: 300`:
 
 ```bash
 curl -s -X POST http://localhost:8080/auth/ws-ticket -H "Authorization: $TOKEN"
+```
+
+```json
+{"code":200,"success":true,"data":{"ticket":"<one-time-ws-ticket>","expiresIn":300},"msg":"Operation succeeded","dataType":null}
 ```
 
 Send a test in-app message to yourself:

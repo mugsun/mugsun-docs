@@ -1,20 +1,20 @@
 # Workflow
 
-Workflow runs on the Warm-Flow engine for visual multi-level approvals. You can insert AI pre-check nodes so an AI app evaluates a submission before a human reviews it.
+Orchestrate visual multi-level approvals on Warm-Flow and optionally place an AI pre-check node ahead of human reviewers.
 
 ![Flow Definitions page: each workflow listed with a Start button on the right](/screenshots/pc/workflow-definitions.png)
 
 ## What it does
 
-- Design approval nodes, conditional branches, parallel branches, and AI nodes visually in Flow Designer.
-- Publish, suspend, activate, copy new versions, and delete flow definitions.
-- Process tasks in Approval Center, including My Todos, Initiated, Done, and CC views.
-- Support approve, reject, transfer, delegate, add/reduce signers, withdraw, terminate, and CC.
-- Bind [forms](./form) to nodes with per-node field rules (read-only, writable, or hidden).
+- Design approval nodes, conditional gateways, parallel branches, and AI nodes visually in Flow Designer.
+- Publish, suspend, activate, clone new versions, and delete flow definitions.
+- Process tasks in Approval Center across My Todos, Initiated, Done, and CC views.
+- Support approve, reject, transfer, delegate, add/remove signers, withdraw, terminate, and CC.
+- Bind [forms](./form) to individual nodes with per-node read-only, writable, or hidden field rules.
 
 ## Enable it
 
-Workflow starts with the backend automatically; tables are created by the single-baseline Flyway migration. Using AI pre-check nodes requires two prerequisites:
+Workflow starts with the backend automatically; core tables come from the single-baseline Flyway migration. Enabling AI pre-check nodes requires two prerequisites:
 
 - The `mugsun-boot-ai` module is active (`LocalAiFlowApprovalPort` available).
 - The current tenant has an enabled AI app of type `workflow` or `chatflow`.
@@ -25,43 +25,54 @@ Workflow starts with the backend automatically; tables are created by the single
 
 ### Design and publish a flow
 
-As platform super admin, open System Settings → Flow Designer, set the flow code, nodes, and candidate approvers, then publish.
+As platform super admin, open System Settings → Flow Designer, configure the flow code, nodes, and candidate approvers, then publish.
 
 ### Start a flow
 
-Open Flow Definitions and click **Start** on the target workflow row to submit a request.
+Open Flow Definitions and click **Start** on the target row to submit a new instance.
 
 ### Handle the task
 
-Approvers open the pending task in Approval Center or Todo Workbench and submit their decision.
+Approvers open pending tasks in Approval Center or Todo Workbench and record their decision.
 
 ![Approval Center todo list with a Handle button on each task row](/screenshots/pc/workflow-approval-center.png)
 
 ### Manage running flows
 
-Inspect active instances under Running Flows; users with `sys:flow:running:terminate` can terminate a running instance.
+Inspect active instances under Running Flows; users holding `sys:flow:running:terminate` can terminate a stuck instance.
 
 </div>
 
-From backend code, start a flow via `POST /system/flow/start-by/{flowCode}/{businessId}`.
+From backend services or custom UIs, start a flow with initial variables over HTTP:
 
-Approvers are determined solely by the flow definition and cannot be overridden by request payloads. Starting a duplicate active instance for the same flow code and business ID is rejected until the prior instance completes, is terminated, or is withdrawn.
+```bash
+curl -s -X POST "http://localhost:8080/system/flow/start-by/leave/LV-2026-001" \
+  -H "Authorization: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"days":3,"reason":"Annual leave"}'
+```
+
+```json
+{"code":200,"success":true,"data":189460988842000201,"msg":"Operation succeeded","dataType":null}
+```
+
+Approvers come strictly from the published flow definition and cannot be injected via request payloads. Starting a duplicate active instance for the same `flowCode` and `businessId` is rejected until the prior instance completes, terminates, or is withdrawn.
 
 ## AI pre-check node {#ai-approval}
 
-When a flow enters an AI pre-check node, `AiApprovalNodeListener` runs the bound AI app via `AiFlowApprovalPort` and writes results back into flow variables.
+When execution reaches an AI pre-check node, `AiApprovalNodeListener` invokes the bound AI app through `AiFlowApprovalPort` and writes allowlisted outputs back to flow variables.
 
 | Outcome | Transition |
 | --- | --- |
 | Run succeeds and `ai_pass` is not `false` | Auto-passes (`PASS`) to the next node |
-| Run succeeds and `ai_pass` is `false` | Records `AI_NOT_PASSED`, keeps output variables, and runs the [failure strategy](#ai-approval-failure) |
+| Run succeeds and `ai_pass` is `false` | Records `AI_NOT_PASSED`, preserves output variables, and runs the [failure strategy](#ai-approval-failure) |
 | Run fails or times out | Records the error code and runs the [failure strategy](#ai-approval-failure) |
 
-A negative business verdict (`ai_pass=false`) never passes silently, so downstream nodes do not need extra guard conditions. Subsequent approvers see the AI summary, recommendation, and reasoning.
+A negative verdict (`ai_pass=false`) never passes silently, so downstream nodes do not need extra guard conditions. Subsequent approvers inspect the AI summary, verdict, and reasoning directly.
 
 ### Bind an app
 
-Set `aiFlowId` on the node to bind an AI app. `AiApprovalAppGate` verifies five conditions before execution:
+Configure `aiFlowId` on the node to bind an AI app. `AiApprovalAppGate` verifies five gates before execution:
 
 | Check | Error code if violated |
 | --- | --- |
@@ -71,15 +82,15 @@ Set `aiFlowId` on the node to bind an AI app. `AiApprovalAppGate` verifies five 
 | App type is `workflow` or `chatflow` | `AI_APP_TYPE_DENIED` |
 | App contains no [forbidden nodes](#ai-approval-forbidden) | `AI_CAPABILITY_DENIED` |
 
-Missing tenant information on either the app or the flow instance fails closed with `AI_TENANT_DENIED`. In local frontend development, set `VITE_FLOW_AI_MOCK=true` to populate mock app options.
+Missing tenant metadata on either the app or the flow instance fails closed with `AI_TENANT_DENIED`. In local frontend development, set `VITE_FLOW_AI_MOCK=true` to populate mock app choices.
 
 ### Input: `inputMap`
 
-`inputMap` explicitly maps flow variable names to AI input keys (leaving the target blank keeps the same name):
+`inputMap` explicitly maps flow variable names to AI input keys (leaving a target blank forwards the same key name):
 
-- Only keys listed in `inputMap` and present in flow variables are forwarded; `{}` passes no inputs.
+- Only keys declared in `inputMap` and present in flow variables are forwarded; `{}` sends no inputs.
 - Omitting `inputMap` never dumps all flow variables to the AI app.
-- Approval history stores a masked input summary where keys matching `password`, `token`, or `secret` appear as `***`.
+- Approval history saves a masked input summary where keys containing `password`, `token`, or `secret` render as `***`.
 
 ### Output: `outputMap`
 
@@ -93,7 +104,7 @@ Missing tenant information on either the app or the flow instance fails closed w
 | `ai_run_id` | AI run ID written automatically on success |
 | `ai_ext_*` | Custom extension keys using letters, digits, and underscores only |
 
-Disallowed target keys fail on publish and are dropped at runtime so AI output cannot overwrite approval variables. Leaving `outputMap` empty writes back `ai_summary`, `ai_pass`, and `ai_reason` by matching names.
+Disallowed target keys fail at publish time and are dropped at runtime so AI output cannot overwrite approval state. Leaving `outputMap` empty writes back `ai_summary`, `ai_pass`, and `ai_reason` by matching names.
 
 ### Timeout and failure strategy {#ai-approval-failure}
 
@@ -106,7 +117,7 @@ Disallowed target keys fail on publish and are dropped at runtime so AI output c
 | --- | --- |
 | `rejectLast` | Rejects back to the previous node |
 | `stay` | Keeps the task at the AI node for manual handling by the initiator |
-| `transfer:role:<roleCode>` | Transfers to users with that role in the same tenant; falls back to `rejectLast` if empty |
+| `transfer:role:<roleCode>` | Transfers to users holding that role in the same tenant; falls back to `rejectLast` if empty |
 
 On failure or rejection, the backend writes `ai_error_code` and `ai_error_msg` to flow variables:
 
@@ -137,7 +148,7 @@ LLM (`llm`), knowledge-base retrieval (`rag`), and variable assignment (`updateV
 
 ### Run record: `aiTrace`
 
-Whenever an AI node passes, rejects, or transfers, it stores an `aiTrace` JSON payload in the approval history viewable in Approval Center:
+Whenever an AI node passes, rejects, or transfers, it stores an `aiTrace` JSON payload in approval history viewable in Approval Center:
 
 | Field | Description |
 | --- | --- |
@@ -149,9 +160,11 @@ Whenever an AI node passes, rejects, or transfers, it stores an `aiTrace` JSON p
 
 When `onFailure` is `stay`, the task remains open; inspect `ai_error_code` and `ai_error_msg` in flow variables.
 
-::: details Local pre-check demo data and limits
-- Enabling `mugsun.lab.seed-fronttest=true` locally seeds the demo workflow app and approval flow `ai-preaudit` without requiring a live LLM. Never enable this in production.
-- AI apps cannot trigger approval flows in reverse, and edits to an AI app take effect immediately on the next pre-check run.
+::: details Production pitfalls: Warm-Flow non-transactional hooks and AI_NOT_PASSED
+- Warm-Flow state transitions and `create` listeners such as `AiApprovalNodeListener` execute outside an external atomic rollback boundary. Always finish business precondition checks before invoking `FlowEngine` instead of relying on rollback after a listener runs.
+- `startByCode` acquires a distributed lock (`mugsun:flow:start:<tenant>:<flowCode>:<businessId>`) that auto-renews while synchronous AI pre-check nodes run (up to 5 minutes), blocking duplicate submissions from impatient double-clicks.
+- Returning `ai_pass=false` never fails open: the listener records `AI_NOT_PASSED`, preserves `ai_summary` and `ai_reason`, and runs `onFailure`. Configure `transfer:role:<roleCode>` or `stay` if you want human triage instead of returning to the previous node.
+- Setting `mugsun.lab.seed-fronttest=true` locally seeds the demo workflow app and `ai-preaudit` flow without a live LLM—never enable it in production. AI apps cannot trigger approval flows in reverse.
 :::
 
 ## For each and Parallel nodes {#ai-flow-control}

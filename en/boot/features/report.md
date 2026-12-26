@@ -1,14 +1,14 @@
 # Reports
 
-Reports combine stateless JSON chart templates with an allowlisted dataset SPI (`SystemAnalyticsPort`) rendered via ECharts. With zero `HttpSession` state and zero raw SQL input, it scales horizontally out of the box.
+Build multi-chart ECharts dashboards from allowlisted read-only datasets (`SystemAnalyticsPort`) with zero raw SQL input and zero `HttpSession` state.
 
 ![Report Preview dialog: pie chart of user statuses and bar chart of users per tenant](/screenshots/features/report.png)
 
 ## What it does
 
-- Compose multi-chart reports (up to 12 charts per report) combining pie, bar, and line views under Reports.
-- Aggregate allowlisted datasets on demand with optional `keyword` and `limit` filters.
-- Fetch a full report bundle in one request (`GET /system/report/summary`) including definitions, rows, totals, and max values.
+- Compose multi-chart reports (up to 12 charts per report) mixing pie, bar, and line views under Reports.
+- Aggregate allowlisted datasets live with optional `keyword` and `limit` filters.
+- Fetch an entire report bundle in one call (`GET /system/report/summary`) including definitions, series rows, totals, and max values.
 - Export stateless CSV (UTF-8 BOM with formula-injection protection) or JSON files directly.
 
 Five built-in read-only datasets registered in `LocalSystemAnalyticsPort`:
@@ -23,7 +23,7 @@ Five built-in read-only datasets registered in `LocalSystemAnalyticsPort`:
 
 ## Enable it
 
-Reports start automatically with the backend. Definitions are stored in `sys_report`.
+Reports start automatically with the backend. Definitions live in `sys_report`.
 
 ## Use it
 
@@ -39,21 +39,35 @@ Add chart items, pick an allowlisted dataset key and chart type for each, and sa
 
 ### Preview and export
 
-Click **Preview** in the list to render ECharts live, or call `/system/report/export` to download CSV or JSON.
+Click **Preview** in the list to render ECharts live, or call the summary and export endpoints.
 
 </div>
 
-To add new metrics, register them in `SystemAnalyticsPort` inside the module that owns the source tables instead of writing ad-hoc SQL in controllers.
+List available allowlisted datasets and fetch a full report summary bundle:
+
+```bash
+curl -s http://localhost:8080/system/report/datasets -H "Authorization: $TOKEN"
+curl -s "http://localhost:8080/system/report/summary?id=1" -H "Authorization: $TOKEN"
+```
+
+To expose new metrics, register them in `SystemAnalyticsPort` inside the module that owns the source tables instead of accepting ad-hoc SQL in controllers.
 
 ## Notes
 
-- Reports only execute registered allowlisted datasets; arbitrary SQL input is never accepted.
+- Reports execute only registered allowlisted datasets; arbitrary SQL input is never accepted.
 - Report management and the `tenant_user` dataset are platform super admin only (`sys:report:list`, `sys:report:save`, `sys:report:remove`).
 - CSV export prefixes cells starting with `=`, `+`, `-`, or `@` with a single quote to prevent formula injection.
 
+::: details Production pitfalls: dataset allowlist checks, chart cap, and CSV safety
+- On save, `SysReportController` validates every `dataset` key in the chart JSON against registered `SystemAnalyticsPort` keys and rejects unknown entries immediately.
+- Each report caps at 12 charts and carries zero `HttpSession` state, so load-balanced clusters need no sticky sessions.
+- `tenant_user` is guarded for platform super admin only; when registering new business datasets, query through MyBatis-Flex mappers so automatic tenant filtering stays intact.
+- Exported CSV files include a UTF-8 BOM for clean Excel opening alongside automatic escaping of spreadsheet formula prefixes (`=`, `+`, `-`, `@`).
+:::
+
 ## Verify
 
-Preview a dataset directly:
+Preview a single dataset or export it as CSV (set `format=json` for JSON):
 
 ```bash
 curl -s "http://localhost:8080/system/report/preview-dataset?key=user_status" -H "Authorization: $TOKEN"
@@ -62,8 +76,6 @@ curl -s "http://localhost:8080/system/report/preview-dataset?key=user_status" -H
 ```json
 {"code":200,"success":true,"data":[{"name":"Enabled","key":"enabled","value":1}],"msg":"Operation succeeded","dataType":null}
 ```
-
-Export the same dataset as CSV (or set `format=json`):
 
 ```bash
 curl -s "http://localhost:8080/system/report/export?key=user_status&format=csv" -H "Authorization: $TOKEN"

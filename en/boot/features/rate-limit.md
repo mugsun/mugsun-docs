@@ -1,14 +1,14 @@
 # Dynamic rate limiting
 
-Dynamic rate limiting is powered by Bucket4j and enforces request quotas by path pattern, HTTP method, and four dimensions. Rules saved in the admin console propagate across the cluster via Redis Pub/Sub.
+Enforce runtime request quotas by path pattern, HTTP method, and four dimensions on Bucket4j without redeploying code, synced cluster-wide via Redis Pub/Sub.
 
 ## What it does
 
-- Maintain exact or Ant-pattern path rules (such as `/system/user/**`) under System Settings → Rate Limit Rules.
-- Limit traffic by HTTP method (`ALL`, `GET`, `POST`, `PUT`, `DELETE`, `PATCH`) and four target dimensions.
-- Enable, disable, or change quotas without restarting; changing window or count switches to a new bucket key immediately.
-- Evaluate every matching rule on a request so coarse rules never mask stricter rules.
-- Inspect blocked requests under the Trigger Logs tab by rule code, path, or client IP, with one-click clear.
+- Manage exact or Ant-pattern path rules (such as `/system/user/**`) under System Settings → Rate Limit Rules.
+- Throttle traffic by HTTP method (`ALL`, `GET`, `POST`, `PUT`, `DELETE`, `PATCH`) and four scoping dimensions.
+- Toggle or adjust quotas live without restarts; changing the window or limit switches bucket keys automatically.
+- Evaluate every matching rule on each request so broad rules never mask stricter quotas.
+- Review blocked hits under Trigger Logs by rule code, path, or client IP, with one-click cleanup.
 
 | Dimension | Counter key | Unauthenticated behavior |
 | --- | --- | --- |
@@ -19,9 +19,9 @@ Dynamic rate limiting is powered by Bucket4j and enforces request quotas by path
 
 ## Enable it
 
-Dynamic rate limiting is enabled by default. At startup, `RateLimitRuleRegistry` loads active rules from `sys_rate_limit`.
+Dynamic rate limiting runs out of the box. At startup, `RateLimitRuleRegistry` loads active rules from `sys_rate_limit`.
 
-`RateLimitBucketEngine` selects the bucket backend based on the runtime Redis mode:
+`RateLimitBucketEngine` selects the bucket backend based on the active Redis mode:
 
 | Runtime mode | Bucket engine | Multi-instance sync |
 | --- | --- | --- |
@@ -36,19 +36,32 @@ Distributed bucket keys follow `mugsun:rl:dyn:<ruleId>:<windowSeconds>:<limitCou
 
 ### Create a rule
 
-Open System Settings → Rate Limit Rules, click **Add Rule**, and enter name, unique code, path pattern, HTTP method, and dimension.
+Open System Settings → Rate Limit Rules, click **Add Rule**, and enter the name, unique code, path pattern, HTTP method, and dimension.
 
 ### Set the quota window
 
-Configure the window in seconds and allowed request count (for example, 60 requests per 60 seconds), keep status enabled, and save.
+Configure window length in seconds and allowed request count (for example, 60 requests per 60 seconds), keep status enabled, and save.
 
 ### Verify rejection behavior
 
-When a quota is exceeded, `RateLimitInterceptor` returns HTTP `429` with a `Retry-After` header and logs the hit asynchronously to `sys_rate_limit_log`.
+When traffic exceeds the quota, `RateLimitInterceptor` returns HTTP `429` with a `Retry-After` header and logs the hit asynchronously to `sys_rate_limit_log`.
 
 </div>
 
-Permission codes for management endpoints:
+You can also create or update a rule directly through the management API (saving broadcasts a cluster reload automatically):
+
+```bash
+curl -s -X POST http://localhost:8080/system/rate-limit/submit \
+  -H "Authorization: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ruleName":"Login IP guard","ruleCode":"auth-login-ip","pathPattern":"/auth/login","httpMethod":"POST","limitType":"IP","limitCount":10,"windowSeconds":60,"status":1}'
+```
+
+```json
+{"code":200,"success":true,"data":null,"msg":"Rate limit rule saved and active","dataType":null}
+```
+
+Management permission codes:
 
 | Permission code | Scope |
 | --- | --- |
@@ -59,24 +72,30 @@ Permission codes for management endpoints:
 
 ## Notes
 
-- `/system/rate-limit/**`, `/actuator/health/**`, and `/error` are always exempted so rules cannot lock out management or probes.
+- `/system/rate-limit/**`, `/actuator/health/**`, and `/error` are always exempted so rules cannot lock out management or health probes.
 - Only the platform super admin can manage dynamic rate limit rules.
 - Trigger logs are not written in read-only demo mode.
-- Behind a reverse proxy, configure [trusted proxies](/en/boot/open-api) so the `IP` dimension sees real client addresses.
-- Use dynamic rate limiting for application quotas; keep connection limits and body size caps at the reverse proxy layer.
+- Behind a reverse proxy, configure [trusted proxies](/en/boot/open-api) so the `IP` dimension resolves real client addresses.
+- Use dynamic rate limiting for application quotas; keep connection caps and request body size limits at the reverse proxy layer.
 
-::: details Failover behavior when Redis is unavailable
-When Redis is expected in production (not local dev fallback) and becomes temporarily unreachable:
-
-- Regular business rules fall back to local LRU buckets with a `WARN` log instead of failing open.
-- Security rules whose code or path contains `/auth/`, `login`, `captcha`, `sms-code`, `register`, or `password` fail closed and reject requests so authentication endpoints stay protected.
+::: details Production pitfalls: fail-closed security routes when Redis drops
+- When Redis is expected in production (not local dev fallback) and becomes temporarily unreachable, regular business rules fall back to in-process LRU buckets (cap 10,000) with a `WARN` log instead of failing open.
+- Rules whose `ruleCode` or `pathPattern` contains `/auth/`, `login`, `captcha`, `sms-code`, `register`, or `password` are classified as security rules by `RateLimitBucketEngine.isSecurityRule`.
+- Security rules fail closed immediately whenever Redis drops or fails to initialize, returning HTTP `429` with `Retry-After` equal to `windowSeconds` so login endpoints stay protected during outages.
+- When local fallback buckets hit 10,000 entries, only the least recently accessed entry is evicted—never a full table clear—preventing key-flooding attacks from resetting active quotas.
 :::
 
 ## Verify
 
-Create an `IP`-scoped rule for `/ping` allowing 5 requests per 60 seconds, then send 6 consecutive requests.
+Add an `IP`-scoped rule for `/ping` allowing 5 requests per 60 seconds, then send 6 consecutive requests:
 
-The first 5 requests return `200`; the 6th returns `429` with a `Retry-After` header. Check persisted trigger logs:
+```bash
+for i in $(seq 1 6); do
+  curl -s -o /dev/null -w "#$i HTTP %{http_code}\n" http://localhost:8080/ping
+done
+```
+
+Requests 1–5 return `200`; request 6 returns `429` with a `Retry-After` header. Confirm the persisted trigger log:
 
 ```sql
 SELECT rule_code, request_path, http_method, limit_key, client_ip, create_time

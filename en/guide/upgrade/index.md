@@ -18,17 +18,18 @@ Baseline versions for the `1.0.0` GA release (2026-12-26):
 | mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
-| mugsun-uniappx-ui | `1.0.1` (`ms-ui 2.1.0`) | `v1.0.1` | GitHub Releases / DCloud Plugin Market |
+| mugsun-uniappx-ui | `1.0.3` (`ms-ui 2.1.0`) | `v1.0.3` | GitHub Releases / DCloud Plugin Market |
 | mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/en/) |
 
 Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1, and Jackson 3.
 
 `mugsun-boot` downloads `mugsun-core 1.0.0` directly from Maven Central during build, so no local install is needed.
 
-`mugsun-start` (`0.1.0-SNAPSHOT`) and the reference mobile skeleton `mugsun-app` remain in development without a GA tag yet.
+`mugsun-start` (`0.1.0-SNAPSHOT`) remains in development without a GA tag yet.
 
 ## Topic guides
 
+- [Production & go-live](/en/guide/production): key generation, Nginx WebSocket/SSE rules, JVM/DB tuning, and pre-launch checklist.
 - [Spring Boot 4 & Jackson 3](./spring-boot-4): renamed artifacts, moved packages, and Jackson 3 serialization rules for custom extensions.
 - [Backend upgrade guide](/en/boot/upgrade): single-baseline setup, multipart allowlist, self-registration defaults, and permission codes.
 - [Tracking module upgrade](/en/track/upgrade): tracking baseline setup, historical UV backfill, and user timeline indexes.

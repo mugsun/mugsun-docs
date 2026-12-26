@@ -5,24 +5,20 @@ demo: pages/scene/form-login
 
 # 登录页
 
-移动端账号登录模板，整合密码与短信验证码双模式切换、协议勾选拦截、验证码倒计时与提交防连点。
+移动端账号登录模板，整合密码与短信验证码双模式、协议前置拦截、内置 60 秒倒计时与提交防连点。
+
+适用于手机号登录、员工账号认证与小程序快捷登录入口；右侧手机可直接体验协议弹框与双模式切换。
 
 ## 组件组合
 
 | 组件 | 标签 | 在本页的职责 |
 | --- | --- | --- |
-| [Segmented 分段](../components/segmented) | `ms-segmented` | 在「密码登录」与「验证码登录」模式之间切换 |
-| [Input 输入](../components/input) | `ms-input` | 手机号、密文密码与短信验证码输入，内置清空与显隐切换 |
-| [Checkbox 多选](../components/checkbox) | `ms-checkbox` | 用户协议与隐私政策勾选框 |
-| [Button 按钮](../components/button) | `ms-button` | 主提交按钮（含 `loading` 与 `throttle`）及获取验证码倒计时按钮 |
-| [Modal 对话框](../components/modal) | `ms-modal` | 未勾选协议直接点登录时弹出协议确认并一键同意登录 |
-| [Animation 动画](../components/animation) | `ms-animation` | 未勾选协议或校验失败时触发轻量抖动提示 |
-
-## 交互要点
-
-- 密码与验证码模式共享同一 `phone` 状态，切换分段时不丢失已输入的手机号。
-- 获取验证码按钮可直接利用 `ms-button` 内置 `:countdown="60"`，无需手写 `setInterval` 定时器。
-- 未勾选协议时弹出 `ms-modal` 提供「同意并登录」，减少用户的二次往返点击。
+| [Segmented 分段](../components/segmented) | `ms-segmented` | 切换「密码登录」与「验证码登录」模式 |
+| [Input 输入](../components/input) | `ms-input` | 手机号、密文密码与验证码录入，自带清空与密文眼 |
+| [Checkbox 多选](../components/checkbox) | `ms-checkbox` | 用户协议与隐私政策勾选框（默认不勾选） |
+| [Button 按钮](../components/button) | `ms-button` | 主登录按钮（`loading` + `throttle`）与倒计时发码按钮 |
+| [Modal 对话框](../components/modal) | `ms-modal` | 未勾协议点登录时一键弹出「同意并登录」 |
+| [Animation 动画](../components/animation) | `ms-animation` | 未勾协议或校验失败时提供轻量抖动反馈 |
 
 ## 页面骨架
 
@@ -37,6 +33,7 @@ demo: pages/scene/form-login
       prefix-icon="smartphone-line"
       placeholder="请输入手机号"
       clearable
+      trim
     />
 
     <ms-input
@@ -54,7 +51,13 @@ demo: pages/scene/form-login
       placeholder="请输入验证码"
     >
       <template #suffix>
-        <ms-button size="xs" variant="text" :countdown="60" @click="onSendCode">
+        <ms-button
+          ref="smsBtnRef"
+          size="xs"
+          variant="text"
+          :countdown="60"
+          @click="onSendCode"
+        >
           获取验证码
         </ms-button>
       </template>
@@ -80,6 +83,7 @@ demo: pages/scene/form-login
 import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('login-page'))
+const smsBtnRef = ref<MsButtonComponentPublicInstance | null>(null)
 const modeIndex = ref(0)
 const modes = ['密码登录', '验证码登录']
 const phone = ref('')
@@ -89,20 +93,30 @@ const agreed = ref(false)
 const submitting = ref(false)
 const showAgreement = ref(false)
 
-function onSendCode(): void {
+async function onSendCode(): Promise<void> {
+  if (!/^1\d{10}$/.test(phone.value)) {
+    smsBtnRef.value?.resetCountdown()
+    uni.showToast({ title: '请先输入正确手机号', icon: 'none' })
+    return
+  }
+  // 替换为真实发码接口；失败时调用 smsBtnRef.value?.resetCountdown()
   uni.showToast({ title: '验证码已发送', icon: 'none' })
 }
 
-function onLogin(): void {
+async function onLogin(): Promise<void> {
+  if (submitting.value) return
   if (!agreed.value) {
     showAgreement.value = true
     return
   }
   submitting.value = true
-  setTimeout(() => {
-    submitting.value = false
+  try {
+    // 替换为真实登录接口并写入 token
+    await new Promise((resolve) => setTimeout(resolve, 600))
     uni.showToast({ title: '登录成功', icon: 'none' })
-  }, 600)
+  } finally {
+    submitting.value = false
+  }
 }
 
 function agreeAndLogin(): void {
@@ -116,7 +130,16 @@ onPageShow(() => {
 </script>
 ```
 
-::: details 跨端与定制建议
-- 国内应用商店审核要求协议勾选框默认不勾选，请保持 `agreed` 初始值为 `false`，并在点击协议链接时跳转离线或在线全文页。
+## 接入真实接口与状态管理
+
+- 两种登录模式共享同一 `phone` 状态，切换分段时不清空已输入的手机号，减少重复输入。
+- 发码前先校验手机号格式；若格式不对或发码接口报错，调用 `smsBtnRef.value?.resetCountdown()` 立即解锁按钮。
+- 登录请求放进 `try / finally` 释放 `submitting`，并配合 `:throttle="600"` 防止弱网下连点重复提交。
+- 登录成功后优先通过 `uni.reLaunch` 进入首页或跳回被拦截的原路由，避免按返回键又回到登录页。
+
+::: details 跨端提示与避坑
+- 应用商店与小程序合规审核要求协议框默认不勾选，请保持 `agreed` 初始为 `false`，协议正文须可点击查阅。
+- iOS 26 蒸汽密文框失焦掩码已由 `ms-input` 内部自动处理，切换回页面时预填密码不会变空白。
 - 微信一键登录可搭配 `ms-kits` 的 `ms-auth-bar`，或设 `open-type="getPhoneNumber"`。
+- 接入 `mugsun-boot` 时，若开启登录图形验证码，可在提交前先弹出 [Slide Verify 滑块验证](../components/slide-verify)。
 :::

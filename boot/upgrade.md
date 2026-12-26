@@ -180,10 +180,18 @@ flyway -url="jdbc:dm://<主机>:5236?schema=<模式名>" -user=<用户名> -pass
 
 :::
 
+::: details 升级后 3 分钟验收清单
+1. 探测健康接口：`curl -s http://localhost:8080/actuator/health/readiness` 返回 `UP`。
+2. 核对加密日志：检索启动日志确认 `SM4 字段加密密钥自检通过` 且无 `SM4 解密失败`。
+3. 核验等保自检：用平台超管调用 `GET /system/security/compliance-report`，确认 6 项控制全为 `PASS`。
+4. 核对基线状态：Flyway 核查 `V1` 成功；openGauss 核查 `sys_changelog` 版本为 `1.0.0`。
+:::
+
 ## 下一步
 
 <div class="ms-cards">
 
+- [生产部署与上线指南](/guide/production) 拓扑规划、密钥注入、健康探针与回滚演练。
 - [版本总览](/guide/upgrade/) 查看 `1.0.0` 全仓库版本矩阵与兼容说明。
 - [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4) 了解序列化迁移要点。
 - [安全清单](/boot/security-checklist) 升级后上线前逐项核验。

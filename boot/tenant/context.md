@@ -1,8 +1,8 @@
 # 在代码里切换租户
 
-Web 请求线程的当前租户由登录会话或开放令牌提供，通常无需手工干预。
+HTTP 请求自带登录会话或开放令牌，但定时任务、异步虚拟线程与消息投递没有会话，必须显式绑定租户。
 
-定时任务、启动初始化、异步线程与跨租户统计没有登录会话，必须在代码中显式声明租户作用域。
+未绑定上下文直接查询租户表时，框架会按 fail-closed 直接抛 `TenantException`，杜绝静默串租户。
 
 ## 指定租户
 
@@ -98,6 +98,17 @@ SELECT count(*) FROM sys_user WHERE tenant_id = '226994' AND is_deleted = 0;
 ```sql
 SELECT count(*) FROM sys_user WHERE is_deleted = 0;
 ```
+
+::: details 异步虚拟线程与常见误用排查
+- `supplyAsync` 默认走 `ForkJoinPool` 会丢租户；须传挂 `TenantTaskDecorator` 的执行器：
+
+```java
+CompletableFuture.supplyAsync(() -> userMapper.selectCountByQuery(QueryWrapper.create()), taskExecutor);
+```
+
+- `TenantContext.ignore` 不关 `@DataScope`，如需双跳过须再套 `DataScopeContext.without`。
+- 禁止直接调 `TenantManager.withoutTenantCondition`，`TenantSurfaceGuardTest` 会拦截。
+:::
 
 ## 下一步
 

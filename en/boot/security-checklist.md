@@ -1,8 +1,8 @@
 # Security checklist (pre-launch)
 
-Run through every item before exposing mugsun to the public internet. Every command below is read-only and makes no changes.
+Pair this page with the [Production Deployment & Go-Live](/en/guide/production) guide: run through every read-only check before opening traffic to the public internet.
 
-Checkboxes save state in your current browser only.
+Checkboxes save state in your current browser only and never modify live data.
 
 ## Before you begin
 
@@ -97,6 +97,7 @@ Report security issues privately following `SECURITY.md` in each repository or [
 
 <div class="ms-cards">
 
+- [Production Deployment & Go-Live](/en/guide/production) Recommended topology, JVM & pool tuning, health probes, and rollback flow.
 - [Security & quality](/en/guide/security) Four-layer defense-in-depth, 100% security mutation testing, and OIDC supply-chain gates.
 - [Configuration](/en/boot/configuration) Full reference for settings and exemption switches mentioned here.
 - [Keys and encryption](/en/boot/crypto-keys) Five key classes and offline rotation walkthrough.

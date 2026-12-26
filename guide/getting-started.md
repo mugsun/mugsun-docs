@@ -35,7 +35,7 @@ docker compose -f docker-compose.full.yml run --rm init show
 </div>
 
 ::: warning 仅用于本机试用
-正式上线前须注入独立密钥、初始口令与可信代理，见[配置参考](/boot/configuration)与[安全清单](/boot/security-checklist)。
+正式上线请按[生产部署与上线](/guide/production)注入独立密钥与反代规则，并核对[安全清单](/boot/security-checklist)。
 :::
 
 | 常见调整 | 操作方式 |

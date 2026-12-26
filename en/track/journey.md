@@ -1,8 +1,8 @@
 # Path analysis
 
-Path Analysis shows where people went next after opening a page, and how many went no further.
+Before locking down fixed funnels, explore where sessions actually navigate after any page—or from landing pages—to uncover unexpected detours and drop-offs.
 
-The page is under the Tracking menu. It counts sessions, not people and not devices.
+The page lives under the Tracking menu and counts strictly consecutive page transitions per session.
 
 ![The Path Analysis page: the selected path at the top, and one column per step listing the pages visited next](/screenshots/track/track-journey-en.png)
 
@@ -99,6 +99,13 @@ A few things to know:
 - The time range is shared with the other Tracking pages. If Last 14 days was chosen in Retention Analysis, this page queries 14 days as well.
 - Results are cached on the backend for 45 seconds, so an immediate retry with the same conditions returns the same result.
 - This page queries the raw event data directly, which is why the time range is limited to 30 days.
+
+::: details Route grouping and path counting pitfalls
+- Hundreds of rows like `/order/101` and `/order/102`: pass `router` when installing the Vue plugin so dynamic routes merge into `/order/:id`.
+- Rows in "Anywhere" mode sum to more than total sessions: one session touches multiple pages; switch to "From entry page" so rows plus "Other pages" equal total sessions exactly.
+- A session going A → C → A → B is excluded from path A → B: tracking starts strictly from the first occurrence of A and requires consecutive steps with no page in between.
+- `GET /system/track/journey` rejects `steps`: encode `steps` as a URL-encoded JSON array (such as `["/","/checkout"]`) rather than a comma-separated string.
+:::
 
 ## Permissions
 

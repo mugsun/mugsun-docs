@@ -1,8 +1,10 @@
 # 问数据
 
-「问数据」让你用一句中文查自己的埋点数据，比如「最近 7 天概览」。它只读，不写库，也不生成 SQL。
+不想在七八个分析页之间切来切去时，在「问数据」输入一句自然语言即可直接查流量、报错、漏斗与留存。
 
-页面在「埋点分析 → 问数据」。它和 AI 中心的数据集问数、对话没有关系，没装 AI 模块也能用。
+它只读不写库、不生成 SQL，也独立于 AI 中心的数据集问数；没装 AI 模块也能靠内置中英文规则直接使用。
+
+页面位于「埋点分析 → 问数据」。
 
 ## 它是怎么回答的
 
@@ -54,18 +56,19 @@ trend       趋势 曲线 走势 按天 按日 时间序列
 overview    概览 总览 PV UV 访问量 多少人 会话数 跳出
 ```
 
-一句话里有好几类的词时，排在上面的优先。用模型识别时不受这些词限制。
+一句话里有好几类的词时，排在上面的优先。内置规则同时支持中英文关键词，启用默认对话模型后则不受词表限制。
 
-下面是几个能直接用的问法：
+下面是日常值班与运营最常用的问法，可直接复制使用：
 
-```text
-最近 7 天概览
-今日在线人数
-热门页面
-最近有哪些报错
-事件 order_submit 的情况
-漏斗：view,submit,done
-```
+| 场景 | 直接提问示例 | 命中意图 |
+| --- | --- | --- |
+| 晨会看大盘 | `最近 7 天概览` / `overview of the last 7 days` | `overview` |
+| 活动看实时在线 | `此刻多少人在线` / `users online right now` | `online` |
+| 发版查报错激增 | `最近有哪些报错` / `recent errors in the last 7 days` | `errors` |
+| 查流量热点页 | `热门页面` / `top pages` | `pages` |
+| 查核心下单漏斗 | `漏斗：product_view,add_cart,order_submit` | `funnel` |
+| 查单一业务事件 | `事件 order_submit 的情况` / `event order_submit` | `events` |
+| 查页面性能指标 | `页面性能 LCP 和 CLS` / `web vitals performance` | `vitals` |
 
 漏斗要在后面写出至少两个步骤的事件名，用逗号隔开。问不了的问题不会报错，页面会提示换一种问法。
 
@@ -118,13 +121,28 @@ overview    概览 总览 PV UV 访问量 多少人 会话数 跳出
 
 ## 接口
 
-`POST /system/track/ask`，要登录，要有 `sys:track-ask:list`。请求体是 JSON：
+`POST /system/track/ask`，要登录，要有 `sys:track-ask:list`。可直接用 `curl` 验证：
+
+```bash
+curl -X POST "https://api.example.com/system/track/ask" \
+  -H "Authorization: <your-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"appKey":"ak_your_app","question":"漏斗：product_view,add_cart,order_submit","days":7}'
+```
+
+响应结构示例：
 
 ```json
 {
-  "appKey": "your-app-key",
-  "question": "最近 7 天概览",
-  "days": 7
+  "code": 200,
+  "data": {
+    "intent": "funnel",
+    "params": { "days": 7, "steps": "product_view,add_cart,order_submit" },
+    "resultType": "raw",
+    "summary": "漏斗 3 步（窗口 24 小时）",
+    "replays": [],
+    "source": "track-analysis"
+  }
 }
 ```
 
@@ -150,7 +168,14 @@ overview    概览 总览 PV UV 访问量 多少人 会话数 跳出
 
 识别不了的问题也返回 HTTP 200，`resultType` 是 `unsupported`，`summary` 里是换个问法的建议。
 
-摘要和提示是后端生成的中文，英文界面下也是中文。
+摘要和提示随请求头 `Accept-Language` 自动切换中英文，默认返回中文。
+
+::: details 问数据常见排查与使用提示
+- 问题里写了「近 30 天」但页面只查 7 天：控制台始终以顶部时间选择器为准；只有直调 API 且省略 `days` 时才从句子提取天数。
+- 漏斗提示步骤不足：须提供至少两个逗号分隔的真实事件名，英文问法须带冒号，如 `funnel: view,submit,done`。
+- 有入口权限仍报无权访问：后端会按识别出的意图二次校验对应分析页权限（如报错需 `sys:track-error:list`）。
+- 担心数据发给外部模型：发给模型的只有问题原文与天数，埋点明细与指标数字绝不外发。
+:::
 
 ## 没有后端时看页面
 

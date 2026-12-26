@@ -5,11 +5,13 @@ demo: pages/demo/form/picker
 
 # Picker
 
-Wheel selector supporting shorthand string arrays, multi-column disabled-item snapback, display column units, built-in form trigger rows, and inline wheels.
+Native wheel selector with string-array shorthands, multi-column disabled-item snapback, display units, and a one-line `field-label` form row trigger.
+
+Ideal for finite option sets like cities, statuses, or billing cycles. For dates or searchable large lists, reach for [Picker Date](./picker-date) or [Picker Selected](./picker-selected).
 
 ## One-line trigger row and bottom sheet
 
-Pass `field-label` to render a built-in `ms-cell` trigger automatically, or supply a custom trigger through the default slot with `v-model`.
+Inside card forms, pass `field-label` to render a built-in `ms-cell` trigger automatically—no wrapper boilerplate needed:
 
 ```vue
 <template>
@@ -104,8 +106,8 @@ const inlineValue = ref<number[]>([1])
 | modelValue / value | `number[]` | `[]` | Selected index per column (`v-model` and `v-model:value`) |
 | visible | `boolean` | `false` | Bottom sheet visibility when `usePopup` is `true` |
 | title | `string` | `''` | Header title; omitted leaves Cancel and Confirm only |
-| cancelText | `string` | `'取消'` | Cancel button label (auto-localized) |
-| confirmText | `string` | `'确定'` | Confirm button label (auto-localized) |
+| cancelText | `string` | `'取消'` | Cancel button label (auto-localized by locale) |
+| confirmText | `string` | `'确定'` | Confirm button label (auto-localized by locale) |
 | header | `boolean` | `true` | Displays top action bar |
 | itemHeight | `number` | `44` | Height per wheel row (px) |
 | visibleItemCount | `number` | `5` | Number of visible wheel rows |

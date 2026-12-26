@@ -1,6 +1,8 @@
 # 插件
 
-SDK 内核只管队列、会话、身份和发送，采集交给插件。六个默认插件装上即用，另外四个按需注册。
+六个默认插件装上即自动采集浏览、点击、曝光与性能错误，满足绝大多数站点的日常分析。
+
+需要排障录屏、监控接口失败、免代码圈选或按坐标看热力时，再按需追加四个可选插件。
 
 ## 一览
 
@@ -47,6 +49,45 @@ const tracker = createTracker({
 注册只是安装插件。回放、接口监控和精确位置还各自受「接入管理」里的开关控制，开关关闭时插件不工作。
 
 Vue 传入 `router` 且自定义 `plugins` 时，请写 `pageviewPlugin({ manual: true })`。
+
+### 生产推荐预设
+
+线上业务常需要错误上下文回放与接口监控，同时遮住敏感区域与个人字段，可直接套用下面配置：
+
+```ts
+import {
+  createTracker,
+  defaultPlugins,
+  apiMonitorPlugin,
+} from '@mugsun/track-web'
+import { replayPlugin } from '@mugsun/track-web/replay'
+
+export const tracker = createTracker({
+  endpoint: 'https://api.example.com',
+  appKey: 'your-app-key',
+  release: import.meta.env.VITE_APP_VERSION,
+  // 响应体里的手机号、邮箱与证件号自动脱敏
+  apiBodyMaskEnabled: true,
+  // 命中区域既不自动采集点击，也整块不录入回放
+  maskSelectors: ['.user-card', '#id-number'],
+  plugins: [
+    ...defaultPlugins(),
+    apiMonitorPlugin(),
+    // 1.0.0 默认 maskAllInputs: true；按需再加页面文字遮罩
+    replayPlugin({
+      maskAllInputs: true,
+      maskTextSelector: '.sensitive-panel',
+    }),
+  ],
+})
+```
+
+```html
+<!-- 局部敏感卡片直接加属性，无需维护全局选择器 -->
+<section data-track-mask>实名证件与结算账户信息</section>
+```
+
+在后台把「回放采样率」设为 `0` 时，只有出错会话才会上传回放，既省存储又不漏现场。
 
 ## 默认插件
 
@@ -174,6 +215,14 @@ Vue 里用 `v-track:exposure` 指令，其他框架调用 `trackExposure()`；�
 `maskTextSelector` 只遮罩元素正文，`placeholder`、`title` 等属性仍原样录制，因此图里搜索框占位提示可见。
 
 如果元素属性里含有敏感信息，直接给该元素加 `data-track-mask`，整块节点都不会进入录制。
+
+::: details 回放与插件常见排查
+- 关闭页丢尾块：`pagehide` 明文预算上限 44 KB，超额丢弃，播放器会跳到下一全量快照。
+- 画布内容空白：`recordCanvas` 固定关闭，页面里的图表或签名 `canvas` 不会录入回放。
+- 占位提示仍可见：`maskTextSelector` 只遮元素正文，属性敏感请改加 `data-track-mask`。
+- 停用或配额满：接入健康报 `STORAGE_FULL` 时停止收块，见[会话回放](/track/replay)。
+- Vue 重复发 PV：传了 `router` 又自定义 `plugins` 时，须用 `pageviewPlugin({ manual: true })`。
+:::
 
 ## 接口监控
 

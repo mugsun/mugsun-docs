@@ -1,8 +1,10 @@
 # Performance and errors
 
-Performance Analysis uses five web performance metrics to show how fast pages load and respond. Error Monitoring groups frontend errors by fingerprint and lists the count and the affected sessions of each group.
+Use these two pages to spot slow routes with real-user P75 Web Vitals and turn minified production JS crashes back into exact source file lines.
 
-Both pages are under the Tracking menu. Pick an application and a time range first.
+Performance Analysis tracks five core browser metrics, while Error Monitoring groups runtime errors by fingerprint and counts affected sessions.
+
+Both pages live under the Tracking menu. Pick an application and a time range first.
 
 ![The Performance Analysis page: five metric cards and the threshold legend at the top, the percentile details table below](/readme/track-perf-en.png)
 
@@ -39,7 +41,9 @@ Percentiles and the mean are not computed from every sample. The backend counts 
 | CLS (reported in thousandths by SDK) | 0.01 0.025 0.05 0.1 0.25 0.5 1 (raw reported values 10 to 1000) |
 | The other four, in milliseconds | 100 250 500 1000 2500 5000 10000 30000 |
 
-`@mugsun/track-web` `1.0.0` reports CLS multiplied by 1000 and rounded (`0.25` as `250`), matching the backend histogram buckets; the dashboard divides by 1000 when displaying values.
+`@mugsun/track-web` `1.0.0` multiplies CLS by 1000 and rounds to an integer (`0.1` -> `100`, `0.25` -> `250`) to match backend histogram buckets.
+
+The console divides by 1000 for display; if you call `GET /system/track/vitals` directly, divide `cls` metrics by `1000` yourself.
 
 The error is large with few samples. With a single sample of 1200 ms, P75 shows `2125ms`.
 
@@ -78,36 +82,72 @@ To hand an error to someone and mark it as resolved, use [Error issues](/en/trac
 
 ## Restoring the stack
 
-Scripts in production are minified, so the line and column numbers in a stack do not match the source. After you upload the sourcemaps produced by the build, they can be converted back to positions in the source files.
+Production bundles are minified, so raw stack lines point to compiled assets. Follow this 10-minute workflow to upload sourcemaps privately and restore exact source locations.
 
 <div class="ms-steps">
 
-### Set `release` when initializing the SDK
+### Generate hidden sourcemaps and set `release`
 
-Use a different value for every version, for example the version number of the build. See [Install & setup](/en/track/install#options) for how to write it.
+Configure Vite with `build.sourcemap: 'hidden'` so `.map` files are emitted for upload without adding `//# sourceMappingURL` comments to public JS bundles:
 
-### Upload the sourcemaps of that version
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
 
-On the Sourcemaps tab of Integration, upload the `.map` files from the build output and enter the same value as the release. See [Integration](/en/track/apps#sourcemaps).
+export default defineConfig({
+  build: { sourcemap: 'hidden' },
+})
+```
+
+Pass the exact same `release` value when initializing `@mugsun/track-web`; see [Install & setup](/en/track/install#options):
+
+```ts
+import { createTracker } from '@mugsun/track-web'
+
+createTracker({
+  endpoint: 'https://api.example.com',
+  appKey: 'ak_your_app',
+  release: import.meta.env.VITE_APP_VERSION, // e.g. 1.0.0
+})
+```
+
+### Upload `.map` files and keep them off your public CDN
+
+Upload `.map` files on the Integration → Sourcemaps tab or automate it in CI via `POST /system/track/sourcemap/upload`:
+
+```bash
+curl -X POST "https://api.example.com/system/track/sourcemap/upload" \
+  -H "Authorization: <your-token>" \
+  -F "file=@dist/assets/index-8f3a.js.map" \
+  -F "appKey=ak_your_app" \
+  -F "appRelease=1.0.0"
+```
+
+The multipart fields are strictly `file`, `appKey`, and `appRelease`, requiring `sys:track-app:edit`. Delete `.map` files from `dist/` before deploying static assets to a public CDN.
 
 ### Click "Restore stack" in Error details
 
-Expand an error and click the button in the Restore row. The converted source paths with their line and column numbers are highlighted.
+Expand any error carrying `release: 1.0.0` and click "Restore stack". The browser downloads the matching `.map` through the authenticated `/sourcemap/raw` endpoint and highlights the original file paths and line/column numbers.
 
 </div>
 
-Sourcemaps are matched by file name. The file name of the script in the stack plus `.map` is the sourcemap file that is looked for.
+Sourcemaps match by filename: a stack frame referencing `index-8f3a.js` looks up `index-8f3a.js.map` under the exact same `appRelease`.
 
-For example, for `index-8f3a.js` in the stack, `index-8f3a.js.map` under this release is used.
+Resolution runs inside the browser, fetching up to 100 sourcemap files per release.
 
-The conversion runs in the browser, and the page downloads the sourcemaps it needs. At most 100 sourcemap files of one release are fetched for matching.
-
-When the stack cannot be restored, the reason is shown where the button was:
+When a stack cannot be restored, the reason replaces the button:
 
 | Message | Reason |
 | --- | --- |
 | No sourcemap uploaded for this release yet; upload one to restore the stack | This release of this application has no sourcemap |
 | No stack frame matched any sourcemap file for this release | The file names do not match, or the position is not found in the sourcemap |
+
+::: details Troubleshooting stack restoration and error alerts
+- No "Restore stack" button shown: `release` was not passed during `createTracker()`, so the error event has no release tag. Pass `release` and redeploy.
+- Stack frame failed to match: verify `appRelease` used during upload matches the SDK `release` verbatim, and that the uploaded filename equals the script filename plus `.map`.
+- Upload rejected: files must end in `.map`, stay under 20 MB, and contain valid JSON with a string `mappings` field; `appRelease` and filenames allow only letters, digits, `.`, `-`, and `_`.
+- Alerts enabled but no message received: confirm the app's tenant has at least one active user assigned to the role with code `admin`, and check Redis connectivity.
+:::
 
 ## Error alerting
 
@@ -118,11 +158,13 @@ Once an application turns on Error alerting, the backend checks two rules for ev
 | New error | Once when a fingerprint appears for the first time. This rule does not fire again for it within 7 days |
 | Frequent error | Once when the count of one fingerprint within 10 minutes reaches the Alert threshold. It does not fire again in those 10 minutes |
 
-The Alert threshold accepts 1 to 1000 and defaults to 10. The switch and the threshold are in the application's edit form; see [Integration](/en/track/apps#applications).
+The Alert threshold accepts 1 to 1000 and defaults to 10. Configure the switch and threshold in the application edit form; see [Integration](/en/track/apps#applications).
 
-The two rules are checked independently. With a threshold of 1, the first error of a new fingerprint sends two messages.
+As a starting point, use 3 to 5 for low-traffic internal portals, keep 10 for standard web apps, and raise to 30–100 on high-traffic consumer sites.
 
-The message is titled `埋点错误告警` (tracking error alert).
+The two rules evaluate independently. Setting the threshold to 1 causes the very first error of a new fingerprint to trigger both rules and send two messages.
+
+The in-app message is sent as a tracking error alert.
 
 The body names the application, the error fingerprint and the rule that fired, and links to Error Monitoring. Times in the body are in UTC.
 

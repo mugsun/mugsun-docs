@@ -1,8 +1,8 @@
 # Tile proxy security
 
-Every basemap tile the browser asks for is relayed by the backend through `/system/gis/tile/**`, which requires sign-in. Vendor keys therefore never reach the browser.
+Every basemap tile routes through the authenticated `/system/gis/tile/**` backend proxy, keeping vendor keys off the browser while blocking SSRF, redirect tricks and content-type spoofing.
 
-This page lists the protections applied by default during the relay, and what is returned on failure.
+This page covers the six default protections, corporate NAT rate-limit tuning and a one-command `curl` header verification recipe.
 
 ## Protections at a glance
 
@@ -34,6 +34,11 @@ mugsun:
 - Counters live in the memory of the backend process. With several instances, the limit applies per instance.
 - One screen of map usually takes a few dozen tiles, so the defaults are enough for normal browsing.
 - When many users come from the same egress IP, raise `rate-limit-per-ip`.
+
+::: details Tuning for shared corporate egress IPs and multiple instances
+- Rate-limit counters live in JVM memory, so across multiple backend instances the effective per-user budget scales with replica count.
+- When dozens of employees share one corporate NAT IP, increase `MUGSUN_GIS_TILE_RATE_PER_IP` and confirm your reverse proxy forwards trusted client IP headers.
+:::
 
 ## Images only {#images-only}
 
@@ -102,6 +107,30 @@ When a tile fetch fails, the backend returns the matching status code and puts t
 - The log never records the URL, the query string or the key. Search for `GIS tile proxy failed` to find these logs.
 - The last three are normal situations and are not logged.
 - The admin console uses these responses to show "The basemap didn't load" on the map. See [Troubleshooting](/en/pc/gis-basemap#troubleshooting).
+
+### Verify tile headers with one command
+
+Fetch a zoom-0 tile with a valid session token to inspect security headers and failure reason codes directly:
+
+```bash
+curl -i -o /dev/null \
+  -H "Authorization: <ACCESS_TOKEN>" \
+  http://localhost:8080/system/gis/tile/xyz/default/0/0/0
+```
+
+```text
+# Success: 200 image cached privately for 24h
+HTTP/1.1 200 OK
+Content-Type: image/png
+Cache-Control: private, max-age=86400
+X-Content-Type-Options: nosniff
+
+# Failure example (e.g. allow-list rejection): empty body + reason header
+HTTP/1.1 403 Forbidden
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+X-Mugsun-Tile-Error: host-not-allowed
+```
 
 ## Next steps
 

@@ -1,16 +1,16 @@
 # SMS and mail
 
-SMS gateways and mail templates are managed in the admin console, while backend code calls one unified API to fan out across in-app, mail, and SMS channels with automatic retries.
+Dispatch business notifications across in-app, email, and SMS through one Java API with per-recipient audit trails and automatic backoff retries.
 
 ![Notification Templates page: one row per template with code, subject, channels, and status](/screenshots/features/notify.png)
 
 ## What it does
 
-- Manage 6 SMS vendors powered by sms4j under SMS Settings, keeping one active per tenant with test-send support.
-- Maintain reusable mail templates (including built-in `login_2fa` and `forget_password`) with test-mail delivery.
-- Toggle `in_app`, `mail`, and `sms` channels and configure SMTP settings under Notification Channels.
-- Define templates with `${key}` placeholders and default channels, including the built-in `welcome` template.
-- Persist every channel-recipient delivery in `sys_notify_record` and retry failures with distributed-lock backoff.
+- Configure 6 SMS vendors powered by sms4j under SMS Settings, keeping one active per tenant with test-send support.
+- Maintain reusable HTML mail templates (including built-in `login_2fa` and `forget_password`) with test-mail delivery.
+- Toggle `in_app`, `mail`, and `sms` channels and configure SMTP servers centrally under Notification Channels.
+- Compose templates with `${key}` placeholders and default channels, including the built-in `welcome` template.
+- Persist every channel-recipient pair in `sys_notify_record` and retry failures via distributed-lock backoff.
 
 Supported SMS vendors and vendor-specific required fields:
 
@@ -25,9 +25,9 @@ Supported SMS vendors and vendor-specific required fields:
 
 ## Enable it
 
-Create and enable a vendor under System Settings → SMS Settings, and configure SMTP credentials under System Settings → Notification Channels.
+Create and enable a vendor under System Settings → SMS Settings, then configure SMTP settings and enable mail under System Settings → Notification Channels.
 
-Retry scheduling can be tuned live via system parameters:
+Tune retry scheduling live via system parameters:
 
 | Parameter key | Default | Purpose |
 | --- | --- | --- |
@@ -37,15 +37,19 @@ Retry scheduling can be tuned live via system parameters:
 
 ## Use it
 
-Inject `NotifySendApi` in backend services:
+Inject `NotifySendApi` in backend services (fanout runs asynchronously after transaction commit):
 
 ```java
+// Send using the template's default channels
 notifySendApi.send("welcome",
 	List.of(NotifyReceiver.of(userId, "Alice", "alice@example.com", "13800000000")),
 	Map.of("name", "Alice"));
+
+// Override target channels explicitly
+notifySendApi.send("welcome", receivers, Map.of("name", "Alice"), "in_app", "mail");
 ```
 
-Omit channels to use the template's defaults, or pass explicit channel codes such as `"in_app", "mail"`.
+`NotifyService` validates and renders templates synchronously on the calling thread, persists `INIT` rows, and fans out asynchronously after commit so slow SMTP or SMS providers never block business transactions.
 
 Delivery record statuses:
 
@@ -59,15 +63,22 @@ Delivery record statuses:
 
 ## Notes
 
-- Missing any required template parameter causes the send call to fail immediately.
-- The built-in `welcome` notification template cannot be disabled or deleted; `login_2fa` and `forget_password` mail templates are protected.
-- SMS credentials and SMTP passwords are stored encrypted with SM4-GCM and omitted from API responses; leave blank on edit to keep existing values.
-- SMTP port 465 uses implicit SSL and port 587 uses STARTTLS (overridable via config), with a 3-second connect/read timeout.
+- Missing any required template placeholder fails immediately on the caller thread.
+- The built-in `welcome` template cannot be disabled or deleted; `login_2fa` and `forget_password` mail templates are protected.
+- SMS credentials and SMTP passwords are stored encrypted with SM4-GCM and omitted from responses; leave blank on edit to keep existing values.
+- SMTP port 465 defaults to implicit SSL and port 587 defaults to STARTTLS (overridable via config), with a 3-second connect/read timeout.
 - SMS, mail, and notification configuration pages are restricted to the platform super admin.
+
+::: details Production pitfalls: fail-fast params, IGNORE vs FAILURE, and SMTP ports
+- Template rendering runs synchronously before writing `INIT` rows, so missing `${key}` values throw immediately instead of failing silently in a background thread.
+- Records marked `IGNORE` indicate a disabled channel or a recipient without an email address or phone number; they are terminal and never retried. Only `FAILURE` rows enter the retry loop until `SUCCESS` or `DEAD`.
+- Port 465 uses implicit SSL while port 587 uses STARTTLS. If a corporate mail relay uses a non-standard port/TLS pairing, override the encryption mode explicitly in Notification Channels.
+- In read-only demo mode, `NotifyService` logs a skip notice and suppresses all outbound SMS and email traffic.
+:::
 
 ## Verify
 
-Confirm the built-in `welcome` template appears under System Settings → Notification Templates, send a notification, and inspect delivery records:
+Confirm the built-in `welcome` template appears under System Settings → Notification Templates, trigger a send, and inspect delivery rows:
 
 ```sql
 SELECT template_code, channel, receiver_contact, status, error_msg, retry_count
@@ -76,7 +87,7 @@ ORDER BY create_time DESC
 LIMIT 10;
 ```
 
-Each recipient-channel pair creates one row; failed entries record details in `error_msg`.
+Each recipient-channel pair creates one row; failed entries record error details in `error_msg`.
 
 ## Next steps
 

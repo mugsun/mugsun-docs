@@ -5,24 +5,20 @@ demo: pages/scene/form-login
 
 # Login Form
 
-Mobile authentication template featuring password and SMS code switching, user agreement gating, built-in resend countdown, and submit throttling.
+Mobile authentication template combining password and SMS code modes, consent gating, a built-in 60-second resend timer, and submit throttling.
+
+Ideal for phone-based sign-in, enterprise login screens, and mini program auth flows—test both login modes and the agreement modal directly in the right-hand preview.
 
 ## Component Composition
 
 | Component | Tag | Role in this scene |
 | --- | --- | --- |
 | [Segmented](../components/segmented) | `ms-segmented` | Switches between Password and SMS Code login modes |
-| [Input](../components/input) | `ms-input` | Phone, masked password, and SMS code inputs with clear/eye controls |
-| [Checkbox](../components/checkbox) | `ms-checkbox` | Terms of service and privacy policy consent toggle |
-| [Button](../components/button) | `ms-button` | Primary submit button (`loading` + `throttle`) and countdown SMS trigger |
-| [Modal](../components/modal) | `ms-modal` | Prompts consent with a one-tap "Agree & Sign in" confirmation |
-| [Animation](../components/animation) | `ms-animation` | Subtle shake feedback when validation fails |
-
-## Interaction Recipe
-
-- Share one `phone` ref across both modes so toggling `ms-segmented` preserves what the user already typed.
-- Use `ms-button`'s built-in `:countdown="60"` prop for SMS resend timers instead of managing manual `setInterval` cleanup.
-- Prompt `ms-modal` with "Agree & Sign in" when consent is unchecked to save the user an extra round-trip tap.
+| [Input](../components/input) | `ms-input` | Phone, masked password, and SMS inputs with clear and eye toggles |
+| [Checkbox](../components/checkbox) | `ms-checkbox` | Terms and privacy consent toggle (starts unchecked) |
+| [Button](../components/button) | `ms-button` | Primary submit (`loading` + `throttle`) and countdown SMS trigger |
+| [Modal](../components/modal) | `ms-modal` | One-tap "Agree & Sign in" confirmation if consent is unchecked |
+| [Animation](../components/animation) | `ms-animation` | Subtle shake animation on missing consent or validation failure |
 
 ## Page Skeleton
 
@@ -37,6 +33,7 @@ Mobile authentication template featuring password and SMS code switching, user a
       prefix-icon="smartphone-line"
       placeholder="Enter phone number"
       clearable
+      trim
     />
 
     <ms-input
@@ -54,7 +51,13 @@ Mobile authentication template featuring password and SMS code switching, user a
       placeholder="Enter SMS code"
     >
       <template #suffix>
-        <ms-button size="xs" variant="text" :countdown="60" @click="onSendCode">
+        <ms-button
+          ref="smsBtnRef"
+          size="xs"
+          variant="text"
+          :countdown="60"
+          @click="onSendCode"
+        >
           Send code
         </ms-button>
       </template>
@@ -80,6 +83,7 @@ Mobile authentication template featuring password and SMS code switching, user a
 import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('login-page'))
+const smsBtnRef = ref<MsButtonComponentPublicInstance | null>(null)
 const modeIndex = ref(0)
 const modes = ['Password', 'SMS Code']
 const phone = ref('')
@@ -89,20 +93,30 @@ const agreed = ref(false)
 const submitting = ref(false)
 const showAgreement = ref(false)
 
-function onSendCode(): void {
+async function onSendCode(): Promise<void> {
+  if (phone.value.length < 7) {
+    smsBtnRef.value?.resetCountdown()
+    uni.showToast({ title: 'Enter a valid phone number first', icon: 'none' })
+    return
+  }
+  // Replace with your SMS API; call smsBtnRef.value?.resetCountdown() on failure
   uni.showToast({ title: 'Code sent', icon: 'none' })
 }
 
-function onLogin(): void {
+async function onLogin(): Promise<void> {
+  if (submitting.value) return
   if (!agreed.value) {
     showAgreement.value = true
     return
   }
   submitting.value = true
-  setTimeout(() => {
-    submitting.value = false
+  try {
+    // Replace with your sign-in API call and token persistence
+    await new Promise((resolve) => setTimeout(resolve, 600))
     uni.showToast({ title: 'Signed in', icon: 'none' })
-  }, 600)
+  } finally {
+    submitting.value = false
+  }
 }
 
 function agreeAndLogin(): void {
@@ -116,7 +130,16 @@ onPageShow(() => {
 </script>
 ```
 
-::: details Cross-platform and customization tips
-- App store compliance requires the consent checkbox to start unchecked (`agreed = ref(false)`) and link to full legal terms.
-- For WeChat phone login or compliance auth bars, pair `ms-button` (`open-type="getPhoneNumber"`) with `ms-auth-bar` from the optional `ms-kits` pack.
+## Wiring Real APIs and State
+
+- Share one `phone` ref across both login modes so switching `ms-segmented` preserves what the user already typed.
+- Validate the phone number before sending SMS; if invalid or if the request fails, call `smsBtnRef.value?.resetCountdown()` to unlock the button immediately.
+- Wrap sign-in requests in `try / finally` alongside `:throttle="600"` so slow networks never produce duplicate login calls.
+- Navigate via `uni.reLaunch` (or replace back to the intercepted target page) after sign-in so pressing Back never returns to the login form.
+
+::: details Cross-platform tips and gotchas
+- App store and mini program compliance require the consent box to start unchecked (`agreed = ref(false)`) with clickable links to full legal terms.
+- On iOS 26 Vapor, `ms-input` automatically protects unfocused pre-filled password masks so returning to the screen never blanks the field.
+- For WeChat one-tap phone login or compliance auth bars, combine `ms-button` (`open-type="getPhoneNumber"`) with `ms-auth-bar` from the optional `ms-kits` pack.
+- When connecting to `mugsun-boot` with behavioral captcha enabled, trigger [Slide Verify](../components/slide-verify) before submitting credentials.
 :::

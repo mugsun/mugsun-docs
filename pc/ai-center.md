@@ -189,7 +189,7 @@ AI 中心把大模型管理、知识库检索、应用编排与 MCP 互通收进
 
 - 将 `contentText` 换为 `fileUrl` 时，后端下载该地址文档解析（同样受出站白名单保护）。
 - 三个分段参数均可省略，省略时默认定长 500、重叠 50。
-- `segmentType` 支持 `markdown`、`paragraph`、`length`、`newline` 与 `symbol`。
+- `segmentType` 可取上表五种分段类型（默认 `length`，即定长切分）。
 - 选 `symbol` 时配合 `segmentSymbol` 指定分隔符，最长 16 字符。
 
 ## MCP 工具箱与内置 MCP Server {#mcp}

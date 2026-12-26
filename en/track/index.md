@@ -66,6 +66,8 @@ The package ships four entry points, with CI gzip size gates on the core and rep
 
 ## How the data flows
 
+<TrackPipelineDiagram />
+
 <div class="ms-flow ms-flow--3">
 
 1. The SDK collects events, persists them in an IndexedDB offline queue, and sends them in batches.

@@ -1,8 +1,8 @@
 # AI 辅助建模
 
-在「系统管理 → 动态建表」输入业务描述，`AiModelService` 会产出可编辑的表结构候选。
+手头还没有业务表时，在「系统管理 → 动态建表」写一段中文或规则描述，让 `AiModelService` 先产出可编辑草案。
 
-只有人工确认后才会写入元数据并建表，绝不自动落库。
+所有表结构必须经人工核对并点击确认后才写库建表，绝不静默改动数据库。
 
 ## 描述怎么写
 
@@ -92,6 +92,14 @@ curl -s -X POST http://localhost:8080/system/gen/ai/draft \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"description":"product_comment 商品评论；score 评分 整数"}'
 ```
+
+预期返回含 `table`（含表名与注释）与 `columns`（已自动补齐 `id`、审计列与 `tenant_id`）的 JSON 草案。
+
+::: details 让大模型建模更准的提示词技巧
+- 写清表用途、核心字段类型与状态取值，例如：「建一张门店巡检记录表，含门店编码、巡检日期、评分整数、整改状态枚举（待整改/已复核）与现场备注长文本」。
+- 避免使用 `sys_`、`ai_`、`gis_`、`track_` 等受保护前缀，否则确认阶段会被 `DdlService` 直接拦截。
+- 若字段同时含「日期」与「时间」，默认优先推断为 `LocalDateTime`，在草案表格里可一键改回 `LocalDate`。
+:::
 
 ## 下一步
 

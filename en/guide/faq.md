@@ -18,6 +18,8 @@ If you have an exact error string or status code, check the searchable [Error re
 | Switching to MySQL, openGauss, DM8, or KingbaseES fails | [How to switch databases](#switch-db) |
 | Opening a new browser tab asks to sign in again | [Why new tabs require login](#new-tab-login) |
 | Multi-instance pushes miss users or download links break | [Multi-instance WS & file signing](#multi-instance) |
+| WebSocket fails or AI SSE buffers behind Nginx | [Nginx WebSocket and SSE headers](#nginx-ws) |
+| Need to rotate `MUGSUN_SM4_KEY` in production | [How to rotate `MUGSUN_SM4_KEY`](#sm4-rotate) |
 | Want to reproduce benchmark runs locally | [How to reproduce benchmarks](#repro-bench) |
 
 ## Product and Licensing
@@ -40,11 +42,11 @@ Yes. `mugsun-boot`, `mugsun-pc`, `@mugsun/track-web`, `mugsun-core`, and `ms-ui`
 
 There is no public hosted admin console yet; three Docker commands run the full stack locally via [Live demo](/en/demo#local).
 
-### Where is the `ms-ui` source and how many components exist?
+### Where is the `ms-ui` source, component count, and required HBuilderX version?
 
 Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.4`), containing 151 components and 9 scene templates.
 
-This docs site hosts all 151 interactive component docs and 9 scene guides; see [ms-ui overview](/en/uniappx/).
+It requires `HBuilderX 5.38+` (recommended `5.39+`) in Vapor mode; this site hosts all 151 interactive component pages and 9 scene guides under [ms-ui overview](/en/uniappx/).
 
 ## Startup, Build, and Multi-Database
 
@@ -170,6 +172,30 @@ The default trial Compose does not run PowerJob Server. Deploy PowerJob Server s
 ### Why can heavy login bursts return HTTP 503?
 
 `1.0.0` uses concurrency-bounded Argon2id (`KdfBoundedPasswordEncoder`) with a fair semaphore to prevent Virtual Thread memory exhaustion; see [Security & quality](/en/guide/security).
+
+### WebSocket fails or AI streaming buffers behind custom Nginx? {#nginx-ws}
+
+Custom `/api/` proxy blocks often omit upgrade headers or leave response buffering enabled, breaking WebSocket handshakes and delaying SSE chunks.
+
+Add `proxy_http_version 1.1`, `Upgrade`/`Connection`, `proxy_buffering off`, and `proxy_read_timeout 300s`; copy the verified config from [Production & go-live](/en/guide/production).
+
+### Non-root Docker container reports `Permission denied` on mounted volumes?
+
+`mugsun-pc` runs on `nginx-unprivileged` (`uid=101`), so bind-mounted host folders must grant ownership or write permissions to that UID.
+
+When using `docker-compose.full.yml`, never delete secret volumes while keeping database volumes, or regenerated DB passwords will fail authentication.
+
+### How do I rotate `MUGSUN_SM4_KEY` safely in production? {#sm4-rotate}
+
+Do not simply swap the environment variable and restart — `Sm4KeySelfCheck` rejects startup if existing ciphertexts cannot decrypt.
+
+Back up the database offline first, then re-encrypt all protected columns with `Sm4KeyMigrationTool`; see [Keys and encryption](/en/boot/crypto-keys#migrate).
+
+### How does Redis fallback vs. strict mode work across dev and prod?
+
+In `dev`, `mugsun.redis.mode=auto` falls back locally if Redis is down, while production always requires live Redis and ignores fallback flags.
+
+To require Redis in development too, set `mugsun.redis.mode=redis`; see [Configuration](/en/boot/configuration).
 
 ### How can I reproduce the performance benchmarks? {#repro-bench}
 

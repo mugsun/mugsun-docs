@@ -35,6 +35,8 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 
 所有鉴权、租户上下文与 `@DataScope` 行级过滤都在服务端强制拦截，缺少上下文直接拒绝而非放行全部数据。
 
+<AuthFlowDiagram />
+
 | 防线 | 核心机制 | 详细文档 |
 | --- | --- | --- |
 | 会话与登录防护 | Sa-Token、行为验证码、登录锁定、`PlaintextPasswordTlsGate` | [在线会话](/boot/features/session) |
@@ -48,6 +50,8 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 ## 防篡改审计哈希链与等保自检
 
 数据库管理员也能改普通日志表，等保审计时很难自证清白。`OperationLogService` 在写入期即把操作日志串成加密哈希链：
+
+![操作日志哈希链验真弹窗，逐条校验 SM3 链与 SM2 签名](/screenshots/features/log-oper-verify.png)
 
 - 每条记录计算 `record_hash = SM3(业务字段 || prev_hash)`，并用独立 SM2 审计密钥签名。
 - 多实例写入在事务内串行锁链头防止分叉，后台一键验真即可定位首条被删改主键（MySQL 8.4 实测 166/166）。
@@ -81,9 +85,9 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 
 <div class="ms-cards">
 
+- [生产部署与上线指南](/guide/production) 生产拓扑、密钥生成脚本、探针与可勾选上线清单。
 - [安全清单（上线前）](/boot/security-checklist) 逐项可执行只读验证命令，勾选状态自动保存在本地。
 - [密钥与加密](/boot/crypto-keys) 查看 SM2、SM4-GCM、盲索引与 Argon2id 的配置和迁移细节。
-- [性能压测基准](/guide/benchmark) 查看全链路安全开启下的千万级压测性能数据。
 - [信创与多数据库](/guide/xinchuang) 查看国密算法与国产操作系统、JDK、数据库的协同验证。
 
 </div>
