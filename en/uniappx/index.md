@@ -2,7 +2,7 @@
 
 A five-platform UI library built from the ground up for uni-app x Vapor mode in standard TypeScript, with every component tag prefixed by `ms-`.
 
-Repository release `v1.0.1` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
+Repository release `v1.0.3` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
 
 Browse 120 interactive component guides and 8 business scene templates below; every embedded phone runs the live H5 build of the latest demo app.
 
@@ -230,18 +230,6 @@ All of these are live in `mugsun-uniappx-ui` and the [H5 demo app](/demo/index.h
 | AI Chat & Media (9) | `ms-chat-composer`, `ms-thinking`, `ms-prompts`, `ms-citation`, `ms-ai-toolbar`, `ms-attachment-bar`, `ms-voice-input`, `ms-audio`, `ms-cropper` |
 | Data & Input Utilities (8) | `ms-descriptions`, `ms-timeline`, `ms-html`, `ms-copy`, `ms-read-more`, `ms-otp-input`, `ms-verify-code`, `ms-between-time` |
 | `ms-kits` Compliance Kit (6) | `ms-privacy-modal`, `ms-permission-banner`, `ms-china-input`, `ms-pay-sheet`, `ms-auth-bar`, `ms-share-sheet` |
-:::
-
-## Reference app starter `mugsun-app` (In Development)
-
-If you want a complete cross-platform project skeleton—not just UI primitives—see the companion [mugsun-app](https://github.com/mugsun/mugsun-app) repository.
-
-Built on uni-app x Vapor mode and standard TypeScript, it bundles `ms-ui`, `ms-kits`, and `ms-markdown` across 4 main-package tabs and 13 subpackage pages.
-
-It includes pluggable `mock`, generic REST, and `mugsun-boot` adapters, an offline-first optimistic queue, store-compliance screens, and a 9-tool local MCP server.
-
-::: warning Active development notice
-`mugsun-app` is currently `[Unreleased]` with no GA tag yet. Folder layout and internal APIs may still change, and HarmonyOS real-device testing is pending.
 :::
 
 ## Documented component index (120 pages)

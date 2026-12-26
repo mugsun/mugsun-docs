@@ -19,7 +19,7 @@ description: 五大数据库在十万、百万、千万级数据下的全页面�
 
 | 节点 | 架构与虚拟化 | 规格 | 系统与 JDK | 实测数据库 |
 | --- | --- | --- | --- | --- |
-| Node A | `x86_64` KVM 虚拟化 | 16 vCPU / 62 GiB | Anolis OS 8.10 / OpenJDK 21 | PostgreSQL 16.16、MySQL 8.4.13 |
+| Node A | `x86_64` KVM 虚拟化 | 16 vCPU / 62 GiB | Enterprise Linux 8 / OpenJDK 21 | PostgreSQL 16.16、MySQL 8.4.13 |
 | Node B | `aarch64` QEMU TCG 仿真 | 16 vCPU / 46 GiB | openEuler 24.03 / 毕昇 JDK 21 | openGauss 6.0、达梦 DM8、金仓 V9 |
 
 ::: warning 关于 Node B 仿真环境的声明

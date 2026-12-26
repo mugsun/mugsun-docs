@@ -2,7 +2,7 @@
 
 从零面向 uni-app x 蒸汽模式编写的五端 UI 组件库，采用标准 TypeScript，所有组件标签统一以 `ms-` 开头。
 
-仓库 `v1.0.1` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
+仓库 `v1.0.3` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
 
 本站收录 120 篇交互文档与 8 套高频业务场景，页面右侧与下方手机均实时运行最新 H5 演示工程。
 
@@ -234,18 +234,6 @@ page { --ms-color-primary: #5050d0; }
 | AI 对话与媒体（9） | `ms-chat-composer`、`ms-thinking`、`ms-prompts`、`ms-citation`、`ms-ai-toolbar`、`ms-attachment-bar`、`ms-voice-input`、`ms-audio`、`ms-cropper` |
 | 数据与输入增强（8） | `ms-descriptions`、`ms-timeline`、`ms-html`、`ms-copy`、`ms-read-more`、`ms-otp-input`、`ms-verify-code`、`ms-between-time` |
 | `ms-kits` 合规套件（6） | `ms-privacy-modal`、`ms-permission-banner`、`ms-china-input`、`ms-pay-sheet`、`ms-auth-bar`、`ms-share-sheet` |
-:::
-
-## 参考应用骨架 `mugsun-app`（开发中）
-
-如果你需要的不只是组件库，而是自带网络层、离线队列与上架合规页的跨端工程骨架，可参考 [mugsun-app](https://github.com/mugsun/mugsun-app)。
-
-骨架基于 uni-app x 蒸汽模式与标准 TS，默认集成 `ms-ui`、`ms-kits` 与 `ms-markdown`。
-
-主包仅留 4 个页签页并搭配 13 个分包页，内置三态后端适配器、离线乐观队列与 9 工具本地 MCP。
-
-::: warning 开发中状态说明
-`mugsun-app` 目前处于 `[Unreleased]` 开发阶段，尚未发布正式版本；目录结构与内部接口仍可能调整，鸿蒙真机实测尚未完成。
 :::
 
 ## 文档已收录组件索引（120 篇）

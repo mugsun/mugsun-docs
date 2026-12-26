@@ -34,15 +34,13 @@ mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 | [mugsun-boot](/boot/) | 单体模块化后端（单 JAR） | `1.0.0` | JDK 21、Spring Boot 4、MyBatis-Flex |
 | [mugsun-pc](/pc/) | 管理后台（103 个实测页面） | `1.0.0` | Vue 3、Vite 7、Element Plus |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
-| [ms-ui](/uniappx/) | uni-app x 组件库（151 组件） | `v1.0.1` | uni-app x 蒸汽模式、uvue、TypeScript |
+| [ms-ui](/uniappx/) | uni-app x 组件库（151 组件） | `v1.0.3` | uni-app x 蒸汽模式、uvue、TypeScript |
 | [mugsun-core](/core/) | 后端公共 BOM 与 16 套 Starter | `1.0.0` | Maven Central（`com.mugsun`） |
 | [mugsun-start](/start/) | 项目生成器 | 开发中 | Spring Initializr |
 
 每个仓库都遵循 MIT 许可，既可整套落地，也可单独引入 `mugsun-core`、`@mugsun/track-web` 或 `ms-ui`。
 
 `ms-ui` 源码在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)，文档站提供 120 篇交互组件页与 8 套场景说明。
-
-移动端业务参考应用骨架 `mugsun-app` 目前处于开发中，说明见 [ms-ui 概述](/uniappx/)。
 
 ## 它是怎么运行的
 

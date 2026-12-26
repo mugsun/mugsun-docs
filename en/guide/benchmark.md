@@ -19,7 +19,7 @@ Runs executed on two isolated VMs to separate native `x86_64` execution from emu
 
 | Host | Architecture | Compute | OS & JDK | Databases |
 | --- | --- | --- | --- | --- |
-| Node A | `x86_64` KVM | 16 vCPU / 62 GiB | Anolis OS 8.10 / OpenJDK 21 | PostgreSQL 16.16, MySQL 8.4.13 |
+| Node A | `x86_64` KVM | 16 vCPU / 62 GiB | Enterprise Linux 8 / OpenJDK 21 | PostgreSQL 16.16, MySQL 8.4.13 |
 | Node B | `aarch64` QEMU TCG emulation | 16 vCPU / 46 GiB | openEuler 24.03 / BiSheng JDK 21 | openGauss 6.0, DM8, KingbaseES V9 |
 
 ::: warning About the Node B Emulated Environment
