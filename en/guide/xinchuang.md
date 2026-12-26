@@ -5,7 +5,9 @@ description: ARM64 openEuler validation, 7-database support tiers, Maven profile
 
 # Xinchuang & Multi-Database
 
-mugsun 1.0.0 is engineered for private domestic stacks and multi-database delivery, supporting GM/T crypto, ARM64 Linux, and seven SQL dialects.
+Porting a system to domestic databases late in delivery routinely hits walls — cross-DB reserved words, Oracle empty-string `NULL` semantics, Flyway `SET ROLE` errors, or missing indexes at scale.
+
+mugsun 1.0.0 solves those traps up front across seven SQL dialects in frozen single-baseline `V1__baseline.sql` files, backed by live 10M-row runs on a dedicated ARM64 node.
 
 <XinchuangMatrixDiagram />
 
@@ -47,6 +49,8 @@ These two databases ship complete `V1__baseline.sql` scripts, Maven profiles, ru
 | SQL Server | 2022 | `-Psqlserver` | `migration-sqlserver/` (filtered unique indexes, `NVARCHAR`, `GO`) | 109 |
 
 ## Packaging and Switching Steps
+
+Switching database engines requires zero changes to business code — package with the target profile and initialize the matching baseline:
 
 <div class="ms-steps">
 
@@ -104,7 +108,7 @@ Apply the strict-ACID parameter baseline for your database from `mugsun-boot/dep
 
 ## Feature Boundaries and Automatic Fallbacks
 
-Because spatial and vector extensions vary by database engine, non-PostgreSQL deployments fall back transparently:
+Because spatial and vector extensions vary by engine, non-PostgreSQL deployments fall back predictably without surprising runtime failures:
 
 | Module | PostgreSQL 16 | MySQL 8 / Domestic DBs / Oracle / SQL Server |
 | --- | --- | --- |

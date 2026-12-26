@@ -1,25 +1,29 @@
 ---
 title: Introduction
-description: Learn what mugsun 1.0.0 includes, its verified engineering strengths, boundaries, and entry paths.
+description: What mugsun 1.0.0 is, how it differs from typical admin starters, what repositories it ships, and how to pick your starting path in 30 seconds.
 ---
 
 # Introduction
 
-mugsun 1.0.0 is an MIT-licensed open-source enterprise admin platform where the backend and admin console ship together.
+Most enterprise admin projects lose weeks stitching together RBAC, multi-tenancy, workflows, analytics, and compliant encryption before writing any domain code.
 
-Permissions, multi-tenancy, workflows, and code generation work out of the box, while product analytics, GIS, and AI are optional modules.
+mugsun 1.0.0 delivers the backend and admin console together under one 100% MIT-licensed stack, with product analytics, GIS, and AI built as optional modules you can omit or toggle off.
 
 ![Workbench shown after signing in](/screenshots/pc-workbench.png)
 
-## Why mugsun 1.0.0
+## How mugsun 1.0.0 compares to typical admin starters
 
-| Area | Verified evidence | Guide |
+When evaluating a production foundation, five source-verified differences stand out:
+
+| Dimension | Typical open-source admin starter | mugsun 1.0.0 |
 | --- | --- | --- |
-| 10M-row performance | PG 16 P50 `19.99 ms` across 103 routes at 10.07M rows, up to `14.52x` query speedup | [Benchmarks](/en/guide/benchmark) |
-| GM/T security | SM2 transport, SM4-GCM field encryption, Argon2id, hash-chain audit, 100% mutation gate | [Security & quality](/en/guide/security) |
-| Xinchuang & multi-DB | 5 databases verified at 10M rows with 0% error, plus Oracle and SQL Server single-baseline DDL | [Xinchuang & multi-DB](/en/guide/xinchuang) |
-| Full-stack synergy | Backend drives dynamic menus, routes, and permissions; mobile ships with a live H5 demo | [Live demo](/en/demo) |
-| Engineering rigor | 103/103 zero-bypass real-UI Playwright E2E, Trivy 0 Critical CVEs, Sigstore OIDC signing | [Security & quality](/en/guide/security) |
+| License & completeness | Core free, advanced features closed or paywalled | 100% MIT across every public repo, zero paywalls |
+| Built-in domain modules | Basic CRUD menus; analytics, GIS, AI bought separately | Analytics, GIS, AI, workflows, and MCP in-repo and trimmable |
+| Large-table performance | No public 10M-row proof; deep pages and exports OOM | 5 DBs verified at 10M rows (103 routes), up to `14.52x` speedup, 0 MB export delta |
+| Security & quality gates | Plaintext/BCrypt defaults and manual QA | SM2/SM3/SM4-GCM, Argon2id, MLPS checks, 100% PITest, 103/103 real-UI E2E |
+| Xinchuang & multi-DB | MySQL-only or hand-patched SQL forks | Six-dialect `V1__baseline.sql`, 5 DBs live-verified + Oracle & SQL Server |
+
+Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Security & quality](/en/guide/security), and [Xinchuang & multi-DB](/en/guide/xinchuang).
 
 ## What is included
 
@@ -32,9 +36,9 @@ Permissions, multi-tenancy, workflows, and code generation work out of the box, 
 | [mugsun-core](/en/core/) | Shared BOM and 16 Starters | `1.0.0` | Maven Central (`com.mugsun`) |
 | [mugsun-start](/en/start/) | Project generator | In dev | Spring Initializr |
 
-All repositories are released under MIT. You can adopt the full stack or use `mugsun-core`, `@mugsun/track-web`, or `ms-ui` standalone.
+Every repository is MIT-licensed. Adopt the complete platform, or import `mugsun-core`, `@mugsun/track-web`, or `ms-ui` independently.
 
-`ms-ui` is open-sourced at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui); this docs site provides 120 interactive component pages and 8 scene guides.
+`ms-ui` lives at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui); this docs site provides 120 interactive component pages and 8 scene guides.
 
 The reference mobile app skeleton `mugsun-app` is currently in development; see the [ms-ui overview](/en/uniappx/).
 
@@ -42,29 +46,29 @@ The reference mobile app skeleton `mugsun-app` is currently in development; see 
 
 <ArchDiagram />
 
-- The backend builds into a single executable JAR backed by PostgreSQL and Redis, with optional MySQL and domestic DB profiles.
-- The admin console sends API traffic to `/api`; menus, routes, and button permissions come from `/auth/info`.
-- Analytics, GIS, and AI can be omitted at Maven build time or toggled off via environment variables at startup.
-- Product analytics events are stored in a dedicated `mugsun_track` database isolated from business tables.
+- The backend builds into one executable JAR backed by PostgreSQL and Redis, or switches to MySQL and domestic databases via Maven profiles.
+- The admin console sends API calls to `/api`; menus, dynamic routes, and button permissions come directly from `/auth/info`.
+- Analytics, GIS, and AI can be omitted at build time or switched off at startup via environment variables.
+- Analytics ingestion writes to a separate `mugsun_track` database so event spikes never compete with core transactional tables.
 
-See [Architecture](/en/guide/architecture) for repository boundaries and module switch rules.
+See [Architecture](/en/guide/architecture) for repository boundaries and two-layer module switches.
 
-## Choose your path
+## Pick your path in 30 seconds
 
-| Goal | Recommended start | Est. time |
+| Your goal right now | Start here | Est. time |
 | --- | --- | --- |
-| Try the full console with zero local build tools | [Getting started (Docker)](/en/guide/getting-started) | 5 min |
-| Develop backend APIs and console pages from source | [Getting started (from source)](/en/guide/getting-started#local-development) | 10 min |
-| Review 10M-row multi-DB performance numbers | [Performance benchmarks](/en/guide/benchmark) | 3 min |
-| Deploy on domestic databases, ARM64, or GM/T crypto | [Xinchuang & multi-DB](/en/guide/xinchuang) | 5 min |
-| Interact with the mobile component library right now | [Live demo](/en/demo#ms-ui) | 1 min |
+| Explore the live console with zero local SDKs | [Getting started (Docker)](/en/guide/getting-started) | 5 min |
+| Run from source and ship your first API | [Getting started (from source)](/en/guide/getting-started#local-development) | 10 min |
+| Review 10M-row multi-DB proof for architecture sign-off | [Performance benchmarks](/en/guide/benchmark) | 3 min |
+| Verify domestic DBs, ARM64, and GM/T compliance | [Xinchuang & multi-DB](/en/guide/xinchuang) · [Security & quality](/en/guide/security) | 5 min |
+| Try the mobile UI library right in your browser | [Live demo](/en/demo#ms-ui) | 1 min |
 
 ## Good fit vs. not a fit
 
 | Good fit | Not a fit |
 | --- | --- |
 | Enterprise admin and SaaS systems where data stays private | Pure no-code drag-and-drop website builders |
-| Teams wanting an admin console plus self-hosted analytics | Frontend-only template projects without a backend |
+| Teams consolidating admin console and self-hosted analytics | Frontend-only template projects without a backend |
 | Projects requiring domestic databases, GM/T crypto, or MLPS compliance | Teams looking for a hosted cloud analytics service |
 
 ## Next steps

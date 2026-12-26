@@ -1,6 +1,8 @@
 # Configuration
 
-This page organizes `mugsun-boot` `1.0.0` properties and environment variables by topic. Settings layer across three files:
+`mugsun-boot` `1.0.0` layers configuration across three files: fail-closed defaults in `application.yml`, profile overrides, and gitignored local overrides in `application-local.yml`.
+
+Later files override earlier ones, and environment variables or CLI flags always take top precedence:
 
 | File | Role |
 | --- | --- |

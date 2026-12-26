@@ -5,11 +5,11 @@ demo: pages/demo/form/form
 
 # Form 表单
 
-数据录入与校验容器，支持集中 `model` 与 `rules` 下发、并发异步校验、首错滚动定位与宽屏限宽居中。
+数据录入与校验容器，配合 `ms-cell-group` 自动呈现无重框卡片表单，支持集中 `model`、`rules`、并发异步校验与首错滚动定位。
 
 ## 集中模型与异步校验
 
-将表单数据传给 `:model`、规则传给 `:rules`，子项只需声明 `name` 即可自动取值并支持并发 `validateAsync()`。
+将表单对象传给 `:model`、规则传给 `:rules`，子项声明 `name` 自动取值，调 `validateAsync()` 并发校验：
 
 ```vue
 <template>
@@ -67,7 +67,7 @@ function onValidSubmit(): void {
 
 ## 顶部标签与只读态
 
-设 `label-align="top"` 将标签置于输入框上方并自动保留外框；设 `readonly` 或 `disabled` 可整表锁定。
+设 `label-align="top"` 保留外框；审核页用 `readonly` 锁表，宽屏加 `constrain-width` 自动居中：
 
 ```vue
 <template>
@@ -90,14 +90,25 @@ const projectDesc = ref('')
 
 ## 局部字段校验与服务端错误回填
 
-向 `validate('phone')` 或 `validateAsync(['phone'])` 传字段名可只校验局部项，且不会误发整表 `submit`。
+发送验证码前可只校验单个字段，不覆盖其他错误也不误发 `submit`；服务端返回字段冲突时用 `setFieldError()` 直接高亮对应项：
 
-接口返回字段级校验失败时，用 `setFieldError('phone', '手机号已注册')` 直接高亮对应表单项。
+```ts
+// 仅校验手机号字段（不触发整表 submit）
+function onSendSms(): void {
+  if (!formRef.value?.validate('phone')) return
+  // 调用发码接口...
+}
+
+// 接口返回 400 字段冲突后，直接高亮指定表单项
+function onApiConflict(): void {
+  formRef.value?.setFieldError('phone', '该手机号已注册')
+}
+```
 
 ::: details 跨端提示与避坑
-- 默认 `labelAlign` 为 `'left'`、`labelWidth` 为 `88`（适配四个汉字加星号不折行）。
-- 同步规则调 `validate()`，有异步规则调 `validateAsync()`，内置序号防连点竞态。
-- `scroll-to-first-error` 默认页面滚动；嵌在 `scroll-view` 内监听 `@scroll-error`。
+- 默认 `labelAlign` 为 `'left'`、`labelWidth` 为 `88`，刚好容纳四字标签与必填星号不折行。
+- 仅同步规则调 `validate()`，含异步规则调 `validateAsync()`，内置单调序号防连点竞态。
+- `scroll-to-first-error` 默认页面滚动；嵌在自定义 `scroll-view` 内监听 `@scroll-error`。
 - 表单内放 `form-type="submit"` 按钮会自动联动提交并走 `validateAsync()`。
 :::
 

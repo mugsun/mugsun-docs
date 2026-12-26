@@ -1,6 +1,6 @@
 # Your first event
 
-Complete four steps in five minutes: create an application, initialize the SDK, send an event, and verify it in the Real-time event stream. Use the second half if events do not appear.
+Send your first event from any frontend project in five minutes and confirm live ingestion and privacy masking. If nothing arrives, diagnose it with the second half of this page.
 
 ## Before you start
 
@@ -40,11 +40,21 @@ await tracker.flush()
 
 ### Verify in DevTools and the console
 
-In the browser Network panel, confirm `POST /track/collect` returns HTTP 200 with a `received` count in the JSON body.
+In the browser Network panel, confirm `POST /track/collect` returns HTTP 200 with a JSON body like this:
 
-Open "Tracking → Event Analysis" and select the application. `first_event` appears in the table and in the "Real-time event stream" below it.
+```json
+{ "code": 200, "success": true, "data": { "received": 2 }, "msg": "OK" }
+```
+
+Open "Tracking → Event Analysis" and select the application. `first_event` appears right away in the table and the "Real-time event stream" below.
 
 </div>
+
+::: details Quick check for replay masking and privacy defaults
+When `replayPlugin()` is enabled in `1.0.0`, all input values are masked to `***` by default (`maskAllInputs: true`), while password inputs and `[data-track-mask]` blocks are never recorded.
+
+Run `console.table((await tracker.selfCheck()).items)` in DevTools to verify `ping`, `consent`, `privacy`, and `replay` checks in one shot.
+:::
 
 ![The Event Analysis page with the real-time event stream below the list](/screenshots/track-event.png)
 

@@ -1,8 +1,8 @@
 # Analytics overview
 
-[`@mugsun/track-web`](https://www.npmjs.com/package/@mugsun/track-web) is an MIT-licensed browser analytics SDK, now at GA `1.0.0`.
+[`@mugsun/track-web`](https://www.npmjs.com/package/@mugsun/track-web) is an MIT-licensed, self-hosted browser analytics SDK (`1.0.0` GA).
 
-It reports events to the `mugsun-boot` backend and visualizes them under Tracking in the admin console, with zero third-party SaaS.
+All telemetry flows straight to your own `mugsun-boot` backend with zero third-party SaaS lock-in, offline persistence, privacy-by-default masking, and strict gzip size budgets.
 
 ![The Session Replay page in the admin console](/readme/track-replay-en.png)
 
@@ -16,6 +16,13 @@ It reports events to the `mugsun-boot` backend and visualizes them under Trackin
 - [Privacy](/en/track/privacy) Default redaction rules, masking options, and compliance checklist.
 
 </div>
+
+| Highlight | Built-in guarantee |
+| --- | --- |
+| Zero third-party SaaS | Stores everything in your own isolated `mugsun_track` database (PostgreSQL or MySQL 8) |
+| Strict bundle budgets | `./core` `<= 8 KB` gzip zero-DOM engine; `./replay` `<= 6 KB` gzip with lazy `rrweb` import |
+| Privacy by default | Respects DNT, redacts credential URLs & response keys, and masks all replay inputs (`maskAllInputs: true`) |
+| Offline-safe delivery | IndexedDB queue with exponential backoff, `sendBeacon` on unload, and `event_id` idempotent dedup |
 
 ## Add the SDK
 

@@ -28,9 +28,9 @@ Enterprise admin systems and SaaS platforms that need private hosting, multi-ten
 
 See [Introduction](/en/guide/introduction) for boundaries and adoption paths.
 
-### What license does mugsun use?
+### Can I use mugsun commercially for free? Is anything paywalled?
 
-`mugsun-boot`, `mugsun-pc`, `@mugsun/track-web`, `mugsun-core`, and `ms-ui` are all released under the MIT License.
+Yes. `mugsun-boot`, `mugsun-pc`, `@mugsun/track-web`, `mugsun-core`, and `ms-ui` are 100% MIT-licensed for commercial or closed-source use with zero paywalls.
 
 `mugsun-pc` builds on `art-design-pro` (MIT); keep the repository `NOTICE` file when redistributing.
 
@@ -58,6 +58,12 @@ No. `mugsun-core 1.0.0` is published on Maven Central and downloaded automatical
 
 Only run `mvn clean install -DskipTests` in `mugsun-core` when testing local edits to `mugsun-core` itself.
 
+### What is the minimal dependency set to develop locally from source?
+
+Only **PostgreSQL 16** and **Redis 7** are required — a single `docker compose up -d` in `mugsun-boot` launches both.
+
+PowerJob, MinIO, external vector stores, and SMS providers are all optional and not required for local development.
+
 ### Why did `docker compose up -d` not start the backend?
 
 The two Compose files serve different purposes:
@@ -79,11 +85,11 @@ java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 
 For remote databases or Redis, set `MUGSUN_DB_HOST`, `MUGSUN_DB_URL`, or `MUGSUN_REDIS_HOST`; see [Configuration](/en/boot/configuration).
 
-### Process exits immediately when launched without `dev`? {#process-exits-without-dev}
+### Why does the process exit immediately when launched without `dev`? {#process-exits-without-dev}
 
-Launching without `dev`, `test`, or `local` activates production startup guards, which reject missing initial passwords or keys.
+This is an intentional fail-closed guard: launching without `dev`, `test`, or `local` enforces production checks and blocks weak or missing passwords and SM4/SM2 keys.
 
-Pass `--spring.profiles.active=dev` locally, or check [Error reference](/en/guide/errors#startup).
+Pass `--spring.profiles.active=dev` locally, or look up the exact guard message in [Error reference](/en/guide/errors#startup).
 
 ### Startup fails with `Migration checksum mismatch for migration version 1`? {#checksum}
 
@@ -100,7 +106,7 @@ Never edit checksums directly in Flyway's history table, or baseline tables and 
 
 Rebuild with the target Maven profile (`-Pmysql`, `-Pdameng`, `-Pkingbase`, `-Poracle`, or `-Psqlserver`).
 
-For openGauss, load `db/migration-og/V1__baseline.sql` via `gsql` first; see [Xinchuang & multi-DB](/en/guide/xinchuang) for full instructions and fallbacks.
+For openGauss 6.0, load `db/migration-og/V1__baseline.sql` via `gsql` and prepend `opengauss-jdbc:6.0.0` on startup; see [Xinchuang & multi-DB](/en/guide/xinchuang).
 
 ### How do I omit analytics, GIS, or AI?
 

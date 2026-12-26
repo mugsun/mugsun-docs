@@ -1,6 +1,6 @@
 # Local development
 
-Run `mugsun-pc` locally against a live backend. This page covers scripts, quality gates, end-to-end suites, session storage and adding a new page.
+Get `mugsun-pc` running with Vite HMR against a live backend in three minutes, then verify every change with the built-in unit, UI, and live smoke gates.
 
 ## Prerequisites
 
@@ -10,63 +10,66 @@ Run `mugsun-pc` locally against a live backend. This page covers scripts, qualit
 | pnpm | `11.11` or later; `package.json` pins `pnpm@11.28.2` |
 | Backend | [mugsun-boot](/en/boot/) `1.0.0` running on port `8080`, see [Getting started](/en/guide/getting-started) |
 
-`@mugsun/track-web 1.0.0` installs directly from npm; you do not need to clone `mugsun-track`.
+`@mugsun/track-web 1.0.0` installs directly from npm—no sibling `mugsun-track` clone required.
 
 ## Start it
 
 <div class="ms-steps">
 
-### Install dependencies
+### Confirm the backend is reachable
+
+```bash
+curl http://localhost:8080/ping
+```
+
+Verify the backend answers before starting Vite so the login page loads cleanly on first open.
+
+### Install dependencies and start HMR
 
 ```bash
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install
-```
-
-### Start the dev server
-
-```bash
 pnpm dev
 ```
 
-Once Vite prints the local URL, your browser opens <http://localhost:3006>.
+Vite opens the login page automatically at <http://localhost:3006>.
 
 ### Sign in and verify
 
-Sign in as `admin` with the `MUGSUN_INIT_PASSWORD` set on the backend and confirm the workbench loads with zero console errors.
+Sign in as `admin` using the backend `MUGSUN_INIT_PASSWORD`. Seeing the workbench cards render with zero console errors confirms your local setup.
 
 </div>
 
-In development, requests starting with `/api` have the `/api` prefix stripped and are proxied to the backend.
+In development, every `/api` request strips the `/api` prefix and proxies to the backend.
 
 | Need | Edit |
 | --- | --- |
-| Backend address | `VITE_API_PROXY_URL` in `.env.development`, default `http://localhost:8080` |
-| Frontend port | `VITE_PORT` in `.env`, default `3006` |
+| Change backend URL | `VITE_API_PROXY_URL` in `.env.development` (default `http://localhost:8080`) |
+| Change frontend port | `VITE_PORT` in `.env` (default `3006`) |
 
-If you change the frontend port, update `MUGSUN_FRONT_URL` on the backend as well so CORS and OAuth callbacks stay aligned.
+Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend to match so CORS and OAuth callbacks stay aligned.
 
 ::: details Proxy or decryption errors during setup
-- **HTTP 502 or connection refused**: run `curl http://localhost:8080/ping` to confirm the backend is up on the expected port.
-- **"Failed to decrypt encrypted payload"**: the backend restarted with a fresh transport key; refresh the page to fetch the new key, see [FAQ](/en/guide/faq#transport-key).
-- **Debugging local `mugsun-track` source**: add `@mugsun/track-web=link:../mugsun-track` to `.npmrc` and rerun `pnpm install`.
+- **HTTP 502 or connection refused**: confirm `curl http://localhost:8080/ping` succeeds and matches `VITE_API_PROXY_URL`.
+- **"Failed to decrypt encrypted payload"**: the backend restarted with a fresh ephemeral transport key; reload the tab to fetch the new key, see [FAQ](/en/guide/faq#transport-key).
+- **Developing against local `mugsun-track`**: add `@mugsun/track-web=link:../mugsun-track` to `.npmrc` and rerun `pnpm install`.
 :::
 
 ## Common commands and quality gates
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` / `pnpm serve` | Start the dev server / preview the `dist/` bundle |
+| `pnpm dev` / `pnpm serve` | Start the Vite dev server / preview the `dist/` bundle |
 | `pnpm build` / `pnpm typecheck` | Type-check and build / type-check only |
 | `pnpm gen:api` | Generate `src/types/api/openapi.d.ts` from `/v3/api-docs` |
 | `pnpm test` | Run Vitest unit and property tests (871 tests) |
 | `pnpm test:mutation` | Run StrykerJS mutation tests (90% threshold on HTTP error & i18n) |
 | `pnpm test:ui-check` | Run backend-free [UI self-check](/en/pc/ui-check) (ZH/EN × light/dark) |
 | `pnpm test:smoke` | Live golden smoke test (zero mock: login, WS handshake, core pages) |
-| `pnpm test:patrol` | Full-menu headless patrol asserting zero console and network errors |
+| `pnpm test:patrol` | Full-menu headless crawler asserting zero console and network errors |
 | `pnpm test:e2e` | Playwright end-to-end suites, see [below](#e2e) |
 | `pnpm check:cdc` / `pnpm check:wild-buttons` | Cross-stack contract check / AST button-action guard |
-| `pnpm check:dist-eval` / `pnpm check:dist-budget` | Verify zero `eval` in `dist/` / enforce bundle size budget |
+| `pnpm check:dist-eval` / `pnpm check:dist-budget` | Enforce zero `eval` and bundle size budgets in `dist/` |
 | `pnpm lint` / `pnpm fix` | ESLint check / auto-fix |
 
 ## Add a page
@@ -77,19 +80,21 @@ If you change the frontend port, update `MUGSUN_FRONT_URL` on the backend as wel
 
 Add the controller on the backend and annotate it with `@SaCheckPermission`; see [Your first CRUD](/en/boot/tutorial/first-crud).
 
-### Sync API types
+### Sync OpenAPI types
 
 ```bash
 pnpm gen:api
 ```
 
+Reads `/v3/api-docs` from your running backend and updates `src/types/api/openapi.d.ts`.
+
 ### Register menu and button permissions
 
-Register the route and button permission codes under "System Settings → Menus". Sidebar menus and routes are delivered by `/auth/info`.
+Register the route and button permission codes under "System Settings → Menus". Sidebar menus and routes are delivered automatically by `/auth/info`.
 
-### Build the view and verify
+### Build the view and run gates
 
-Place core pages under `src/views/`; place optional modules under `modules/<name>/` with a `VITE_ENABLE_<NAME>` switch. Run `pnpm test:ui-check` before committing.
+Place core views in `src/views/`, or optional modules in `modules/<name>/` behind a `VITE_ENABLE_<NAME>` flag. Run `pnpm test:ui-check` and `pnpm test:smoke` before committing.
 
 </div>
 
@@ -97,36 +102,36 @@ To disable any of the three built-in optional modules, see [Turn off optional mo
 
 ## Access mode and CORS
 
-Both variables live in `.env` and are evaluated at build time.
+Both build-time flags live in `.env`:
 
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `VITE_ACCESS_MODE` | `backend` | Source of menus and permissions: `backend` or `frontend` |
-| `VITE_WITH_CREDENTIALS` | `false` | When `true`, cross-origin requests include cookies |
+| `VITE_WITH_CREDENTIALS` | `false` | When `true`, cross-origin requests carry cookies |
 
-- `backend`: menus and button permissions come from the backend API; required for production.
+- `backend`: menus and button permissions come from the backend API; required in production.
 - `frontend`: menus and permissions come from frontend route config; suited only for prototypes.
 
-Enable `VITE_WITH_CREDENTIALS=true` only when deploying on separate origins that require cookies, and allow credentials on the backend as well.
+Enable `VITE_WITH_CREDENTIALS=true` only for cross-origin deployments requiring cookies, and allow credentials on the backend too.
 
 ## End-to-end tests {#e2e}
 
-The Playwright suites talk to a live backend without solving captchas, so they are split into two runs.
+The Playwright suites run against a live backend without solving captchas, so they are split into two runs:
 
 | Suite | Command | Backend requirement |
 | --- | --- | --- |
 | Main suite | `pnpm test:e2e` | Captcha off; PowerJob Server reachable on port `7700` |
 | Captcha-on suite | `pnpm test:e2e:captcha-on` | Captcha kept on (default) |
 
-For both suites, start the frontend on port `3007` with `pnpm dev:e2e` and point `MUGSUN_FRONT_URL` to that port.
+Start the frontend on port `3007` with `pnpm dev:e2e` and point `MUGSUN_FRONT_URL` to that port before running either suite.
 
 ### Main suite
 
-- Turn captcha off with `mugsun.captcha.enabled=false` or via the platform tenant captcha switch.
-- The suite probes `/auth/captcha/config` first and fails immediately if captcha is still enabled or unreachable.
-- Scheduled-job specs require `--powerjob.worker.enabled=true` and fail immediately if port `7700` is unreachable.
+- Disable captcha with `mugsun.captcha.enabled=false` or through the platform tenant captcha switch.
+- The runner probes `/auth/captcha/config` first and fails immediately if captcha is still on or unreachable.
+- Scheduled-job specs require `--powerjob.worker.enabled=true` and fail immediately if port `7700` cannot be reached.
 
-To let the test runner start local PowerJob containers automatically, pass `E2E_START_POWERJOB=1`:
+To let the runner start local PowerJob containers automatically, set `E2E_START_POWERJOB=1`:
 
 ```bash
 E2E_START_POWERJOB=1 E2E_POWERJOB_CONTAINERS=my-pj-db,my-pj pnpm test:e2e
@@ -136,9 +141,9 @@ Container names are comma-separated and default to `powerjob-mysql,powerjob-serv
 
 ### Captcha-on suite
 
-- Specs live in `e2e/captcha-on/` and do not need PowerJob.
-- They assert that login, registration and password-reset SMS requests without `captchaToken` return HTTP 200 with business code `40013`.
-- When the backend explicitly returns `enabled=false`, the cases skip with an explanatory message.
+- Specs live in `e2e/captcha-on/` and need no PowerJob instance.
+- They verify that login, registration, and password-reset SMS calls without `captchaToken` return HTTP 200 with business code `40013`.
+- When the backend returns `enabled=false`, the cases skip cleanly with a reason.
 
 ## Where the session is stored {#where-the-session-is-stored}
 
@@ -148,9 +153,9 @@ Container names are comma-separated and default to `powerjob-mysql,powerjob-serv
 | Language, user profile, search history | `localStorage` | Cleared manually or on tenant switch |
 | Lock-screen passcode | Memory only (salted SHA-256 hash) | The page is reloaded |
 
-Reloading the same tab preserves the session, while opening a new tab or restarting the browser requires signing in again to reduce XSS token exposure.
+Reloading the same tab preserves the session, while opening a new tab or restarting the browser asks for sign-in again to limit XSS token exposure.
 
-Login and `@ApiEncrypt` / `@ApiDecrypt` endpoints use SM2 and SM4-GCM transport encryption automatically; see [Keys and encryption](/en/boot/crypto-keys).
+Login and `@ApiEncrypt` / `@ApiDecrypt` calls use SM2 and SM4-GCM transport encryption automatically; see [Keys and encryption](/en/boot/crypto-keys).
 
 ::: warning The lock screen is not a security boundary
 The lock screen only hides the UI locally in the browser; reloading the page unlocks it without contacting the backend.
@@ -158,11 +163,11 @@ The lock screen only hides the UI locally in the browser; reloading the page unl
 
 ## Profile avatar
 
-The user center uploads avatars to `POST /auth/avatar/upload`.
+The user center uploads avatars via `POST /auth/avatar/upload`.
 
-- Accepts `png`, `jpg`, `jpeg`, `gif` and `webp` up to 2 MB.
-- Updates both the profile page and the top bar immediately on success.
-- Avatars are served at `/auth/avatar/raw/{id}` without login so they can be used directly in `<img src>`.
+- Accepts `png`, `jpg`, `jpeg`, `gif`, and `webp` up to 2 MB.
+- Updates both the profile page and top bar immediately on success.
+- Avatars are served at `/auth/avatar/raw/{id}` without sign-in so they work directly in `<img src>`.
 
 See [Permissions: avatars](/en/boot/permissions#avatars) for server-side validation rules.
 
@@ -170,8 +175,8 @@ See [Permissions: avatars](/en/boot/permissions#avatars) for server-side validat
 
 <div class="ms-cards">
 
-- [Admin console overview](/en/pc/) Module layout, page inventory and verified baseline.
-- [UI self-check](/en/pc/ui-check) Layout, focus and live-backend smoke gates.
+- [Admin console overview](/en/pc/) Module layout, page inventory, and verified baseline.
+- [UI self-check](/en/pc/ui-check) Layout, focus, and live-backend smoke gates.
 - [Docker deployment](/en/pc/deploy-docker) Build the non-root Nginx image and configure gateways.
 - [Install & setup](/en/track/install) Integrate `@mugsun/track-web` into your own app.
 

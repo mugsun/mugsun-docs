@@ -1,8 +1,8 @@
 # Your first scheduled job
 
-This tutorial adds a background job that counts notes every minute, with distributed locking for multi-instance deployments and safe tenant handling.
+Write a background job that counts notes every minute—wired up with multi-instance `@DistributedLock` protection and safe `TenantContext` handling from day one.
 
-`@EnableScheduling` is already active on the application launcher and powers built-in log cleanup and notification retries.
+`@EnableScheduling` is already active on the launcher and drives built-in log cleanup and notification retries.
 
 <div class="ms-steps">
 
@@ -42,7 +42,7 @@ public class NoteStatJob {
 
 The six cron fields are second, minute, hour, day, month, and weekday. `@DistributedLock` ensures only one instance runs per tick—omit the `mugsun:` prefix because the starter adds it automatically.
 
-### Rebuild and check logs
+### Rebuild and watch the minute tick
 
 Rebuild and restart the backend. At the next full minute, the log prints:
 
@@ -50,38 +50,43 @@ Rebuild and restart the backend. At the next full minute, the log prints:
 INFO ... com.mugsun.boot.note.NoteStatJob : Total notes: 1
 ```
 
-Adding or deleting a note updates the printed total on the next minute.
+Create or delete notes via the API and watch the count update on the next minute.
 
 </div>
 
-## Four rules for background jobs
+## Four rules for jobs and virtual threads
 
-| Concern | Guidance |
+| Concern | Recommended practice |
 | --- | --- |
-| Scheduler pool | Default `spring.task.scheduling.pool.size=2`; avoid long blocking calls in scheduled tasks |
-| Multi-instance safety | Use `@DistributedLock(..., onFail = LockFailAction.SKIP)` to prevent duplicate runs |
-| Tenant context | Background threads have no session; wrap tenant queries in `TenantContext.execute` or `TenantContext.ignore` |
-| Managed scheduling | Use [PowerJob](/en/boot/features/job) when you need console UI editing, run logs, or sharded retries |
+| Scheduler pool | Default `spring.task.scheduling.pool.size=2`; offload heavy work asynchronously so ticks never stall |
+| Multi-instance dedup | Add `@DistributedLock(..., onFail = LockFailAction.SKIP)` and set `mugsun.lock.type=redis` in prod |
+| Tenant context | Background threads carry no session; wrap queries on `tenant_id` tables in `TenantContext.execute` or `ignore` |
+| Virtual threads & `@Async` | Platform executors use `TenantTaskDecorator` to propagate tenant + MDC; raw `new Thread` does not |
 
-::: details Querying tenant-isolated tables and troubleshooting
-When accessing tables with `tenant_id`, always bind a tenant explicitly:
+::: details Querying tenant tables and common pitfalls
+Querying a tenant-isolated table from a background thread fails closed with `TenantException` unless you bind a tenant scope explicitly:
 
 ```java
 TenantContext.execute("000000", () -> {
     long count = tenantTableMapper.selectCountByQuery(QueryWrapper.create());
-    log.info("Default tenant rows: {}", count);
+    log.info("Platform tenant rows: {}", count);
 });
 ```
 
-If the job never fires, verify `@Component` is present under `com.mugsun.boot`, check that the cron expression has six fields, and confirm you are not running with the `demo` profile (which disables write jobs).
+| Symptom | Cause and fix |
+| --- | --- |
+| `TenantException` in scheduled job | Wrap the query in `TenantContext.execute(tenantId, ...)` or `TenantContext.ignore(...)` |
+| Tenant lost inside virtual threads or futures | Submit to the Spring async executor (`TenantTaskDecorator`), not `new Thread` or default `ForkJoinPool` |
+| Job never logs on the minute | Verify `@Component`, package under `com.mugsun.boot`, and that `demo` read-only mode is off |
+| Need dynamic cron edits, sharding, or run UI | Switch to [PowerJob scheduled tasks](/en/boot/features/job) |
 :::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Scheduled tasks](/en/boot/features/job) Manage, pause, and trace distributed jobs via PowerJob.
-- [Switch tenants in code](/en/boot/tenant/context) Use `TenantContext` and async thread propagation safely.
-- [Workflow](/en/boot/features/workflow) Wire business records into Warm-Flow approvals and AI pre-review.
+- [Scheduled tasks](/en/boot/features/job) Manage dynamic schedules, retries, and logs with PowerJob.
+- [Switch tenants in code](/en/boot/tenant/context) Deep dive into `TenantContext`, virtual threads, and Outbox propagation.
+- [Workflow](/en/boot/features/workflow) Connect business records to Warm-Flow approvals and AI pre-review.
 
 </div>

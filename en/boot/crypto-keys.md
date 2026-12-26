@@ -1,8 +1,8 @@
 # Keys and encryption
 
-`mugsun-boot` `1.0.0` uses GM/T cryptography (SM2, SM3, SM4-GCM) end-to-end alongside concurrency-bounded Argon2id password storage, with zero hard-coded fallback keys.
+`mugsun-boot` `1.0.0` uses GM/T cryptography (SM2, SM3, SM4-GCM) and concurrency-bounded Argon2id password hashing by default, with zero hard-coded fallback keys.
 
-This page covers the five key classes, SM4-GCM column encryption, HMAC-SM3 blind indexes, Argon2id & TOTP MFA storage, and offline key rotation.
+For production, run `scripts/gen-keys.sh` once to generate and inject your environment variables—SM4-GCM column encryption, HMAC-SM3 blind indexes, and transparent BCrypt upgrades activate automatically.
 
 ## Five key classes
 

@@ -1,26 +1,35 @@
 # ms-ui（uni-app x）
 
-ms-ui 是面向 uni-app x 蒸汽模式的五端组件库，采用标准 TypeScript 编写，标签统一以 `ms-` 开头。
+从零面向 uni-app x 蒸汽模式编写的五端 UI 组件库，采用标准 TypeScript，所有组件标签统一以 `ms-` 开头。
 
-仓库 `v1.0.1` 共收录 151 个组件、9 套场景模板与 388 个离线图标，全部以 MIT 许可开源，无收费墙。
+仓库 `v1.0.1` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
 
-文档站提供 120 篇交互组件文档与 8 套场景说明，内置手机预览实时运行最新 H5 演示工程。
+本站收录 120 篇交互文档与 8 套高频业务场景，页面右侧与下方手机均实时运行最新 H5 演示工程。
 
 ## 实时交互体验
 
-直接点击下方手机切换首页、按钮、表单、图表与设置页，也可同步切换亮暗主题或扫码在真机体验。
+点击下方手机切换首页、按钮与图表等演示页，支持亮暗同步或扫码真机体验。
 
 <InlinePhoneDemo />
+
+## 为什么选择 ms-ui
+
+| 维度 | 工程落地优势 |
+| --- | --- |
+| 原生蒸汽 + 标准 TS | 一套源码覆盖 Web、微信小程序、Android、iOS 与鸿蒙 6.0+，告别旧版 H5 样式搬运 |
+| 轻量核心 + 合规拆包 | 核心包零相机与网页容器权限，内置隐私前置门禁 `consentGranted`，应用商店过审更省心 |
+| 三层表面 + 自适应稳帧 | 亮暗三层语义色、4 套品牌预设与适老化大字；iOS 26 原生液态玻璃，低端机自动降级保帧率 |
+| 离线图标 + IDE 友好 | 内置 388 个离线 Remix 图标（零外链 CDN），随包附带完整 TS 类型、`web-types.json` 与 `llms.txt` |
 
 ## 从哪里开始
 
 <div class="ms-cards">
 
-- [Button 按钮](/uniappx/components/button) 常用操作按钮，内置软填充样式、防连点节流与倒计时。
-- [Form 表单](/uniappx/components/form) 支持集中 `model`、并发异步校验与自动滚动到首个错误项。
-- [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗模式、品牌色、大字号、语言与性能档位。
-- [Chart 图表](/uniappx/components/chart) 可选扩展包，App 与小程序走原生 Canvas，Web 支持 ECharts 6。
-- [场景模板](/uniappx/scenes/) 八套可复制的完整业务页面骨架，打开即可在右侧手机体验。
+- [Button 按钮](/uniappx/components/button) 高频操作按钮，内置无抖动加载、防连点节流与验证码倒计时。
+- [Form 表单](/uniappx/components/form) 支持集中 `model`、并发异步校验与校验失败自动滚动定位。
+- [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗主题、品牌色、字号缩放与性能分级。
+- [Chart 图表](/uniappx/components/chart) 八种跨端图表，App 与小程序走原生 2D Canvas，Web 直通 ECharts 6。
+- [场景模板](/uniappx/scenes/) 八套可整页复制的业务页面骨架，打开右侧手机即可直接交互。
 
 </div>
 
@@ -28,11 +37,11 @@ ms-ui 是面向 uni-app x 蒸汽模式的五端组件库，采用标准 TypeScri
 
 <div class="ms-steps">
 
-### 1. 安装组件并开启蒸汽模式
+### 1. 安装组件并确认蒸汽模式
 
-通过 [DCloud 插件市场](https://ext.dcloud.net.cn/plugin?name=ms-ui) 在 HBuilderX 中一键导入 `ms-ui`，扩展包会自动解析核心依赖。
+在 HBuilderX 中通过 [DCloud 插件市场](https://ext.dcloud.net.cn/plugin?name=ms-ui) 一键导入 `ms-ui`；导入任意扩展包时会自动安装核心依赖。
 
-也可以克隆 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) 仓库，将 `uni_modules/ms-ui` 及所需扩展包复制到工程目录。
+也可以克隆 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) 仓库，将 `uni_modules/ms-ui` 及所需扩展包复制到项目目录。
 
 确认根目录 `manifest.json` 已开启蒸汽模式与标准 TypeScript：
 
@@ -48,14 +57,14 @@ ms-ui 是面向 uni-app x 蒸汽模式的五端组件库，采用标准 TypeScri
 
 ### 2. 引入总样式并初始化运行时
 
-在 `App.uvue` 引入总样式入口，一行同时载入亮暗变量、四套品牌预设、大字号与小程序图标字体：
+在 `App.uvue` 引入总样式入口，一行载入亮暗变量、4 套品牌预设、大字号缩放与微信小程序图标字体：
 
 ```scss
 /* App.uvue <style lang="scss"> */
 @import './uni_modules/ms-ui/styles/index.scss';
 ```
 
-在 `App.uvue` 的 `onLaunch` 调用 `setupMsUI()`（可选），自动完成主题恢复、语言与 388 个离线图标字体加载：
+在 `App.uvue` 的 `onLaunch` 调用 `setupMsUI()`（可选），统一初始化主题持久态、语言与 388 个离线图标字体：
 
 ```ts
 // App.uvue <script setup lang="ts">
@@ -73,7 +82,7 @@ onLaunch(() => {
 
 ### 3. 直接在页面写组件标签
 
-`uni_modules` 下的组件由 easycom 自动按需注册，页面中直接写标签，无需手动 `import`：
+`uni_modules` 下的组件由 easycom 自动按需注册，无需手动 `import`，直接写标签即可看到跟随主题变化的界面：
 
 ```vue
 <template>
@@ -95,18 +104,18 @@ function save(): void {
 ::: tip 隐私授权前置门禁
 隐私弹窗同意前需禁止读取设备主题或硬件档位时，传 `consentGranted: false`。
 
-用户点击同意后再调用 `grantMsConsent()` 激活主题与分级监听。
+用户点击同意后再调用 `grantMsConsent()` 激活主题监听与性能分级。
 :::
 
 ::: details 手动分项引入样式与图标字体（高级用法）
-无需预设或大字模式时，可只引 `theme.scss`（小程序另引 `ms-icons-mp-face.scss`）。
+不需要品牌预设或适老化大字时，可只引 `theme.scss`（小程序端另引 `ms-icons-mp-face.scss`）。
 
-不调用 `setupMsUI()` 时，`<ms-icon>` 首次渲染也会自动调用 `ensureMsIconFontLoaded()` 懒加载内置字体。
+即使不调用 `setupMsUI()`，`<ms-icon>` 首次渲染也会自动调用 `ensureMsIconFontLoaded()`，图标不会空白。
 :::
 
 ## 调用组件的方法 {#methods}
 
-带「方法」一节的组件需先用 `ref` 获取实例再调用，实例类型名为标签大驼峰加 `ComponentPublicInstance`：
+带「方法」一节的组件通过 `ref` 调用实例方法，实例类型名为标签大驼峰加 `ComponentPublicInstance`：
 
 ```vue
 <template>
@@ -123,23 +132,23 @@ function onStart(): void {
 </script>
 ```
 
-### 内置多语言文案
+### 内置中英双语
 
-组件内置中文与英文文案，用 `setMsLocale('en-US')` 或 `setupMsUI` 切换。
+组件内置简体中文与英文两套默认文案，通过 `setMsLocale('en-US')` 或 `setupMsUI` 即可一键切换。
 
-也可用 `registerMsMessages()` 扩展其他语种，或在单个组件上传入 `confirmText`、`emptyText` 等属性覆盖。
+如需接入更多语种可调用 `registerMsMessages()`，单个组件也支持通过 `confirmText`、`emptyText` 等属性覆盖。
 
 ## 主题与暗色模式 {#theme}
 
-组件由 CSS 变量驱动，默认分三层表面：页底、卡片底与控件填充。
+组件全部由 CSS 变量驱动，按页底、卡片表面与控件填充划分三层视觉层次。
 
-分别对应 `--ms-color-bg-page`、`--ms-color-bg` 与 `--ms-color-bg-muted`。
+三层底色分别对应 `--ms-color-bg-page`、`--ms-color-bg` 与 `--ms-color-bg-muted`。
 
-App 蒸汽端有两条限制：CSS 变量不能嵌套引用另一个 `var()`，同一变量的明暗值须保持同一种颜色格式。
+App 蒸汽端有两条约束：CSS 变量不可嵌套引用另一条 `var()`，同一变量的明暗取值须保持相同颜色格式。
 
 ### 全局明暗切换与导航栏同步
 
-引入 `common/theme.ts`，根节点绑 `msThemeClass()`，在 `onPageShow` 调 `syncMsNavBar()`：
+在 `App.uvue` 调 `setupMsUI()`，根节点绑 `msThemeClass()`，并在 `onPageShow` 同步顶栏：
 
 ```vue
 <template>
@@ -159,46 +168,53 @@ onPageShow(() => {
 </script>
 ```
 
+若要全局替换品牌主色，只需在 `App.uvue` 覆盖两条 CSS 变量即可同步更新全站组件：
+
+```scss
+page { --ms-color-primary: #5050d0; }
+.ms-theme-dark { --ms-color-primary: #6d7cff; }
+```
+
 | 导出 | 说明 |
 | --- | --- |
 | `setupMsUI(options)` | 一站式初始化主题、品牌预设、字号缩放、语言、隐私门禁与性能分级 |
-| `setupMsTheme(options)` | 仅配置主题存储键、默认模式与原生导航栏亮暗底色 |
-| `setMsTheme(mode)` | 切换为 `'auto'`、`'light'` 或 `'dark'` 并持久化 |
+| `setupMsTheme(options)` | 单独配置主题存储键、默认模式与原生导航栏亮暗底色 |
+| `setMsTheme(mode)` | 切换为 `'auto'`、`'light'` 或 `'dark'` 并持久化到本地存储 |
 | `toggleMsTheme()` | 在亮色与暗色间取反切换并锁定为手动模式 |
 | `setMsBrandPreset(preset)` | 切换品牌预设：`'default'`、`'obsidian'`、`'wechat'`、`'indigo'` |
 | `setMsFontScale(scale)` | 切换字号档位：`'normal'`（标准）或 `'lg'`（适老化大字） |
-| `msThemeClass(base)` | 组合页面根节点类名（暗色、品牌预设、大字、性能档位与减弱动效） |
+| `msThemeClass(base)` | 拼装页面根节点类名（暗色、品牌预设、大字、性能档位与减弱动效） |
 | `syncMsNavBar()` | 同步原生导航栏底色与状态栏文字颜色 |
-| `msThemeMode` / `msThemeDark` | 只读响应式状态，分别表示选中模式与当前实际暗色状态 |
+| `msThemeMode` / `msThemeDark` | 只读响应式状态，分别表示选中模式与当前实际暗色态 |
 
-::: details 仅跟随系统与定制品牌色说明
-- 仅跟随系统时改引 `theme-auto.scss`，App 端调用 `uni.setAppTheme({ theme: 'auto' })`。
-- 微信小程序与 Web 须在 `manifest.json` 开启 `darkmode: true`，并配 `theme.json` 防闪白。
-- 局部换色与运行时算色见 [Config Provider 换品牌色](/uniappx/components/config-provider#brand)。
-- 全局静态换色可覆写 `--ms-color-primary`，或调用 `ms-brand-light` / `ms-brand-dark`。
+::: details 仅跟随系统与局部动态换色说明
+- 仅跟随系统亮暗时，改引 `theme-auto.scss`，App 端调用 `uni.setAppTheme({ theme: 'auto' })`。
+- 微信小程序与 Web 须在 `manifest.json` 开启 `darkmode: true`，并配 `theme.json` 防冷启闪白。
+- 局部区块换色或运行时动态算色，见 [Config Provider 换品牌色](/uniappx/components/config-provider#brand)。
+- 编译期批量派生品牌浅底与禁用色，可调用 `theme-vars.scss` 的 `ms-brand-light` / `ms-brand-dark`。
 :::
 
 ## 平台与版本兼容矩阵
 
-需使用 HBuilderX `5.38` 或更高版本，推荐 `5.39+` 以获得 iOS 26 原生液态玻璃与最新蒸汽特性支持。
+需使用 HBuilderX `5.38` 或更高版本，推荐 `5.39+` 以解锁 iOS 26 原生液态玻璃与最新蒸汽编译优化。
 
-| 目标平台 | 最低要求 | 渲染与特性说明 |
+| 目标平台 | 最低要求 | 渲染与平台特性 |
 | --- | --- | --- |
-| Web（H5） | 现代桌面与移动浏览器 | 同套源码运行，`ms-chart` 支持完整 Apache ECharts 6 `:option` |
-| 微信小程序 | 支持 uni-app x 的基础库 | 同套源码运行，离线图标经条件编译内联，核心包保持轻量 |
-| Android | Android 6.0+ | 蒸汽模式原生渲染，支持自适应性能分级与低端机视效降级 |
+| Web（H5） | 现代桌面与移动浏览器 | 同套源码直接运行，`ms-chart` 支持完整 Apache ECharts 6 `:option` |
+| 微信小程序 | 支持 uni-app x 的基础库 | 同套源码运行，离线图标经条件编译内联，主包体积轻量 |
+| Android | Android 6.0+ | 蒸汽模式原生渲染，支持硬件分级评分与低端机自动视效降级 |
 | iOS | iOS 15.0+ | 蒸汽模式原生渲染；iOS 26+ 支持 `ms-blur` 原生 `<glass-effect-view>` 液态玻璃 |
-| HarmonyOS | HarmonyOS 6.0+ | 蒸汽模式原生渲染，内置 ArkUI 按钮稳宽与长列表渐进渲染适配 |
+| HarmonyOS | HarmonyOS 6.0+ | 蒸汽模式原生渲染，内置 ArkUI 按钮稳宽与长列表渐进加载适配 |
 
 ## 仓库组成与扩展包总览
 
-仓库内 `ms-ui` 核心含 137 组件、`ms-kits` 含 6 组件，另配 8 个扩展包，共 151 组件。
+仓库内 `ms-ui` 2.1.0 核心含 137 组件、`ms-kits` 2.0.0 含 6 组件，另配 8 个扩展包，共 151 组件。
 
-核心包不申请相机或网页容器等敏感权限，重型与合规组件按需引入即可，导入任意扩展包时 HBuilderX 会自动安装 `ms-ui`。
+核心包不引入相机、网页容器等敏感权限；按需导入任意扩展包时，HBuilderX 会自动安装 `ms-ui`。
 
 | 模块 | 版本 | 组件数 | 定位与覆盖范围 |
 | --- | --- | --- | --- |
-| `ms-ui`（核心包） | `2.1.0` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（文档已收录 112 篇，另有 25 个新组件见下表） |
+| `ms-ui`（核心包） | `2.1.0` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已收录 112 篇，其余 25 个见下表） |
 | `ms-kits`（业务合规） | `2.0.0` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
 | `ms-blur` | `2.0.0` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
 | `ms-camera` | `2.0.0` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
@@ -210,7 +226,7 @@ onPageShow(() => {
 | `ms-webview` | `2.0.0` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
 
 ::: details 仓库新增的 25 个 ms-ui 2.1.0 核心组件与 6 个 ms-kits 合规组件
-下列组件已随 `mugsun-uniappx-ui` 仓库发布并在[在线 H5 演示](/demo/index.html)中可直接体验，独立组件文档页持续补齐中：
+下列组件已随 `mugsun-uniappx-ui` 发布，可在[在线 H5 演示](/demo/index.html)直接体验，独立文档页持续补齐中：
 
 | 分组 | 组件标签 |
 | --- | --- |
@@ -222,19 +238,19 @@ onPageShow(() => {
 
 ## 参考应用骨架 `mugsun-app`（开发中）
 
-若希望从完整跨端项目结构起步，可参考配套的 [mugsun-app](https://github.com/mugsun/mugsun-app) 骨架仓库，基于 uni-app x 蒸汽模式与标准 TypeScript 构建。
+如果你需要的不只是组件库，而是自带网络层、离线队列与上架合规页的跨端工程骨架，可参考 [mugsun-app](https://github.com/mugsun/mugsun-app)。
 
-默认集成 `ms-ui`、`ms-kits` 与 `ms-markdown`，含 4 个主包页与 13 个分包页。
+骨架基于 uni-app x 蒸汽模式与标准 TS，默认集成 `ms-ui`、`ms-kits` 与 `ms-markdown`。
 
-内部包含离线优先乐观队列、`mock` / 通用 REST / `mugsun-boot` 三态后端适配器、合规分包页与 9 工具本地 MCP 自省服务。
+主包仅留 4 个页签页并搭配 13 个分包页，内置三态后端适配器、离线乐观队列与 9 工具本地 MCP。
 
 ::: warning 开发中状态说明
-`mugsun-app` 目前处于 `[Unreleased]` 开发阶段，尚未发布正式版，目录结构与内部接口可能继续调整，鸿蒙真机实测尚未完成。
+`mugsun-app` 目前处于 `[Unreleased]` 开发阶段，尚未发布正式版本；目录结构与内部接口仍可能调整，鸿蒙真机实测尚未完成。
 :::
 
 ## 文档已收录组件索引（120 篇）
 
-下表列出 120 篇交互文档，也可打开<a href="/demo/index.html" target="_blank">完整演示</a>。
+下表收录全部 120 篇带实时预览的组件文档，也可打开<a href="/demo/index.html" target="_blank">完整演示</a>。
 
 ### 基础（16）
 

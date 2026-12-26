@@ -1,16 +1,14 @@
 # Your first API
 
-This walkthrough adds a `GET /hello` endpoint to `mugsun-boot` `1.0.0` and calls it with a session token.
+In 10 minutes, add `GET /hello`, see default fail-closed authentication in action, grab a session token, and receive a unified `R<T>` response.
 
-Before starting, launch the backend and admin console locally via [Getting started](/en/guide/getting-started#local-development) and sign in as `admin` once.
-
-You must change the initial password on first sign-in before calling other endpoints.
+Before you begin, launch the backend and admin console locally via [Getting started](/en/guide/getting-started#local-development) and complete the initial `admin` password change.
 
 <div class="ms-steps">
 
 ### Create a controller
 
-Place the sample class under `com.mugsun.boot.note` in `mugsun-boot-core`; the next three tutorials build on this package.
+Add the controller under `com.mugsun.boot.note` in `mugsun-boot-core`; the next three tutorials build in the same package:
 
 ```java
 // mugsun-boot-core/src/main/java/com/mugsun/boot/note/HelloController.java
@@ -33,7 +31,7 @@ public class HelloController {
 }
 ```
 
-Endpoints return `R<T>` from `mugsun-core`. Use `R.data(...)` or `R.success(...)` on success, and throw `ServiceException` for business errors.
+Every endpoint returns `R<T>`: wrap payloads with `R.data(...)` and throw `ServiceException` for business failures so the global handler formats them consistently.
 
 ### Build and start
 
@@ -44,19 +42,21 @@ From the `mugsun-boot` repository root, package and start with the `dev` profile
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-Wait for startup to complete and verify `curl http://localhost:8080/ping` responds.
+Confirm startup with `curl -s http://localhost:8080/ping`, then call `/hello` without a token to verify default auth protection returns HTTP `401`:
+
+```bash
+curl -i "http://localhost:8080/hello?name=mugsun"
+```
 
 ### Get a token
 
-All non-allowlisted endpoints require authentication; calling `/hello` without a token returns `401`.
-
-After signing in to the admin console, press F12, open the Network panel, and copy the `Authorization` header from any API request:
+Sign in to the admin console, press F12 to open DevTools, switch to the Network tab, and copy the `Authorization` header from any API request:
 
 ```bash
-TOKEN='<copied Authorization value>'
+TOKEN='<copied Authorization header>'
 ```
 
-::: details Or sign in from the command line
+::: details Or sign in from the terminal
 For local debugging only, temporarily disable captcha and SM2 transport encryption in `config/application-local.yml` (never in production):
 
 ```yaml
@@ -77,13 +77,13 @@ TOKEN=$(curl -s -X POST http://localhost:8080/auth/login \
 ```
 :::
 
-### Call and verify
+### Call with your token and verify
 
 ```bash
-curl "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
+curl -s "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
 ```
 
-Expected HTTP `200` response:
+Expected HTTP `200` response envelope:
 
 ```json
 {"code":200,"success":true,"data":"Hello, mugsun","msg":"Operation succeeded","dataType":null}
@@ -93,23 +93,24 @@ Expected HTTP `200` response:
 
 ## Which endpoints skip login
 
-Anonymous paths live in `LoginPublicPaths`, such as `/ping`, `/auth/login`, and `/open/**`.
+Anonymous routes are centrally allowlisted in `LoginPublicPaths` (such as `/ping`, `/auth/login`, and `/open/**`). Any new controller requires authentication automatically.
 
-New controllers require login by default. To restrict an action by permission code, add `@SaCheckPermission` as shown in the next tutorial.
+To restrict actions by role, add `@SaCheckPermission`—covered step by step in the next tutorial.
 
-::: details Troubleshooting
+::: details Common beginner pitfalls
 | Symptom | Cause and fix |
 | --- | --- |
-| Startup fails immediately | Forgot `--spring.profiles.active=dev`, activating production guards |
-| HTTP `401` | Token missing/expired (default 2 hours), or initial `admin` password not changed yet |
-| HTTP `404` | Controller outside `com.mugsun.boot`, or forgot `-am` during Maven packaging |
+| Startup aborts immediately | Missing `--spring.profiles.active=dev`, activating production guards |
+| Still gets `401` with a token | Token passed its 2-hour TTL, or `admin` has not changed the initial password yet |
+| Returns `404` | Controller placed outside `com.mugsun.boot`, or `-am` omitted during build |
+| Cannot resolve `mugsun-core` | Check Maven Central access; `1.0.0` artifacts resolve automatically |
 :::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Your first CRUD](./first-crud) Create a notes table and implement five CRUD endpoints.
-- [Core overview](/en/core/) Review the `R<T>` envelope and global exception status mapping.
+- [Your first CRUD](./first-crud) Add a notes table and five permission-guarded CRUD endpoints.
+- [Core overview](/en/core/) Explore `R<T>`, Jackson 3 safe 64-bit ID serialization, and error mapping.
 
 </div>

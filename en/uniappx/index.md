@@ -1,38 +1,47 @@
 # ms-ui (uni-app x)
 
-ms-ui is a five-platform UI library built natively for uni-app x Vapor mode in standard TypeScript, with every tag prefixed by `ms-`.
+A five-platform UI library built from the ground up for uni-app x Vapor mode in standard TypeScript, with every component tag prefixed by `ms-`.
 
-Repository release `v1.0.1` ships 151 components, 9 scene templates, and 388 offline icons under the MIT License with zero paywalls.
+Repository release `v1.0.1` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
 
-This docs site provides 120 interactive component pages and 8 scene templates backed by a live H5 preview of the latest demo app.
+Browse 120 interactive component guides and 8 business scene templates below; every embedded phone runs the live H5 build of the latest demo app.
 
-## Live interactive preview
+## Try it live
 
-Tap the phone stage below to explore the home, button, form, chart, and settings demos, switch Light/Dark appearance, or scan the QR code on a device.
+Tap the phone stage below to switch between the home, button, form, chart, and settings demos, toggle Light/Dark mode, or scan the QR code on a real device.
 
 <InlinePhoneDemo />
+
+## Why teams choose ms-ui
+
+| Pillar | What it solves in production |
+| --- | --- |
+| Native Vapor + standard TS | One clean codebase runs on Web, WeChat Mini Program, Android, iOS, and HarmonyOS 6.0+ with no legacy H5 CSS hacks |
+| Lean core + modular packs | Core requests zero camera or webview permissions; built-in `consentGranted` privacy gate keeps store reviews friction-free |
+| Surface tiers + adaptive FPS | Three light/dark surface levels, 4 brand presets, large-font scale, iOS 26 native liquid glass, and automatic low-end fallback |
+| Offline icons + IDE ready | 388 offline Remix icons with zero CDN dependencies, plus full TypeScript definitions, `web-types.json`, and `llms.txt` |
 
 ## Where to start
 
 <div class="ms-cards">
 
-- [Button](/en/uniappx/components/button) Everyday action buttons with soft variants, tap throttling, and countdown timers.
+- [Button](/en/uniappx/components/button) Everyday actions with zero-jitter loading, tap throttling, and SMS countdowns.
 - [Form](/en/uniappx/components/form) Centralized `model` binding, concurrent async validation, and scroll-to-first-error.
-- [Config Provider](/en/uniappx/components/config-provider) Scoped light/dark themes, brand colors, large font scale, locale, and perf tiers.
-- [Chart](/en/uniappx/components/chart) Optional plugin using native Canvas on App/MP and full Apache ECharts 6 on Web.
-- [Scene Templates](/en/uniappx/scenes/) Eight copy-paste full-page templates with live interactive phone previews.
+- [Config Provider](/en/uniappx/components/config-provider) Scoped light/dark themes, brand colors, large-font scale, locale, and perf tiers.
+- [Chart](/en/uniappx/components/chart) Optional pack powered by native 2D Canvas on App/MP and Apache ECharts 6 on Web.
+- [Scene Templates](/en/uniappx/scenes/) Eight copy-paste business page skeletons with live interactive phone previews.
 
 </div>
 
-## Three-step quickstart
+## Quickstart in 3 steps
 
 <div class="ms-steps">
 
 ### 1. Install components and enable Vapor mode
 
-Import `ms-ui` in HBuilderX via the [DCloud Plugin Market](https://ext.dcloud.net.cn/plugin?name=ms-ui); optional extension packs resolve `ms-ui` automatically.
+Import `ms-ui` in HBuilderX from the [DCloud Plugin Market](https://ext.dcloud.net.cn/plugin?name=ms-ui); installing any optional extension pack pulls in `ms-ui` automatically.
 
-Or clone [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) and copy `uni_modules/ms-ui` plus any optional packs into your project.
+Alternatively, clone [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) and copy `uni_modules/ms-ui` plus any optional packs into your project.
 
 Confirm Vapor mode and standard TypeScript in your root `manifest.json`:
 
@@ -46,16 +55,16 @@ Confirm Vapor mode and standard TypeScript in your root `manifest.json`:
 }
 ```
 
-### 2. Import the style bundle and initialize the runtime
+### 2. Import the stylesheet and initialize the runtime
 
-Import the unified stylesheet in `App.uvue` to load light/dark tokens, four brand presets, large-font scale, and WeChat icon fonts:
+Import the single stylesheet entry in `App.uvue` to load light/dark variables, four brand presets, large-font scaling, and WeChat icon fonts:
 
 ```scss
 /* App.uvue <style lang="scss"> */
 @import './uni_modules/ms-ui/styles/index.scss';
 ```
 
-Call `setupMsUI()` in `onLaunch` (optional) to restore theme persistence, locale, and load the 388 offline icons automatically:
+Optionally call `setupMsUI()` inside `onLaunch` in `App.uvue` to restore saved appearance, set the locale, and preload all 388 offline icons:
 
 ```ts
 // App.uvue <script setup lang="ts">
@@ -71,9 +80,9 @@ onLaunch(() => {
 })
 ```
 
-### 3. Use tags directly in pages
+### 3. Drop tags directly into any page
 
-Components under `uni_modules` are auto-registered by easycom, so you write `ms-*` tags directly with no manual imports:
+Components under `uni_modules` register automatically via easycom—write `ms-*` tags with no manual imports and theme tokens apply right away:
 
 ```vue
 <template>
@@ -93,18 +102,18 @@ function save(): void {
 </div>
 
 ::: tip Privacy consent gate
-To prevent reading OS theme or hardware tier before user consent, pass `consentGranted: false` to `setupMsUI()` and call `grantMsConsent()` after approval.
+To defer reading OS appearance or hardware tiers until the user accepts your privacy dialog, pass `consentGranted: false` to `setupMsUI()` and invoke `grantMsConsent()` once accepted.
 :::
 
-::: details Fine-grained style imports and icon font loading (advanced)
-If you do not need presets or large-font scaling, import `styles/theme.scss` directly (plus `styles/ms-icons-mp-face.scss` inside `#ifdef MP-WEIXIN`).
+::: details Fine-grained style imports and icon loading (advanced)
+If you want a smaller stylesheet without presets or large-font scaling, import `styles/theme.scss` directly (plus `styles/ms-icons-mp-face.scss` inside `#ifdef MP-WEIXIN`).
 
-Even without calling `setupMsUI()`, `<ms-icon>` lazily invokes `ensureMsIconFontLoaded()` on first render so icons never appear blank.
+Even if you skip `setupMsUI()`, `<ms-icon>` lazily triggers `ensureMsIconFontLoaded()` on first render so icons never render blank.
 :::
 
 ## Calling component methods {#methods}
 
-Pages with a Methods section expose actions through a template `ref`. Derive the instance type by PascalCasing the tag and appending `ComponentPublicInstance`:
+Components with a Methods section expose imperative APIs through a template `ref`. Derive the instance type by PascalCasing the tag and appending `ComponentPublicInstance`:
 
 ```vue
 <template>
@@ -121,21 +130,21 @@ function onStart(): void {
 </script>
 ```
 
-### Built-in localization
+### Built-in bilingual localization
 
-Components ship with built-in Chinese (`zh-CN`) and English (`en-US`) labels. Switch globally via `setupMsUI({ locale: 'en-US' })` or `setMsLocale('en-US')`.
+All components include built-in Simplified Chinese (`zh-CN`) and English (`en-US`) labels. Switch globally with `setMsLocale('en-US')` or `setupMsUI({ locale: 'en-US' })`.
 
-Extend additional locales with `registerMsMessages()`, or override labels on individual components via props such as `confirmText` and `emptyText`.
+Register additional locales via `registerMsMessages()`, or override individual labels per instance through props like `confirmText` and `emptyText`.
 
 ## Theme and dark mode {#theme}
 
-Components read CSS variables across three surface tiers: page canvas `--ms-color-bg-page`, card surface `--ms-color-bg`, and muted control fill `--ms-color-bg-muted`.
+Every component reads CSS variables across three surface tiers: page canvas (`--ms-color-bg-page`), elevated cards (`--ms-color-bg`), and muted control fills (`--ms-color-bg-muted`).
 
-App Vapor enforces two rules: CSS variables cannot reference another `var()`, and light/dark values of the same variable must share one color format.
+App Vapor enforces two platform rules: a CSS variable cannot reference another `var()`, and light/dark values of the same variable must use the same color format.
 
-### Global switching and native navigation bar sync
+### Global dark mode and native bar sync
 
-Bind `msThemeClass()` on the page root and invoke `syncMsNavBar()` inside `onPageShow` so native bar colors stay aligned across pages:
+Initialize once with `setupMsUI()` in `App.uvue`, bind `msThemeClass()` on each page root, and call `syncMsNavBar()` inside `onPageShow` to keep native bars synchronized:
 
 ```vue
 <template>
@@ -155,42 +164,49 @@ onPageShow(() => {
 </script>
 ```
 
+To rebrand the entire app globally, override two CSS variables in `App.uvue`:
+
+```scss
+page { --ms-color-primary: #5050d0; }
+.ms-theme-dark { --ms-color-primary: #6d7cff; }
+```
+
 | Export | Purpose |
 | --- | --- |
 | `setupMsUI(options)` | One-call setup for theme, brand preset, font scale, locale, consent gate, and perf tier |
-| `setupMsTheme(options)` | Configure theme storage keys, default mode, and native nav bar light/dark colors |
-| `setMsTheme(mode)` | Switch to `'auto'`, `'light'`, or `'dark'` and persist the choice |
-| `toggleMsTheme()` | Flip between light and dark and lock out of system auto mode |
+| `setupMsTheme(options)` | Configure theme storage keys, default mode, and native nav bar light/dark backgrounds |
+| `setMsTheme(mode)` | Switch to `'auto'`, `'light'`, or `'dark'` and persist to local storage |
+| `toggleMsTheme()` | Toggle between light and dark and lock out of system auto mode |
 | `setMsBrandPreset(preset)` | Switch brand preset: `'default'`, `'obsidian'`, `'wechat'`, or `'indigo'` |
 | `setMsFontScale(scale)` | Switch typography scale: `'normal'` or `'lg'` (accessible large text) |
 | `msThemeClass(base)` | Assemble page root classes (dark, brand preset, large scale, perf tier, reduced motion) |
-| `syncMsNavBar()` | Sync native navigation bar background and status bar foreground color |
+| `syncMsNavBar()` | Sync native navigation bar background and status bar text color |
 | `msThemeMode` / `msThemeDark` | Read-only refs for selected theme mode and effective dark state |
 
-::: details System-only appearance and brand color customization
-- To follow only OS appearance without manual toggles, import `styles/theme-auto.scss` and call `uni.setAppTheme({ theme: 'auto' })` in `onLaunch`. Do not mix with `common/theme.ts`.
-- Enable `"darkmode": true` under `mp-weixin` and `web` in `manifest.json`, and pair `pages.json` with `theme.json` to prevent white flashes on cold start.
-- For scoped or runtime brand theming, see [Config Provider brand colors](/en/uniappx/components/config-provider#brand).
-- For static build-time branding, override `--ms-color-primary` on `page` and `.ms-theme-dark`, or call `ms-brand-light` / `ms-brand-dark` in `theme-vars.scss`.
+::: details System-only appearance and scoped brand theming
+- To follow OS appearance exclusively without manual switching, import `styles/theme-auto.scss` and call `uni.setAppTheme({ theme: 'auto' })` in `onLaunch`. Do not mix with `common/theme.ts`.
+- Enable `"darkmode": true` under `mp-weixin` and `web` in `manifest.json`, and pair `pages.json` with `theme.json` to avoid white flashes on cold launch.
+- For scoped overrides or runtime palette generation, see [Config Provider brand colors](/en/uniappx/components/config-provider#brand).
+- For build-time palette derivation, call `ms-brand-light` and `ms-brand-dark` mixins from `theme-vars.scss`.
 :::
 
 ## Platform and version matrix
 
-Requires HBuilderX `5.38` or later; `5.39+` is recommended for iOS 26 native liquid glass and the latest Vapor optimizations.
+Requires HBuilderX `5.38` or later; `5.39+` is recommended to unlock iOS 26 native liquid glass and the latest Vapor compiler optimizations.
 
-| Target platform | Minimum version | Rendering and feature notes |
+| Target platform | Minimum version | Rendering and platform features |
 | --- | --- | --- |
-| Web (H5) | Modern desktop & mobile browsers | Shared source; `ms-chart` supports full Apache ECharts 6 `:option` |
-| WeChat Mini Program | uni-app x capable base library | Shared source; offline icons inlined via conditional compile; lean core |
-| Android | Android 6.0+ | Native Vapor rendering with adaptive performance tiers and low-end fallback |
+| Web (H5) | Modern desktop & mobile browsers | Runs the same source; `ms-chart` supports full Apache ECharts 6 `:option` |
+| WeChat Mini Program | uni-app x capable base library | Runs the same source; offline icons inlined via conditional compile; lean core |
+| Android | Android 6.0+ | Native Vapor rendering with hardware scoring and automatic low-end fallback |
 | iOS | iOS 15.0+ | Native Vapor rendering; iOS 26+ enables `<glass-effect-view>` in `ms-blur` |
-| HarmonyOS | HarmonyOS 6.0+ | Native Vapor rendering with ArkUI button width stability and progressive lists |
+| HarmonyOS | HarmonyOS 6.0+ | Native Vapor rendering with ArkUI button width locking and progressive lists |
 
 ## Repository packages and extension overview
 
-Inside the repository, core `ms-ui` 2.1.0 includes 137 components, `ms-kits` 2.0.0 adds 6 compliance components, and 8 optional feature packs add 1 each, totaling 151 components.
+Inside the repository, core `ms-ui` 2.1.0 ships 137 components, `ms-kits` 2.0.0 adds 6 compliance components, and 8 optional feature packs add 1 each—151 components total.
 
-The core package requests zero sensitive system permissions. Heavy or compliance components live in optional packs that declare `ms-ui` as an automatic dependency.
+The core package requests zero sensitive permissions. Heavy or store-compliance features live in optional packs that declare `ms-ui` as an automatic dependency.
 
 | Package | Version | Components | Scope |
 | --- | --- | --- | --- |
@@ -206,7 +222,7 @@ The core package requests zero sensitive system permissions. Heavy or compliance
 | `ms-webview` | `2.0.0` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
 
 ::: details 25 newer ms-ui 2.1.0 core components and 6 ms-kits components in the repo
-These components are live in `mugsun-uniappx-ui` and the [H5 demo app](/demo/index.html); dedicated component docs pages are being expanded progressively:
+All of these are live in `mugsun-uniappx-ui` and the [H5 demo app](/demo/index.html); dedicated component docs pages are being expanded progressively:
 
 | Group | Component tags |
 | --- | --- |
@@ -218,19 +234,19 @@ These components are live in `mugsun-uniappx-ui` and the [H5 demo app](/demo/ind
 
 ## Reference app starter `mugsun-app` (In Development)
 
-To start from a full cross-platform app layout, see the companion [mugsun-app](https://github.com/mugsun/mugsun-app) starter built with uni-app x Vapor mode and standard TypeScript.
+If you want a complete cross-platform project skeleton—not just UI primitives—see the companion [mugsun-app](https://github.com/mugsun/mugsun-app) repository.
 
-It bundles `ms-ui`, `ms-kits`, and `ms-markdown` across 4 main-package tab pages and 13 subpackage pages (measured `< 1.30 MB` WeChat main package).
+Built on uni-app x Vapor mode and standard TypeScript, it bundles `ms-ui`, `ms-kits`, and `ms-markdown` across 4 main-package tabs and 13 subpackage pages.
 
-Built-in modules cover an offline-first optimistic queue, pluggable `mock` / generic REST / `mugsun-boot` adapters, store-compliance pages, and a 9-tool local MCP server.
+It includes pluggable `mock`, generic REST, and `mugsun-boot` adapters, an offline-first optimistic queue, store-compliance screens, and a 9-tool local MCP server.
 
 ::: warning Active development notice
-`mugsun-app` is currently `[Unreleased]` with no GA tag yet. Its folder structure and internal APIs may evolve, and HarmonyOS real-device verification is still pending.
+`mugsun-app` is currently `[Unreleased]` with no GA tag yet. Folder layout and internal APIs may still change, and HarmonyOS real-device testing is pending.
 :::
 
 ## Documented component index (120 pages)
 
-The tables below link all 120 component pages with live right-hand phone previews. You can also open the <a href="/demo/index.html" target="_blank">full H5 demo app</a> in a new tab.
+All 120 interactive component pages are indexed below. You can also launch the <a href="/demo/index.html" target="_blank">full H5 demo app</a> in a new tab.
 
 ### Basic (16)
 

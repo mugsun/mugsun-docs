@@ -1,8 +1,8 @@
 # AI center
 
-The AI center groups all LLM pages in the admin console: model configuration, chat, knowledge-base RAG, visual app orchestration and bidirectional MCP integration.
+The AI center brings model routing, knowledge-base RAG, visual app orchestration, and bidirectional MCP integration into one tenant-isolated workspace.
 
-On the backend, `mugsun-boot-ai` integrates Spring AI and exposes an authenticated MCP Server. This page lists every screen and walks through first-model and RAG setup.
+On the backend, `mugsun-boot-ai` runs on Spring AI and exposes an authenticated MCP Server at `POST /api/mcp`. Below is the full screen map and step-by-step setup.
 
 ## Which pages there are
 
@@ -197,9 +197,21 @@ External systems can call the same two endpoints (sign-in plus `ai:kb-asset:uplo
 | MCP client | Register external tools (map, chat, browser, file, custom) for AI app nodes | SSE, STDIO and Streamable HTTP; built-in tool discovery and test dialog |
 | Platform MCP Server | Expose enabled tenant tools to external agents via `POST /api/mcp` | Streamable-HTTP JSON-RPC 2.0 (`2025-03-26`), requires `ai:mcp:invoke` |
 
-- Open the "MCP Server" tab inside MCP Toolbox to inspect services exposed to external callers.
-- Calls to `POST /api/mcp` require an API Key or OAuth2 token with `ai:mcp:invoke` and pass tenant isolation, Bucket4j rate limiting and outbound SSRF checks.
-- Every `tools/call` writes to the tamper-evident audit hash chain and never exposes secrets, environment variables or disabled tools.
+- Open the "MCP Server" tab inside MCP Toolbox to inspect services exposed to external agents.
+- Calls to `POST /api/mcp` require an API Key or OAuth2 token with `ai:mcp:invoke` and pass tenant isolation, Bucket4j rate limiting, and outbound SSRF checks.
+- Every `tools/call` writes to the tamper-evident audit hash chain and never leaks secrets, environment variables, or disabled tools.
+
+Verify that external agents can discover your tenant's enabled tools with a single `curl` call:
+
+```bash
+curl -s -X POST http://localhost:8080/api/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'X-API-Key: <your-api-key>' \
+  -H 'X-API-Secret: <your-api-secret>' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Expect a JSON-RPC 2.0 response whose `result.tools` array lists every enabled tool name and description for the credential's tenant.
 
 ## Opening a deleted details page
 

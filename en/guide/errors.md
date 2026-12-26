@@ -7,7 +7,7 @@ description: Look up HTTP codes, captcha codes, GM/T crypto, startup guards, and
 
 This page indexes common API, startup guard, migration, and console errors directly from `1.0.0` source code.
 
-Type a code or keyword below to filter and jump straight to the cause and fix; variable parts are shown as `…`.
+Paste any HTTP status, captcha code, or log keyword below to jump straight to the root cause and fix; for HTTP 500, trace the stack in backend logs via `X-Trace-Id`.
 
 <ErrorLookup />
 

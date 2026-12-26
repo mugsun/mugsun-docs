@@ -28,9 +28,9 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 详细功能边界与选型对比见[介绍](/guide/introduction)。
 
-### 用的是什么开源许可？
+### MIT 许可可以免费商用吗？有没有隐藏的商业版阉割？
 
-后端、管理后台、埋点 SDK、`mugsun-core` 与 `ms-ui` 均采用 MIT 许可，以各仓库 `LICENSE` 为准。
+可以免费商用与闭源二次开发，无需付费授权；后端、管理后台、埋点 SDK、`mugsun-core` 与 `ms-ui` 核心代码全量以 MIT 开源。
 
 管理后台界面基于 `art-design-pro`（MIT）演进，分发时须保留仓库内的 `NOTICE` 文件。
 
@@ -58,6 +58,12 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 仅在修改 `mugsun-core` 源码本地联调时，才需在其目录先执行 `mvn clean install -DskipTests`。
 
+### 本机源码开发最少需要启动哪些依赖？
+
+只需要 PostgreSQL 16 与 Redis 7，在 `mugsun-boot` 执行 `docker compose up -d` 即可拉起。
+
+PowerJob、MinIO、外部向量库与第三方短信均按需接入，默认开发无需部署。
+
 ### `docker compose up -d` 为什么没启动后端？
 
 两个 Compose 文件职责不同：
@@ -79,9 +85,9 @@ java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 
 数据库或 Redis 在远端时，可覆盖 `MUGSUN_DB_URL` 与 `MUGSUN_REDIS_HOST` 等变量，见[配置参考](/boot/configuration)。
 
-### 不带 `dev` 启动，进程直接退出？ {#不带-dev-启动进程直接退出}
+### 不带 `dev` 启动，进程为什么直接退出？ {#不带-dev-启动进程直接退出}
 
-不激活 `dev`/`test`/`local` 时，后端默认按生产环境执行启动守卫，缺少初始口令或加密密钥会拒绝启动。
+这是生产安全守卫的主动保护：不激活 `dev`/`test`/`local` 时一律按生产环境校验，缺少初始口令或 SM4/SM2 密钥立即拒绝启动。
 
 本地调试请加 `--spring.profiles.active=dev`，常见启动报错见[报错速查](/guide/errors#startup)。
 
@@ -98,9 +104,9 @@ java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 
 ### 如何切换国产数据库与 MySQL？ {#switch-db}
 
-打包时追加目标 Profile（如 `-Pmysql`、`-Pdameng`、`-Pkingbase`、`-Poracle`、`-Psqlserver`）。
+打包时追加目标 Profile（`-Pmysql`、`-Pdameng`、`-Pkingbase`、`-Poracle`、`-Psqlserver`）。
 
-openGauss 须先用 `gsql` 手动执行 `db/migration-og/V1__baseline.sql`；完整步骤与回退边界见[信创与多数据库](/guide/xinchuang)。
+openGauss 6.0 须先用 `gsql` 导入基线并前置 `opengauss-jdbc:6.0.0`，见[信创与多数据库](/guide/xinchuang)。
 
 ### 只想要核心后端，不要埋点、GIS 或 AI？
 

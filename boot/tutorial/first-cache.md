@@ -1,16 +1,14 @@
 # 第一个缓存
 
-这一节给笔记详情接口加上方法缓存，并在修改或删除后自动失效，再通过日志确认命中效果。
+给笔记详情加上 JetCache 方法缓存，通过日志亲眼验证缓存命中、修改自动失效与租户键自动隔离。
 
-`mugsun-boot` 基于 JetCache 实现方法缓存，启动类已开启 `@EnableMethodCache`。
-
-直接在 Service 方法上添加缓存注解即可生效。
+启动类已开启 `@EnableMethodCache`，在 Service 方法加上注解即可运行，无需手写 Redis 样板代码。
 
 <div class="ms-steps">
 
-### 给 Service 添加注解
+### 给 Service 加上缓存注解
 
-修改[上一节](./first-crud)的 `NoteService`，补充日志输出与三个缓存注解：
+修改[上一节](./first-crud)的 `NoteService`，加入日志与三个注解：
 
 ```java
 private static final Logger log = LoggerFactory.getLogger(NoteService.class);
@@ -33,11 +31,11 @@ public void remove(Long id) {
 }
 ```
 
-`@Cached` 按 SpEL 键缓存返回值，`@CacheInvalidate` 在更新或删除成功后自动清除对应缓存键。
+`@Cached` 按 SpEL 键缓存结果，`@CacheInvalidate` 在修改或删除后立即清除旧键，避免脏读。
 
-### 重新构建并新建记录
+### 重启并写入一条测试记录
 
-重启后端后新建一条笔记，保存返回的 `ID`：
+重新构建启动后端后新建一条笔记，记录返回的 `ID`：
 
 ```bash
 ID=$(curl -s -X POST http://localhost:8080/demo/note \
@@ -45,7 +43,7 @@ ID=$(curl -s -X POST http://localhost:8080/demo/note \
   -d '{"title":"缓存测试","content":"hello"}' | jq -r .data)
 ```
 
-### 连续查询验证命中
+### 连续查三次，确认命中缓存
 
 ```bash
 for i in 1 2 3; do
@@ -53,9 +51,9 @@ for i in 1 2 3; do
 done
 ```
 
-预期后端日志只打印一次 `查询数据库 note id=...`，后两次请求直接命中内存缓存。
+预期后端日志只打印一次 `查询数据库 note id=...`，第 2、3 次请求直接从缓存返回。
 
-### 修改后验证失效
+### 修改后重查，确认自动失效
 
 ```bash
 curl -s -X PUT http://localhost:8080/demo/note -H "Authorization: $TOKEN" \
@@ -63,40 +61,41 @@ curl -s -X PUT http://localhost:8080/demo/note -H "Authorization: $TOKEN" \
 curl -s http://localhost:8080/demo/note/$ID -H "Authorization: $TOKEN"
 ```
 
-更新触发 `@CacheInvalidate`，再次查询时会重新打印一次 `查询数据库`，返回修改后的标题。
+更新触发 `@CacheInvalidate`，再次查询时日志重新出现一次 `查询数据库`，且响应返回新标题。
 
 </div>
 
-## 租户隔离与缓存类型选型
+## 租户自动隔离与缓存类型选型
 
-全局 `tenantKeyConvertor` 会自动把当前租户编号拼进缓存键，无需手写进 `key`，不同租户之间不会串读数据。
+全局 `tenantKeyConvertor` 自动把当前租户编号拼进缓存键，业务注解无需手写租户前缀，不同租户天然隔离。
 
-| 缓存类型 | 存储位置 | 典型用途 |
+| 缓存类型 | 存储位置 | 适用场景 |
 | --- | --- | --- |
-| `CacheType.LOCAL` | 当前实例 JVM 内存 | 字典、低频变更元数据与单机快速验证 |
-| `CacheType.REMOTE` | 共享 Redis 集群 | 多实例一致性要求高的业务数据 |
-| `CacheType.BOTH` | 本地内存 + Redis 二级缓存 | 系统参数（配合 `syncLocal = true` 跨节点失效广播） |
+| `CacheType.LOCAL` | 当前实例 JVM 内存 | 低频变更元数据、单机快速验证 |
+| `CacheType.REMOTE` | 共享 Redis 集群 | 多实例强一致业务数据 |
+| `CacheType.BOTH` | 本地内存 + Redis 二级缓存 | 系统参数与字典（配合 `syncLocal = true` 跨实例广播失效） |
 
-::: warning 多实例部署慎用纯本地缓存
-`CacheType.LOCAL` 只作用于当前节点，单个节点的 `@CacheInvalidate` 无法清除其他节点缓存。
+::: warning 多实例生产环境慎用纯 LOCAL
+`CacheType.LOCAL` 只存在本机内存，节点 A 的 `@CacheInvalidate` 不会清除节点 B。
 
-多实例场景请改用 `CacheType.REMOTE` 或 `CacheType.BOTH` + `syncLocal = true`。
+多实例部署请改用 `CacheType.REMOTE` 或 `CacheType.BOTH` 加 `syncLocal = true`。
 :::
 
-::: details 常见配置与排查
-| 现象 | 原因与处理 |
+::: details 新手常见踩坑排查
+| 现象 | 原因与解决办法 |
 | --- | --- |
-| 同类内部调用未命中缓存 | `@Cached` 依赖 Spring AOP 代理，同类内部 `this.get(...)` 会绕过缓存 |
-| 覆盖 `jetcache.remote.default` 启动报错 | 覆盖该节点时须同级保留 `type: redis.lettuce` 与 `broadcastChannel: mugsun` |
-| 本地未起 Redis 能否运行 | `dev` 下自动降级为内存模拟缓存并告警，生产必须提供 Redis |
+| 同类内部调用不走缓存 | `@Cached` 靠 Spring AOP 代理生效，`this.get(...)` 绕过了代理，须经注入 Bean 调用 |
+| 本地没起 Redis 也能跑 | `dev` 缺 Redis 时 `RedisDevFallbackEnvironmentPostProcessor` 自动降级内存并告警；生产强制 Redis |
+| 覆盖 `jetcache.remote.default` 启动失败 | 覆盖该配置块时须同级保留 `type: redis.lettuce` 与 `broadcastChannel: mugsun` |
+| 需要查看或手工清 Redis 键 | 打开管理后台「缓存监控」查看白名单键组，或排查 `mugsun.redis.mode` |
 :::
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [第一个定时任务](./first-job) 编写定时统计任务并了解多实例锁与租户上下文。
-- [服务监控与缓存管理](/boot/features/monitor) 在管理后台查看和清理 Redis 缓存键。
-- [常见问题](/guide/faq) 排查缓存与 Redis 配置异常。
+- [第一个定时任务](./first-job) 编写后台定时任务，配齐多实例分布式锁与虚拟线程租户传播。
+- [服务监控与缓存管理](/boot/features/monitor) 在管理后台查看和清理允许的缓存键组。
+- [常见问题](/guide/faq) 排查缓存覆盖与 Redis 启动报错。
 
 </div>

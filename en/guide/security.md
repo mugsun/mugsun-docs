@@ -1,19 +1,23 @@
 ---
 title: Security & Engineering Quality
-description: GM/T cryptography, authentication, three-mode multi-tenancy, MLPS 2.0 Level 3 checks, mutation testing, and supply-chain gates in mugsun 1.0.0.
+description: Why and how mugsun 1.0.0 enforces GM/T encryption, bounded Argon2id, three-mode tenancy, tamper-evident audit chains, MLPS 2.0 Level 3 checks, and 100% mutation gates.
 ---
 
 # Security & Engineering Quality
 
-mugsun 1.0.0 is built fail-closed by default, backed by runtime security guards and automated CI quality gates.
+Bolting security onto an admin platform right before launch almost always leaves gaps — weak default passwords, unauthenticated encryption, or missing tenant filters.
+
+mugsun 1.0.0 is engineered fail-closed from startup guards to CI release gates, so unsafe defaults never reach production silently.
 
 <SecurityDefenseDiagram />
 
-The tables below summarize every security control and engineering gate verified in source and CI.
-
 ## GM/T Cryptography and Data Encryption
 
-All platform cryptography follows Chinese GM/T standards via BouncyCastle and Hutool, standardized on SM2, SM3, and SM4-GCM.
+Database column encryption usually forces an ugly trade-off: deterministic ECB leaks repeated values, while randomized ciphertexts break search on phone numbers and ID cards.
+
+mugsun 1.0.0 standardizes on GM/T cryptography (via BouncyCastle and Hutool), writing authenticated SM4-GCM ciphertexts on every encrypted column and pairing searchable fields with HMAC-SM3 blind indexes.
+
+Password hashing uses concurrency-bounded Argon2id so credential-stuffing spikes cannot exhaust memory under Java 21 Virtual Threads.
 
 | Scope | Algorithm & Implementation | Protection Details |
 | --- | --- | --- |
@@ -27,7 +31,9 @@ See [Keys and encryption](/en/boot/crypto-keys) for key generation scripts, envi
 
 ## Authentication, Permissions, and Multi-Tenancy
 
-Every authorization and isolation check is enforced server-side; the console renders strictly from backend responses.
+SaaS products often start on shared tables for cost efficiency, then graduate regulated customers to dedicated schemas or isolated databases — mugsun supports all three modes under the same business code.
+
+Every permission, tenant context, and `@DataScope` check runs fail-closed on the backend: missing context denies the query rather than leaking cross-tenant rows.
 
 | Defense Layer | Mechanism | Guide |
 | --- | --- | --- |
@@ -41,11 +47,11 @@ Every authorization and isolation check is enforced server-side; the console ren
 
 ## Tamper-Evident Audit Chain and MLPS 2.0 Level 3
 
-`OperationLogService` chains operation logs on write, locking the chain head per transaction across instances to prevent forks.
+Plain audit tables can be silently edited by anyone with database access. `OperationLogService` chains every operation log entry on write so tampering is immediately detectable:
 
-- Each row stores `record_hash = SM3(fields || prev_hash)` signed by a dedicated SM2 audit keypair.
-- The admin console provides one-click chain verification that pinpoints the first tampered ID (166/166 verified on MySQL 8.4).
-- `SecurityComplianceService` runs live self-checks mapped to MLPS 2.0 Level 3 (GB/T 22239-2019).
+- Each row records `record_hash = SM3(fields || prev_hash)` signed with a dedicated SM2 audit keypair.
+- Replicas lock the chain head inside the transaction to prevent forks, and one-click console verification pinpoints the first altered ID (166/166 verified on MySQL 8.4).
+- `SecurityComplianceService` exposes live compliance checks mapped to MLPS 2.0 Level 3 (GB/T 22239-2019).
 
 Live checks verify `ProdHardeningGuard`, Argon2id, SM4-GCM, TOTP MFA, SSRF protection, and audit hash-chain integrity.
 
@@ -55,7 +61,7 @@ Run through the interactive [Security checklist](/en/boot/security-checklist) be
 
 ## Engineering Rigor and Supply-Chain Gates
 
-Every security and reliability claim is continuously enforced by automated tests, SAST, and OIDC artifact attestation.
+High line coverage alone is easy to game with weak assertions. To guarantee security code genuinely fails when mutated, mugsun enforces **100% PITest mutation coverage** across 13 core security classes alongside zero-bypass real-UI browser E2E and OIDC provenance:
 
 | Gate | Tooling & Threshold | Verified Evidence |
 | --- | --- | --- |

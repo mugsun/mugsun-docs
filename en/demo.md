@@ -5,7 +5,7 @@ description: Interact with the live ms-ui H5 demo in your browser, or run the fu
 
 # Live demo
 
-You can interact with the `ms-ui` mobile component library right below in your browser, and run the full admin console locally with three Docker commands.
+Try the live `ms-ui` mobile demo right below with zero installation, or run three Docker commands to launch the complete 103-page admin console locally.
 
 <div class="ms-cards">
 

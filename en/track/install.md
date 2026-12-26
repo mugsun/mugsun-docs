@@ -1,6 +1,8 @@
 # Install & setup
 
-`@mugsun/track-web` `1.0.0` is the browser analytics SDK. Install it, pass `endpoint` and `appKey`, and page views, clicks, performance metrics, and errors start reporting immediately.
+`@mugsun/track-web` `1.0.0` is a self-hosted browser analytics SDK with zero third-party SaaS dependencies.
+
+Install it, pass `endpoint` and `appKey`, and page views, clicks, Web Vitals, and frontend errors start reporting right away.
 
 ## Install
 
@@ -20,7 +22,7 @@ yarn add @mugsun/track-web
 
 :::
 
-The package provides four entry points so you only ship what you use. CI enforces gzip size gates on `./core` and `./replay`:
+Pick the entry that fits your runtime: root for standard web apps, `./vue` for Vue 3, `./replay` for lazy session replay, or `./core` for custom environments. CI enforces gzip budgets on `./core` and `./replay`:
 
 | Entry | Contents | CI gzip budget / measured |
 | --- | --- | --- |
@@ -215,6 +217,12 @@ Newly fetched settings take effect on the **next startup**, never mid-session. W
 | `geoEnabled` | Explicit code value wins; otherwise backend setting |
 
 Setting `fetchRemoteConfig: false` only stops fetching new settings; previously cached local settings still apply on startup.
+
+::: details Common initialization questions
+- **Vue 3 with both `router` and a custom `plugins` array**: pass `pageviewPlugin({ manual: true })` so initial page loads are not double-counted.
+- **Remote switch changes did not apply mid-session**: fetched remote settings cache locally and activate on the next startup to keep sessions consistent.
+- **`identify` stayed anonymous**: confirm `headers` attaches the live login token; the backend rejects client-only user IDs without a matching token.
+:::
 
 ## Error filtering and API failures
 

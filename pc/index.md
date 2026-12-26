@@ -1,10 +1,10 @@
 # 管理后台概述
 
-[mugsun-pc](https://github.com/mugsun/mugsun-pc) 是 mugsun `1.0.0` 管理后台，基于 Vue 3、Vite 7 与 Element Plus。
+[mugsun-pc](https://github.com/mugsun/mugsun-pc) 是 mugsun `1.0.0` 的配套管理后台，基于 Vue 3、Vite 7 与 Element Plus。
 
-所有业务接口均由 [mugsun-boot](/boot/) 提供。系统管理、多租户、工作流与低代码页面均已内置。
+它不依赖硬编码路由或假数据：所有菜单、按钮权限与业务接口均由 [mugsun-boot](/boot/) 实下发。
 
-埋点分析、GIS 与 AI 中心是三个可选模块，构建时可按需裁剪。
+系统管理、多租户、工作流与低代码开箱即用；埋点分析、GIS 与 AI 中心可在构建时按需裁剪。
 
 ![埋点分析里的数据概览页](/readme/track-overview.png)
 
@@ -12,24 +12,24 @@
 
 <div class="ms-cards">
 
-- [本地开发](/pc/development) 启动命令、测试套件、接口类型生成与新增页面流程。
-- [工作台](/pc/workbench) 统计卡片、更新日志、快捷入口与 AI 助手抽屉。
-- [GIS 与地图](/pc/gis) 二维 OpenLayers、三维 Cesium、图层与空间分析。
+- [本地开发](/pc/development) 三分钟跑通本机热更新，掌握命令、门禁与新增页面流程。
+- [工作台](/pc/workbench) 登录后的首屏布局、更新日志卡、快捷入口与 AI 助手抽屉。
+- [GIS 与地图](/pc/gis) 二维 OpenLayers、三维 Cesium、图层导入与空间分析。
 - [Docker 部署](/pc/deploy-docker) 非 root Nginx 镜像、`/api` 代理与前置网关配置。
 
 </div>
 
 ## 工程指标与实证
 
-以下数据取自 `mugsun-pc 1.0.0` 源码与无头 Chrome 实测报告，完整压测见[性能压测基准](/guide/benchmark)。
+以下指标来自 `mugsun-pc 1.0.0` 源码与无头 Chrome 实测，完整压测见[性能压测基准](/guide/benchmark)。
 
 | 维度 | 实测基线 | 说明 |
 | --- | --- | --- |
-| 界面覆盖 | 103 个路由页面 | 零跳过真实 UI Playwright E2E 全部通过 |
-| 热切首屏 | 17–46 ms | 千万级数据下高频大表路由热切换实测，0 控制台错误 |
-| 单元与变异 | 871 项单测 / 90% 变异门禁 | Vitest + StrykerJS 守卫请求错误处理与多语言模块 |
-| 传输与构建 | SM2 / SM4-GCM / 零 `eval` | 生产产物无 `.map` 与 `eval`，非 root Nginx + 严格 CSP |
-| 主题与语言 | 亮暗双主题 / 中英双语 | 遵循 WCAG 2.1 AA 对比度，内置自定义空态与离线图标 |
+| 全站路由覆盖 | 103 个路由页面 | 零跳过真实 UI Playwright E2E 全部通过 |
+| 千万级热切换 | 17–46 ms | L1–L3 高频大表路由热切实测，0 控制台与页面错误 |
+| 单元与变异 | 871 项单测 / 90% 变异门禁 | Vitest + StrykerJS 守卫请求错误处理与多语言逻辑 |
+| 传输与构建加固 | SM2 / SM4-GCM / 零 `eval` | 生产构建零 `.map` 与 `eval`，配非 root Nginx 与严格 CSP |
+| 主题与双语 | 亮暗双主题 / 中英双语 | 遵循 WCAG 2.1 AA 对比度，内置双色 SVG 空态与离线图标 |
 
 ## 启动
 
@@ -41,21 +41,23 @@ pnpm install
 pnpm dev
 ```
 
-浏览器会自动打开 <http://localhost:3006>。用 `admin` 和后端初始口令登录即可进入工作台。
+终端输出本地地址后，浏览器会自动打开 <http://localhost:3006> 并显示登录页。
 
-开发服务器默认把 `/api` 转发到 `http://localhost:8080`。如需改后端地址，修改 `.env.development` 的 `VITE_API_PROXY_URL`。
+使用 `admin` 和后端初始口令登录，侧栏菜单随 `/auth/info` 返回后即表示前后端联调成功。
+
+开发期 `/api` 请求自动转发到 `http://localhost:8080`。如需指向其他后端，修改 `.env.development` 的 `VITE_API_PROXY_URL`。
 
 ::: details 常见启动卡点
-- 打开后登录报错或白屏：先执行 `curl http://localhost:8080/ping` 确认后端已就绪。
-- 3006 端口被占用：修改 `.env` 中的 `VITE_PORT`，并同步更新后端 `MUGSUN_FRONT_URL`。
-- 只想快速试用：不必安装 Node.js，用[快速开始](/guide/getting-started)的 Docker Compose 一键启动。
+- 打开登录页报接口错误或白屏：先跑 `curl http://localhost:8080/ping` 确认后端返回正常。
+- 3006 端口已被占用：修改 `.env` 中的 `VITE_PORT`，并同步更新后端 `MUGSUN_FRONT_URL`。
+- 只想先看界面效果：不必安装 Node.js，用[快速开始](/guide/getting-started)的 Docker Compose 一键启动。
 :::
 
 ## 有哪些页面
 
 | 菜单 | 页面 |
 | --- | --- |
-| 系统管理 | 用户、角色、菜单、部门与岗位，字典、参数、区划、节假日与序号，日志与服务监控 |
+| 系统管理 | 用户、角色与菜单，部门、岗位与区划，字典、参数、节假日、序号与监控 |
 | [工作流](/boot/features/workflow) | [流程设计器](/pc/designer)、图形流程设计器、审批中心与待办工作台 |
 | [低代码](/boot/codegen/) | 代码生成、AI 辅助建模、动态建表与表单设计 |
 | [租户运营](/boot/tenant/) | 租户管理、租户套餐与独立数据源配置 |
@@ -64,7 +66,7 @@ pnpm dev
 | [地理信息](/pc/gis)（可选） | 地图工作台、图层管理、空间分析、示例实验室与底图配置 |
 | [AI 中心](/pc/ai-center)（可选） | 模型配置、知识库、应用编排、MCP 工具箱、问数、配额与账单 |
 
-界面支持中英双语和亮暗双主题，权限数据由后端 `/auth/info` 统一下发。下图是地理信息地图页。
+界面内置亮暗主题与中英双语切换。下图是地理信息模块的地图工作台。
 
 ![地理信息的地图页](/readme/gis-map.png)
 
@@ -78,26 +80,29 @@ VITE_ENABLE_TRACK = true
 VITE_ENABLE_AI = true
 ```
 
-将对应项设为 `false` 并重新构建，该模块的路由与插件不会再注册，也可删去 `modules/` 下的对应目录。
+将对应开关设为 `false` 并重新构建，该模块的路由与插件不会再打进产物，也可直接删去 `modules/` 下的对应目录。
 
 后端配套的两层开关规则见[架构 · 可选模块](/guide/architecture#可选模块)。
 
 ## 技术栈与代码结构
 
-界面基于 Vue 3、Vite 7、TypeScript、Element Plus 与 Tailwind CSS 4，内置 Pinia 与 ECharts。
+| 分层 | 技术选型 |
+| --- | --- |
+| 框架与界面 | Vue 3、Vite 7、TypeScript、Element Plus、Tailwind CSS 4、Pinia |
+| 可视化与地图 | ECharts 6、OpenLayers、Cesium |
+| 流程与低代码 | Vue Flow、FormCreate |
+| 安全与传输 | `sm-crypto`（SM2/SM4-GCM）、DOMPurify、`@mugsun/track-web` |
 
-专业模块采用 OpenLayers、Cesium、Vue Flow、FormCreate、`sm-crypto` 与 DOMPurify。
-
-| 目录 | 内容 |
+| 目录 | 职责 |
 | --- | --- |
 | `src/` | 登录鉴权、国密请求封装、动态路由与系统管理页面 |
-| `modules/gis/` | 可选模块：二维与三维地图、图层管理、空间分析 |
-| `modules/track/` | 可选模块：埋点接入管理、漏斗留存、性能错误与回放看板 |
+| `modules/gis/` | 可选模块：二维与三维地图、图层管理与空间分析 |
+| `modules/track/` | 可选模块：埋点接入、漏斗留存、性能错误与会话回放 |
 | `modules/ai/` | 可选模块：模型、知识库、应用编排、MCP 工具箱与助手 |
 | `e2e/` `e2e-ui/` `e2e-smoke/` | Playwright 端到端测试、无后端 UI 自检与真链路冒烟 |
 | `docker/` | 非 root Nginx 配置、CSP 启动校验脚本与 Compose 编排 |
 
-接口类型使用 `pnpm gen:api` 从运行中后端的 OpenAPI 文档自动生成，写入 `src/types/api/openapi.d.ts`。
+运行 `pnpm gen:api` 可直接读取后端 OpenAPI 文档并生成强类型定义 `src/types/api/openapi.d.ts`。
 
 ## 目前的限制
 
@@ -112,9 +117,9 @@ MIT 许可。界面基于 [art-design-pro](https://github.com/Daymychen/art-desi
 
 <div class="ms-cards">
 
-- [本地开发](/pc/development) 常用命令、测试门禁、会话存储与新增页面步骤。
-- [设计器](/pc/designer) 流程设计器、图形流程与 AI 应用编排画布用法。
-- [UI 自检](/pc/ui-check) 提交前在本地跑完界面自检与真链路冒烟。
-- [内容安全策略（CSP）](/pc/csp) 开启严格拦截模式并跑通 CSP 端到端检查。
+- [本地开发](/pc/development) 完整命令、测试门禁、会话存储与新增页面指南。
+- [设计器](/pc/designer) 审批流程设计器、图形流程与 AI 应用编排画布。
+- [UI 自检](/pc/ui-check) 提交前在本地跑通界面布局与真链路冒烟。
+- [内容安全策略（CSP）](/pc/csp) 切换严格拦截模式并运行 CSP 端到端检查。
 
 </div>

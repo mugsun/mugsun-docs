@@ -1,6 +1,6 @@
 # 本地开发
 
-在本机启动 `mugsun-pc` 并直连本地后端。后文涵盖常用脚本、质量门禁、测试套件、会话存储与新增页面步骤。
+三分钟拉起 `mugsun-pc` 本机热更新并直连本地后端，再借助内置测试与门禁守住每一次改动。
 
 ## 准备
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | Node.js | `22.13` 及以上 |
 | pnpm | `11.11` 及以上，`package.json` 锁定为 `pnpm@11.28.2` |
-| 后端 | [mugsun-boot](/boot/) `1.0.0` 已在 `8080` 端口运行，见[快速开始](/guide/getting-started) |
+| 后端 | [mugsun-boot](/boot/) `1.0.0` 已在 `8080` 端口就绪，见[快速开始](/guide/getting-started) |
 
 `@mugsun/track-web 1.0.0` 直接从 npm 安装，无需克隆 `mugsun-track` 仓库。
 
@@ -16,38 +16,41 @@
 
 <div class="ms-steps">
 
-### 安装依赖
+### 确认后端可达
+
+```bash
+curl http://localhost:8080/ping
+```
+
+返回正常响应后再启动前端，避免首次打开满屏代理报错。
+
+### 安装依赖并启动热更新
 
 ```bash
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install
-```
-
-### 启动开发服务器
-
-```bash
 pnpm dev
 ```
 
-终端输出本地地址后，浏览器会自动打开 <http://localhost:3006>。
+Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 
 ### 登录核对
 
-用 `admin` 和启动后端时配置的 `MUGSUN_INIT_PASSWORD` 登录，确认进入工作台且控制台无报错。
+用 `admin` 和后端 `MUGSUN_INIT_PASSWORD` 登录；看到工作台卡片渲染且浏览器控制台 0 报错即跑通。
 
 </div>
 
-开发模式下，所有 `/api` 请求会自动去掉 `/api` 前缀并转发到后端。
+开发期所有 `/api` 请求都会自动剥离 `/api` 前缀并转发到后端。
 
-| 需求 | 改哪里 |
+| 调整项 | 修改位置 |
 | --- | --- |
-| 更换后端地址 | `.env.development` 的 `VITE_API_PROXY_URL`，默认 `http://localhost:8080` |
-| 更换前端端口 | `.env` 的 `VITE_PORT`，默认 `3006` |
+| 更换后端地址 | `.env.development` 的 `VITE_API_PROXY_URL`（默认 `http://localhost:8080`） |
+| 更换前端端口 | `.env` 的 `VITE_PORT`（默认 `3006`） |
 
-更换前端端口后，须同步更新后端的 `MUGSUN_FRONT_URL`，否则 OAuth 授权回跳与跨域检查会不匹配。
+更改前端端口后，须同步更新后端的 `MUGSUN_FRONT_URL`，否则 OAuth 回跳与跨域校验会不匹配。
 
 ::: details 代理不通或登录报加密失败
-- 接口返回 502 或连接被拒：执行 `curl http://localhost:8080/ping` 核对后端端口。
+- 接口返回 502 或连接被拒：核对 `curl http://localhost:8080/ping` 与 `VITE_API_PROXY_URL` 端口一致。
 - 报「加密报文解密失败」：后端重启换了未持久化密钥，刷新页面重拉即可，见[常见问题](/guide/faq#transport-key)。
 - 联调本地 `mugsun-track`：在 `.npmrc` 写入 `@mugsun/track-web=link:../mugsun-track` 再重装。
 :::
@@ -77,21 +80,23 @@ pnpm dev
 
 在后端编写控制器并用 `@SaCheckPermission` 声明权限码，见[第一个 CRUD](/boot/tutorial/first-crud)。
 
-### 同步接口类型
+### 同步强类型接口定义
 
 ```bash
 pnpm gen:api
 ```
 
+命令读取运行中的 `/v3/api-docs`，自动更新 `src/types/api/openapi.d.ts`。
+
 ### 登记菜单与按钮权限
 
-在「系统管理 → 菜单管理」登记路由与按钮权限码。前端侧栏菜单和路由由后端 `/auth/info` 动态下发。
+在「系统管理 → 菜单管理」登记路由和按钮权限码，前端侧栏菜单与路由由后端 `/auth/info` 自动下发。
 
-### 编写页面与自检
+### 编写页面并过门禁
 
-业务页放在 `src/views/`；成块的可选功能放在 `modules/<名称>/` 并配开关。
+业务页放 `src/views/`；独立可选模块放 `modules/<名称>/` 并配开关。
 
-提交代码前在本地运行 `pnpm test:ui-check` 验证布局与校验提示。
+提交前跑完 `pnpm test:ui-check` 与 `pnpm test:smoke` 验证布局和真链路。
 
 </div>
 
@@ -99,36 +104,36 @@ pnpm gen:api
 
 ## 权限模式与跨域
 
-这两个变量定义在 `.env` 中，构建时生效。
+这两个构建期变量定义在 `.env` 中：
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `VITE_ACCESS_MODE` | `backend` | 菜单与权限来源，仅支持 `backend` 或 `frontend` |
 | `VITE_WITH_CREDENTIALS` | `false` | 设为 `true` 时跨源请求携带 Cookie |
 
-- `backend`：菜单与按钮权限全部由后端返回，生产环境必须使用该模式。
-- `frontend`：菜单与权限读取前端路由配置，仅适合小型原型或本地静态演示。
+- `backend`：菜单与按钮权限全由后端下发，生产环境必须使用该模式。
+- `frontend`：菜单与权限读取前端路由配置，仅适合小型原型或本地演示。
 
-仅当管理后台与后端分域部署且需要携带 Cookie 时，才开启 `VITE_WITH_CREDENTIALS=true` 并在后端同步放行凭据。
+仅当管理后台与后端分域部署且需要 Cookie 时，才开启 `VITE_WITH_CREDENTIALS=true` 并在后端同步放行凭据。
 
 ## 端到端测试 {#e2e}
 
-端到端测试直连真实后端且不自动解验证码，因此拆为两套分别运行。
+端到端测试直连真实后端且不自动解验证码，因此拆为两套分别运行：
 
 | 套件 | 命令 | 后端要求 |
 | --- | --- | --- |
 | 主套 | `pnpm test:e2e` | 验证码关闭，PowerJob Server 在 `7700` 端口可达 |
 | 验证码开启套 | `pnpm test:e2e:captcha-on` | 验证码保持开启（默认） |
 
-运行前先用 `pnpm dev:e2e` 在 `3007` 端口启动前端，并将后端的 `MUGSUN_FRONT_URL` 指向该端口。
+运行前先用 `pnpm dev:e2e` 在 `3007` 端口启动前端，并将后端 `MUGSUN_FRONT_URL` 指向该端口。
 
 ### 主套
 
 - 关闭验证码可设 `mugsun.captcha.enabled=false`，或在平台租户设置里临时关闭。
-- 开跑前会先查 `/auth/captcha/config`，若验证码仍开启或接口异常会立即失败。
+- 开跑前会先探测 `/auth/captcha/config`，验证码仍开启或接口异常会直接失败。
 - 定时任务用例要求后端开启 `--powerjob.worker.enabled=true`，`7700` 不通时直接报错。
 
-需要测试代为启动本地 PowerJob 容器时，附加 `E2E_START_POWERJOB=1`：
+需要测试自动拉起本地 PowerJob 容器时，附加 `E2E_START_POWERJOB=1`：
 
 ```bash
 E2E_START_POWERJOB=1 E2E_POWERJOB_CONTAINERS=my-pj-db,my-pj pnpm test:e2e
@@ -140,7 +145,7 @@ E2E_START_POWERJOB=1 E2E_POWERJOB_CONTAINERS=my-pj-db,my-pj pnpm test:e2e
 
 - 用例位于 `e2e/captcha-on/`，不依赖 PowerJob。
 - 断言不带 `captchaToken` 的登录、注册和找回密码发码均被拒（HTTP 200，`code` 为 `40013`）。
-- 若后端明确返回 `enabled=false`，相关用例会自动跳过并打印原因。
+- 后端返回 `enabled=false` 时，相关用例会自动跳过并打印原因。
 
 ## 登录状态存在哪里 {#登录状态存在哪里}
 
@@ -152,10 +157,10 @@ E2E_START_POWERJOB=1 E2E_POWERJOB_CONTAINERS=my-pj-db,my-pj pnpm test:e2e
 
 同一标签页内刷新保持登录态，新开标签页或重开浏览器需重新登录，以降低 XSS 长期窃取令牌的风险。
 
-登录与标注 `@ApiEncrypt` / `@ApiDecrypt` 的敏感请求自动走 SM2 / SM4-GCM 加密通道，密钥规则见[密钥与加密](/boot/crypto-keys)。
+登录与标注 `@ApiEncrypt` / `@ApiDecrypt` 的敏感接口自动走 SM2 / SM4-GCM 加密通道，密钥规则见[密钥与加密](/boot/crypto-keys)。
 
 ::: warning 锁屏不构成安全边界
-锁屏仅用于临时遮挡界面，解锁在浏览器本地比对，刷新页面后即解除锁屏。
+锁屏仅用于临时遮挡界面，解锁在浏览器本地校验，刷新页面即解除锁屏。
 :::
 
 ## 个人中心头像

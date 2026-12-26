@@ -5,11 +5,13 @@ description: Repository responsibilities, storage, security boundaries, and two-
 
 # Architecture
 
-mugsun 1.0.0 ships `mugsun-boot` as a modular monolith packaged into one executable JAR, paired with the `mugsun-pc` SPA.
+mugsun 1.0.0 ships `mugsun-boot` as a modular monolith packaged into one executable JAR alongside the `mugsun-pc` SPA.
+
+Compared to splitting a dozen microservices on day one, a modular single JAR eliminates registry and distributed-transaction ops overhead while still scaling horizontally via Redis.
 
 <ArchDiagram />
 
-PostgreSQL and Redis are the default runtime dependencies, with MySQL, openGauss, Dameng DM8, and KingbaseES verified alongside them.
+PostgreSQL and Redis are the only default runtime dependencies, with clean Maven profile switches for MySQL, openGauss, Dameng DM8, and KingbaseES.
 
 ## Repository roles
 

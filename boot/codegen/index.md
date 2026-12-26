@@ -1,8 +1,8 @@
 # 代码生成
 
-代码生成按表元数据一键产出 Spring Boot 4 后端代码，以及 Vue 3 + Element Plus 前端页面与菜单 SQL。
+不必重复手写 Entity、Mapper、Controller 与列表页：从已有库表或自然语言建模出发，直接产出全栈代码与菜单 SQL。
 
-产物原生兼容 JDK 21、Jackson 3 与 MyBatis-Flex。
+产物原生适配 Spring Boot 4、JDK 21、Jackson 3、MyBatis-Flex 与 Vue 3 + Element Plus。
 
 ![代码生成页：上面是数据源和导入表单，下面是已导入的表](/screenshots/codegen/gen-list.png)
 

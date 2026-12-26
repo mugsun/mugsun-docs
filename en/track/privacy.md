@@ -1,8 +1,8 @@
 # Privacy
 
-This page documents what `@mugsun/track-web` `1.0.0` actually does: what it collects by default, what it never collects, and how redaction works.
+This page documents the exact collection and redaction guarantees of `@mugsun/track-web` `1.0.0`: what is protected with zero config, what is hardcoded out, and how to tighten masking further.
 
-All data is sent solely to your self-hosted backend at `endpoint`, never to any third-party service.
+All telemetry goes strictly to your self-hosted `endpoint`, never to any third-party SaaS.
 
 ::: danger Inform users first, then collect
 Data protection laws such as China's Personal Information Protection Law require disclosing collection scope, purpose, and retention in your privacy policy, and obtaining separate consent for sensitive personal data such as ID numbers, bank cards, or precise location trails.
@@ -34,6 +34,15 @@ Before a user grants consent, you have three options:
 - Defer calling `createTracker()` until after consent.
 - Initialize and call `optOut()` immediately, then call `optIn()` on consent; the opt-out flag persists across reloads.
 - If you only need to avoid screen recording and response bodies, omit `replayPlugin()` and keep `apiBodyEnabled` off.
+
+::: details 30-second pre-launch privacy check in DevTools
+Run this snippet in your browser console and verify that `consent`, `privacy`, and `replay` report no warnings:
+
+```ts
+const { items } = await tracker.selfCheck()
+console.table(items.filter((x) => ['consent', 'privacy', 'replay'].includes(x.id)))
+```
+:::
 
 ### What is never collected
 

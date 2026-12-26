@@ -1,8 +1,10 @@
 # Docker 部署
 
-将 `mugsun-pc` 构建为非 root Nginx 镜像，托管静态页面并将 `/api` 与 WebSocket 转发到后端。
+将 `mugsun-pc` 构建为非 root Nginx 镜像（`uid 101`），产物零 `.map` 与 `eval`。
 
-只想在本机快速试用整套系统，使用[快速开始](/guide/getting-started)中的一键编排命令更快捷。
+镜像内置 `/api` 与 WebSocket 代理、`.gz` 预压缩及 CSP 响应头。
+
+如果只想先在本机试用整套系统，直接用[快速开始](/guide/getting-started)的一键 Docker Compose 命令更省事。
 
 ## 构建并运行
 
@@ -36,6 +38,12 @@ curl http://localhost:8088/healthz
 返回 `ok` 表示容器就绪；浏览器打开 <http://localhost:8088> 应直接显示登录页。
 
 </div>
+
+::: details 常见容器构建与转发卡点
+- 构建阶段 Node 内存溢出：调高 Docker 内存至 8GB+，或传 `--build-arg NODE_MAX_OLD_SPACE=4096`。
+- `/healthz` 返回 `ok` 但 `/api` 报 502：核对 `MUGSUN_API_UPSTREAM` 与后端同网且未加 `/api`。
+- 启动报 `15-mugsun-gateway.sh` 错误：检查网关网段与 CSP 地址是否用了宽网段或 `http://`。
+:::
 
 ## 环境变量与构建参数
 

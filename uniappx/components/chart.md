@@ -5,11 +5,13 @@ demo: pages/demo/media/chart
 
 # Chart 图表
 
-跨端数据图表组件，提供八种简明图表语法，同时支持传入原生 Apache ECharts 6 `:option` 与一键导出图片。
+双引擎跨端图表扩展包：App 与小程序用原生 2D Canvas（零 `<web-view>`），Web 端挂载 ECharts 6。
 
-这是可选扩展包，需单独引入 `uni_modules/ms-chart`（自动依赖 `ms-ui`；编译 Web 端需安装 `echarts`）。
+引入 `uni_modules/ms-chart`（自动依赖 `ms-ui`）即可使用八种常用图表简写；仅编译 Web 端时需要额外安装 `echarts`。
 
 ## 基础用法
+
+传入 `type` 与 `list` 即可绘制折线、柱状与饼图等八种图表，右侧手机支持实时点选交互：
 
 <!-- demo-snippets:start -->
 ```vue
@@ -157,7 +159,7 @@ function onChartReady(_payload: Record<string, any>): void {}
 
 ## 原生 ECharts 配置与图片导出
 
-传入 `:option` 可直接使用标准 Apache ECharts 6 配置，图表自动继承当前明暗主题与品牌主色。
+需要双轴混合或自定义标记线时，直接传入 Apache ECharts 6 `:option`，自动适配亮暗并支持导出 PNG：
 
 ```vue
 <template>
@@ -183,10 +185,11 @@ async function onExport(): Promise<void> {
 ```
 
 ::: details 跨端提示与避坑
-- Web 走 ECharts 6 支持完整 `:option` 与 `getChart()`；App 与小程序走 2D Canvas。
+- Web 端用 Apache ECharts 6（支持完整 `:option` 与 `getChart()`），App 与小程序用原生 2D Canvas。
+- 仅构建 Web H5 时需要 `npm install echarts`；纯 App 或微信小程序工程无需安装额外依赖。
 - 切换明暗主题、品牌预设或适老化大字时图表会自动重绘，无需手动调用 `redraw()`。
-- `exportFile()` 在 Web 端返回 PNG Data URL，在 App 与小程序端返回本地临时文件路径并同步触发 `@export`。
-- 数据为空且未传 `:option` 时，组件自动切换为空态插画，不会绘制空白画布。
+- `exportFile()` 在 Web 端返回 PNG Data URL，在 App 与小程序端返回本地临时文件路径并触发 `@export`。
+- 数据为空且未传 `:option` 时，组件自动展示空态插画，不会渲染空白画布。
 :::
 
 ## Props

@@ -1,16 +1,14 @@
 # 第一个接口
 
-这一节在 `mugsun-boot` `1.0.0` 里新增一个 `GET /hello` 接口，并带着登录令牌完成调用。
+10 分钟内新增 `GET /hello`，亲手验证默认鉴权拦截、令牌获取与统一响应 `R<T>`。
 
-开始前先按[快速开始](/guide/getting-started#本地开发)在本地跑起后端与管理后台，并用 `admin` 登录一次。
-
-首次登录须按提示修改初始口令，改完后才能调用业务接口。
+开始前请按[快速开始](/guide/getting-started#本地开发)跑起本地后端与管理后台，并用 `admin` 完成首次改密。
 
 <div class="ms-steps">
 
 ### 新建控制器
 
-示例代码放在 `mugsun-boot-core` 的 `com.mugsun.boot.note` 包下，后续三节继续沿用此包。
+在 `mugsun-boot-core` 的 `com.mugsun.boot.note` 包下新建控制器，后续三节沿用同一包名：
 
 ```java
 // mugsun-boot-core/src/main/java/com/mugsun/boot/note/HelloController.java
@@ -33,31 +31,35 @@ public class HelloController {
 }
 ```
 
-接口统一返回 `R<T>`，成功用 `R.data(...)`，业务失败直接抛 `ServiceException`。
+控制器统一返回 `R<T>`；成功调用 `R.data(...)`，业务错误直接抛 `ServiceException` 交由全局处理。
 
 ### 构建并启动
 
-在 `mugsun-boot` 仓库根目录执行打包并激活 `dev` 配置启动：
+在 `mugsun-boot` 仓库根目录打包并激活 `dev` 配置启动：
 
 ```bash
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-确认日志出现应用启动成功字样，且 `curl http://localhost:8080/ping` 返回正常响应。
+先确认健康探测接口正常响应：`curl -s http://localhost:8080/ping` 返回成功即可进入下一步。
+
+再试一次不带令牌调用新接口，观察默认 fail-closed 鉴权直接返回 `401`：
+
+```bash
+curl -i "http://localhost:8080/hello?name=mugsun"
+```
 
 ### 取得令牌
 
-后端默认拦截全部非白名单接口，不带令牌访问 `/hello` 会返回 `401` 与「请求未授权」。
-
-在管理后台登录后按 F12 打开开发者工具，切到「网络」面板，复制任意接口请求头里的 `Authorization` 值：
+在管理后台登录成功后按 F12 打开开发者工具，切到「网络」面板，复制任意接口请求头中的 `Authorization` 值：
 
 ```bash
 TOKEN='<复制到的 Authorization 值>'
 ```
 
 ::: details 也可以用命令行直接登录取令牌
-本地调试时，可在 `config/application-local.yml` 临时关闭行为验证码与国密传输，再用明文口令换取令牌（生产严禁关闭）：
+本地调试可在 `config/application-local.yml` 临时关掉行为验证码与国密传输，再用明文换令牌（生产严禁关闭）：
 
 ```yaml
 mugsun:
@@ -67,7 +69,7 @@ mugsun:
     gm-enabled: false
 ```
 
-重启后端后执行以下命令获取令牌：
+重启后端后运行以下命令换取令牌：
 
 ```bash
 read -rs ADMIN_PASSWORD
@@ -77,13 +79,13 @@ TOKEN=$(curl -s -X POST http://localhost:8080/auth/login \
 ```
 :::
 
-### 调用并核对结果
+### 带令牌调用并核对响应
 
 ```bash
-curl "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
+curl -s "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
 ```
 
-预期返回 HTTP `200` 与如下 JSON：
+预期返回 HTTP `200` 与统一 JSON 信封：
 
 ```json
 {"code":200,"success":true,"data":"你好，mugsun","msg":"操作成功","dataType":null}
@@ -93,23 +95,24 @@ curl "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
 
 ## 哪些接口不用登录
 
-匿名白名单登记在 `LoginPublicPaths` 中，例如 `/ping`、`/auth/login` 与 `/open/**` 开放接口。
+匿名放行路径集中在 `LoginPublicPaths`（如 `/ping`、`/auth/login`），新接口默认全部要求登录。
 
-新控制器默认要求登录。若要按角色细分访问控制，在方法上补充 `@SaCheckPermission`，下一节会完整示范。
+需要按角色细分操作权限时，在方法上补充 `@SaCheckPermission`，下一节会完整演练。
 
-::: details 常见问题排查
-| 现象 | 原因与处理 |
+::: details 新手常见踩坑排查
+| 现象 | 原因与解决办法 |
 | --- | --- |
-| 启动直接报错退出 | 运行 JAR 时漏传 `--spring.profiles.active=dev`，触发了生产守卫 |
-| 返回 `401` | 令牌未带、已过期（默认 2 小时），或 `admin` 尚未修改首次登录口令 |
-| 返回 `404` | 控制器未放在 `com.mugsun.boot` 子包下，或打包时漏加 `-am` |
+| 启动直接报错退出 | 运行 JAR 漏传 `--spring.profiles.active=dev`，触发了生产守卫 |
+| 带令牌仍返回 `401` | 令牌已过 2 小时有效期，或 `admin` 尚未完成首次登录改密 |
+| 接口返回 `404` | 类不在 `com.mugsun.boot` 子包下，或打包命令漏加 `-am` |
+| 报错找不到 `mugsun-core` | 确认网络可访问 Maven Central，仓库会自动拉取 `1.0.0` 构件 |
 :::
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [第一个 CRUD](./first-crud) 创建笔记表，写出分页、详情、新增、修改与删除五个接口。
-- [Core 概述](/core/) 查看 `R<T>` 响应结构与全局异常状态码映射。
+- [第一个 CRUD](./first-crud) 创建笔记表，写出带权限码的增删改查五个接口。
+- [Core 概述](/core/) 了解 `R<T>` 信封约定、Jackson 3 长整型防丢精度与异常映射。
 
 </div>

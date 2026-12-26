@@ -5,11 +5,11 @@ demo: pages/demo/form/input
 
 # Input
 
-Single-line text field supporting six input types, outline and filled variants, blur trimming, password visibility toggle, and imperative focus control.
+Single-line text input engineered for native mobile ergonomics—focus-scoped clear buttons, blur-only `trim`, password eye toggles with iOS 26 mask protection, and automatic borderless card-form styling.
 
 ## Basic usage and input types
 
-Bind values with `v-model`. Supports `text`, `number`, `digit`, `password`, `tel`, and `idcard` input modes.
+Bind with `v-model` across six native input types plus `variant="filled"`. Add `trim` to strip accidental whitespace on blur without interrupting typing:
 
 ```vue
 <template>
@@ -29,7 +29,7 @@ const search = ref('')
 
 ## Affixes, alignment, and clear trigger
 
-Pass `prefix-icon` / `suffix-icon` or use `#prefix` / `#suffix` slots. `clear-trigger` defaults to `'focus'` to avoid visual clutter across dense forms.
+Add icons or units through `prefix-icon`, `suffix-icon`, or `#prefix` / `#suffix` slots. `clear-trigger` defaults to `'focus'` to keep dense forms clean, or set `'always'` to keep it visible whenever non-empty:
 
 ```vue
 <template>
@@ -56,7 +56,7 @@ const amount = ref('')
 
 ## Counter, status, and imperative focus
 
-Enable `show-count` alongside `maxlength`, show validation state via `status` and `tips`, and control focus through template `ref`.
+Pair `maxlength` with `show-count` for live character limits, highlight errors via `status` and `tips`, and drive focus or clearing through a template `ref`:
 
 ```vue
 <template>
@@ -151,9 +151,9 @@ Call these through the component's `ref`. See [Calling component methods](/en/un
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| focus | `() => void` | Focuses the input (ignored if disabled or read-only) |
-| blur | `() => void` | Blurs the input and hides the native keyboard |
-| clear | `() => void` | Clears the value, emits `clear`, and keeps focus |
+| focus | `() => void` | Focuses the field (ignored when disabled or read-only) |
+| blur | `() => void` | Blurs the field and dismisses the native soft keyboard |
+| clear | `() => void` | Clears the field, emits `clear`, and keeps focus for immediate re-entry |
 
 ## Slots
 

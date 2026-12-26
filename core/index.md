@@ -1,10 +1,12 @@
 # Core 概述
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) 是 mugsun 后端的公共库，由 1 个 BOM、1 个核心工具包与 16 个 Starter 构成。
+[mugsun-core](https://github.com/mugsun/mugsun-core) 是发布在 Maven Central 的 Spring Boot 4 公共内核。
 
-引入后，工程直接获得统一响应格式、全局异常处理、Sa-Token 鉴权和常用中间件集成。
+仓库含 18 个模块：1 个 BOM、1 个零 Spring 工具包与 16 个 Starter。
 
-它是依赖库，不能单独启动。需要完整可运行后端时，请看 [mugsun-boot](/boot/)。
+不必在每个新工程反复复制统一响应、异常处理、长整型序列化、分布式锁、多语言与加解密样板代码。
+
+引入 `mugsun-bom` 后按需挑 Starter，所有默认 Bean 都支持同名覆盖；完整可运行后端见 [mugsun-boot](/boot/)。
 
 ## 安装
 

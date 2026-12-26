@@ -1,8 +1,8 @@
 # 埋点概述
 
-[`@mugsun/track-web`](https://www.npmjs.com/package/@mugsun/track-web) 是 MIT 开源的浏览器埋点 SDK，当前正式版 `1.0.0`。
+[`@mugsun/track-web`](https://www.npmjs.com/package/@mugsun/track-web) 是 MIT 开源的自建浏览器埋点 SDK，当前正式版 `1.0.0`。
 
-它把事件发到 `mugsun-boot` 后端，在管理后台「埋点分析」里查看，全程不经第三方 SaaS。
+全部数据直报至自有 `mugsun-boot` 后端，零第三方 SaaS 托管；自带离线队列、默认输入脱敏与极低首屏体积。
 
 ![管理后台里的会话回放页](/readme/track-replay.png)
 
@@ -16,6 +16,13 @@
 - [隐私与合规](/track/privacy) 默认脱敏口径、遮罩配置和合规清单。
 
 </div>
+
+| 特点 | 实测与默认保障 |
+| --- | --- |
+| 零第三方依赖 | 独立 `mugsun_track` 库自建落盘，支持 PostgreSQL 与 MySQL 8 |
+| 极低体积开销 | `./core` 门禁 `<= 8 KB` gzip，`./replay` 门禁 `<= 6 KB` 按需懒加载 `rrweb` |
+| 默认隐私优先 | 尊重 DNT、URL 与响应体凭证自动脱敏，回放输入框默认全遮罩（`maskAllInputs: true`） |
+| 断网不丢不重 | IndexedDB 离线队列加指数退避重试，页面关闭 `sendBeacon` 兜底，按 `event_id` 幂等去重 |
 
 ## 接入
 

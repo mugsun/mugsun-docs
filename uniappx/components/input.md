@@ -5,11 +5,11 @@ demo: pages/demo/form/input
 
 # Input 输入
 
-单行文本输入框，支持六种输入类型、描边与轻填充风格、失焦自动去空格、密文显隐与命令式焦点控制。
+单行文本输入框，内置聚焦显隐清空、失焦自动去空格、密文眼切换与表单自动去重框，开箱贴合原生手感。
 
 ## 基础用法与输入类型
 
-通过 `v-model` 双向绑定，支持 `text`、`number`、`digit`、`password`、`tel`、`idcard` 六种输入类型。
+通过 `v-model` 绑定输入值，支持六种常见输入类型与 `filled` 轻填充样式，加 `trim` 可在失焦时自动清理首尾空格：
 
 ```vue
 <template>
@@ -29,7 +29,7 @@ const search = ref('')
 
 ## 前后缀、对齐与清空时机
 
-传 `prefix-icon`、`suffix-icon` 或插槽；`clear-trigger` 默认聚焦显示清空钮。
+支持前后缀图标与插槽；`clear-trigger` 默认仅聚焦时显示清空钮，设 `always` 有值常驻：
 
 ```vue
 <template>
@@ -56,7 +56,7 @@ const amount = ref('')
 
 ## 字数统计、状态与命令式聚焦
 
-配置 `maxlength` 与 `show-count` 计数，用 `status` / `tips` 提示状态，借 `ref` 聚焦。
+配合 `maxlength` 与 `show-count` 统计字数，用 `status` / `tips` 标出校验状态，通过 `ref` 控制聚焦与清空：
 
 ```vue
 <template>
@@ -87,11 +87,11 @@ function onConfirm(val: string): void {
 ```
 
 ::: details 跨端提示与避坑
-- iOS 26 蒸汽原生密文框失焦时不绘制预填圆点，组件已内置无感兜底掩码层，聚焦或切明文瞬间切回原生。
-- `clear-trigger="focus"` 为默认值，避免满屏清空图标干扰；点击清空后会自动保持聚焦方便继续录入。
-- `trim` 仅在失焦时去除首尾空白并补发校验，输入过程中不会吞掉空格。
-- `cursor-spacing` 默认 `16` px 避免贴键盘；`adjust-position` 在 Web 端无效。
-- 置于卡片 `ms-form-item` 内自动去外框，并继承表单 `disabled` 与 `readonly`。
+- iOS 26 蒸汽原生密文框失焦时不绘圆点，组件已内置兜底掩码层，聚焦或切明文瞬间切回原生。
+- 默认 `clear-trigger="focus"` 避免满屏清空图标；点击清空后自动保持聚焦，方便立即重输。
+- `trim` 仅在失焦时清理首尾空白并通知表单校验，录入过程中不会吞掉空格。
+- `cursor-spacing` 默认 `16px`，避免键盘紧贴光标；`adjust-position` 仅在 App 与小程序生效。
+- 放入卡片 `ms-form-item` 内自动收起外框，并继承表单级的 `disabled` 与 `readonly`。
 :::
 
 ## Props

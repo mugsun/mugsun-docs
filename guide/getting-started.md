@@ -1,63 +1,63 @@
 ---
 title: 快速开始
-description: 三条 Docker 命令在本机启动 mugsun 1.0.0，或按源码步骤启动开发环境。
+description: 三条 Docker 命令 5 分钟在本机启动 mugsun 1.0.0，或从源码启动开发你的第一个业务模块。
 ---
 
 # 快速开始
 
-只需 Docker（Compose v2.17+），三条命令即可在本机启动完整系统与数据库。
+只需 Docker（Compose v2.17+），三条命令 5 分钟在本机启动完整后端、前端、数据库与 Redis。
 
 <div class="ms-steps">
 
-### 克隆并启动
+### 克隆并启动整套环境
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d --build
 ```
 
-预期结果：所有容器进入 `Up (healthy)` 状态，首次构建需等待镜像完成。
+看到 `docker compose -f docker-compose.full.yml ps` 全为 `Up (healthy)` 即完成启动。
 
-### 查看初始口令
+### 获取随机初始口令
 
 ```bash
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
-预期结果：终端打印 `admin` 的随机初始口令与访问地址。
+终端会打印 `admin` 账号的随机口令与访问地址 `http://127.0.0.1:8088`。
 
 ### 登录管理后台
 
-打开 <http://127.0.0.1:8088>，用 `admin` 和上一步口令登录并完成首次改密。
+浏览器打开 <http://127.0.0.1:8088>，用 `admin` 与上一步口令登录并按提示完成首次改密。
 
 ![登录后看到的工作台](/screenshots/pc-workbench.png)
 
 </div>
 
-::: warning 仅限本机试用
-生产部署须注入独立密钥、初始口令与可信代理，见[配置参考](/boot/configuration)与[安全清单](/boot/security-checklist)。
+::: warning 仅用于本机试用
+正式上线前须注入独立密钥、初始口令与可信代理，见[配置参考](/boot/configuration)与[安全清单](/boot/security-checklist)。
 :::
 
-| 场景 | 做法 |
+| 常见调整 | 操作方式 |
 | --- | --- |
-| 换端口或允许局域网访问 | 设 `MUGSUN_HTTP_PORT`（默认 `8088`）与 `MUGSUN_HTTP_BIND=0.0.0.0` |
-| 改时区或清理试用卷 | 设 `MUGSUN_TZ`；执行 `docker compose -f docker-compose.full.yml down -v` |
-| 切换 MySQL 或国产数据库 | 查看[信创与多数据库](/guide/xinchuang)的 Maven Profile 打包命令 |
-| 直接试用移动端组件库 | 打开[在线演示](/demo#ms-ui)直接交互，无需安装任何环境 |
+| 换端口或局域网访问 | 设 `MUGSUN_HTTP_PORT`（默认 `8088`）与 `MUGSUN_HTTP_BIND=0.0.0.0` |
+| 改时区或重置试用库 | 设 `MUGSUN_TZ`；执行 `docker compose -f docker-compose.full.yml down -v` |
+| 切换 MySQL 或国产库 | 按[信创与多数据库](/guide/xinchuang)追加对应 Maven Profile |
+| 先看移动端组件效果 | 直接打开[在线演示](/demo#ms-ui)实时交互，无需装任何工具 |
 
-::: details 常见卡点：镜像拉取失败或端口冲突
-- 拉不到 Docker Hub 镜像时，在 Docker `daemon.json` 配置镜像加速或代理后重启服务。
-- 本机 5432 或 6379 被占用时，导出 `MUGSUN_DB_PORT=55432 MUGSUN_REDIS_PORT=56379` 后再启动。
-- 不带 `dev` profile 启动源码 JAR 时会被生产守卫拦截，见[报错速查](/guide/errors#startup)。
+::: details 启动卡住？先查这三项
+- 镜像拉取慢或超时：在 Docker `daemon.json` 配镜像加速或代理后重启 Docker。
+- 本机 5432 / 6379 被占用：先导出 `MUGSUN_DB_PORT=55432 MUGSUN_REDIS_PORT=56379` 再启动。
+- 源码 JAR 缺 `dev` 直接退出：生产守卫会拦截空密钥，详情见[报错速查](/guide/errors#startup)。
 :::
 
 ## 从源码启动 {#本地开发}
 
-环境要求：JDK 21、Maven 3.9+、Docker、Node.js 22.13+ 与 pnpm 11.11+。
+准备环境：JDK 21、Maven 3.9+、Docker、Node.js 22.13+ 与 pnpm 11.11+。
 
 <div class="ms-steps">
 
-### 启动后端
+### 启动依赖与后端
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
@@ -67,7 +67,7 @@ export MUGSUN_INIT_PASSWORD='<自定义初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-执行 `curl http://localhost:8080/ping` 返回正常即启动成功。
+执行 `curl http://localhost:8080/ping`，看到 `"code":200` 与 `mugsun-boot 运行中` 即成功。
 
 ### 启动管理后台 {#2-启动管理台}
 
@@ -76,11 +76,11 @@ cd .. && git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install && pnpm dev
 ```
 
-浏览器打开 <http://localhost:3006>，用 `admin` 与上一步设置的口令登录。
+打开 <http://localhost:3006>，用 `admin` 和上一步设置的口令登录。
 
 ### 上报第一条埋点
 
-在「埋点分析 → 接入管理」新建应用获取 `appKey`，在业务页面安装并调用 SDK：
+在「埋点分析 → 接入管理」新建应用获取 `appKey`，在业务页面安装并触发首条事件：
 
 ::: code-group
 
@@ -106,13 +106,13 @@ tracker.track('hello_mugsun')
 
 </div>
 
-## 下一步
+## 10 分钟写出你的第一个业务模块
 
 <div class="ms-cards">
 
-- [第一个接口](/boot/tutorial/first-api) 在后端新增 `GET /hello` 并带令牌联调。
-- [报错速查](/guide/errors) 按状态码或报错原文 2 秒定位原因与解法。
-- [性能压测基准](/guide/benchmark) 查看五大数据库千万级压测实证与复现脚本。
-- [信创与多数据库](/guide/xinchuang) 切换 MySQL、openGauss、达梦或金仓数据库。
+- [第一个接口](/boot/tutorial/first-api) 在后端写一个 `GET /hello` 并带令牌跑通联调。
+- [第一个 CRUD](/boot/tutorial/first-crud) 建表、写接口、挂权限码，完整跑通增删改查。
+- [报错速查](/guide/errors) 遇到状态码或启动守卫报错，2 秒定位原因与修法。
+- [信创与多数据库](/guide/xinchuang) 一条命令切换到 MySQL、openGauss、达梦或金仓。
 
 </div>

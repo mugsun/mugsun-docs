@@ -1,8 +1,10 @@
 # AI 中心
 
-AI 中心是管理后台里与大模型相关的页面组，覆盖模型接入、对话、知识库检索、应用编排与 MCP 互通。
+AI 中心把大模型管理、知识库检索、应用编排与 MCP 互通收进同一套管理后台，所有数据均按租户隔离。
 
-后端 `mugsun-boot-ai` 已接入 Spring AI 并提供双向鉴权 MCP Server。下文列出页面清单与从零到可用的操作步骤。
+后端 `mugsun-boot-ai` 基于 Spring AI 路由模型调用，并内置鉴权 MCP Server（`POST /api/mcp`）。
+
+下文给出页面清单、模型与知识库配置步骤，以及 MCP 实测命令。
 
 ## 有哪些页面
 
@@ -63,7 +65,7 @@ AI 中心是管理后台里与大模型相关的页面组，覆盖模型接入�
 
 - 修改 Base URL 时须重新填写 API Key 与 Secret Key。
 - 输入与输出单价按每千 Token 计费，账单页据此核算费用；未指定模型时使用默认模型。
-- 向量、图像与音频模型在对应页签登记，向量模型须填写「向量维度」。
+- 向量、图像与音频三类模型在各自页签登记，向量模型另须填写「向量维度」。
 
 ::: details 内网模型地址保存被拒绝
 后端默认启用 SSRF 防护，拦截指向本机或内网网段的模型 Base URL。
@@ -199,9 +201,21 @@ AI 中心是管理后台里与大模型相关的页面组，覆盖模型接入�
 | MCP 客户端 | 登记外部工具（地图、对话、浏览器、文件与自定义），供编排画布调用 | 支持 SSE、STDIO 与 Streamable HTTP；支持在线解析工具与调试 |
 | 平台 MCP Server | 将当前租户已启用工具经 `POST /api/mcp` 暴露给外部智能体 | Streamable-HTTP JSON-RPC 2.0（协议 `2025-03-26`），需 `ai:mcp:invoke` |
 
-- 切到 MCP 工具箱的「MCP 服务」页签，可查看已暴露给外部调用的服务条目。
-- 调用 `POST /api/mcp` 须通过 API Key 或 OAuth2 令牌鉴权，强制校验租户隔离、Bucket4j 限流与出站 SSRF 防护。
-- 每次 `tools/call` 均写入等保审计哈希链，且绝不泄露工具密钥、环境变量或停用工具。
+- 切到 MCP 工具箱的「MCP 服务」页签，可查看已向外部智能体暴露的服务条目。
+- 调用 `POST /api/mcp` 须带 API Key 或 OAuth2 令牌（含 `ai:mcp:invoke`），强制过租户与 SSRF 校验。
+- 每次 `tools/call` 均写入等保审计哈希链，绝不泄露密钥、环境变量或已停用工具。
+
+用一条 `curl` 即可验证外部智能体能否拉取当前租户的可用工具列表：
+
+```bash
+curl -s -X POST http://localhost:8080/api/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'X-API-Key: <your-api-key>' \
+  -H 'X-API-Secret: <your-api-secret>' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+预期返回 JSON-RPC 2.0 响应，其中 `result.tools` 列出当前租户已启用的全部工具名称与描述。
 
 ## 打开已删除的详情页
 

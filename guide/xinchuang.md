@@ -5,7 +5,9 @@ description: mugsun 1.0.0 的 ARM64 信创环境验证、七大数据库分级�
 
 # 信创与多数据库
 
-mugsun 1.0.0 面向全栈国产化与多库交付设计，原生支持国密算法、国产操作系统与七大数据库方言。
+项目交付到一半才切国产库，往往会卡在跨库保留字、Oracle 空串即 `NULL`、Flyway 权限报错或千万级索引失效。
+
+mugsun 1.0.0 从建表基线开始统一收口七大数据库方言，并在独立信创 ARM64 节点完成了千万级全页面实测。
 
 <XinchuangMatrixDiagram />
 
@@ -47,6 +49,8 @@ mugsun 1.0.0 面向全栈国产化与多库交付设计，原生支持国密算�
 | SQL Server | 2022 | `-Psqlserver` | `migration-sqlserver/`（过滤唯一索引、`NVARCHAR`、`GO`） | 109 表 |
 
 ## 打包与切换步骤
+
+切换目标数据库不需要改业务代码，只需按以下三步重新打包并初始化基线：
 
 <div class="ms-steps">
 
@@ -104,7 +108,7 @@ java -cp opengauss-jdbc-6.0.0.jar:mugsun-boot.jar \
 
 ## 功能边界与自动回退
 
-不同数据库的扩展支持不同，系统在非 PostgreSQL 环境下提供明确回退策略：
+不同数据库的扩展支持不同，系统在非 PostgreSQL 环境下提供明确回退策略，避免上线后才发现缺扩展：
 
 | 模块 | PostgreSQL 16 | MySQL 8 / 国产库 / Oracle / SQL Server |
 | --- | --- | --- |

@@ -5,11 +5,13 @@ description: mugsun 1.0.0 的仓库分工、数据存储、安全隔离与可选
 
 # 架构
 
-mugsun 1.0.0 以 `mugsun-boot` 为单体模块化后端，打成一个可执行 JAR，前端配套 `mugsun-pc`。
+mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 JAR 与 `mugsun-pc` 配套运行。
+
+相比一开始就拆十几个微服务，单 JAR 省去了注册中心与分布式事务运维成本，同时借 Redis 实现多实例水平扩展。
 
 <ArchDiagram />
 
-默认运行时依赖 PostgreSQL 与 Redis，同时支持 MySQL、openGauss、达梦与金仓等数据库。
+默认运行时只需 PostgreSQL 与 Redis，并可按 Profile 平滑切换到 MySQL、openGauss、达梦与金仓。
 
 ## 仓库分工
 

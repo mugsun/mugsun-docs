@@ -5,11 +5,11 @@ demo: pages/demo/basic/button
 
 # Button
 
-Triggers actions, native form submit/reset, declarative route navigation, and verification countdowns with zero-jitter loading and tap throttling.
+Triggers actions, native form submit/reset, declarative navigation, and SMS countdowns out of the box—complete with width-locked loading and tap throttling.
 
 ## Themes and variants
 
-Supports six semantic themes and five visual variants including `variant="soft"` for subtle tinted surfaces.
+Use solid `primary` for the main call to action, `soft` or `outline` for secondary controls, and `danger` for destructive steps:
 
 ```vue
 <template>
@@ -30,7 +30,7 @@ Supports six semantic themes and five visual variants including `variant="soft"`
 
 ## Size, shape, and icon placement
 
-Choose from four sizes (`xs`–`lg`) and four shapes, placing icons on either side via `icon-position`.
+Pick from four sizes (`xs`–`lg`) and four corner shapes, placing Remix icons on either side via `icon-position`:
 
 ```vue
 <template>
@@ -49,7 +49,7 @@ Choose from four sizes (`xs`–`lg`) and four shapes, placing icons on either si
 
 ## Loading, throttling, and countdown
 
-Omitting `loading-text` centers the spinner while preserving the button's resting width to eliminate layout shift. Built-in `throttle` and `countdown` handle submit guards and SMS timers.
+Leave `loading-text` empty to center the spinner while locking the button's resting width—zero layout shift on submit. Built-in `throttle` and `countdown` eliminate hand-rolled timers:
 
 ```vue
 <template>
@@ -86,9 +86,10 @@ function onSendCode(): void {
 ```
 
 ::: details Cross-platform tips and gotchas
-- Leaving `loading-text` empty locks the button's resting width while spinning; on HarmonyOS ArkUI, resting width is measured automatically so slot labels never vanish after loading finishes.
+- Leaving `loading-text` empty locks the resting width while spinning; on HarmonyOS ArkUI, resting width is measured automatically so slot labels never vanish after loading finishes.
 - `open-type` is WeChat Mini Program only and overlays a transparent native `<button>` to trigger WeChat open APIs without losing custom styling.
-- Buttons automatically disable during `countdown`; if the SMS request fails, call `codeBtn.value?.resetCountdown()` to unlock immediately.
+- Buttons stay disabled while `countdown` runs; if the SMS request fails, call `codeBtn.value?.resetCountdown()` to unlock immediately.
+- Always pass `aria-label` on `icon-only` buttons for screen readers, and use `ghost` over dark banners or photos.
 - `haptic` fires light vibration on App and WeChat Mini Program and silently no-ops on Web.
 :::
 
@@ -112,7 +113,7 @@ function onSendCode(): void {
 | navigateMode | `'navigateTo' \| 'redirectTo' \| 'switchTab' \| 'reLaunch' \| 'navigateBack'` | `'navigateTo'` | Navigation API used with `url` |
 | throttle | `number` | `0` | Tap throttle interval in ms (`0` disables) |
 | countdown | `number` | `0` | Countdown duration in seconds started on tap (`0` disables) |
-| countdownText | `string` | `'{s}s 后重发'` | Countdown template; `{s}` is replaced with remaining seconds |
+| countdownText | `string` | `'{s}s 后重发'` | Countdown template (auto-localized by locale); `{s}` is replaced with seconds left |
 | formType | `'' \| 'submit' \| 'reset'` | `''` | Native `<form>` submit or reset action |
 | openType | `string` | `''` | WeChat Mini Program open API (`share`, `contact`, `getPhoneNumber`, `getRealtimePhoneNumber`, `chooseAvatar`, `openSetting`, `feedback`, `launchApp`, `agreePrivacyAuthorization`) |
 | haptic | `boolean` | `true` | Light haptic tap feedback (App and Mini Program) |

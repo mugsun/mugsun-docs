@@ -7,9 +7,11 @@ description: Real-world benchmarks for mugsun 1.0.0 across five databases, 150kâ
 
 This page documents real-world benchmark results for `mugsun-boot` and `mugsun-pc` `1.0.0` across five databases.
 
-Tests span three data scales, all 103 routes, and six load models with strict ACID durability enabled and zero mocks.
+Synthetic benchmarks often relax disk durability or seed uniform empty tables, producing flattering numbers that fail in production.
 
-Every interactive chart and filterable table below reads directly from `.vitepress/data/benchmark-data.json`.
+Every run here keeps strict ACID durability enabled, seeds a realistic 70% top-tenant skew, mocks zero endpoints, and exercises all 103 routes.
+
+All interactive charts and filterable tables below read directly from `.vitepress/data/benchmark-data.json`.
 
 ## Test Environment and Hardware Disclosure
 
@@ -90,7 +92,9 @@ The L3 (10M-row) median P95 heatmap across all 11 business modules is shown belo
 
 ## Database and Query Optimization Evidence
 
-Baseline `EXPLAIN` plans were captured across all five engines before shipping three targeted optimizations:
+In real admin systems, deep pagination and large exports on multi-million-row log tables are the top causes of slow queries and JVM OOMs.
+
+We captured live `EXPLAIN` plans across all five engines at 10M rows and shipped three targeted optimizations:
 
 - All six single-baseline `V1__baseline.sql` files bake in high-frequency tenant composite indexes guarded by `HighVolumeIndexGuardTest`.
 - `HighVolumePageHelper` caches `COUNT(*)` with a short TTL for tables with `>= 10,000` rows and switches deep offsets to two-phase deferred joins.

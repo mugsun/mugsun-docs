@@ -5,11 +5,11 @@ demo: pages/demo/basic/button
 
 # Button 按钮
 
-用于触发即时操作、表单提交、页面跳转与验证码倒计时，内置无抖动加载态与防连点节流。
+用于触发业务操作、表单提交、声明式跳转与验证码倒计时，默认自带无抖动加载态与防连点节流。
 
 ## 主题与样式变体
 
-支持六种语义主题及五种变体（含浅底轻按钮 `variant="soft"`），适配主操作、次操作与轻量动作。
+主操作用实心 `primary`，次操作推荐 `soft` 或 `outline`，高危确认用 `danger`：
 
 ```vue
 <template>
@@ -30,7 +30,7 @@ demo: pages/demo/basic/button
 
 ## 尺寸、形状与图标位置
 
-支持 `xs` 到 `lg` 四档尺寸与四种外形，图标可通过 `icon-position` 放在左侧或右侧。
+提供 `xs` 到 `lg` 四档尺寸与四种外形，图标可通过 `icon-position` 置于文字左侧或右侧：
 
 ```vue
 <template>
@@ -49,7 +49,7 @@ demo: pages/demo/basic/button
 
 ## 加载、防连点节流与倒计时
 
-不传 `loading-text` 时居中转圈并锁定原按钮宽度，避免文字切换抖动；内置 `throttle` 与 `countdown`。
+不传 `loading-text` 时居中转圈并锁定原按钮宽度，彻底消除加载跳宽；发码与提交直接用内置 `countdown` 与 `throttle`：
 
 ```vue
 <template>
@@ -86,10 +86,11 @@ function onSendCode(): void {
 ```
 
 ::: details 跨端提示与避坑
-- 加载中不传 `loading-text` 时按钮宽度保持不变；鸿蒙端自动测量常宽，切回常态不丢文字。
-- `open-type` 仅在微信小程序有效，启用后会叠加透明原生 `<button>` 触发微信开放接口。
-- 倒计时期间按钮自动禁点；若发码接口失败，可调 `codeBtn.value?.resetCountdown()` 复位。
-- `haptic` 在 App 与微信小程序触发短震动，Web 端无震动接口自动静默跳过。
+- 加载中不传 `loading-text` 可锁定按钮常宽；鸿蒙端自动测宽，切回常态不丢文字。
+- `open-type` 仅在微信小程序生效，会自动叠加透明原生 `<button>` 唤起微信接口。
+- 倒计时期间按钮自动禁点；若发码接口报错，调 `codeBtn.value?.resetCountdown()` 复位。
+- 纯图标按钮（`icon-only`）建议补齐 `aria-label`；`ghost` 适合压在深色或图片底上。
+- `haptic` 在 App 与微信小程序触发轻震动，Web 端无硬件接口时自动静默跳过。
 :::
 
 ## Props

@@ -1,8 +1,8 @@
 # 隐私与合规
 
-本页说明 `@mugsun/track-web` `1.0.0` 的真实采集与脱敏口径：默认做什么、始终不采什么、哪些字段会被替换。
+本页用源码实证说明 `@mugsun/track-web` `1.0.0` 的真实采集边界：哪些保护零配置生效、哪些内容硬屏蔽、哪些场景需加配收紧。
 
-所有数据只发往 `endpoint` 指向的自建后端，不经过任何第三方服务。
+全部数据只发往 `endpoint` 指向的自建后端，不经过任何第三方 SaaS。
 
 ::: danger 先告知，再采集
 《个人信息保护法》要求在隐私政策里告知采集范围、用途和保存期限；涉及证件号、银行卡号、行踪轨迹时还须取得单独同意。
@@ -34,6 +34,15 @@
 - 推迟调用 `createTracker()`，等用户同意后再初始化。
 - 先初始化并立刻调用 `optOut()`，同意后再调 `optIn()`；退出状态持久化在本地，刷新不丢。
 - 如果只是不录屏、不采响应体，不注册 `replayPlugin()` 且不开 `apiBodyEnabled` 即可。
+
+::: details 上线前 30 秒隐私自检命令
+在浏览器控制台运行下面命令，重点核对 `consent`、`privacy` 与 `replay` 三行是否无告警：
+
+```ts
+const { items } = await tracker.selfCheck()
+console.table(items.filter((x) => ['consent', 'privacy', 'replay'].includes(x.id)))
+```
+:::
 
 ### 始终不采集的内容
 

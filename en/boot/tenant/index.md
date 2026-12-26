@@ -1,8 +1,8 @@
 # Multi-tenancy
 
-`mugsun-boot` supports three multi-tenant isolation modes: shared-table row isolation, dedicated databases, and dedicated schemas.
+A single deployment can mix all three isolation tiers side by side: shared-table row isolation, dedicated schemas, and dedicated databases.
 
-Row isolation by `tenant_id` is enabled by default so you do not need to provision a database per tenant. Tenants with stricter compliance requirements can switch to a dedicated database or schema from the admin console.
+Standard tenants share the primary pool via automatic `tenant_id` filtering with zero extra databases, while regulated or enterprise tenants can switch to an isolated schema or database right from the admin console.
 
 <TenantDataScopeDiagram />
 

@@ -1,8 +1,8 @@
 # Docker deployment
 
-Build `mugsun-pc` into a hardened non-root Nginx image that serves static assets and proxies `/api` and WebSocket traffic to the backend.
+Build `mugsun-pc` into a production-hardened non-root Nginx image (`uid 101`) shipping zero `.map` or `eval`, precompressed `.gz` assets, WebSocket `/api` proxying, and CSP headers.
 
-If you only want a quick local trial of the full platform, the single Docker Compose command in [Getting started](/en/guide/getting-started) is faster.
+For a quick local trial of the entire stack, the single Docker Compose command in [Getting started](/en/guide/getting-started) gets you running faster.
 
 ## Build and run
 
@@ -36,6 +36,12 @@ curl http://localhost:8088/healthz
 An `ok` response confirms Nginx is ready. Open <http://localhost:8088> to see the login page.
 
 </div>
+
+::: details Common container build and proxy issues
+- **Node runs out of memory during `docker build`**: allocate 8 GB+ to Docker or pass `--build-arg NODE_MAX_OLD_SPACE=4096`.
+- **`/healthz` returns `ok` but `/api` returns 502**: verify `MUGSUN_API_UPSTREAM` is reachable on the same Docker network and omits `/api`.
+- **Container exits on `15-mugsun-gateway.sh`**: inspect `MUGSUN_GATEWAY_CIDRS` and `MUGSUN_CSP_*` for overly broad CIDRs (like `0.0.0.0/0`) or plain `http://` values.
+:::
 
 ## Environment variables and build args
 

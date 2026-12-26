@@ -1,8 +1,8 @@
 # 第一个 CRUD
 
-这一节新增一张笔记表，写出分页、详情、新增、修改与删除五个接口，并接入权限码校验。
+从 Flyway 建表到五个带权限码的接口，一次跑通 MyBatis-Flex、Jackson 3 长整型防丢精度与租户列规范。
 
-持久层使用 MyBatis-Flex，实体继承 `BaseEntity`，代码延续[上一节](./first-api)的 `com.mugsun.boot.note` 包。
+示例延续[上一节](./first-api)的 `com.mugsun.boot.note` 包，实体继承 `BaseEntity`。
 
 ## 编写代码
 
@@ -10,11 +10,11 @@
 
 ### 添加 Flyway 迁移脚本
 
-脚本放在 `mugsun-boot-core/src/main/resources/db/migration/`。
+迁移脚本放在 `mugsun-boot-core/src/main/resources/db/migration/`。
 
 已发布的 `V1__baseline.sql` 不可修改。
 
-主库当前最高版本为 Java 迁移 `V17__gis_feature_wrap_index`，因此新增业务表从 `V18` 起递增：
+主库当前最高版本是 Java 迁移 `V17__gis_feature_wrap_index`，新增业务表从 `V18` 起递增：
 
 ```sql
 -- V18__demo_note.sql
@@ -28,11 +28,11 @@ CREATE TABLE demo_note (
 );
 ```
 
-`id` 与最后三列对应 `BaseEntity` 字段，多库部署时同步补齐各端方言同号脚本。
+`id` 与后三列对应 `BaseEntity` 字段；若要多数据库部署，在对应方言目录补齐同号脚本。
 
-需租户隔离的业务表追加 `tenant_id VARCHAR(32) NOT NULL DEFAULT '000000'`。
+需租户隔离的业务表追加 `tenant_id VARCHAR(12) NOT NULL DEFAULT '000000'`。
 
-实体类同步声明 `tenantId` 字段即可参与自动隔离。
+实体类同步声明 `tenantId` 字段即可生效。
 
 ### 定义实体与 Mapper
 
@@ -54,11 +54,11 @@ public interface NoteMapper extends BaseMapper<Note> {
 }
 ```
 
-启动类已自动扫描 `com.mugsun.boot.**.mapper`，不需要手动注册 Mapper。
+启动类已扫描 `com.mugsun.boot.**.mapper`，定义接口即可注入，无需额外注解。
 
 ### 编写 Service
 
-`mugsun-boot` 约定直接写具体 Service 类，无需成对声明 `Service` 与 `ServiceImpl`。
+`mugsun-boot` 直接编写具体 Service 类，不写无意义的 `Service` / `ServiceImpl` 样板对：
 
 ```java
 // note/NoteService.java
@@ -94,6 +94,8 @@ public class NoteService {
 ```
 
 ### 编写控制器与权限码
+
+写操作前调用 `sanitizeForInsert()` / `sanitizeForUpdate()` 清掉前端伪造的系统字段：
 
 ```java
 // note/NoteController.java
@@ -155,15 +157,13 @@ public class NoteController {
 }
 ```
 
-`sanitizeForInsert()` 与 `sanitizeForUpdate()` 会清除前端提交的时间和删除标记，避免客户端伪造系统字段。
-
 </div>
 
-## 权限与验证
+## 权限与全链路验证
 
-内置 `admin` 角色默认拥有全部权限码，其他角色须先在「角色管理」授予 `demo:note:*` 权限码，详见[权限与附件](/boot/permissions)。
+内置 `admin` 角色默认持有全部权限码；其他角色须在「角色管理」授予 `demo:note:*`，规则见[权限与附件](/boot/permissions)。
 
-重新构建并启动后端，沿用上一节的 `$TOKEN` 依次验证新增、查询、修改、分页和删除：
+重新构建并启动后端，沿用上一节的 `$TOKEN` 写入第一条笔记：
 
 ```bash
 curl -s -X POST http://localhost:8080/demo/note \
@@ -171,13 +171,13 @@ curl -s -X POST http://localhost:8080/demo/note \
   -d '{"title":"第一条笔记","content":"hello"}'
 ```
 
-预期返回的新记录主键（长整型自动转为字符串，防止前端精度丢失）：
+预期返回 64 位长整型主键（由 Jackson 3 自动序列化为字符串，避免浏览器丢精度）：
 
 ```json
 {"code":200,"success":true,"data":"112171937707000102","msg":"操作成功","dataType":null}
 ```
 
-继续调用查询、修改、分页和删除接口：
+继续验证详情、修改、分页与逻辑删除：
 
 ```bash
 ID=112171937707000102
@@ -188,24 +188,23 @@ curl -s "http://localhost:8080/demo/note/page?pageNum=1&pageSize=10" -H "Authori
 curl -s -X DELETE http://localhost:8080/demo/note/$ID -H "Authorization: $TOKEN"
 ```
 
-分页响应包含 `records`、`pageNumber`、`pageSize`、`totalPage` 与 `totalRow`。
+分页含 `records`、`pageNumber`、`pageSize`、`totalPage` 与 `totalRow`；删后再查返回「笔记不存在」。
 
-删除后再次查询该主键，接口返回「笔记不存在」。
-
-::: details 常见问题排查
-| 现象 | 原因与处理 |
+::: details 新手常见踩坑排查
+| 现象 | 原因与解决办法 |
 | --- | --- |
-| 启动报 Flyway 版本冲突 | 修改或删除过旧脚本时，在根目录先运行 `./mvnw clean` 清理 `target/` 残留 |
-| 新增后 `id` 为空 | 实体未继承 `BaseEntity`，或建表语句漏掉 `id BIGINT PRIMARY KEY` |
-| 非管理员调用返回 `403` | 在管理后台「菜单管理」登记按钮权限码并在「角色管理」勾选授权 |
+| 漏加 `tenant_id` 导致数据跨租户可见 | 租户隔离只对含 `tenant_id VARCHAR(12)` 且实体声明 `tenantId` 的表生效 |
+| 漏写 `@SaCheckPermission` | `/system/**` 下的写接口会被自动派生权限拦截；业务接口建议始终显式标注 |
+| 修改旧迁移后启动报 Flyway 冲突 | 根目录先执行 `./mvnw clean` 清除 `target/` 残留，切勿改已发布 `V1__baseline.sql` |
+| 非管理员调用返回 `403` | 在管理后台「菜单管理」补按钮权限码，并在「角色管理」勾选授权 |
 :::
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [第一个缓存](./first-cache) 给笔记详情加上 JetCache 方法缓存与写后失效。
-- [代码生成](/boot/codegen/) 从建表语句一键生成整套后端代码、管理后台页面与菜单 SQL。
-- [数据权限](/boot/datascope/) 给业务列表接入 `@DataScope` 行级过滤。
+- [第一个缓存](./first-cache) 给笔记详情加上 JetCache 缓存与修改自动失效。
+- [代码生成](/boot/codegen/) 从建表语句一键产出完整后端代码、Vue 3 页面与菜单 SQL。
+- [数据权限](/boot/datascope/) 给列表查询接入 `@DataScope` 行级过滤。
 
 </div>

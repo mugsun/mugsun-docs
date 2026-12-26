@@ -1,8 +1,8 @@
 # 安装与初始化
 
-`@mugsun/track-web` `1.0.0` 是浏览器埋点 SDK。
+`@mugsun/track-web` `1.0.0` 是零第三方依赖的自建浏览器埋点 SDK。
 
-装好后传入 `endpoint` 和 `appKey`，页面访问、点击、性能和错误就开始上报。
+只需 `endpoint` 和 `appKey` 两项必填参数，页面浏览、点击、性能与错误即刻开始上报。
 
 ## 安装
 
@@ -22,7 +22,9 @@ yarn add @mugsun/track-web
 
 :::
 
-包内提供四个导出入口，按实际需求引入。CI 对 `./core` 和 `./replay` 执行 gzip 体积门禁：
+按项目形态选择对应入口：普通页面用主入口，Vue 3 用 `./vue`，需录屏追加 `./replay`，定制运行时用 `./core`。
+
+CI 对 `./core` 与 `./replay` 强制执行 gzip 体积门禁：
 
 | 入口 | 内容 | gzip 门禁 / 实测 |
 | --- | --- | --- |
@@ -217,6 +219,12 @@ SDK 启动时会异步请求一次 `GET {endpoint}/track/config`，把「接入�
 | `geoEnabled` | 代码显式设置优先，未设时用后台配置 |
 
 把 `fetchRemoteConfig` 设为 `false` 只会停止拉新配置，之前已写入本地的缓存仍会在启动时生效。
+
+::: details 常见初始化疑问
+- Vue 3 传了 `router` 又自定义 `plugins`：把 `pageviewPlugin({ manual: true })` 加进列表。
+- 后台改了采样率或开关没有立刻生效：远端配置写入本地缓存，刷新或下次启动才生效，不在会话中途热切换。
+- `identify` 没有关联到登录用户：核对 `headers` 函数是否随请求带上有效登录令牌，无令牌时服务端会拒绝绑定。
+:::
 
 ## 错误过滤与接口失败
 

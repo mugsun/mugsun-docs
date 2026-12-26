@@ -5,9 +5,13 @@ demo: pages/demo/display/table
 
 # Table 表格
 
-面向移动端的数据表格，支持左右列冻结、纵滚固定表头、60 行以上自动窗口化、排序、勾选、汇总行与自定义单元格。
+面向移动端的结构化数据表格，支持左右冻结列、固定表头、60 行以上自动窗口化、排序、行勾选与底部汇总行。
+
+需要多列数值对照、审批明细或合计栏时用 `ms-table`；纯单列超长列表推荐 [Virtual List 虚拟列表](./virtual-list)。
 
 ## 基础用法
+
+右侧手机框直接运行以下示例，涵盖基础表格、排序、行级禁用勾选（`checkable: false`）与多列横向滚动：
 
 <!-- demo-snippets:start -->
 ```vue
@@ -122,7 +126,7 @@ function onSelectionChange(keys: string[]) : void {
 
 ## 冻结列、固定表头、汇总行与自定义单元格
 
-列定义设置 `fixed: 'left' | 'right'` 冻结首尾列，传入 `:max-height="260"` 固定表头并自动对大数据开启行窗口化。
+列定义加 `fixed` 冻结首尾列，配 `:max-height="260"` 固定表头并窗口化，用 `#cell` 渲染标签或按钮：
 
 ```vue
 <template>

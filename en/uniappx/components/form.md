@@ -5,11 +5,11 @@ demo: pages/demo/form/form
 
 # Form
 
-Form layout and validation container supporting centralized `model` and `rules`, concurrent async validation, scroll-to-first-error, and wide-screen width clamping.
+Structured form container that pairs with `ms-cell-group` for borderless card layouts, centralized `model` and `rules`, concurrent async validation, and scroll-to-first-error.
 
 ## Centralized model and async validation
 
-Bind your data object to `:model` and validation rules to `:rules`. Child `ms-form-item` fields read values by `name` automatically and run concurrently via `validateAsync()`.
+Bind your reactive object to `:model` and validation rules to `:rules`. Child `ms-form-item` fields read values automatically by `name`, and `validateAsync()` runs sync and async checks concurrently:
 
 ```vue
 <template>
@@ -67,7 +67,7 @@ function onValidSubmit(): void {
 
 ## Top labels and read-only mode
 
-Set `label-align="top"` to place labels above bordered inputs, and use `readonly` or `disabled` to lock every nested field at once.
+Use `label-align="top"` for stacked bordered fields, toggle `readonly` for review screens, and add `constrain-width` to center wide forms on tablets and foldables:
 
 ```vue
 <template>
@@ -90,15 +90,26 @@ const projectDesc = ref('')
 
 ## Partial validation and server errors
 
-Pass a field name or array to `validate('phone')` or `validateAsync(['phone'])` to check a subset without overwriting other errors or firing `submit`.
+Validate a single field before requesting an SMS code without clearing other errors or firing `submit`, and map server 400 errors straight onto fields with `setFieldError()`:
 
-When your API returns field-level validation errors, call `setFieldError('phone', 'Already registered')` to highlight the target field directly.
+```ts
+// Validate only the phone field (does not emit form submit)
+function onSendSms(): void {
+  if (!formRef.value?.validate('phone')) return
+  // Send SMS request...
+}
+
+// Surface backend field errors directly under the matching item
+function onApiConflict(): void {
+  formRef.value?.setFieldError('phone', 'Phone number is already registered')
+}
+```
 
 ::: details Cross-platform tips and gotchas
-- Defaults are `labelAlign="left"` and `labelWidth={88}` so four-character labels with required markers stay on one line.
-- Use `validate()` for synchronous checks and `validateAsync()` whenever any async rule exists; a monotonic sequence guard prevents race conditions on rapid taps.
-- `scroll-to-first-error` calls `uni.pageScrollTo` by default; if the form lives inside a custom `scroll-view`, listen to `@scroll-error` to scroll your container manually.
-- Placing `<ms-button form-type="submit">` inside `<ms-form>` triggers native form submit and automatically executes `validateAsync()`.
+- Default label layout is `labelAlign="left"` and `labelWidth={88}` so four-character labels with required asterisks stay on one line.
+- Call `validate()` for synchronous checks and `validateAsync()` whenever async rules exist; a monotonic sequence guard prevents race conditions on rapid taps.
+- `scroll-to-first-error` calls `uni.pageScrollTo` by default; if the form lives inside a custom `scroll-view`, listen to `@scroll-error` to scroll your container.
+- Placing `<ms-button form-type="submit">` inside `<ms-form>` hooks into native submit and runs `validateAsync()` automatically.
 :::
 
 ## Props

@@ -5,11 +5,13 @@ demo: pages/demo/media/chart
 
 # Chart
 
-Cross-platform charting component offering eight shorthand chart types, native Apache ECharts 6 `:option` support, automatic theme syncing, and PNG export.
+Dual-engine cross-platform chart pack: renders via a native 2D Canvas engine on App and WeChat Mini Program (zero `<web-view>`, zero bundle bloat) and mounts Apache ECharts 6 natively on Web.
 
-This is an optional extension pack (`uni_modules/ms-chart`). It depends on `ms-ui` and requires `echarts` when compiling for Web.
+Install the optional `uni_modules/ms-chart` pack (auto-depends on `ms-ui`) for eight shorthand chart types; `npm install echarts` is only required when compiling Web H5 targets.
 
 ## Basic usage
+
+Pass `type` and `list` to render line, bar, pie, area, ring, radar, scatter, and funnel charts with built-in tap tooltips—try tapping data points in the right-hand phone preview:
 
 <!-- demo-snippets:start -->
 ```vue
@@ -157,7 +159,7 @@ function onChartReady(_payload: Record<string, any>): void {}
 
 ## Native ECharts options and PNG export
 
-Pass `:option` for full Apache ECharts 6 options; colors and typography automatically adapt to light/dark themes and brand presets.
+For dual-axis combos, markLines, or custom tooltips, pass any standard Apache ECharts 6 `:option`. Colors and typography sync with your active light/dark theme automatically, and `exportFile()` captures 2x PNGs:
 
 ```vue
 <template>
@@ -183,10 +185,11 @@ async function onExport(): Promise<void> {
 ```
 
 ::: details Cross-platform tips and gotchas
-- Web mounts Apache ECharts 6 natively with full `:option` and `getChart()` access; App and Mini Program render via the built-in 2D Canvas engine.
+- Web mounts Apache ECharts 6 natively with full `:option` and `getChart()` access; App and Mini Program render through the built-in 2D Canvas engine.
+- Run `npm install echarts` only if you build for Web H5; App and WeChat Mini Program builds need no extra npm packages.
 - Toggling dark mode, brand presets, or large-font scaling triggers an automatic redraw with no manual `redraw()` call required.
 - `exportFile()` returns a 2x PNG Data URL on Web and a local temporary file path on App / Mini Program while emitting `@export`.
-- When `list` is empty and no `:option` is provided, the component automatically shows an empty chart illustration instead of a blank canvas.
+- When `list` is empty and no `:option` is provided, the component displays an empty chart illustration instead of a blank canvas.
 :::
 
 ## Props

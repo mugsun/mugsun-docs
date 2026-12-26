@@ -1,8 +1,8 @@
 # Open API
 
-The Open Platform lets external services, AI clients, and integrations call backend endpoints with dedicated credentials instead of an admin console session.
+The Open Platform gives external services, third-party apps, and AI agents dedicated machine credentials—never sharing admin console user sessions.
 
-Four integration channels are available, each with its own credentials and routes:
+Choose the channel matching your caller; every route enforces tenant isolation, rate limits, outbound checks, and audit logging:
 
 | Credential / channel | Where to create | Endpoints & purpose |
 | --- | --- | --- |

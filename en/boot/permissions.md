@@ -1,8 +1,8 @@
 # Permissions & attachments
 
-This page covers API authorization, attachment permission codes, upload limits, the multipart allowlist, and avatar endpoints.
+Every inbound request passes through three consecutive gates: the `multipart` path allowlist, Sa-Token annotation or derived-code authorization, and tenant-first attachment isolation.
 
-Assign permission codes under **System Management -> Roles** in the admin console by clicking **Authorize** on a role and selecting menus and buttons.
+Assign menus and button permissions centrally under **System Management -> Roles** in the admin console by clicking **Authorize** on any role.
 
 ![Roles page in the admin console showing the Authorize button on each role row](/screenshots/pc/system-roles.png)
 

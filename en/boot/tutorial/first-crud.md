@@ -1,8 +1,8 @@
 # Your first CRUD
 
-This tutorial adds a notes table and builds five endpoints—page, detail, create, update, and delete—with permission checks.
+Go from a Flyway migration to five permission-guarded endpoints—exercising MyBatis-Flex, Jackson 3 safe 64-bit IDs, and tenant-column conventions end to end.
 
-Persistence uses MyBatis-Flex with entities extending `BaseEntity`, continuing in `com.mugsun.boot.note` from [Your first API](./first-api).
+Continuing in `com.mugsun.boot.note` from [Your first API](./first-api), with entities extending `BaseEntity`.
 
 ## Write the code
 
@@ -10,9 +10,9 @@ Persistence uses MyBatis-Flex with entities extending `BaseEntity`, continuing i
 
 ### Add a Flyway migration
 
-Place schema changes under `mugsun-boot-core/src/main/resources/db/migration/`. Never edit the released `V1__baseline.sql`.
+Place schema changes in `mugsun-boot-core/src/main/resources/db/migration/`. Never edit the released `V1__baseline.sql`.
 
-The highest built-in main-database migration is Java migration `V17__gis_feature_wrap_index`, so new tables start at `V18`:
+The highest built-in main-DB migration is Java migration `V17__gis_feature_wrap_index`, so new tables start at `V18`:
 
 ```sql
 -- V18__demo_note.sql
@@ -26,9 +26,9 @@ CREATE TABLE demo_note (
 );
 ```
 
-`id`, `create_time`, `update_time`, and `is_deleted` map to `BaseEntity`. For multi-database deployments, add the same version under each dialect folder.
+`id` and the last three columns back `BaseEntity`. For multi-database deployments, add the same version number under each dialect folder.
 
-For tenant-isolated tables, add `tenant_id VARCHAR(32) NOT NULL DEFAULT '000000'` and declare `tenantId` on the entity.
+For tenant-isolated tables, include `tenant_id VARCHAR(12) NOT NULL DEFAULT '000000'` and declare `private String tenantId;` on the entity.
 
 ### Create the entity and Mapper
 
@@ -50,11 +50,11 @@ public interface NoteMapper extends BaseMapper<Note> {
 }
 ```
 
-The application already scans `com.mugsun.boot.**.mapper`, so no extra registration is needed.
+The launcher already scans `com.mugsun.boot.**.mapper`, so no extra mapper registration is required.
 
 ### Write the Service
 
-`mugsun-boot` uses concrete service classes directly without paired `Service`/`ServiceImpl` interfaces.
+`mugsun-boot` uses concrete service classes directly without paired `Service`/`ServiceImpl` boilerplate:
 
 ```java
 // note/NoteService.java
@@ -90,6 +90,8 @@ public class NoteService {
 ```
 
 ### Write the Controller with permissions
+
+Call `sanitizeForInsert()` and `sanitizeForUpdate()` before writes so clients cannot spoof timestamps or logical-delete flags:
 
 ```java
 // note/NoteController.java
@@ -151,15 +153,13 @@ public class NoteController {
 }
 ```
 
-`sanitizeForInsert()` and `sanitizeForUpdate()` strip timestamps and logical-delete flags from request payloads so clients cannot spoof system columns.
-
 </div>
 
-## Authorization and verification
+## Authorization and end-to-end verification
 
-The built-in `admin` role holds every permission code. Other roles must be granted `demo:note:*` in Role Management; see [Permissions & attachments](/en/boot/permissions).
+The built-in `admin` role holds every permission code; grant `demo:note:*` to other roles in **Role Management** ([Permissions & attachments](/en/boot/permissions)).
 
-Rebuild and restart the backend, then reuse `$TOKEN` from the previous section to test create, read, update, page, and delete:
+Rebuild and restart the backend, then reuse `$TOKEN` to create a note:
 
 ```bash
 curl -s -X POST http://localhost:8080/demo/note \
@@ -167,13 +167,13 @@ curl -s -X POST http://localhost:8080/demo/note \
   -d '{"title":"First note","content":"hello"}'
 ```
 
-Expected response (64-bit ID serialized as a string to preserve precision in browsers):
+Expected response—Jackson 3 automatically serializes 64-bit IDs as strings so JavaScript clients never lose precision:
 
 ```json
 {"code":200,"success":true,"data":"112171937707000102","msg":"Operation succeeded","dataType":null}
 ```
 
-Continue testing detail, update, pagination, and delete:
+Verify detail, update, pagination, and logical delete:
 
 ```bash
 ID=112171937707000102
@@ -184,22 +184,23 @@ curl -s "http://localhost:8080/demo/note/page?pageNum=1&pageSize=10" -H "Authori
 curl -s -X DELETE http://localhost:8080/demo/note/$ID -H "Authorization: $TOKEN"
 ```
 
-Paginated responses return `records`, `pageNumber`, `pageSize`, `totalPage`, and `totalRow`. Fetching the deleted ID returns "Note not found".
+Paginated responses return `records`, `pageNumber`, `pageSize`, `totalPage`, and `totalRow`. Fetching the deleted ID returns `"Note not found"`.
 
-::: details Troubleshooting
+::: details Common beginner pitfalls
 | Symptom | Cause and fix |
 | --- | --- |
-| Flyway duplicate/checksum error | Run `./mvnw clean` from the repo root to clear stale scripts in `target/` |
-| `id` is null after insert | Entity did not extend `BaseEntity` or table lacked `id BIGINT PRIMARY KEY` |
-| HTTP `403` for non-admin user | Register button permission codes in Menu Management and grant them to the role |
+| Rows leak across tenants | Tenant filtering activates only when the table has `tenant_id VARCHAR(12)` and the entity declares `tenantId` |
+| Missing `@SaCheckPermission` | Write routes under `/system/**` trigger derived-code guards; always annotate business endpoints explicitly |
+| Flyway duplicate/checksum error | Run `./mvnw clean` from the repo root to clear stale files in `target/`; never edit `V1__baseline.sql` |
+| Non-admin caller gets `403` | Register button codes in **Menu Management** and grant them in **Role Management** |
 :::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Your first cache](./first-cache) Add JetCache method caching and invalidation to note lookups.
-- [Code generation](/en/boot/codegen/) Generate backend code, admin console pages, and menu SQL from any table.
-- [Data permissions](/en/boot/datascope/) Apply `@DataScope` row filtering to business queries.
+- [Your first cache](./first-cache) Add JetCache method caching and automatic write invalidation.
+- [Code generation](/en/boot/codegen/) Generate backend code, Vue 3 pages, and menu SQL directly from a table.
+- [Data permissions](/en/boot/datascope/) Add `@DataScope` row filtering to business list queries.
 
 </div>

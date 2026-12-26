@@ -1,6 +1,8 @@
 # Designers
 
-The admin console includes four visual designers. This page covers the two approval flow designers and the AI app orchestration canvas; see [Forms](/en/boot/features/form) for the form designer.
+The admin console ships four visual designers: two for approval workflows, one for Vue Flow AI app orchestration, and one for drag-and-drop forms.
+
+This page shows when to pick each designer and covers publishing flows, AI pre-review nodes, and control nodes; see [Forms](/en/boot/features/form) for the form designer.
 
 ## Choosing a designer
 
@@ -106,7 +108,11 @@ Prompts live inside the AI app itself; see [Workflow AI pre-check](/en/boot/feat
 
 ### Publish and version management
 
-Clicking "Publish Flow" validates code, name, non-empty nodes, approval candidates, branch defaults, parallel branch count and AI app selection.
+Before publishing, clicking "Publish Flow" validates three groups of requirements:
+
+- Flow code and flow name are filled in, and the canvas contains at least one node.
+- Every approval node has at least one candidate and every AI node selects an app.
+- Every condition branch has conditions or "Otherwise" ticked, and every parallel node has at least two branches.
 
 ::: warning The graphical designer keeps no draft
 Canceling or closing the dialog discards unsaved work. To revise a published flow, redraw and publish under the same flow code to create a new version.
@@ -178,6 +184,12 @@ All nodes except Start and End accept an "Output variable". Reference variables 
 - Loop bodies and parallel branches cannot nest another `foreach` or `parallel` node.
 - Running displays "Control node results": "Truncated" means array length exceeded max iterations; "Partial success" means at least one branch failed.
 - See [Workflow control nodes](/en/boot/features/workflow#ai-flow-control) for runtime rules and error codes.
+
+::: details Common orchestration gotchas
+- **"Run" ignores recent edits**: Run executes the last saved revision—always click Save before testing.
+- **AI app missing in approval AI node dropdown**: confirm the app is enabled, belongs to the current tenant, and is of type Workflow or Chat flow.
+- **Child nodes inside For each / Parallel complain about edges**: select child nodes inside the control node's inspector panel instead of wiring them on the canvas.
+:::
 
 ## Limits and extending via DSL
 

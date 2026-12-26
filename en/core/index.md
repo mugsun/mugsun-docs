@@ -1,10 +1,10 @@
 # Core overview
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared backend library for mugsun, comprising 1 BOM, 1 framework-free tool module, and 16 Spring Boot Starters (18 modules total).
+[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—18 modules in total (1 BOM, 1 Spring-free tool library, and 16 Starters).
 
-Adding it gives your service a unified response envelope, global exception handling, Sa-Token annotation auth, and ready-to-use infrastructure starters.
+Instead of copy-pasting response wrappers, global error handlers, 64-bit safe JSON rules, distributed locks, i18n, and API crypto across projects, import `mugsun-bom` once and pick the starters you need.
 
-It is a library rather than a standalone server. For the runnable backend, see [Backend overview](/en/boot/).
+Every auto-configured bean can be overridden with your own bean. For the complete runnable backend built on top of it, see [Backend overview](/en/boot/).
 
 ## Installation
 
@@ -64,7 +64,7 @@ public class BookController {
     public R<BookVO> detail(@PathVariable Long id) {
         BookVO book = bookService.detail(id);
         if (book == null) {
-            throw new ServiceException("图书不存在");
+            throw new ServiceException("Book not found");
         }
         return R.data(book);
     }
@@ -77,8 +77,8 @@ A successful response uses the unified `R<T>` envelope:
 {
   "code": 200,
   "success": true,
-  "data": { "id": "277980892367867904", "title": "三体" },
-  "msg": "操作成功",
+  "data": { "id": "277980892367867904", "title": "The Three-Body Problem" },
+  "msg": "Operation succeeded",
   "dataType": null
 }
 ```

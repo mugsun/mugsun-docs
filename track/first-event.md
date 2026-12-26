@@ -1,6 +1,6 @@
 # 第一个事件
 
-五分钟走完四步：创建应用、初始化 SDK、发一条事件并在「实时事件流」里看到它。收不到时用后半页排障。
+五分钟在你的前端项目发出第一条埋点，并在「实时事件流」核对入库与脱敏状态；收不到时用后半页两步排障。
 
 ## 开始之前
 
@@ -40,11 +40,25 @@ await tracker.flush()
 
 ### 在网络面板与后台核对
 
-在浏览器网络面板确认 `POST /track/collect` 返回 HTTP 200，响应体包含 `received` 计数。
+在浏览器网络面板确认 `POST /track/collect` 返回 HTTP 200 及类似下面的 JSON 响应：
 
-打开「埋点分析 → 事件分析」选中应用，事件列表与下方「实时事件流」里随即出现 `first_event`。
+```json
+{ "code": 200, "success": true, "data": { "received": 2 }, "msg": "操作成功" }
+```
+
+打开「埋点分析 → 事件分析」选中该应用，事件列表与下方「实时事件流」里立即出现 `first_event`。
 
 </div>
+
+::: details 顺手验证回放脱敏与隐私配置
+启用 `replayPlugin()` 后，输入框在 `1.0.0` 默认全遮为 `***`（`maskAllInputs: true`）。
+
+密码框与 `data-track-mask` 区域始终不录；在控制台执行下面命令可一次查完状态：
+
+```ts
+console.table((await tracker.selfCheck()).items)
+```
+:::
 
 ![事件分析页，列表下方是实时事件流](/screenshots/track-event.png)
 

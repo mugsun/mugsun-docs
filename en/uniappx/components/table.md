@@ -5,9 +5,13 @@ demo: pages/demo/display/table
 
 # Table
 
-Mobile-first data table with left/right frozen columns, sticky headers, automatic row windowing above 60 rows, sorting, row selection, summary rows, and custom cells.
+Structured mobile data table with left/right frozen columns, sticky headers, automatic row windowing above 60 rows, sorting, row selection, and pinned summary rows.
+
+Reach for `ms-table` when users need multi-column comparisons, approval ledgers, or totals; for single-column feeds with thousands of rows, use [Virtual List](./virtual-list).
 
 ## Basic usage
+
+The snippet below runs directly in the right-hand phone preview—covering default borders, sorting, per-row disabled selection (`checkable: false`), and wide horizontal scrolling:
 
 <!-- demo-snippets:start -->
 ```vue
@@ -122,7 +126,7 @@ function onSelectionChange(keys: string[]) : void {
 
 ## Frozen columns, sticky header, summary row, and custom cells
 
-Set `fixed: 'left' | 'right'` on column definitions to pin columns, and pass `:max-height="260"` for sticky headers with automatic row windowing.
+Pin key columns with `fixed: 'left' | 'right'`, set `:max-height="260"` for a sticky header with automatic row windowing, and render tags or actions inside the `#cell` slot:
 
 ```vue
 <template>
@@ -183,7 +187,7 @@ function onLoadMore(): void {
 | showHeader | `boolean` | `true` | Renders table header |
 | emptyText | `string` | `'暂无数据'` | Empty placeholder text (auto-localized by locale) |
 | loading | `boolean` | `false` | Displays loading overlay |
-| loadingText | `string` | `'加载中…'` | Loading label |
+| loadingText | `string` | `'加载中…'` | Loading overlay label (auto-localized) |
 | selectable | `boolean` | `false` | Adds leading row-selection checkbox column |
 | selectedKeys | `string[]` | `[]` | Selected row keys (`v-model:selected-keys`) |
 | sortKey | `string` | `''` | Active sort column key (`v-model:sort-key`) |
@@ -192,7 +196,7 @@ function onLoadMore(): void {
 | rowHeight | `number` | `44` | Fixed row height for vertical scroll / frozen columns (min 32) |
 | showScrollbar | `boolean` | `false` | Passes `show-scrollbar` to internal `scroll-view` |
 | showSummary | `boolean` | `false` | Pins a summary row at the bottom |
-| summaryText | `string` | `'合计'` | First-column label for auto-computed summary |
+| summaryText | `string` | `'合计'` | First-column label for auto-computed summary (auto-localized) |
 | summaryRow | `Record<string, any> \| null` | `null` | Custom summary row values keyed by `column.key` |
 | haptic | `boolean` | `true` | Light haptic feedback on sort, check, and cell tap |
 | customClass | `string` | `''` | Extra root CSS class |

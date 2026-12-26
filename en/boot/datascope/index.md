@@ -1,6 +1,8 @@
 # Data permissions
 
-Data permissions control which rows a user can see inside a tenant. They are orthogonal to multi-tenancy: tenant isolation runs first, followed by row-level data scope filtering.
+Function permissions control which actions a user can invoke; data permissions decide which rows inside a tenant they can see.
+
+They are completely orthogonal to multi-tenancy: tenant isolation always runs first, followed by role-based row filtering.
 
 <TenantDataScopeDiagram />
 
