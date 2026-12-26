@@ -83,60 +83,68 @@ function onPrecisionConfirm(range: string[]) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- If the chosen start is later than the end, confirming automatically swaps the pair and reports `detail.corrected = true`.
+- Opening the picker refreshes the clock baseline so relative presets like `today` and `week` stay accurate across midnight.
+- Set `use-popup="false"` to render the wheel panel inline, or pass `field-label` to display a single-row form field trigger.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `string[]` | - | 受控起止时间二元组 [startStr, endStr]，空数组表示未选 |
-| visible | `boolean` | - | 弹窗显隐受控（仅 usePopup=true 生效） |
-| mode | `'year' \| 'month' \| 'date' \| 'hour' \| 'minute' \| 'second'` | - | 选择精度：year / month / date / hour / minute / second |
-| start | `string` | - | 可选下界日期时间串 |
-| end | `string` | - | 可选上界日期时间串 |
-| format | `string` | - | 自定义展示与回传格式模板 |
-| shortcuts | `(any \| any)[]` | - | 快捷范围列表（内置 preset 或自定义对象） |
-| showShortcuts | `boolean` | - | 是否显示顶部快捷范围胶囊栏 |
-| showHeader | `boolean` | - | 是否显示面板顶栏（内联模式下可设为 false 隐藏） |
-| clearable | `boolean` | - | 是否显示清空操作 |
-| disabled | `boolean` | - | 是否禁用 |
-| title | `string` | - | 弹窗标题 |
-| cancelText | `string` | - | 取消按钮文案 |
-| confirmText | `string` | - | 确定按钮文案 |
-| startLabel | `string` | - | 开始时间标签文案 |
-| endLabel | `string` | - | 结束时间标签文案 |
-| rangeSeparator | `string` | - | 起止分隔文案 |
-| clearText | `string` | - | 清空按钮文案 |
-| invertedNoticeText | `string` | - | 起止倒挂提示文案 |
-| correctedNoticeText | `string` | - | 已自动调整提示文案 |
-| usePopup | `boolean` | - | true 经 ms-popup 底部弹出，false 直接内联渲染面板 |
-| columnUnits | `string[]` | - | 可选列单位后缀 |
-| fieldLabel | `string` | - | 一行表单标题（传非空且未写默认槽时以表单行形态渲染） |
-| placeholder | `string` | - | 未选占位文案 |
-| zIndex | `number` | - | 弹层层级（默认 960，低于顶层 dialogPage） |
-| haptic | `boolean` | - | 滚轮、切换、快捷项与确认时是否触发轻触觉反馈 |
-| customClass | `string` | - | 自定义根节点类名 |
+| modelValue | `string[]` | `[]` | Controlled `[startStr, endStr]` range tuple; empty array means unselected (supports `v-model`) |
+| visible | `boolean` | `false` | Controlled popup visibility (`usePopup: true` only, supports `v-model:visible`) |
+| mode | `'year' \| 'month' \| 'date' \| 'hour' \| 'minute' \| 'second'` | `'date'` | Picker granularity: `year`, `month`, `date`, `hour`, `minute`, or `second` |
+| start | `string` | `''` | Minimum selectable date/time boundary string |
+| end | `string` | `''` | Maximum selectable date/time boundary string |
+| format | `string` | `''` | Custom display and output format template (defaults to the standard format for `mode`) |
+| shortcuts | `MsBetweenTimeShortcut[]` | `['today', 'week', 'month', 'year']` | Preset shortcuts accepting `'today' \| 'week' \| 'month' \| 'quarter' \| 'year'` or `{ label, days?, range? }` objects |
+| showShortcuts | `boolean` | `true` | Shows the preset shortcut pill bar at the top of the panel |
+| showHeader | `boolean` | `true` | Shows the panel header bar (set `false` in inline mode to hide) |
+| clearable | `boolean` | `true` | Shows the clear button when a range is selected |
+| disabled | `boolean` | `false` | Disables interaction (also inherits disabled/readonly state from parent `<ms-form>`) |
+| title | `string` | `'选择时间区间'` | Panel header title (auto-localized by locale) |
+| cancelText | `string` | `'取消'` | Cancel button label (auto-localized by locale) |
+| confirmText | `string` | `'确定'` | Confirm button label (auto-localized by locale) |
+| startLabel | `string` | `'开始时间'` | Start tab/row label (auto-localized by locale) |
+| endLabel | `string` | `'结束时间'` | End tab/row label (auto-localized by locale) |
+| rangeSeparator | `string` | `'至'` | Separator between start and end values (auto-localized by locale) |
+| clearText | `string` | `'清空'` | Clear action label (auto-localized by locale) |
+| invertedNoticeText | `string` | `'开始晚于结束，确认时将自动调整起止顺序'` | Notice shown when start is after end before confirmation (auto-localized by locale) |
+| correctedNoticeText | `string` | `'已自动调整起止顺序'` | Notice shown after start and end are auto-swapped (auto-localized by locale) |
+| usePopup | `boolean` | `true` | Renders inside a bottom `<ms-popup>` when `true`, or mounts the panel inline when `false` |
+| columnUnits | `string[]` | `[]` | Optional suffix strings per wheel column (defaults to localized year/month/day/hour/min/sec units) |
+| fieldLabel | `string` | `''` | Form field label; renders as a compact form cell when non-empty and no default slot is provided |
+| placeholder | `string` | `'请选择时间区间'` | Placeholder text when no range is selected (auto-localized by locale) |
+| zIndex | `number` | `0` | Custom popup `z-index` (`0` uses the `<ms-popup>` default) |
+| haptic | `boolean` | `true` | Triggers light haptic feedback on wheel change, tab switch, shortcut tap, clear, and confirm |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| cancel | Emitted on `cancel` |
-| change | Emitted on `change` |
-| clear | Emitted on `clear` |
-| confirm | Emitted on `confirm` |
-| update:modelValue | Emitted on `update:modelValue` |
-| update:visible | Emitted on `update:visible` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| update:modelValue | `(range: string[])` | Fires when a range is confirmed or cleared (`[]` on clear) for `v-model` |
+| update:visible | `(visible: boolean)` | Fires when popup visibility changes for `v-model:visible` |
+| change | `(range: string[])` | Fires live as wheel scrolling, keyboard stepping, or shortcuts update the draft range, passing normalized `[startText, endText]` |
+| confirm | `(range: string[], detail: { start: string; end: string; corrected: boolean })` | Fires on confirm with the normalized range tuple and metadata (`corrected` indicates auto-swapped order) |
+| cancel | — | Fires when cancelling or dismissing the popup without saving draft edits |
+| clear | — | Fires when clearing the selected range via button or `clear()` |
 
 ## Slots
 
-| Slot | Description |
-| --- | --- |
-| default | Default content |
+| Slot | Scope | Description |
+| --- | --- | --- |
+| default | `{ visible, start, end, text, disabled }` | Custom trigger UI in `usePopup` mode, replacing the default card or form-row trigger |
 
 ## Methods
 
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
 | Method | Description |
 | --- | --- |
-| clear() | Exposed instance method `clear` |
-| close() | Exposed instance method `close` |
-| getRange() | Exposed instance method `getRange` |
-| open() | Exposed instance method `open` |
+| `open()` | Opens the bottom popup and refreshes the clock baseline (`usePopup: true` and enabled only) |
+| `close()` | Closes the bottom popup (`usePopup: true` only) |
+| `clear()` | Clears the confirmed range and emits `update:modelValue([])` and `clear` |
+| `getRange(): string[]` | Returns a shallow copy of the confirmed `[start, end]` tuple (`[]` if unset) |

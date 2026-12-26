@@ -35,46 +35,58 @@ Verification code trigger button with built-in countdown, throttling, and custom
 </template>
 
 <script setup lang="ts">
+const asyncRef = ref<any>(null)
+
 const sending = ref(false)
 
-function onAsyncSend() : void {
-  console.log('onAsyncSend')
+function onAsyncSend(): void {
+  sending.value = true
+  setTimeout(() => {
+    sending.value = false
+    asyncRef.value?.start()
+  }, 600)
 }
 
-function onFinish() : void {
+function onFinish(): void {
   console.log('onFinish')
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Countdown tracking relies on an absolute end timestamp (`Date.now()`), keeping remaining seconds accurate after switching apps to check an SMS.
+- For async SMS APIs, set `:auto-start="false"` with `:loading`, then invoke `start()` via ref once the request succeeds.
+- Automatically inherits `disabled` and `readonly` states from an ancestor `<ms-form>` and uses tabular numerals on Web and Mini Program to prevent width jitter.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| seconds | `number` | - | 倒计时总秒数 |
-| startText | `string` | - | 初始文案 |
-| countdownText | `string` | - | 倒计时文案模板（{s} 会替换为剩余秒数） |
-| retryText | `string` | - | 倒计时结束后的重试文案 |
-| loading | `boolean` | - | 发送中异步态 |
-| autoStart | `boolean` | - | 点击后是否自动立即进入倒计时（需要等接口成功再计时可设为 false 后调 ref.start()） |
-| variant | `'text' \| 'outline' \| 'filled'` | - | 外观形态 |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | - | 尺寸阶梯 |
-| disabled | `boolean` | - | 是否禁用 |
-| haptic | `boolean` | - | 触发轻触觉 |
-| customClass | `string` | - | 外部自定义样式类 |
+| seconds | `number` | `60` | Countdown duration in seconds (falls back to `60` if `<= 0`) |
+| startText | `string` | `'获取验证码'` | Initial button label before the first send (auto-localized by locale) |
+| countdownText | `string` | `'{s}s 后重发'` | Countdown label template replacing `{s}` with remaining seconds (auto-localized by locale) |
+| retryText | `string` | `'重新获取'` | Label shown after a countdown completes (auto-localized by locale) |
+| loading | `boolean` | `false` | Shows a spinner and blocks taps while an async send request is in flight |
+| autoStart | `boolean` | `true` | Starts countdown immediately on tap; set `false` and call `start()` manually after async validation |
+| variant | `'text' \| 'outline' \| 'filled'` | `'outline'` | Visual style: `text`, `outline`, or `filled` |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Size scale (inherits from `<ms-config-provider>` when omitted) |
+| disabled | `boolean` | `false` | Disables taps (also disabled when an ancestor `<ms-form>` is disabled or readonly) |
+| haptic | `boolean` | `true` | Triggers light haptic feedback on tap |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| change | Emitted on `change` |
-| finish | Emitted on `finish` |
-| send | Emitted on `send` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| send | — | Fires on tap when enabled, idle, and not counting down |
+| change | `remaining: number` | Fires on countdown start, each second tick, and completion (`0`) |
+| finish | — | Fires when the countdown reaches zero |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| reset() | Exposed instance method `reset` |
-| start() | Exposed instance method `start` |
+| `start(customSeconds?: number): void` | Starts the countdown manually; optional positive `customSeconds` overrides `seconds` for this run |
+| `reset(): void` | Stops any active countdown immediately and restores the initial unsent state |

@@ -51,36 +51,44 @@ function onCopyError(err: any) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- An empty `text` prop automatically disables the trigger so empty strings are never written to the clipboard.
+- `chip` and `button` variants snapshot and lock their resting width before switching to the copied state to prevent layout shift.
+- On Web, if `uni.setClipboardData` fails, the component falls back to `navigator.clipboard.writeText` and then `document.execCommand('copy')`.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| text | `string` | - | 待复制的文本（默认空串；为空时静默拦截复制） |
-| label | `string` | - | 未复制时展示的文案（inline 模式下默认显示 text） |
-| copiedLabel | `string` | - | 复制成功后展示的反馈文案 |
-| variant | `'inline' \| 'chip' \| 'button' \| 'icon'` | - | 外观形态 |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | - | 尺寸阶梯 |
-| resetDelay | `number` | - | 复制后保持成功态的时长（ms） |
-| toast | `boolean` | - | 复制成功是否调用系统轻提示 |
-| disabled | `boolean` | - | 是否禁用 |
-| haptic | `boolean` | - | 复制成功是否触发轻触觉 |
-| customClass | `string` | - | 外部自定义样式类 |
+| text | `string` | `''` | Text to copy; disables interaction silently when empty |
+| label | `string` | `''` | Resting label (`inline` defaults to `text`; other variants default to localized "Copy") |
+| copiedLabel | `string` | `'已复制'` | Label shown after copying succeeds (auto-localized by locale; `inline` keeps original text to avoid width jumps) |
+| variant | `'inline' \| 'chip' \| 'button' \| 'icon'` | `'chip'` | Visual style: `inline` text, `chip` soft pill, `button` solid CTA, or `icon` square icon trigger |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Size tier (inherits from `<ms-config-provider>` when omitted) |
+| resetDelay | `number` | `1800` | Duration in ms to hold the copied checkmark state before resetting (`<= 0` keeps it indefinitely) |
+| toast | `boolean` | `false` | Shows a toast confirmation on successful copy |
+| disabled | `boolean` | `false` | Disables copy interaction |
+| haptic | `boolean` | `true` | Triggers light haptic feedback after copying succeeds |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| copy | Emitted on `copy` |
-| error | Emitted on `error` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| copy | `(text: string)` | Fires after the text is written to the clipboard, passing the copied string |
+| error | `(err: any)` | Fires when clipboard writing and all Web fallbacks fail |
 
 ## Slots
 
-| Slot | Description |
-| --- | --- |
-| default | Default content |
+| Slot | Scope | Description |
+| --- | --- | --- |
+| default | `{ copied, copy, disabled }` | Custom trigger content receiving the copied flag, `copy()` handler, and effective disabled state |
 
 ## Methods
 
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
 | Method | Description |
 | --- | --- |
-| copy() | Exposed instance method `copy` |
+| `copy()` | Programmatically copies `text` to the clipboard; ignored when disabled, empty, or already in progress |

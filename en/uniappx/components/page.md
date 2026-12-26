@@ -39,10 +39,12 @@ Page shell uniting navbar, auto theme root, status states, and persistent overla
 
 <script setup lang="ts">
 const actionHint = ref('点击上方按钮体验独立弹层槽、返回拦截与命令式反馈')
-
 const blockBack = ref(true)
-
 const lastClick = ref('none')
+
+const backInterceptDesc = computed((): string => {
+  return blockBack.value ? '拦截已开启：点左上角返回会被阻止' : '拦截已关闭：点左上角返回将正常放行'
+})
 
 function onDemoBeforeBack(): boolean {
   if (blockBack.value) {
@@ -63,81 +65,87 @@ function onDemoNavbarBack(): void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Mount modals, sheets, and `<ms-feedback-host />` inside the `#overlay` slot so overlays are never clipped by `<scroll-view>` or destroyed when `status` changes.
+- When using `beforeBack`, forward your page's `onBackPress` handler to `handleBackPress(e)` to guard system hardware back presses as well.
+- Enable `auto-theme` to bind dark mode, brand presets, and font-scale classes directly on `<ms-page>` without an extra wrapper `<view>`.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| title | `string` | - | 页面标题（传入非空标题且未显式关闭 showNavbar 时自动渲染导航栏） |
-| showNavbar | `boolean \| null` | - | 是否渲染内置顶部导航栏（不传时：有 title 自动开启，无 title 关闭） |
-| leftArrow | `boolean` | - | 导航栏左侧是否显示返回箭头 |
-| showBack | `boolean \| null` | - | leftArrow 别名：显式传 false 可隐藏左侧返回/首页钮 |
-| autoBack | `boolean` | - | 导航栏是否自动判断栈深返回或回首页 |
-| beforeBack | `(() => boolean \| Promise<boolean>) \| null` | - | 返回前拦截钩子（支持同步 boolean 或 Promise&lt;boolean&gt;，返回 false 阻止返回，适合表单未保存二次确认） |
-| homeUrl | `string` | - | 首页路径（autoBack 时栈深为 1 跳转用） |
-| navbarTheme | `'light' \| 'brand'` | - | 导航栏主题 |
-| navbarBorder | `boolean` | - | 导航栏是否显示底部分割线 |
-| navbarSafeAreaTop | `boolean` | - | 导航栏是否预留顶部安全区 |
-| navbarTransparent | `boolean` | - | 导航栏透明模式（透明时悬浮于内容之上） |
-| navbarFixed | `boolean \| null` | - | 导航栏是否固定定位（不传时随 navbarTransparent） |
-| surface | `'page' \| 'card'` | - | 页面背景层：page（灰底）/ card（卡片白底） |
-| autoTheme | `boolean` | - | 自动在页面根节点挂载 msThemeClass()（暗色、品牌预设、适老化大字），免去外包 &lt;view&gt;；默认 false 保持旧页 100% 兼容 |
-| scrollable | `boolean` | - | 内容区是否内置纵向滚动 |
-| scrollTop | `number` | - | 纵向滚动位置（scrollable=true 时生效） |
-| scrollIntoView | `string` | - | 滚动到指定子元素 id（scrollable=true 时生效） |
-| scrollWithAnimation | `boolean` | - | 设置 scrollTop / scrollIntoView 时是否开启动画 |
-| showScrollbar | `boolean` | - | 是否显示滚动条 |
-| bounces | `boolean \| null` | - | 是否开启越界回弹（不传时仅在 refresherEnabled=true 时开启，杜绝普通页面网页感上下拉空） |
-| refresherEnabled | `boolean` | - | 是否开启下拉刷新（scrollable=true 时生效） |
-| refresherTriggered | `boolean` | - | 下拉刷新触发态（受控） |
-| refresherColor | `string` | - | Android 蒸汽原生下拉刷新圆环颜色（不传默认随当前品牌主色） |
-| status | `'ready' \| 'loading' \| 'empty' \| 'error'` | - | 页面四态：ready / loading / empty / error |
-| emptyTitle | `string` | - | 空状态主文案 |
-| emptyDescription | `string` | - | 空状态说明文案 |
-| errorTitle | `string` | - | 错误状态主文案 |
-| errorDescription | `string` | - | 错误状态说明文案 |
-| retryText | `string` | - | 错误重试按钮文案 |
-| safeAreaInsetBottom | `boolean` | - | 底部是否预留安全区 |
-| keyboardAvoid | `boolean` | - | 软键盘弹起时底部自动避让 |
-| feedbackHost | `boolean` | - | 兼容保留字段（v2 起已将内置弹窗宿主拆分为按需挂载的 &lt;ms-feedback-host /&gt;， App/Web 默认走 openDialogPage，小程序默认走原生兜底或按需在 #overlay 中挂载 &lt;ms-feedback-host /&gt;） |
-| networkWatch | `boolean` | - | 是否开启网络断连监听并在顶部自动展示断网提示条 |
-| offline | `boolean` | - | 手动控制断网提示条显隐（或覆盖实时检测，便于调试与自定义兜底） |
-| offlineText | `string` | - | 断网提示条文案 |
-| haptic | `boolean` | - | 错误重试按钮点击时是否触发轻触觉 |
-| responsive | `boolean` | - | 宽屏（折叠屏/平板 >=600px）时是否自动限宽居中内容区 |
-| customClass | `string` | - | 宿主追加样式类 |
+| title | `string` | `''` | Page title; automatically renders the built-in navbar when non-empty unless `showNavbar` is `false` |
+| showNavbar | `boolean \| null` | `null` | Controls built-in navbar rendering (`null` enables when `title` is non-empty) |
+| leftArrow | `boolean` | `true` | Shows the back arrow on the left of the navbar |
+| showBack | `boolean \| null` | `null` | Alias for `leftArrow`; takes precedence when explicitly set |
+| autoBack | `boolean` | `true` | Automatically navigates back or falls back to `homeUrl` when stack depth is `1` |
+| beforeBack | `(() => boolean \| Promise<boolean>) \| null` | `null` | Sync or async guard before navigating back; return `false` to block dismissal |
+| homeUrl | `string` | `''` | Fallback home route when stack depth is `1` (defaults to global `homeUrl` config) |
+| navbarTheme | `'light' \| 'brand'` | `'light'` | Visual theme of the built-in navbar |
+| navbarBorder | `boolean` | `true` | Shows a bottom hairline divider under the navbar |
+| navbarSafeAreaTop | `boolean` | `true` | Reserves top status-bar safe area in the navbar |
+| navbarTransparent | `boolean` | `false` | Renders a transparent floating navbar over page content |
+| navbarFixed | `boolean \| null` | `null` | Pins the navbar in fixed position (`null` follows `navbarTransparent`) |
+| surface | `'page' \| 'card'` | `'page'` | Background surface tone (`page` neutral canvas or `card` elevated surface) |
+| autoTheme | `boolean` | `false` | Automatically attaches `msThemeClass()` (dark mode, brand preset, font scale) on the root element |
+| scrollable | `boolean` | `true` | Wraps body content in a vertical `<scroll-view>` |
+| scrollTop | `number` | `0` | Controlled vertical scroll offset in px (effective when `scrollable` is `true`) |
+| scrollIntoView | `string` | `''` | Target child element `id` to scroll into view (effective when `scrollable` is `true`) |
+| scrollWithAnimation | `boolean` | `false` | Animates programmatic `scrollTop` / `scrollIntoView` transitions |
+| showScrollbar | `boolean` | `false` | Displays the vertical scrollbar |
+| bounces | `boolean \| null` | `null` | Enables overscroll bounce (`null` enables only when `refresherEnabled` is `true`) |
+| refresherEnabled | `boolean` | `false` | Enables pull-to-refresh on the built-in `<scroll-view>` |
+| refresherTriggered | `boolean` | `false` | Controlled refreshing state for pull-to-refresh |
+| refresherColor | `string` | `''` | Android native pull-refresh spinner color (follows active brand primary when empty) |
+| status | `'ready' \| 'loading' \| 'empty' \| 'error'` | `'ready'` | Four-state page controller for content, skeleton, empty, and error retry views |
+| emptyTitle | `string` | `'(localized)'` | Empty-state heading (auto-localized unless overridden) |
+| emptyDescription | `string` | `''` | Empty-state description text |
+| errorTitle | `string` | `'(localized)'` | Error-state heading (auto-localized unless overridden) |
+| errorDescription | `string` | `'(localized)'` | Error-state description text (auto-localized unless overridden) |
+| retryText | `string` | `'(localized)'` | Error-state retry button label (auto-localized unless overridden) |
+| safeAreaInsetBottom | `boolean` | `true` | Reserves bottom safe-area inset on `#footer` or at the end of body content |
+| keyboardAvoid | `boolean` | `false` | Pads `#footer` upward when the soft keyboard opens |
+| feedbackHost | `boolean` | `false` | Legacy compatibility flag; mount `<ms-feedback-host />` inside `#overlay` when an in-page host is needed |
+| networkWatch | `boolean` | `false` | Subscribes to network changes and shows a top offline banner when disconnected |
+| offline | `boolean` | `false` | Manually forces the offline banner visible (overrides live detection for testing or custom logic) |
+| offlineText | `string` | `'(localized)'` | Offline banner message (auto-localized unless overridden) |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when tapping the error retry button |
+| responsive | `boolean` | `false` | Constrains and centers body width on wide screens (tablets and foldables) |
+| customClass | `string` | `''` | Extra CSS class applied to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| go-back | Emitted on `go-back` |
-| go-home | Emitted on `go-home` |
-| network-change | Emitted on `network-change` |
-| refresherrefresh | Emitted on `refresherrefresh` |
-| retry | Emitted on `retry` |
-| scroll | Emitted on `scroll` |
-| scrolltolower | Emitted on `scrolltolower` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| go-back | — | Emitted when the navbar back button is tapped or `handleBackPress` resolves async navigation |
+| go-home | — | Emitted when the navbar home button is tapped or `autoBack` routes home |
+| retry | — | Emitted when the default retry button is tapped in `status="error"` |
+| scroll | `(event: UniScrollEvent)` | Emitted while the built-in `<scroll-view>` scrolls |
+| scrolltolower | `(event: UniScrollToLowerEvent)` | Emitted when the built-in `<scroll-view>` reaches the bottom |
+| refresherrefresh | `(event: any)` | Emitted when pull-to-refresh is triggered |
+| network-change | `(payload: { isConnected: boolean; networkType: string })` | Emitted on connectivity changes when `networkWatch` is enabled |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| backdrop | Named slot `#backdrop` |
-| default | Default content |
-| empty | Named slot `#empty` |
-| error | Named slot `#error` |
-| footer | Named slot `#footer` |
-| header | Named slot `#header` |
-| loading | Named slot `#loading` |
-| navbar | Named slot `#navbar` |
-| navbar-right | Named slot `#navbar-right` |
-| overlay | Named slot `#overlay` |
+| default | Main page body content (rendered only when `status="ready"`) |
+| backdrop | Custom background layer rendered behind all page content |
+| navbar | Custom navigation bar replacing the built-in `<ms-navbar>` |
+| navbar-right | Trailing action slot inside the built-in navbar |
+| header | Sticky header region below the navbar and above the scrollable body |
+| loading | Custom loading placeholder for `status="loading"` (defaults to skeleton cards) |
+| empty | Custom empty view for `status="empty"` |
+| error | Custom error view for `status="error"` |
+| footer | Pinned bottom bar with automatic safe-area and keyboard avoidance |
+| overlay | Persistent page-level overlay slot outside `<scroll-view>` and status branches |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| activateFeedbackHost() | Exposed instance method `activateFeedbackHost` |
-| handleBackPress() | Exposed instance method `handleBackPress` |
-| refreshNetwork() | Exposed instance method `refreshNetwork` |
-| scrollToTop() | Exposed instance method `scrollToTop` |
+| `scrollToTop(): void` | Scrolls the built-in `<scroll-view>` back to the top |
+| `refreshNetwork(): void` | Queries current network connectivity and refreshes the offline banner state |
+| `activateFeedbackHost(): void` | Promotes any `<ms-feedback-host />` inside `#overlay` to the top of the feedback stack |
+| `handleBackPress(options?: { from?: string } \| null): boolean` | Bridges `beforeBack` into page `onBackPress`; returns `true` to intercept and `false` to allow |

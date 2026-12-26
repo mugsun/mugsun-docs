@@ -77,38 +77,44 @@ const welcomeItems = [
   { icon: 'bulb', label: '润色产品发布文案', description: '精简 30% 冗余表达，更口语自然' },
 ]
 
-function onSelect(payload: Record<string, any>) : void {
-  console.log('onSelect')
+function onSelect(payload: Record<string, any>): void {
+  console.log('onSelect', payload.label)
 }
 
-function rotateFollowUps() : void {
-  console.log('rotateFollowUps')
+function rotateFollowUps(): void {
+  followUpBatch.value = (followUpBatch.value + 1) % followUpGroups.length
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- `items` accepts a mix of plain strings and objects; blank strings or objects missing both `label` and `description` are automatically skipped.
+- `horizontal` renders single-line ellipsis pills (`label` only); choose `list` or `grid` when displaying secondary `description` text.
+- Setting `columns="0"` in `grid` layout automatically adapts between 1 and 4 columns across narrow phones, foldables, and tablets.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| title | `string` | - | 分组标题（可选） |
-| items | `any[]` | - | 提示词数组：可传字符串或 { label, description?, icon?, iconTone?, disabled?, key?, ... } |
-| layout | `'list' \| 'wrap' \| 'grid' \| 'horizontal'` | - | 布局：list / wrap / grid / horizontal |
-| columns | `number` | - | grid 布局列数；0 表示按屏幕宽度自适应（<320px: 1 列，320-599px: 2 列，600-899px: 3 列，>=900px: 4 列） |
-| haptic | `boolean` | - | 点击推荐词时是否触发轻触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| title | `string` | `''` | Optional section heading; header row is omitted when both `title` and `#header-extra` are absent |
+| items | `any[]` | `[]` | Prompt entries as strings or `{ label, description?, icon?, iconTone?, disabled?, key? }` objects |
+| layout | `'list' \| 'wrap' \| 'grid' \| 'horizontal'` | `'list'` | Layout mode: stacked cards (`list`), wrapping chips (`wrap`), responsive grid (`grid`), or horizontal scroller (`horizontal`) |
+| columns | `number` | `0` | Fixed grid columns (`1`–`4`); `0` adapts to viewport width (`< 320px`: 1, `320–599px`: 2, `600–899px`: 3, `>= 900px`: 4) |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when selecting an enabled prompt |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| select | Emitted on `select` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| select | `payload: { index: number; label: string; description: string; item: any }` | Fires when an enabled prompt is tapped or activated via `Enter`/`Space`, passing the original `item` |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| empty | Named slot `#empty` |
-| header-extra | Named slot `#header-extra` |
-| item | Named slot `#item` |
+| header-extra | Trailing header area (e.g. a refresh action button); renders the header bar even when `title` is empty |
+| item | Custom prompt item renderer receiving `{ item: any; index: number }` scoped props |
+| empty | Fallback empty state rendered when no valid items remain |

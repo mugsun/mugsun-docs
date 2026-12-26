@@ -70,42 +70,48 @@ function onSwitchAccount() : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Tapping a login button before checking the agreement shakes the checkbox row and opens a secondary "Agree and login" confirmation dialog.
+- When `getPhoneNumber` or `getRealtimePhoneNumber` is configured on WeChat Mini Program, the confirmation modal forwards the native `open-type` so users authorize in a single step.
+- `agreements` takes precedence over the legacy `agreement-text` prop and renders each policy as an individually tappable link.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| primaryText | `string` | - | 主登录按钮文案 |
-| primaryIcon | `string` | - | 主登录按钮图标名 |
-| primaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | - | 主登录按钮微信小程序开放能力（已勾选协议时生效） |
-| secondaryText | `string` | - | 次登录按钮文案（空字符串隐藏） |
-| secondaryIcon | `string` | - | 次登录按钮图标名 |
-| secondaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | - | 次登录按钮微信小程序开放能力（已勾选协议时生效） |
-| agreed | `boolean` | - | 是否已勾选协议（支持 v-model:agreed） |
-| agreements | `any[] \| null` | - | 可独立点击的协议列表（优先于旧 agreementText） |
-| agreementText | `string` | - | 兼容旧版单一协议文案 |
-| confirmText | `string` | - | 二次确认弹窗主按钮文案 |
-| loading | `boolean` | - | 整体加载态（防连点） |
-| primaryLoading | `boolean` | - | 主按钮独立加载态 |
-| secondaryLoading | `boolean` | - | 次按钮独立加载态 |
-| disabled | `boolean` | - | 整体禁用 |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| zIndex | `number` | - | 二次确认弹窗层级 |
-| customClass | `string` | - | 外部自定义样式类 |
+| primaryText | `string` | `'本机号码一键登录'` | Primary login button label (auto-localized by locale) |
+| primaryIcon | `string` | `''` | Leading icon name on the primary button |
+| primaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | `''` | WeChat Mini Program `open-type` for the primary button (active once agreed or inside the confirmation modal) |
+| secondaryText | `string` | `'微信授权登录'` | Secondary login button label; pass `''` to hide (auto-localized by locale) |
+| secondaryIcon | `string` | `''` | Leading icon name on the secondary button |
+| secondaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | `''` | WeChat Mini Program `open-type` for the secondary button (active once agreed or inside the confirmation modal) |
+| agreed | `boolean` | `false` | Whether the user has checked the agreement box (supports `v-model:agreed`) |
+| agreements | `AuthAgreementItem[] \| null` | `null` | Tappable policy items `{ key: string; label: string }[]`; defaults to localized User Agreement and Privacy Policy |
+| agreementText | `string` | `''` | Legacy single-string agreement text (used only when `agreements` is omitted) |
+| confirmText | `string` | `'同意并登录'` | Primary button label inside the secondary confirmation dialog (auto-localized by locale) |
+| loading | `boolean` | `false` | Global loading state (spins primary button and disables secondary button) |
+| primaryLoading | `boolean` | `false` | Primary button loading state (also disables secondary button) |
+| secondaryLoading | `boolean` | `false` | Secondary button loading state (also disables primary button) |
+| disabled | `boolean` | `false` | Disables all buttons and agreement controls |
+| haptic | `boolean` | `true` | Triggers haptic feedback on agreement toggle, login tap, or unagreed reminder |
+| zIndex | `number` | `0` | Custom `z-index` for the confirmation dialog (`0` uses the `<ms-popup>` default) |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| agreement | Emitted on `agreement` |
-| error | Emitted on `error` |
-| getphonenumber | Emitted on `getphonenumber` |
-| getrealtimephonenumber | Emitted on `getrealtimephonenumber` |
-| primary | Emitted on `primary` |
-| secondary | Emitted on `secondary` |
-| update:agreed | Emitted on `update:agreed` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| update:agreed | `(agreed: boolean)` | Fires when the agreement checkbox is toggled or accepted via the confirmation dialog |
+| primary | — | Fires when the primary login action proceeds after agreement is confirmed |
+| secondary | — | Fires when the secondary login action proceeds after agreement is confirmed |
+| agreement | `(item: AuthAgreementItem)` | Fires when a policy link is tapped, passing `{ key, label }` |
+| getphonenumber | `(e: any)` | WeChat Mini Program `open-type="getPhoneNumber"` callback (also marks `agreed` as `true`) |
+| getrealtimephonenumber | `(e: any)` | WeChat Mini Program `open-type="getRealtimePhoneNumber"` callback (also marks `agreed` as `true`) |
+| error | `(e: any)` | Fires when a WeChat Mini Program open-capability button reports an error |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| extra | Named slot `#extra` |
+| extra | Extra action area placed between the secondary button and the agreement row (e.g. password login link) |

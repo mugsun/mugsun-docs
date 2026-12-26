@@ -12,6 +12,21 @@ Tap the phone stage below to switch between the home, button, form, chart, and s
 
 <InlinePhoneDemo />
 
+## Live interactive previews
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="/readme/demo-theme-studio.gif" alt="Live light/dark switching, 4 brand presets, and workbench scene" width="260" /><br/>
+      <sub>Live Light/Dark Toggle · 4 Brand Presets · Workbench Scene</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="/readme/demo-chart-ai.gif" alt="Zero-dep 2D Canvas charts, AI reasoning accordion, and streaming chat" width="260" /><br/>
+      <sub>Zero-dep 2D Canvas Charts · AI Reasoning · Streaming Chat</sub>
+    </td>
+  </tr>
+</table>
+
 ## Why teams choose ms-ui
 
 | Pillar | What it solves in production |
@@ -28,8 +43,9 @@ Tap the phone stage below to switch between the home, button, form, chart, and s
 - [Button](/en/uniappx/components/button) Everyday actions with zero-jitter loading, tap throttling, and SMS countdowns.
 - [Form](/en/uniappx/components/form) Centralized `model` binding, concurrent async validation, and scroll-to-first-error.
 - [Config Provider](/en/uniappx/components/config-provider) Scoped light/dark themes, brand colors, large-font scale, locale, and perf tiers.
-- [Chart](/en/uniappx/components/chart) Optional pack powered by native 2D Canvas on App/MP and Apache ECharts 6 on Web.
-- [Scene Templates](/en/uniappx/scenes/) Eight copy-paste business page skeletons with live interactive phone previews.
+- [Chart](/en/uniappx/components/chart) Optional pack powered by zero-dep 2D Canvas on all five platforms with optional Apache ECharts 6 on Web.
+- [Scene Templates](/en/uniappx/scenes/) Nine copy-paste production page skeletons with live interactive phone previews.
+- [AI Agent Skill](https://github.com/mugsun/mugsun-skills/blob/main/mugsun-ui/SKILL.md) Install `mugsun-ui` and pair with [en/uniappx/llms.txt](/en/uniappx/llms.txt) for accurate Vapor code generation.
 
 </div>
 

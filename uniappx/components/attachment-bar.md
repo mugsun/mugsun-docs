@@ -79,27 +79,33 @@ function onImageRetry(item: FileItem) : void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- 列表为空且不显示添加按钮时组件自动隐藏，无需外层手动加 `v-if`。
+- 图片缩略图加载失败会自动降级为文件卡片，避免破图占位。
+- `status="uploading"` 期间点击卡片会被拦截，防止未传完误触预览。
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| items | `any[]` | - | 附件列表（默认空数组，支持 v-model:items） |
-| removable | `boolean` | - | 是否允许移除 |
-| showAdd | `boolean` | - | 是否显示尾部添加按钮 |
-| maxCount | `number` | - | 最多允许添加的附件数（达到后隐藏添加按钮） |
-| disabled | `boolean` | - | 禁用态（屏蔽添加/删除/预览交互） |
-| readonly | `boolean` | - | 只读态（仅允许预览，隐藏添加与删除） |
-| autoChoose | `boolean` | - | 点击 + 时自动调用 uni.chooseImage 选择图片并自动追加（同时仍会派发 add 事件） |
-| openDocument | `boolean` | - | 点击非图片文档时在 App/小程序端自动调用 uni.openDocument 预览 |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| items | `AttachmentItem[]` | `[]` | 附件列表（支持 `v-model:items`），每项含 `id`、`name`，可选 `type`（`'image' \| 'file'`）、`url`、`sizeText`、`status`（`'ready' \| 'uploading' \| 'error'`）、`progress` |
+| removable | `boolean` | `true` | 是否显示右上角移除按钮 |
+| showAdd | `boolean` | `true` | 是否显示末尾添加按钮 |
+| maxCount | `number` | `9` | 最多允许添加的附件数，达到上限后自动隐藏添加按钮 |
+| disabled | `boolean` | `false` | 禁用态，屏蔽添加、删除、预览与重试交互 |
+| readonly | `boolean` | `false` | 只读态，仅允许预览，隐藏添加与删除且屏蔽重试 |
+| autoChoose | `boolean` | `false` | 点击 `+` 时自动调用 `uni.chooseImage` 选图并追加（同时仍派发 `add`） |
+| openDocument | `boolean` | `false` | 点击非图片文档时在 App 与小程序端自动调用 `uni.openDocument` 预览 |
+| haptic | `boolean` | `true` | 添加、删除或重试时是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| add | 触发 `add` 事件 |
-| preview | 触发 `preview` 事件 |
-| remove | 触发 `remove` 事件 |
-| retry | 触发 `retry` 事件 |
-| update:items | 触发 `update:items` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| update:items | `(items: AttachmentItem[])` | 删除附件或 `autoChoose` 选图追加后触发，配合 `v-model:items` 使用 |
+| add | — | 点击末尾添加按钮时触发 |
+| remove | `(item: AttachmentItem, index: number)` | 点击卡片右上角删除按钮时触发，返回被移除的附件对象与原下标 |
+| preview | `(item: AttachmentItem, index: number)` | 点击就绪态附件卡片时触发（图片会自动调用 `uni.previewImage`） |
+| retry | `(item: AttachmentItem, index: number)` | 点击 `status` 为 `'error'` 的卡片时触发（只读或禁用态不触发） |

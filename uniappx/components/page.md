@@ -39,10 +39,12 @@ demo: pages/demo/nav/page
 
 <script setup lang="ts">
 const actionHint = ref('点击上方按钮体验独立弹层槽、返回拦截与命令式反馈')
-
 const blockBack = ref(true)
-
 const lastClick = ref('none')
+
+const backInterceptDesc = computed((): string => {
+  return blockBack.value ? '拦截已开启：点左上角返回会被阻止' : '拦截已关闭：点左上角返回将正常放行'
+})
 
 function onDemoBeforeBack(): boolean {
   if (blockBack.value) {
@@ -63,81 +65,87 @@ function onDemoNavbarBack(): void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- 弹窗、抽屉与 `<ms-feedback-host />` 建议放入 `#overlay` 槽，避免切态销毁或裁切。
+- 使用 `beforeBack` 时，在页面 `onBackPress` 中调用 `handleBackPress(e)` 接入拦截。
+- 设 `auto-theme` 可自动同步暗色、品牌主题与字号缩放，无需额外包裹容器。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| title | `string` | - | 页面标题（传入非空标题且未显式关闭 showNavbar 时自动渲染导航栏） |
-| showNavbar | `boolean \| null` | - | 是否渲染内置顶部导航栏（不传时：有 title 自动开启，无 title 关闭） |
-| leftArrow | `boolean` | - | 导航栏左侧是否显示返回箭头 |
-| showBack | `boolean \| null` | - | leftArrow 别名：显式传 false 可隐藏左侧返回/首页钮 |
-| autoBack | `boolean` | - | 导航栏是否自动判断栈深返回或回首页 |
-| beforeBack | `(() => boolean \| Promise<boolean>) \| null` | - | 返回前拦截钩子（支持同步 boolean 或 Promise&lt;boolean&gt;，返回 false 阻止返回，适合表单未保存二次确认） |
-| homeUrl | `string` | - | 首页路径（autoBack 时栈深为 1 跳转用） |
-| navbarTheme | `'light' \| 'brand'` | - | 导航栏主题 |
-| navbarBorder | `boolean` | - | 导航栏是否显示底部分割线 |
-| navbarSafeAreaTop | `boolean` | - | 导航栏是否预留顶部安全区 |
-| navbarTransparent | `boolean` | - | 导航栏透明模式（透明时悬浮于内容之上） |
-| navbarFixed | `boolean \| null` | - | 导航栏是否固定定位（不传时随 navbarTransparent） |
-| surface | `'page' \| 'card'` | - | 页面背景层：page（灰底）/ card（卡片白底） |
-| autoTheme | `boolean` | - | 自动在页面根节点挂载 msThemeClass()（暗色、品牌预设、适老化大字），免去外包 &lt;view&gt;；默认 false 保持旧页 100% 兼容 |
-| scrollable | `boolean` | - | 内容区是否内置纵向滚动 |
-| scrollTop | `number` | - | 纵向滚动位置（scrollable=true 时生效） |
-| scrollIntoView | `string` | - | 滚动到指定子元素 id（scrollable=true 时生效） |
-| scrollWithAnimation | `boolean` | - | 设置 scrollTop / scrollIntoView 时是否开启动画 |
-| showScrollbar | `boolean` | - | 是否显示滚动条 |
-| bounces | `boolean \| null` | - | 是否开启越界回弹（不传时仅在 refresherEnabled=true 时开启，杜绝普通页面网页感上下拉空） |
-| refresherEnabled | `boolean` | - | 是否开启下拉刷新（scrollable=true 时生效） |
-| refresherTriggered | `boolean` | - | 下拉刷新触发态（受控） |
-| refresherColor | `string` | - | Android 蒸汽原生下拉刷新圆环颜色（不传默认随当前品牌主色） |
-| status | `'ready' \| 'loading' \| 'empty' \| 'error'` | - | 页面四态：ready / loading / empty / error |
-| emptyTitle | `string` | - | 空状态主文案 |
-| emptyDescription | `string` | - | 空状态说明文案 |
-| errorTitle | `string` | - | 错误状态主文案 |
-| errorDescription | `string` | - | 错误状态说明文案 |
-| retryText | `string` | - | 错误重试按钮文案 |
-| safeAreaInsetBottom | `boolean` | - | 底部是否预留安全区 |
-| keyboardAvoid | `boolean` | - | 软键盘弹起时底部自动避让 |
-| feedbackHost | `boolean` | - | 兼容保留字段（v2 起已将内置弹窗宿主拆分为按需挂载的 &lt;ms-feedback-host /&gt;， App/Web 默认走 openDialogPage，小程序默认走原生兜底或按需在 #overlay 中挂载 &lt;ms-feedback-host /&gt;） |
-| networkWatch | `boolean` | - | 是否开启网络断连监听并在顶部自动展示断网提示条 |
-| offline | `boolean` | - | 手动控制断网提示条显隐（或覆盖实时检测，便于调试与自定义兜底） |
-| offlineText | `string` | - | 断网提示条文案 |
-| haptic | `boolean` | - | 错误重试按钮点击时是否触发轻触觉 |
-| responsive | `boolean` | - | 宽屏（折叠屏/平板 >=600px）时是否自动限宽居中内容区 |
-| customClass | `string` | - | 宿主追加样式类 |
+| title | `string` | `''` | 页面标题（非空且未显式关闭 `showNavbar` 时自动渲染内置导航栏） |
+| showNavbar | `boolean \| null` | `null` | 是否渲染内置顶部导航栏（`null` 时有 `title` 自动开启，无 `title` 关闭） |
+| leftArrow | `boolean` | `true` | 导航栏左侧是否显示返回箭头 |
+| showBack | `boolean \| null` | `null` | `leftArrow` 别名；传入布尔值时优先于 `leftArrow` |
+| autoBack | `boolean` | `true` | 点击导航栏返回时是否自动按栈深返回或跳首页 |
+| beforeBack | `(() => boolean \| Promise<boolean>) \| null` | `null` | 返回前同步或异步拦截钩子；返回 `false` 阻止返回，适合未保存二次确认 |
+| homeUrl | `string` | `''` | 栈深为 `1` 时回首页的目标路径（留空回落至全局配置 `homeUrl`） |
+| navbarTheme | `'light' \| 'brand'` | `'light'` | 内置导航栏主题风格 |
+| navbarBorder | `boolean` | `true` | 导航栏是否显示底部分割线 |
+| navbarSafeAreaTop | `boolean` | `true` | 导航栏是否预留顶部状态栏安全区 |
+| navbarTransparent | `boolean` | `false` | 导航栏透明模式（开启时悬浮于内容之上） |
+| navbarFixed | `boolean \| null` | `null` | 导航栏是否固定定位（`null` 时跟随 `navbarTransparent`） |
+| surface | `'page' \| 'card'` | `'page'` | 页面背景层：`page`（灰底）或 `card`（卡片白底） |
+| autoTheme | `boolean` | `false` | 自动在根节点挂载 `msThemeClass()`（暗色、品牌预设、适老化大字），免去外包 `<view>` |
+| scrollable | `boolean` | `true` | 内容区是否内置纵向 `<scroll-view>` 滚动 |
+| scrollTop | `number` | `0` | 纵向滚动位置 px（`scrollable` 为 `true` 时生效） |
+| scrollIntoView | `string` | `''` | 滚动至指定子元素 `id`（`scrollable` 为 `true` 时生效） |
+| scrollWithAnimation | `boolean` | `false` | 设置 `scrollTop` 或 `scrollIntoView` 时是否开启动画 |
+| showScrollbar | `boolean` | `false` | 是否显示滚动条 |
+| bounces | `boolean \| null` | `null` | 是否开启越界回弹（`null` 时仅在 `refresherEnabled` 为 `true` 时开启） |
+| refresherEnabled | `boolean` | `false` | 是否开启下拉刷新（`scrollable` 为 `true` 时生效） |
+| refresherTriggered | `boolean` | `false` | 下拉刷新受控触发态 |
+| refresherColor | `string` | `''` | Android 端原生下拉刷新圆环颜色（留空随当前品牌主色） |
+| status | `'ready' \| 'loading' \| 'empty' \| 'error'` | `'ready'` | 页面四态：正常内容、骨架加载、空态或错误重试态 |
+| emptyTitle | `string` | `'暂无内容'` | 空状态主文案（未自定义时自动本地化） |
+| emptyDescription | `string` | `''` | 空状态说明文案 |
+| errorTitle | `string` | `'加载失败'` | 错误状态主文案（未自定义时自动本地化） |
+| errorDescription | `string` | `'请检查网络后重试'` | 错误状态说明文案（未自定义时自动本地化） |
+| retryText | `string` | `'重新加载'` | 错误重试按钮文案（未自定义时自动本地化） |
+| safeAreaInsetBottom | `boolean` | `true` | 底部是否预留安全区（有 `#footer` 时作用于底栏，否则位于内容区底部） |
+| keyboardAvoid | `boolean` | `false` | 软键盘弹起时 `#footer` 容器是否自动垫高避让 |
+| feedbackHost | `boolean` | `false` | 兼容保留字段；按需页内宿主请在 `#overlay` 中显式挂载 `<ms-feedback-host />` |
+| networkWatch | `boolean` | `false` | 是否监听网络断连并在顶部自动展示断网提示条 |
+| offline | `boolean` | `false` | 手动控制断网提示条显隐（优先展示，便于调试或自定义兜底） |
+| offlineText | `string` | `'当前网络不可用，请检查网络连接'` | 断网提示条文案（未自定义时自动本地化） |
+| haptic | `boolean` | `true` | 点击错误重试按钮时是否触发轻触觉反馈 |
+| responsive | `boolean` | `false` | 宽屏（平板或折叠屏）下是否自动限宽并居中内容区 |
+| customClass | `string` | `''` | 外部追加根节点样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| go-back | 触发 `go-back` 事件 |
-| go-home | 触发 `go-home` 事件 |
-| network-change | 触发 `network-change` 事件 |
-| refresherrefresh | 触发 `refresherrefresh` 事件 |
-| retry | 触发 `retry` 事件 |
-| scroll | 触发 `scroll` 事件 |
-| scrolltolower | 触发 `scrolltolower` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| go-back | — | 点击内置导航栏返回按钮或 `handleBackPress` 异步放行返回时触发 |
+| go-home | — | 点击内置导航栏首页按钮或栈深为 `1` 自动回首页时触发 |
+| retry | — | `status="error"` 下点击默认重试按钮时触发 |
+| scroll | `(event: UniScrollEvent)` | 内置 `<scroll-view>` 滚动时触发 |
+| scrolltolower | `(event: UniScrollToLowerEvent)` | 内置 `<scroll-view>` 滚动触底时触发 |
+| refresherrefresh | `(event: any)` | 开启下拉刷新并触发下拉动作时触发 |
+| network-change | `(payload: { isConnected: boolean; networkType: string })` | 开启 `networkWatch` 后网络状态变更时触发 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| backdrop | 具名插槽 `#backdrop` |
-| default | 默认内容 |
-| empty | 具名插槽 `#empty` |
-| error | 具名插槽 `#error` |
-| footer | 具名插槽 `#footer` |
-| header | 具名插槽 `#header` |
-| loading | 具名插槽 `#loading` |
-| navbar | 具名插槽 `#navbar` |
-| navbar-right | 具名插槽 `#navbar-right` |
-| overlay | 具名插槽 `#overlay` |
+| default | 页面主体内容（仅在 `status="ready"` 时渲染） |
+| backdrop | 位于页面最底层的自定义背景装饰层 |
+| navbar | 替换内置 `<ms-navbar>` 的自定义导航栏 |
+| navbar-right | 内置导航栏右侧操作区域 |
+| header | 固定在导航栏下方、滚动区上方的粘性头部区域 |
+| loading | `status="loading"` 时的自定义加载占位，默认展示骨架屏 |
+| empty | `status="empty"` 时的自定义空态内容 |
+| error | `status="error"` 时的自定义错误态内容 |
+| footer | 固定在页面底部的操作区，自动适配安全区与键盘避让 |
+| overlay | 页面级独立弹层槽，位于 `<scroll-view>` 与四态分支之外，切态不销毁弹层 |
 
 ## 方法
 
 | 方法 | 说明 |
 | --- | --- |
-| activateFeedbackHost() | 实例方法 `activateFeedbackHost` |
-| handleBackPress() | 实例方法 `handleBackPress` |
-| refreshNetwork() | 实例方法 `refreshNetwork` |
-| scrollToTop() | 实例方法 `scrollToTop` |
+| `scrollToTop(): void` | 将内置 `<scroll-view>` 滚动回顶部 |
+| `refreshNetwork(): void` | 主动查询当前网络状态并刷新离线提示条 |
+| `activateFeedbackHost(): void` | 置顶激活本页 `#overlay` 内挂载的 `<ms-feedback-host />`（多 TabBar 页在 `onPageShow` 调用） |
+| `handleBackPress(options?: { from?: string } \| null): boolean` | 供页面 `onBackPress` 接入 `beforeBack` 钩子；返回 `true` 拦截返回，返回 `false` 放行 |

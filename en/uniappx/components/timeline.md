@@ -18,12 +18,14 @@ Vertical timeline for logistics tracking and approval history with status dot to
   <ms-timeline :items="approvalItems" pending pending-text="财务复核处理中…" />
   <!-- 右侧轴线与紧凑间距 -->
   <ms-timeline :items="compactItems" mode="right" size="sm" />
-  <!-- {{ tlLocale == 'en-US' ? 'Empty & Pending' : '空态与多语言' }} -->
+  <!-- 空态与进行中 -->
   <ms-timeline />
   <ms-timeline :items="pendingSampleItems" pending />
 </template>
 
 <script setup lang="ts">
+import type { MsTimelineItem } from '@/uni_modules/ms-ui/types'
+
 const tlLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
 
 const approvalItems: MsTimelineItem[] = [
@@ -87,39 +89,45 @@ const pendingSampleItems = computed((): MsTimelineItem[] => {
   return [{ title: '订单已确认', time: '09:40', tone: 'success', icon: 'checkmark' }]
 })
 
-function onNodeTap(item: MsTimelineItem) : void {
-  console.log('onNodeTap')
+function onNodeTap(item: MsTimelineItem, index: number): void {
+  console.log('onNodeTap', item.title, index)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Even with `reverse` enabled, `item-click` and scoped slots pass the original `index` from the `items` array.
+- Set `lineStyle: 'dashed'` on an item to render a dashed connector segment for upcoming or in-progress steps.
+- Marking an item `active: true` without an explicit `tone` highlights both its dot and title in the primary theme color.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| items | `any[]` | - | 节点列表 |
-| mode | `'left' \| 'right'` | - | 轴线位置：left（默认轴在左，内容在右）\| right（轴在右，内容在左） |
-| reverse | `boolean` | - | 是否倒序排列 |
-| pending | `boolean` | - | 是否在末尾展示进行中节点 |
-| pendingText | `string` | - | 进行中文案 |
-| size | `'sm' \| 'md' \| 'lg'` | - | 节点与间距紧凑度 |
-| emptyText | `string` | - | 空数据占位文案 |
-| clickable | `boolean` | - | 点击节点是否可交互并触发轻触觉 |
-| haptic | `boolean` | - | 是否开启触觉反馈 |
-| customClass | `string` | - | 自定义根节点类名 |
+| items | `MsTimelineItem[]` | `[]` | Timeline nodes accepting `{ title, desc?, time?, tone?, icon?, active?, lineStyle? }` |
+| mode | `'left' \| 'right'` | `'left'` | Rail side: `left` (rail on left, content on right) or `right` (rail on right, content on left) |
+| reverse | `boolean` | `false` | Renders items in reverse order |
+| pending | `boolean` | `false` | Appends a trailing in-progress node with a spinner |
+| pendingText | `string` | `'进行中…'` | Default label for the pending node (auto-localized by locale) |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Vertical spacing density (inherits from `<ms-config-provider>` when omitted) |
+| emptyText | `string` | `'暂无数据'` | Empty placeholder text when `items` is empty and `pending` is `false` (auto-localized by locale) |
+| clickable | `boolean` | `false` | Enables row tap/keyboard interaction and emits `item-click` |
+| haptic | `boolean` | `true` | Triggers light haptic feedback on tap when `clickable` is enabled |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| item-click | Emitted on `item-click` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| item-click | `item: MsTimelineItem, index: number` | Fires when a row is tapped or activated via keyboard while `clickable` is true, passing the original item and array index |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| dot | Named slot `#dot` |
-| empty | Named slot `#empty` |
-| item | Named slot `#item` |
-| pending | Named slot `#pending` |
+| dot | Custom node indicator replacing the default dot/icon, receiving `{ item: MsTimelineItem; index: number }` |
+| item | Custom node body content, receiving `{ item: MsTimelineItem; index: number }` |
+| pending | Custom trailing pending node content replacing `pendingText` |
+| empty | Custom empty placeholder replacing `emptyText` |

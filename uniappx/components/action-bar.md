@@ -107,32 +107,38 @@ function onCheckoutBtn() : void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- `fixed` 为 `true` 时默认生成等高占位并适配底部安全区，避免遮挡正文。
+- 图标 ≥ 3 且按钮 ≥ 2 或视口宽度 ≤ 350px 时，自动切换紧凑布局。
+- 需展示价格汇总或自定义按钮时，可用 `#left` 与 `#right` 整体替换。
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| icons | `any[]` | - | 左侧图标入口列表 |
-| buttons | `any[]` | - | 右侧操作按钮列表 |
-| fixed | `boolean` | - | 是否固定在页面底部 |
-| placeholder | `boolean` | - | fixed=true 时是否在文档流内生成等高占位 |
-| safeAreaInsetBottom | `boolean` | - | 是否预留底部安全区 |
-| bordered | `boolean` | - | 是否显示顶部分割线 |
-| blur | `boolean` | - | 是否启用毛玻璃半透明背景 |
-| pill | `boolean` | - | 右侧按钮是否采用胶囊圆角 |
-| zIndex | `number` | - | 固定定位层级 |
-| haptic | `boolean` | - | 点击交互是否触发轻触觉 |
-| customClass | `string` | - | 自定义根节点类名 |
+| icons | `MsActionBarIcon[]` | `[]` | 左侧图标入口列表，每项含 `key`、`label`、`icon`，可选 `activeIcon`、`badge`、`count`、`dot`、`active`、`disabled` |
+| buttons | `MsActionBarButton[]` | `[]` | 右侧操作按钮列表，每项含 `key`、`text`，可选 `theme`、`variant`、`loading`、`disabled`、`openType` |
+| fixed | `boolean` | `false` | 是否固定在页面底部 |
+| placeholder | `boolean` | `true` | `fixed` 为 `true` 时是否在文档流内生成等高占位 |
+| safeAreaInsetBottom | `boolean` | `true` | `fixed` 为 `true` 时是否预留底部安全区 |
+| bordered | `boolean` | `true` | 是否显示顶部分割线 |
+| blur | `boolean` | `false` | 是否启用毛玻璃半透明背景（受全局 `allowGlass` 控制） |
+| pill | `boolean` | `true` | 右侧按钮是否采用胶囊圆角（`false` 时为圆角矩形） |
+| zIndex | `number` | `500` | 固定定位层级 |
+| haptic | `boolean` | `true` | 点击图标或按钮时是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 自定义根节点外部样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| button-click | 触发 `button-click` 事件 |
-| icon-click | 触发 `icon-click` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| icon-click | `(item: MsActionBarIcon, index: number)` | 点击左侧未禁用的图标入口时触发，返回对应图标项与下标 |
+| button-click | `(button: MsActionBarButton, index: number)` | 点击右侧未禁用且非加载中的按钮时触发，返回对应按钮项与下标 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| left | 具名插槽 `#left` |
-| right | 具名插槽 `#right` |
+| left | 自定义左侧区域内容（传入后替换 `icons` 默认图标列表，常用于价格汇总） |
+| right | 自定义右侧区域内容（传入后替换 `buttons` 默认操作按钮组） |

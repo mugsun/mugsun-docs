@@ -36,70 +36,72 @@ demo: pages/demo/form/otp-input
 <script setup lang="ts">
 type Variant = 'box' | 'filled' | 'underline' | 'pill'
 
+const otpRef = ref<any>(null)
 const code = ref('')
-
 const hasError = ref(false)
-
 const lineCode = ref('5190')
-
 const masked = ref(false)
-
 const pillCode = ref('8042')
-
 const variant = ref<Variant>('box')
 
-function onCodeChange(val: string) : void {
-  console.log('onCodeChange')
+function onCodeChange(val: string): void {
+  console.log('onCodeChange', val)
 }
 
-function onComplete(val: string) : void {
-  console.log('onComplete')
+function onComplete(val: string): void {
+  console.log('onComplete', val)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- Web 端自动开启 `autocomplete="one-time-code"`，支持短信填充与带空格粘贴。
+- 配合自定义密码键盘时，可设 `readonly` 与 `active-cursor` 保留高亮光标。
+- 置入 `<ms-form>` 内会自动继承表单的禁用、只读与校验错误状态。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| modelValue | `string \| null` | - | 绑定值（v-model） |
-| value | `string` | - | 兼容旧 :value 绑定 |
-| length | `number` | - | 格子位数（常用 4 或 6，自动钳位 1–12） |
-| variant | `'box' \| 'underline' \| 'filled' \| 'pill'` | - | 外观形态（box / underline / filled / pill） |
-| shape | `'' \| 'square' \| 'round' \| 'underline'` | - | 形态别名（兼容旧 code-input：square / round / underline） |
-| size | `'sm' \| 'md' \| 'lg'` | - | 尺寸档位：sm / md（默认）/ lg |
-| gutter | `number` | - | 格间距 px（默认 8，首尾格与容器边缘严格对齐） |
-| numeric | `boolean` | - | 仅允许数字（默认开启，短信验证码 / PIN） |
-| mask | `boolean` | - | 是否密文掩码显示（如 6 位支付密码） |
-| maskDelay | `number` | - | 密文延迟 ms（>0 时末位先明文瞬显再转密文圆点） |
-| error | `boolean` | - | 是否显示错误态红框并抖动 |
-| errorText | `string` | - | 错误态下方提示文案 |
-| autoFocus | `boolean` | - | 自动聚焦 |
-| readonly | `boolean` | - | 只读态（禁止拉起系统键盘，可配合外部自定义键盘使用） |
-| activeCursor | `boolean` | - | 只读态下是否显式展示聚焦高亮与闪烁光标（如支付密码面板内联） |
-| adjustPosition | `boolean` | - | 键盘弹起时是否自动上推页面 |
-| cursorSpacing | `number` | - | 光标与键盘的距离 px |
-| holdKeyboard | `boolean` | - | 焦点时点击页面不收起键盘 |
-| disabled | `boolean` | - | 禁用态 |
-| haptic | `boolean` | - | 满位与输入轻触觉 |
-| customClass | `string` | - | 外部自定义样式类 |
+| modelValue | `string \| null` | `null` | 绑定值（支持 `v-model`） |
+| value | `string` | `''` | 兼容旧 `:value` 绑定（`modelValue` 优先） |
+| length | `number` | `6` | 输入格位数（常用 `4` 或 `6`，内部自动钳位至 `1`–`12`） |
+| variant | `'box' \| 'underline' \| 'filled' \| 'pill'` | `'box'` | 外观形态 |
+| shape | `'' \| 'square' \| 'round' \| 'underline'` | `''` | 形态兼容别名（分别映射 `box` / `pill` / `underline`，非空时优先于 `variant`） |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸档位（格高 `40px` / `48px` / `54px`，缺省跟随全局配置） |
+| gutter | `number` | `8` | 格间距（px），首尾格与容器边缘严格对齐 |
+| numeric | `boolean` | `true` | 仅允许数字输入；设为 `false` 时允许字母数字并自动剔除空白 |
+| mask | `boolean` | `false` | 是否以密文圆点掩码展示（如支付密码场景） |
+| maskDelay | `number` | `0` | 密文延迟时长（ms）；`> 0` 时末位先明文瞬显再转为圆点 |
+| error | `boolean` | `false` | 是否显示错误红框；由 `false` 切为 `true` 时触发抖动动效 |
+| errorText | `string` | `''` | 错误态下方展示的提示文案 |
+| autoFocus | `boolean` | `false` | 挂载时是否自动聚焦唤起键盘 |
+| readonly | `boolean` | `false` | 只读态（不渲染原生 `<input>`，适合配合外部自定义键盘） |
+| activeCursor | `boolean` | `false` | `readonly` 为 `true` 时是否显式展示聚焦高亮与闪烁光标 |
+| adjustPosition | `boolean` | `true` | 键盘弹起时是否自动上推页面 |
+| cursorSpacing | `number` | `24` | 聚焦时输入框与键盘的间距（px） |
+| holdKeyboard | `boolean` | `false` | 聚焦时点击页面其他区域是否保持键盘不收起 |
+| disabled | `boolean` | `false` | 禁用态（同时继承父级表单禁用状态） |
+| haptic | `boolean` | `true` | 逐位输入、满位完成与错误态时是否触发轻中触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| blur | 触发 `blur` 事件 |
-| change | 触发 `change` 事件 |
-| complete | 触发 `complete` 事件 |
-| focus | 触发 `focus` 事件 |
-| update:modelValue | 触发 `update:modelValue` 事件 |
-| update:value | 触发 `update:value` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| update:modelValue | `(value: string)` | 规范化后的输入值变化时触发（`v-model`） |
+| update:value | `(value: string)` | 兼容 `v-model:value`，值变化时同步触发 |
+| change | `(value: string)` | 用户输入或调用 `clear()` 导致值变化时触发 |
+| complete | `(value: string)` | 输入位数填满 `length` 时触发，参数为完整验证码 |
+| focus | — | 输入框获得焦点时触发 |
+| blur | — | 输入框失去焦点时触发 |
 
 ## 方法
 
 | 方法 | 说明 |
 | --- | --- |
-| blur() | 实例方法 `blur` |
-| clear() | 实例方法 `clear` |
-| focus() | 实例方法 `focus` |
+| `focus(): void` | 聚焦并唤起系统键盘（禁用或只读态下无效） |
+| `blur(): void` | 失焦并收起系统键盘 |
+| `clear(): void` | 清空输入值并同步派发 `update:modelValue`、`update:value` 与 `change` |

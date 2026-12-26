@@ -70,42 +70,48 @@ function onSwitchAccount() : void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- 未勾选协议点登录时，会先轻抖协议行再弹出二次「同意并登录」确认框。
+- 小程序配 `getPhoneNumber` 时，二次确认主按钮会透传原生能力，无需点两次。
+- 协议项优先读取 `agreements`，仅单一协议文案时可使用 `agreement-text`。
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| primaryText | `string` | - | 主登录按钮文案 |
-| primaryIcon | `string` | - | 主登录按钮图标名 |
-| primaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | - | 主登录按钮微信小程序开放能力（已勾选协议时生效） |
-| secondaryText | `string` | - | 次登录按钮文案（空字符串隐藏） |
-| secondaryIcon | `string` | - | 次登录按钮图标名 |
-| secondaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | - | 次登录按钮微信小程序开放能力（已勾选协议时生效） |
-| agreed | `boolean` | - | 是否已勾选协议（支持 v-model:agreed） |
-| agreements | `any[] \| null` | - | 可独立点击的协议列表（优先于旧 agreementText） |
-| agreementText | `string` | - | 兼容旧版单一协议文案 |
-| confirmText | `string` | - | 二次确认弹窗主按钮文案 |
-| loading | `boolean` | - | 整体加载态（防连点） |
-| primaryLoading | `boolean` | - | 主按钮独立加载态 |
-| secondaryLoading | `boolean` | - | 次按钮独立加载态 |
-| disabled | `boolean` | - | 整体禁用 |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| zIndex | `number` | - | 二次确认弹窗层级 |
-| customClass | `string` | - | 外部自定义样式类 |
+| primaryText | `string` | `'本机号码一键登录'` | 主登录按钮文案（默认文案自动本地化） |
+| primaryIcon | `string` | `''` | 主登录按钮前置图标名 |
+| primaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | `''` | 主按钮微信小程序开放能力（已勾选协议或在二次确认框内生效） |
+| secondaryText | `string` | `'微信授权登录'` | 次登录按钮文案，传空字符串 `''` 时隐藏（默认文案自动本地化） |
+| secondaryIcon | `string` | `''` | 次登录按钮前置图标名 |
+| secondaryOpenType | `'' \| 'share' \| 'contact' \| 'getPhoneNumber' \| 'getRealtimePhoneNumber' \| 'chooseAvatar' \| 'openSetting' \| 'feedback' \| 'launchApp' \| 'agreePrivacyAuthorization'` | `''` | 次按钮微信小程序开放能力（已勾选协议或在二次确认框内生效） |
+| agreed | `boolean` | `false` | 是否已勾选协议（支持 `v-model:agreed`） |
+| agreements | `AuthAgreementItem[] \| null` | `null` | 可独立点击的协议项 `{ key: string; label: string }[]`，未传时默认显示《用户协议》《隐私政策》 |
+| agreementText | `string` | `''` | 兼容旧版单一协议文案（仅未传 `agreements` 时生效） |
+| confirmText | `string` | `'同意并登录'` | 二次确认弹窗主按钮文案（默认文案自动本地化） |
+| loading | `boolean` | `false` | 整体加载态（主按钮转圈并锁定次按钮防连点） |
+| primaryLoading | `boolean` | `false` | 主按钮独立加载态（同时禁用次按钮） |
+| secondaryLoading | `boolean` | `false` | 次按钮独立加载态（同时禁用主按钮） |
+| disabled | `boolean` | `false` | 是否整体禁用按钮与协议勾选 |
+| haptic | `boolean` | `true` | 勾选、点击登录或未勾选提醒时是否触发触觉反馈 |
+| zIndex | `number` | `0` | 二次确认弹窗层级（`0` 时沿用 `<ms-popup>` 默认层级） |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| agreement | 触发 `agreement` 事件 |
-| error | 触发 `error` 事件 |
-| getphonenumber | 触发 `getphonenumber` 事件 |
-| getrealtimephonenumber | 触发 `getrealtimephonenumber` 事件 |
-| primary | 触发 `primary` 事件 |
-| secondary | 触发 `secondary` 事件 |
-| update:agreed | 触发 `update:agreed` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| update:agreed | `(agreed: boolean)` | 切换协议勾选或在二次确认框同意时触发，配合 `v-model:agreed` 使用 |
+| primary | — | 已勾选协议（或弹窗确认）后执行主登录按钮动作时触发 |
+| secondary | — | 已勾选协议（或弹窗确认）后执行次登录按钮动作时触发 |
+| agreement | `(item: AuthAgreementItem)` | 点击单条协议链接时触发，返回 `{ key, label }` |
+| getphonenumber | `(e: any)` | 微信小程序 `open-type="getPhoneNumber"` 回调（自动置 `agreed` 为 `true`） |
+| getrealtimephonenumber | `(e: any)` | 微信小程序实时手机号验证回调（自动置 `agreed` 为 `true`） |
+| error | `(e: any)` | 微信小程序原生开放能力按钮报错时触发 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| extra | 具名插槽 `#extra` |
+| extra | 位于次登录按钮与协议勾选行之间的扩展区（常用于放置账号密码登录等辅助入口） |

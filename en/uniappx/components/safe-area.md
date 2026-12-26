@@ -42,33 +42,39 @@ const horizMode = ref('left' as HorizPos)
 
 const posMode = ref('top' as TopPos)
 
-function onWrapAction() : void {
+function onWrapAction(): void {
   console.log('onWrapAction')
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Renders a single `aria-hidden="true"` spacer when empty, or switches to a padding wrapper on the selected edge when default slot content is provided.
+- Multiple instances share a global reactive safe-area store that updates automatically on orientation changes, split screen, and foldable transitions.
+- On Web, all edges except `header` combine calculated pixels with CSS `env(safe-area-inset-*)` via `max()` for full-screen mobile browsers.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| position | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right'` | - | 安全区位置：top / bottom / header / left / right |
-| placement | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right' \| ''` | - | position 别名：安全区位置 |
-| minHeight | `number` | - | 最小保底尺寸（px，避免安卓/Web 安全区为 0 时紧贴屏幕边缘，同时不在全面屏上叠加虚高） |
-| extra | `number` | - | 额外追加尺寸（px） |
-| customClass | `string` | - | 外部自定义样式类 |
+| position | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right'` | `'bottom'` | Target safe-area edge; `header` spans status bar plus navigation bar (aligned to WeChat capsule) |
+| placement | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right' \| ''` | `''` | Alias for `position`; takes precedence when non-empty |
+| minHeight | `number` | `0` | Minimum floor dimension in px; uses `max(inset, minHeight)` so edge-to-edge screens avoid double spacing |
+| extra | `number` | `0` | Extra offset in px added on top of the resolved safe-area size |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Default content |
+| default | Optional wrapped content; applies safe-area `padding` to the configured edge instead of rendering an empty spacer |
 
-## Methods
+## Exposed methods and refs
 
-| Method | Description |
+| Member | Description |
 | --- | --- |
-| metrics() | Exposed instance method `metrics` |
-| refresh() | Exposed instance method `refresh` |
-| size() | Exposed instance method `size` |
+| `refresh(): void` | Re-queries window and safe-area metrics immediately and updates the shared store |
+| `metrics` | Reactive `Ref<MsSafeAreaMetrics>` containing `top`, `bottom`, `left`, `right`, `statusBarHeight`, `navBarHeight`, `headerHeight`, `capsuleRightWidth`, and viewport size |
+| `size` | Reactive `ComputedRef<number>` for the resolved dimension in px (including `minHeight` and `extra`) |

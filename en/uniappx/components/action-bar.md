@@ -107,32 +107,38 @@ function onCheckoutBtn() : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- When `fixed` is `true`, an equal-height flow placeholder and bottom safe-area inset are added automatically to prevent content overlap.
+- Switches to a compact layout automatically when displaying 3+ icons alongside 2+ buttons or on viewports `<= 350px` wide.
+- Use `#left` and `#right` slots to replace the default icon shortcuts or CTA buttons with custom content such as a checkout summary.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| icons | `any[]` | - | 左侧图标入口列表 |
-| buttons | `any[]` | - | 右侧操作按钮列表 |
-| fixed | `boolean` | - | 是否固定在页面底部 |
-| placeholder | `boolean` | - | fixed=true 时是否在文档流内生成等高占位 |
-| safeAreaInsetBottom | `boolean` | - | 是否预留底部安全区 |
-| bordered | `boolean` | - | 是否显示顶部分割线 |
-| blur | `boolean` | - | 是否启用毛玻璃半透明背景 |
-| pill | `boolean` | - | 右侧按钮是否采用胶囊圆角 |
-| zIndex | `number` | - | 固定定位层级 |
-| haptic | `boolean` | - | 点击交互是否触发轻触觉 |
-| customClass | `string` | - | 自定义根节点类名 |
+| icons | `MsActionBarIcon[]` | `[]` | Leading icon shortcut list; each item takes `key`, `label`, `icon`, plus optional `activeIcon`, `badge`, `count`, `dot`, `active`, and `disabled` |
+| buttons | `MsActionBarButton[]` | `[]` | Trailing action button list; each item takes `key` and `text`, plus optional `theme`, `variant`, `loading`, `disabled`, and `openType` |
+| fixed | `boolean` | `false` | Pins the action bar to the bottom of the viewport |
+| placeholder | `boolean` | `true` | Renders an equal-height flow placeholder when `fixed` is `true` |
+| safeAreaInsetBottom | `boolean` | `true` | Reserves bottom safe-area padding when `fixed` is `true` |
+| bordered | `boolean` | `true` | Shows a top hairline divider |
+| blur | `boolean` | `false` | Enables frosted-glass translucent backdrop (respects global `allowGlass`) |
+| pill | `boolean` | `true` | Renders trailing CTA buttons with pill corners (`false` uses rounded rectangles) |
+| zIndex | `number` | `500` | CSS `z-index` when `fixed` is `true` |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when tapping icons or buttons |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| button-click | Emitted on `button-click` |
-| icon-click | Emitted on `icon-click` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| icon-click | `(item: MsActionBarIcon, index: number)` | Fires when an enabled icon shortcut is tapped, passing the item and its index |
+| button-click | `(button: MsActionBarButton, index: number)` | Fires when an enabled, non-loading action button is tapped, passing the button config and its index |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| left | Named slot `#left` |
-| right | Named slot `#right` |
+| left | Replaces the default `icons` area on the left (e.g. price totals or selection status) |
+| right | Replaces the default `buttons` group on the right |

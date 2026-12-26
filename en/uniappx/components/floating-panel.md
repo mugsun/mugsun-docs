@@ -73,17 +73,15 @@ type StationItem = {
   distance: string
 }
 
+const panelRef = ref<any>(null)
 const activeAnchors = ref<number[]>([110, 300, 520])
-
+const anchorIndex = ref<number>(0)
 const headerOnly = ref<boolean>(false)
-
 const panelDisabled = ref<boolean>(false)
-
 const panelHeight = ref<number>(110)
-
 const showDefaultPanel = ref<boolean>(false)
-
 const showEmptyList = ref<boolean>(false)
+const useCustomHeader = ref<boolean>(false)
 
 const stationList = computed((): StationItem[] => {
   const districts = ['云栖园区', '科创东路', '滨江大道', '西溪中心', '文一西路', '钱江新城']
@@ -101,61 +99,65 @@ const stationList = computed((): StationItem[] => {
   return items
 })
 
-const useCustomHeader = ref<boolean>(false)
-
-function onHeightChange(payload: Record<string, any>) : void {
-  console.log('onHeightChange')
+function onHeightChange(payload: { height: number; anchorIndex: number; progress: number }): void {
+  console.log('onHeightChange', payload)
 }
 
-function onDragStart(payload: Record<string, any>) : void {
-  console.log('onDragStart')
+function onDragStart(payload: { height: number }): void {
+  console.log('onDragStart', payload)
 }
 
-function onDragEnd(payload: Record<string, any>) : void {
-  console.log('onDragEnd')
+function onDragEnd(payload: { height: number; anchorIndex: number }): void {
+  console.log('onDragEnd', payload)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Inner scrolling stays locked at the lowest anchor so upward drags expand cleanly, then unlocks automatically at higher detents.
+- Expanded states register with the global back stack: Android hardware back and Web `Escape` collapse the panel to its first anchor.
+- On App and Web, active drag frames update `transform` directly without triggering per-frame reactive re-renders.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| anchors | `number[]` | - | 停靠高度锚点数组（px）；为空时自动按视口高度生成三档 |
-| height | `number` | - | 受控当前高度（px，支持 v-model:height）；<= 0 时落首档 |
-| anchorIndex | `number` | - | 受控当前停靠档位下标（支持 v-model:anchorIndex） |
-| duration | `number` | - | 松手吸档过渡时长（ms） |
-| contentDraggable | `boolean` | - | 内容区是否可拖拽拉动面板；false 时仅顶部手柄/标题栏可拖 |
-| disabled | `boolean` | - | 是否禁用手动拖拽（仍可程序化控制） |
-| safeAreaInsetBottom | `boolean` | - | 是否自动计入底部安全区留白 |
-| haptic | `boolean` | - | 吸档切档时是否触发原生轻触觉反馈 |
-| zIndex | `number` | - | 固定定位层级 |
-| title | `string` | - | 可选顶部标题（无 #header 插槽时在手柄下方展示） |
-| customClass | `string` | - | 自定义根节点类名 |
+| anchors | `number[]` | `[]` | Snap heights in px (auto-sorted and deduplicated); generates 3 viewport detents (`100`, 48%, 80%) when empty |
+| height | `number` | `0` | Controlled panel height in px (`v-model:height`); values `<= 0` fall back to the active `anchorIndex` |
+| anchorIndex | `number` | `0` | Controlled detent index (`v-model:anchor-index`) |
+| duration | `number` | `260` | Snap transition duration in milliseconds |
+| contentDraggable | `boolean` | `true` | Allows dragging from the body area; set `false` to restrict dragging to the handle/header |
+| disabled | `boolean` | `false` | Disables manual touch/mouse dragging while keeping programmatic methods active |
+| safeAreaInsetBottom | `boolean` | `true` | Adds bottom safe-area inset padding |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when snapping to a new anchor |
+| zIndex | `number` | `100` | Fixed positioning `z-index` |
+| title | `string` | `''` | Optional header title shown beneath the drag handle when `#header` is not provided |
+| customClass | `string` | `''` | Extra CSS class applied to the root panel |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| drag-end | Emitted on `drag-end` |
-| drag-start | Emitted on `drag-start` |
-| height-change | Emitted on `height-change` |
-| update:anchorIndex | Emitted on `update:anchorIndex` |
-| update:height | Emitted on `update:height` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| update:height | `(height: number)` | Emitted when the panel height syncs (rounded px) |
+| update:anchorIndex | `(anchorIndex: number)` | Emitted when the active detent index changes |
+| height-change | `(payload: { height: number; anchorIndex: number; progress: number })` | Emitted on snap or programmatic height updates; `progress` ranges from `0` to `1` |
+| drag-start | `(payload: { height: number })` | Emitted once a vertical gesture passes the direction lock and begins dragging the panel |
+| drag-end | `(payload: { height: number; anchorIndex: number })` | Emitted on release with the resolved target anchor height and index |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Default content |
-| header | Named slot `#header` |
+| default | Scrollable panel body with scoped props `{ height: number, anchorIndex: number, scrollable: boolean }` |
+| header | Custom handle and header area with scoped props `{ height: number, anchorIndex: number, expanded: boolean }` |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| collapse() | Exposed instance method `collapse` |
-| expand() | Exposed instance method `expand` |
-| setHeight() | Exposed instance method `setHeight` |
-| snapTo() | Exposed instance method `snapTo` |
+| `snapTo(index: number): void` | Animates the panel to the specified anchor index (clamped to valid bounds) |
+| `setHeight(px: number, animated?: boolean): void` | Moves the panel to a clamped pixel height; `animated` defaults to `true` |
+| `expand(): void` | Snaps to the highest anchor |
+| `collapse(): void` | Snaps to the lowest anchor |

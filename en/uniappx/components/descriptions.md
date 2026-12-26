@@ -36,6 +36,8 @@ Key-value detail list supporting single/multi-column layouts, borders, and copy.
 </template>
 
 <script setup lang="ts">
+import type { MsCompactSize, MsDescriptionItem } from '@/uni_modules/ms-ui'
+
 const deviceItemsEn: MsDescriptionItem[] = [
   { label: 'Model', value: 'Pro Studio 14' },
   { label: 'Warranty', value: 'Active', tone: 'success' },
@@ -80,6 +82,9 @@ const profileItemsZh: MsDescriptionItem[] = [
   { label: '所属团队', value: '移动端基础体验组' },
 ]
 
+const descLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
+const gridSize = ref<MsCompactSize>('sm')
+
 const activeDeviceItems = computed((): MsDescriptionItem[] => {
   return descLocale.value == 'en-US' ? deviceItemsEn : deviceItemsZh
 })
@@ -92,49 +97,51 @@ const activeProfileItems = computed((): MsDescriptionItem[] => {
   return descLocale.value == 'en-US' ? profileItemsEn : profileItemsZh
 })
 
-const descLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
-
-const gridSize = ref<MsCompactSize>('sm')
-
-function onCopyItem(item: MsDescriptionItem) : void {
-  console.log('onCopyItem')
+function onCopyItem(item: MsDescriptionItem, index: number): void {
+  console.log('onCopyItem', item, index)
 }
 
-function onItemClick(item: MsDescriptionItem) : void {
-  console.log('onItemClick')
+function onItemClick(item: MsDescriptionItem, index: number): void {
+  console.log('onItemClick', item, index)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Each entry in `items` supports `copyable` one-tap copy, `mono` tabular digits, semantic `tone`, and `span: 2` to fill a full row.
+- Setting `column="2"` automatically collapses to a single column on narrow viewports below `340px` to prevent cramped text.
+- Copying shows a success toast and flips the icon to a checkmark for `1.6s` automatically.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| title | `string` | - | 区块标题 |
-| extra | `string` | - | 右侧辅助文字 |
-| items | `any[]` | - | 键值项列表 |
-| column | `number` | - | 每行列数（1 或 2，窄屏自动收敛为 1） |
-| layout | `'horizontal' \| 'vertical'` | - | 键值排布：horizontal \| vertical |
-| bordered | `boolean` | - | 是否开启网格边框态 |
-| colon | `boolean` | - | 水平排布下标签后是否显示冒号 |
-| size | `'sm' \| 'md' \| 'lg'` | - | 紧凑度 |
-| labelWidth | `string` | - | 水平排布左侧标签固定宽度（如 "88px"） |
-| haptic | `boolean` | - | 复制是否触发轻触觉 |
-| customClass | `string` | - | 自定义根节点类名 |
+| title | `string` | `''` | Section header title |
+| extra | `string` | `''` | Auxiliary text rendered on the right side of the header |
+| items | `MsDescriptionItem[]` | `[]` | Key-value entries (`label`, `value`, `span`, `copyable`, `mono`, `tone`) |
+| column | `number` | `1` | Columns per row (`1` or `2`; auto-collapses to `1` when viewport width `< 340px`) |
+| layout | `'horizontal' \| 'vertical'` | `'horizontal'` | Arrangement of label and value within each cell |
+| bordered | `boolean` | `false` | Renders an outer border and grid dividers between cells |
+| colon | `boolean` | `false` | Appends a locale-aware colon after labels in horizontal layout |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Cell padding density (falls back to global config size when omitted) |
+| labelWidth | `string` | `''` | Fixed label width in horizontal layout (e.g. `'88px'`); values right-align in single-column mode when empty |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when copying a value |
+| customClass | `string` | `''` | Extra CSS class applied to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| copy | Emitted on `copy` |
-| item-click | Emitted on `item-click` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| copy | `(item: MsDescriptionItem, index: number)` | Emitted after writing the cell value to the clipboard |
+| item-click | `(item: MsDescriptionItem, index: number)` | Emitted when a cell is tapped (tapping the copy button stops propagation) |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| extra | Named slot `#extra` |
-| label | Named slot `#label` |
-| title | Named slot `#title` |
-| value | Named slot `#value` |
+| title | Custom header title content replacing the `title` prop |
+| extra | Custom trailing header content replacing the `extra` prop |
+| label | Custom cell label with scoped props `{ item: MsDescriptionItem, index: number }` |
+| value | Custom cell value content with scoped props `{ item: MsDescriptionItem, index: number }` |

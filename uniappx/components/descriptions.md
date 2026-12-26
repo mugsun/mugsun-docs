@@ -36,6 +36,8 @@ demo: pages/demo/display/descriptions
 </template>
 
 <script setup lang="ts">
+import type { MsCompactSize, MsDescriptionItem } from '@/uni_modules/ms-ui'
+
 const deviceItemsEn: MsDescriptionItem[] = [
   { label: 'Model', value: 'Pro Studio 14' },
   { label: 'Warranty', value: 'Active', tone: 'success' },
@@ -80,6 +82,9 @@ const profileItemsZh: MsDescriptionItem[] = [
   { label: '所属团队', value: '移动端基础体验组' },
 ]
 
+const descLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
+const gridSize = ref<MsCompactSize>('sm')
+
 const activeDeviceItems = computed((): MsDescriptionItem[] => {
   return descLocale.value == 'en-US' ? deviceItemsEn : deviceItemsZh
 })
@@ -92,49 +97,51 @@ const activeProfileItems = computed((): MsDescriptionItem[] => {
   return descLocale.value == 'en-US' ? profileItemsEn : profileItemsZh
 })
 
-const descLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
-
-const gridSize = ref<MsCompactSize>('sm')
-
-function onCopyItem(item: MsDescriptionItem) : void {
-  console.log('onCopyItem')
+function onCopyItem(item: MsDescriptionItem, index: number): void {
+  console.log('onCopyItem', item, index)
 }
 
-function onItemClick(item: MsDescriptionItem) : void {
-  console.log('onItemClick')
+function onItemClick(item: MsDescriptionItem, index: number): void {
+  console.log('onItemClick', item, index)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- `items` 单项支持 `copyable` 一键复制、`mono` 等宽数字与 `span: 2` 跨列占满整行。
+- 设 `column="2"` 时若屏幕宽度小于 `340px`，会自动降为单列避免文字挤压。
+- 复制成功后自动弹出轻提示并切换对勾图标约 `1.6s`，无需业务层手动提示。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| title | `string` | - | 区块标题 |
-| extra | `string` | - | 右侧辅助文字 |
-| items | `any[]` | - | 键值项列表 |
-| column | `number` | - | 每行列数（1 或 2，窄屏自动收敛为 1） |
-| layout | `'horizontal' \| 'vertical'` | - | 键值排布：horizontal \| vertical |
-| bordered | `boolean` | - | 是否开启网格边框态 |
-| colon | `boolean` | - | 水平排布下标签后是否显示冒号 |
-| size | `'sm' \| 'md' \| 'lg'` | - | 紧凑度 |
-| labelWidth | `string` | - | 水平排布左侧标签固定宽度（如 "88px"） |
-| haptic | `boolean` | - | 复制是否触发轻触觉 |
-| customClass | `string` | - | 自定义根节点类名 |
+| title | `string` | `''` | 区块标题 |
+| extra | `string` | `''` | 标题栏右侧辅助文字 |
+| items | `MsDescriptionItem[]` | `[]` | 键值项列表，单项支持 `label`、`value`、`span`、`copyable`、`mono`、`tone` |
+| column | `number` | `1` | 每行列数（`1` 或 `2`，视口宽度 `< 340px` 时自动回落为 `1`） |
+| layout | `'horizontal' \| 'vertical'` | `'horizontal'` | 键值排布方向（水平同行或上下分行） |
+| bordered | `boolean` | `false` | 是否开启带外框与网格线的边框态 |
+| colon | `boolean` | `false` | 水平排布下标签后是否显示冒号（自动区分中文 `：` 与英文 `:`） |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | 单元格内边距紧凑度（缺省跟随全局配置） |
+| labelWidth | `string` | `''` | 水平排布左侧标签固定宽度（如 `'88px'`）；单列且留空时右侧值自动右对齐 |
+| haptic | `boolean` | `true` | 点击复制按钮时是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 自定义根节点类名 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| copy | 触发 `copy` 事件 |
-| item-click | 触发 `item-click` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| copy | `(item: MsDescriptionItem, index: number)` | 写入剪贴板成功后触发，返回对应数据项与索引 |
+| item-click | `(item: MsDescriptionItem, index: number)` | 点击键值单元格时触发（点击复制按钮会阻止冒泡） |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| extra | 具名插槽 `#extra` |
-| label | 具名插槽 `#label` |
-| title | 具名插槽 `#title` |
-| value | 具名插槽 `#value` |
+| title | 自定义标题栏左侧内容，替换 `title` 属性 |
+| extra | 自定义标题栏右侧辅助内容，替换 `extra` 属性 |
+| label | 自定义单元格标签，作用域参数 `{ item: MsDescriptionItem, index: number }` |
+| value | 自定义单元格值区域，作用域参数 `{ item: MsDescriptionItem, index: number }` |

@@ -35,66 +35,83 @@ demo: pages/demo/display/html
 </template>
 
 <script setup lang="ts">
-const baseHtml =
-
+const mediaHtmlRef = ref<any>(null)
 const fontSize = ref<'sm' | 'md' | 'lg'>('md')
+const selectable = ref<boolean>(true)
+const spaceMode = ref<'' | 'ensp' | 'emsp' | 'nbsp'>('')
 
-const mediaHtml =
+const baseHtml =
+  '<h2>核心体验升级</h2>' +
+  '<p>支持<strong>粗体</strong>、<em>斜体</em>与<u>下划线</u>，自动跟随明暗主题。</p>'
 
 const richHtml =
+  '<ul><li>内置轻量安全解析器，自动剥离恶意脚本</li><li>代码块支持横向滚动与一键复制</li></ul>' +
+  '<blockquote>全部配色自动响应页面主题变量。</blockquote>' +
+  '<pre><code>const status = "ready"</code></pre>'
 
-const selectable = ref<boolean>(true)
-
-const spaceMode = ref<MsHtmlSpace>('')
+const mediaHtml =
+  '<p>查看 <a href="https://example.com/guide">接入指南</a>，或点击配图预览大图。</p>' +
+  '<img src="/static/demo-cover-coast.jpg" alt="产品概览" />'
 
 const tableHtml =
+  '<table><thead><tr><th>平台</th><th>渲染方式</th></tr></thead>' +
+  '<tbody><tr><td>Web / 小程序</td><td>轻量子集排版</td></tr>' +
+  '<tr><td>App 端</td><td>轻量子集 / 长文原生</td></tr></tbody></table>'
 
-function onLinkClick(href: string) : void {
-  console.log('onLinkClick')
+function onLinkClick(href: string): void {
+  console.log('onLinkClick', href)
 }
 
-function onImageClick(payload: Record<string, any>) : void {
-  console.log('onImageClick')
+function onImageClick(payload: { src: string; urls: string[] }): void {
+  console.log('onImageClick', payload)
 }
 
-function onItemClick(_payload: Record<string, any>): void {}
+function onItemClick(payload: { type: 'link' | 'image'; href: string; src: string }): void {
+  console.log('onItemClick', payload)
+}
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- 内置纯 TS 安全清洗，自动剥离 `<script>`、`<iframe>` 与 `javascript:` 链接。
+- App 端正文达到 `4000` 字时自动切入 `<rich-text mode="native">` 保障流畅度。
+- 表格与代码块内置横向 `<scroll-view>` 滚动，宽表不会撑破页面宽度。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| content | `string` | - | 待渲染的 HTML 字符串 |
-| space | `'' \| 'ensp' \| 'emsp' \| 'nbsp'` | - | 连续空格显示模式：'' / 'ensp' / 'emsp' / 'nbsp' |
-| size | `'sm' \| 'md' \| 'lg'` | - | 字号档位：sm \| md \| lg |
-| selectable | `boolean` | - | 文本是否可选中复制 |
-| previewImage | `boolean` | - | 点击富文本内图片时是否自动调起 uni.previewImage |
-| emptyText | `string` | - | content 为空且未提供 #empty 插槽时的可选占位文案 |
-| copyCode | `boolean` | - | 是否在代码块右上角提供一键复制按钮 |
-| haptic | `boolean` | - | 点击链接或图片时是否触发轻触觉反馈 |
-| nativeRichText | `boolean` | - | App 蒸汽模式是否强制走 C 语言原生 &lt;rich-text mode="native"&gt;（超过 4000 字长文默认自动启用） |
-| nativeDark | `boolean \| null` | - | App 原生通道是否使用暗色文字（为空时自动读取系统 osTheme） |
-| customClass | `string` | - | 外部自定义样式类 |
+| content | `string` | `''` | 待渲染的 HTML 字符串（内置安全清洗，自动移除 `<script>`、`<style>`、`<iframe>` 及危险协议） |
+| space | `'' \| 'ensp' \| 'emsp' \| 'nbsp'` | `''` | 连续空格显示模式 |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | 正文字号档位（对应 `13px` / `14px` / `16px`，缺省跟随全局配置） |
+| selectable | `boolean` | `true` | 正文与代码文本是否可选中复制 |
+| previewImage | `boolean` | `true` | 点击富文本内图片时是否自动调起 `uni.previewImage` 预览全文配图 |
+| emptyText | `string` | `''` | `content` 为空且未提供 `#empty` 插槽时的占位提示文案 |
+| copyCode | `boolean` | `true` | 是否在代码块右上角显示一键复制按钮 |
+| haptic | `boolean` | `true` | 点击链接、图片或复制代码时是否触发轻触觉反馈 |
+| nativeRichText | `boolean` | `false` | App 端是否强制使用原生 `<rich-text mode="native">`（超过 `4000` 字符默认自动启用） |
+| nativeDark | `boolean \| null` | `null` | App 原生通道是否使用暗色配色；为 `null` 时自动跟随当前主题 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| code-copy | 触发 `code-copy` 事件 |
-| image-click | 触发 `image-click` 事件 |
-| item-click | 触发 `item-click` 事件 |
-| link-click | 触发 `link-click` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| link-click | `(href: string)` | 点击安全超链接时触发，参数为目标链接地址 |
+| image-click | `(payload: { src: string; urls: string[] })` | 点击富文本内图片时触发，返回当前图片地址及全文图片列表 |
+| item-click | `(payload: { type: 'link' \| 'image'; href: string; src: string })` | 点击链接或图片时的统一汇总事件 |
+| code-copy | `(code: string)` | 点击代码块复制按钮并成功写入剪贴板后触发，参数为代码原文 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| empty | 具名插槽 `#empty` |
+| empty | `content` 为空或清洗后无内容时的自定义空态占位，优先于 `emptyText` |
 
 ## 方法
 
 | 方法 | 说明 |
 | --- | --- |
-| getImageUrls() | 实例方法 `getImageUrls` |
+| `getImageUrls(): string[]` | 返回从当前 HTML 正文中提取的全部安全图片地址数组 |

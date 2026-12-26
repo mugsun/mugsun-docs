@@ -37,7 +37,7 @@ Collapsible long-text container with gradient fade and smooth expand/collapse to
 <script setup lang="ts">
 const rmLocale = ref('zh-CN' as 'zh-CN' | 'en-US')
 
-const article =
+const article = '本次秋季版本更新全面优化了阅读排版与深色模式层次，正文在多终端屏幕下自动适配字阶与行高。无论是折叠屏展开阅读长文，还是在窄屏单手浏览商品详情，组件都会实时测算内容高度并智能决定是否显示展开按钮。'
 
 const baseStory = computed((): string =>
   rmLocale.value == 'en-US'
@@ -50,46 +50,52 @@ const open = ref(false)
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Lightweight measurement probes detect overflow automatically, hiding the toggle button when content fits and unmounting probes once measured.
+- Viewport resizes, font scale changes, and locale updates trigger automatic re-measurement; call `remeasure()` after async content loads inside the default slot.
+- `showFade` applies to overflowing collapsed slot content and uses a 3-step solid feather on iOS and HarmonyOS to avoid grey banding from transparent gradients.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| content | `string` | - | 正文内容（未传默认插槽时渲染；空串不渲染广告占位） |
-| lines | `number` | - | 收起时最多展示行数（>0 生效） |
-| maxHeight | `number` | - | 传默认插槽时的收起最大高度（px，默认按 lines × 24px 推导） |
-| collapsedHeight | `number` | - | 任意块收起高度别名（兼容旧 more 的 collapsedHeight） |
-| modelValue | `boolean \| null` | - | 展开态（兼容默认 v-model） |
-| expanded | `boolean \| null` | - | 展开态（兼容 v-model:expanded） |
-| expandText | `string` | - | 展开文案 |
-| collapseText | `string` | - | 收起文案 |
-| collapsible | `boolean` | - | 是否允许展开后再次收起 |
-| showFade | `boolean` | - | 收起且溢出时是否在正文底部显示柔和渐变遮罩 |
-| size | `'sm' \| 'md' \| 'lg'` | - | 正文字号（透传给内部 ms-paragraph） |
-| tone | `'default' \| 'primary' \| 'secondary' \| 'tertiary' \| 'success' \| 'warning' \| 'danger'` | - | 正文色调（透传给内部 ms-paragraph） |
-| align | `'left' \| 'center' \| 'right'` | - | 正文对齐方式（透传给内部 ms-paragraph） |
-| selectable | `boolean` | - | 是否允许长按选中正文 |
-| actionAlign | `'left' \| 'center' \| 'right'` | - | 展开/收起按钮对齐方式 |
-| haptic | `boolean` | - | 触发轻触觉 |
-| customClass | `string` | - | 外部自定义样式类 |
+| content | `string` | `''` | Plain text body rendered via internal `<ms-paragraph>` when no default slot is provided |
+| lines | `number` | `2` | Maximum visible lines when collapsed (`> 0`); also derives fallback clamp height for slot content |
+| maxHeight | `number` | `0` | Collapsed height limit in px for default slot content (`0` falls back to `collapsedHeight` or `lines`) |
+| collapsedHeight | `number` | `0` | Alias for `maxHeight` in px when `maxHeight` is `0` |
+| modelValue | `boolean \| null` | `null` | Controlled expanded state for default `v-model` (takes precedence over `expanded` when non-null) |
+| expanded | `boolean \| null` | `null` | Controlled expanded state for `v-model:expanded` |
+| expandText | `string` | `'展开全文'` | Expand toggle label (auto-localized by locale) |
+| collapseText | `string` | `'收起'` | Collapse toggle label (auto-localized by locale) |
+| collapsible | `boolean` | `true` | Allows collapsing after expanding; hides the toggle once expanded when `false` |
+| showFade | `boolean` | `true` | Shows a soft bottom fade overlay on overflowing collapsed slot content |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Text size (inherits from `<ms-config-provider>` when omitted, forwarded to `<ms-paragraph>`) |
+| tone | `'default' \| 'primary' \| 'secondary' \| 'tertiary' \| 'success' \| 'warning' \| 'danger'` | `'default'` | Text semantic tone forwarded to `<ms-paragraph>` |
+| align | `'left' \| 'center' \| 'right'` | `'left'` | Text alignment forwarded to `<ms-paragraph>` |
+| selectable | `boolean` | `false` | Enables long-press text selection on `content` |
+| actionAlign | `'left' \| 'center' \| 'right'` | `'left'` | Horizontal alignment of the expand/collapse toggle |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when toggling |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| toggle | Emitted on `toggle` |
-| update:expanded | Emitted on `update:expanded` |
-| update:modelValue | Emitted on `update:modelValue` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| toggle | `expanded: boolean` | Fires whenever the expanded state changes |
+| update:modelValue | `expanded: boolean` | Fires when expanded state changes to sync default `v-model` |
+| update:expanded | `expanded: boolean` | Fires when expanded state changes to sync `v-model:expanded` |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Default content |
+| default | Custom collapsible block content; overrides `content` and clamps by `maxHeight` or `collapsedHeight` |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| remeasure() | Exposed instance method `remeasure` |
-| setExpanded() | Exposed instance method `setExpanded` |
-| toggle() | Exposed instance method `toggle` |
+| `toggle(): void` | Toggles expanded state (no-op when already expanded and `collapsible` is `false`) |
+| `setExpanded(next: boolean): void` | Sets the expanded state directly and emits `toggle` plus `v-model` updates on change |
+| `remeasure(): void` | Re-runs overflow measurement immediately, useful after async images or dynamic slot content settles |

@@ -92,92 +92,105 @@ type DemoRow = {
   meta: string
 }
 
-const listLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
+type ListPageLoadHelpers = {
+  seq: number
+  done: (hasMore: boolean) => void
+  fail: () => void
+}
 
+const listRef = ref<any>(null)
+const listLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
 const rows = ref<DemoRow[]>([] as DemoRow[])
 
-function onLoadPage(page: number, pageSize: number) : void {
-  console.log('onLoadPage')
+function onLoadPage(page: number, pageSize: number, helpers: ListPageLoadHelpers): void {
+  console.log('onLoadPage', page, pageSize)
+  helpers.done(false)
 }
 
-function toggleListLocale() : void {
-  console.log('toggleListLocale')
+function toggleListLocale(): void {
+  listLocale.value = listLocale.value == 'en-US' ? 'zh-CN' : 'en-US'
 }
 
-function onReload() : void {
-  console.log('onReload')
+function onReload(): void {
+  listRef.value?.reload?.(true)
 }
 
-function onSimulateEmpty() : void {
-  console.log('onSimulateEmpty')
+function onSimulateEmpty(): void {
+  rows.value = []
 }
 
-function onSimulateError() : void {
-  console.log('onSimulateError')
+function onSimulateError(): void {
+  listRef.value?.fail?.()
 }
 
-function onScrollTop() : void {
-  console.log('onScrollTop')
+function onScrollTop(): void {
+  listRef.value?.scrollToTop?.()
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Prefer `:data` with the `#item` slot so App automatically recycles `<list-item>` rows while Web and Mini Program render `<view>` without conditional compilation.
+- Finish requests via `helpers.done(hasMore)` or `helpers.fail()` from the `load` callback to discard stale responses automatically.
+- When rendering rows through the default slot instead of `#item`, pass `itemCount` so empty and initial skeleton states resolve accurately.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| pageSize | `number` | - | 每页条数 |
-| autoLoad | `boolean` | - | 挂载后是否自动触发第 1 页加载 |
-| refresherEnabled | `boolean` | - | 是否启用下拉刷新 |
-| refresherColor | `string` | - | Android 蒸汽下拉刷新指示器颜色（留空自动跟随当前品牌主色） |
-| itemCount | `number` | - | 当前数据条数（用于判断是否展示空态/首屏骨架） |
-| data | `any[]` | - | 列表数据源（配合 #item 插槽自动跨端包裹 &lt;list-item&gt;/&lt;view&gt;） |
-| keyField | `string` | - | #item 插槽项主键字段名 |
-| typeKey | `string` | - | #item 插槽项复用类型字段名（App 端 &lt;list-item :type&gt;） |
-| emptyTitle | `string` | - | 空态主文案 |
-| emptyDescription | `string` | - | 空态说明 |
-| errorTitle | `string` | - | 错误态文案 |
-| moreText | `string` | - | 底部可加载更多提示文案 |
-| loadingText | `string` | - | 底部加载中文案 |
-| finishedText | `string` | - | 底部已全部加载文案 |
-| errorMoreText | `string` | - | 底部加载失败文案 |
-| lowerThreshold | `number` | - | 距底触发触底加载的阈值（px） |
-| showScrollbar | `boolean` | - | 是否显示滚动条 |
-| scrollWithAnimation | `boolean` | - | 回顶与滚动定位是否带平滑过渡 |
-| bounces | `boolean` | - | App 端是否开启弹性回弹 |
-| safeAreaInsetBottom | `boolean` | - | 是否预留底部安全区 |
-| haptic | `boolean` | - | 下拉刷新、点击加载更多/重试、回顶时是否触发轻触觉 |
-| scrollAnchoring | `boolean` | - | App 蒸汽模式是否开启顶部追加内容滚动锚定（5.25+） |
-| scrollbarDraggable | `boolean` | - | Android 蒸汽模式是否允许拖拽滚动条快速定位（5.26+） |
-| customClass | `string` | - | 外部自定义类名 |
+| pageSize | `number` | `20` | Items per page passed as the second argument of `load` |
+| autoLoad | `boolean` | `true` | Triggers page `1` loading automatically on mount |
+| refresherEnabled | `boolean` | `true` | Enables pull-to-refresh |
+| refresherColor | `string` | `''` | Android pull-refresh spinner color (follows active brand primary when empty) |
+| itemCount | `number` | `-1` | Explicit item count for default-slot mode (`< 0` derives count from `data.length`) |
+| data | `any[]` | `[]` | Data array used with `#item` to wrap `<list-item>` on App or `<view>` elsewhere |
+| keyField | `string` | `'id'` | Primary key field name for `#item` rows |
+| typeKey | `string` | `''` | Recycling type field name mapped to `<list-item :type>` on App |
+| emptyTitle | `string` | `'(localized)'` | Empty-state heading (auto-localized unless overridden) |
+| emptyDescription | `string` | `''` | Empty-state supporting copy |
+| errorTitle | `string` | `'(localized)'` | Initial-load error heading (auto-localized unless overridden) |
+| moreText | `string` | `'(localized)'` | Footer tap-to-load-more prompt |
+| loadingText | `string` | `'(localized)'` | Footer loading indicator text |
+| finishedText | `string` | `'(localized)'` | Footer end-of-list text |
+| errorMoreText | `string` | `'(localized)'` | Footer load-more failure retry prompt |
+| lowerThreshold | `number` | `60` | Distance from bottom in px that triggers loading the next page |
+| showScrollbar | `boolean` | `false` | Displays the vertical scrollbar |
+| scrollWithAnimation | `boolean` | `true` | Animates `scrollToTop()` smoothly (respects reduced-motion settings) |
+| bounces | `boolean \| undefined` | `undefined` | Enables overscroll bounce on App (defaults to `refresherEnabled`) |
+| safeAreaInsetBottom | `boolean` | `true` | Reserves bottom safe-area inset beneath `#bottom` |
+| haptic | `boolean` | `true` | Triggers light haptic feedback on pull-refresh, load-more/retry tap, and scroll-to-top |
+| scrollAnchoring | `boolean` | `false` | Enables scroll anchoring on App when prepending items at the top |
+| scrollbarDraggable | `boolean` | `false` | Allows dragging the scrollbar thumb on Android |
+| customClass | `string` | `''` | Extra CSS class applied to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| load | Emitted on `load` |
-| scroll | Emitted on `scroll` |
-| scrollend | Emitted on `scrollend` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| load | `(page: number, pageSize: number, helpers: { seq: number; done: (hasMore: boolean) => void; fail: () => void })` | Emitted on initial load, refresh, infinite scroll, or retry; call `helpers.done` or `helpers.fail` to settle safely |
+| scroll | `(event: UniScrollEvent)` | Emitted while scrolling (lazily attached on App only when `@scroll` is bound) |
+| scrollend | `(event: UniScrollEvent)` | Emitted when scrolling settles |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| bottom | Named slot `#bottom` |
-| default | Default content |
-| empty | Named slot `#empty` |
-| error | Named slot `#error` |
-| item | Named slot `#item` |
-| loading | Named slot `#loading` |
-| top | Named slot `#top` |
+| default | Custom list body used when `#item` is omitted (pair with `itemCount`) |
+| item | Cross-platform row slot wrapped in `<list-item>` on App and `<view>` elsewhere; scoped props `{ item: any, index: number }` |
+| top | Fixed header region pinned above the scroll container (search bar, filters) |
+| bottom | Fixed footer region pinned below the scroll container and above the safe area |
+| loading | Custom initial-load skeleton content |
+| empty | Custom empty-state content with scoped prop `{ reload: (force?: boolean) => void }` |
+| error | Custom initial-load error content with scoped prop `{ reload: (force?: boolean) => void }` |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| complete() | Exposed instance method `complete` |
-| fail() | Exposed instance method `fail` |
-| getStatus() | Exposed instance method `getStatus` |
-| reload() | Exposed instance method `reload` |
-| scrollToTop() | Exposed instance method `scrollToTop` |
+| `reload(force?: boolean): void` | Reloads from page `1`; `force` defaults to `true` to preempt in-flight requests |
+| `complete(hasMore: boolean, seq?: number): void` | Marks the active request succeeded and stops refreshing; switches to `finished` when `hasMore` is `false` |
+| `fail(seq?: number): void` | Marks the active request failed and shows the error retry UI (pass optional `seq` to guard races) |
+| `scrollToTop(): void` | Scrolls the list container back to the top |
+| `getStatus(): 'idle' \| 'loading' \| 'finished' \| 'error'` | Returns the current pagination status |

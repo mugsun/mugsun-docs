@@ -5,7 +5,7 @@ demo: pages/demo/nav/footer-bar
 
 # Footer Bar
 
-Sticky bottom container with automatic safe-area inset and optional frosted backdrop.
+Sticky bottom action container with safe-area inset, auto-measured placeholder, and keyboard avoidance.
 
 ## Basic usage
 
@@ -22,52 +22,58 @@ Sticky bottom container with automatic safe-area inset and optional frosted back
 </template>
 
 <script setup lang="ts">
-function onAction(tag: string) : void {
-  console.log('onAction')
+function onAction(tag: string): void {
+  console.log('onAction', tag)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Prefer toggling `visible` over `v-if` so fixed bottom bars do not lose layout positioning on remount.
+- Supplying the default slot replaces the entire bar row; use `#left` to add summary info or icons beside the built-in action buttons.
+- On tablets and foldables, the inner bar constrains its max width and centers itself while the backdrop spans full width.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | - | 是否显示底栏（用于条件显隐，避免固定定位在鸿蒙动态 v-if 重挂丢失布局） |
-| fixed | `boolean` | - | 是否固定在页面底部 |
-| placeholder | `boolean` | - | 固定定位时是否在文档流中自动占位，防止遮挡页面底部内容 |
-| border | `boolean` | - | 是否显示顶部分割线 |
-| bordered | `boolean \| null` | - | border 别名：是否显示顶部分割线 |
-| safeAreaInsetBottom | `boolean` | - | 是否适配底部安全区 |
-| primaryText | `string` | - | 快捷主按钮文案（不传默认插槽时生效） |
-| primaryTheme | `'primary' \| 'danger' \| 'success' \| 'warning'` | - | 快捷主按钮主题 |
-| primaryLoading | `boolean` | - | 快捷主按钮加载态 |
-| primaryDisabled | `boolean` | - | 快捷主按钮禁用态 |
-| secondaryText | `string` | - | 快捷次按钮文案 |
-| secondaryLoading | `boolean` | - | 快捷次按钮加载态 |
-| secondaryDisabled | `boolean` | - | 快捷次按钮禁用态 |
-| keyboardAvoid | `boolean` | - | 软键盘弹起时自动抬起（fixed=true 时生效） |
-| zIndex | `number` | - | 层级 z-index |
-| ariaLabel | `string` | - | 无障碍区域名称 |
-| customClass | `string` | - | 外部自定义样式类 |
+| visible | `boolean` | `true` | Controls bar visibility via `v-show` to avoid fixed-layout remount glitches on HarmonyOS |
+| fixed | `boolean` | `true` | Pins the bar to the bottom of the viewport |
+| placeholder | `boolean` | `true` | Renders an equal-height flow spacer when `fixed` is `true` |
+| border | `boolean` | `true` | Renders a top hairline divider |
+| bordered | `boolean \| null` | `null` | Alias for `border`; takes precedence when explicitly set |
+| safeAreaInsetBottom | `boolean` | `true` | Adds bottom safe-area inset padding |
+| primaryText | `string` | `''` | Quick primary button label (used when the default slot is omitted) |
+| primaryTheme | `'primary' \| 'danger' \| 'success' \| 'warning'` | `'primary'` | Theme color of the quick primary button |
+| primaryLoading | `boolean` | `false` | Shows a loading spinner on the primary button |
+| primaryDisabled | `boolean` | `false` | Disables the quick primary button |
+| secondaryText | `string` | `''` | Quick secondary button label (used when the default slot is omitted) |
+| secondaryLoading | `boolean` | `false` | Shows a loading spinner on the secondary button |
+| secondaryDisabled | `boolean` | `false` | Disables the quick secondary button |
+| keyboardAvoid | `boolean` | `false` | Lifts the fixed bar above the soft keyboard when open |
+| zIndex | `number` | `400` | Fixed positioning `z-index` |
+| ariaLabel | `string` | `''` | Accessible `toolbar` label (auto-localized when empty) |
+| customClass | `string` | `''` | Extra CSS class applied to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| primary-click | Emitted on `primary-click` |
-| secondary-click | Emitted on `secondary-click` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| primary-click | — | Emitted when the quick primary button is tapped |
+| secondary-click | — | Emitted when the quick secondary button is tapped |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Default content |
-| left | Named slot `#left` |
+| default | Replaces the entire bar content, overriding `#left` and the built-in quick buttons |
+| left | Leading auxiliary region beside the built-in primary/secondary buttons (e.g. price summary or icon actions) |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| getHeight() | Exposed instance method `getHeight` |
-| measure() | Exposed instance method `measure` |
+| `getHeight(): number` | Returns the measured total bar height in px (falls back to an estimate including safe area) |
+| `measure(): void` | Re-measures the rendered bar height asynchronously and syncs the placeholder height |

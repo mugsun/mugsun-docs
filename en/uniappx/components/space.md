@@ -48,13 +48,17 @@ Horizontal or vertical spacing container with consistent gaps and optional wrapp
 </template>
 
 <script setup lang="ts">
+import type { MsSize } from '@/uni_modules/ms-ui/types'
+
 const sizeValues: MsSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
+
+const sizePxList = [4, 8, 12, 16, 24]
+
+const sizeIndex = ref(2)
 
 const activeSize = computed((): MsSize => sizeValues[sizeIndex.value])
 
 const followed = ref(false)
-
-const sizeIndex = ref(2)
 
 const sizeLabels = ['极小', '小', '中', '大', '特大']
 
@@ -65,26 +69,32 @@ function toggleFollow(): void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Web and WeChat Mini Program use native CSS `row-gap`/`column-gap`, while App platforms sync child margins directly and zero out trailing whitespace.
+- `wrap` applies only to `direction="horizontal"` and offsets trailing wrapped margins with an inner negative-margin wrapper on App.
+- If App children change asynchronously without triggering a parent re-render, call `sync()` after `nextTick` to refresh spacing.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| direction | `'horizontal' \| 'vertical'` | - | 排列方向：horizontal \| vertical |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | - | 间距档位（xs=4 / sm=8 / md=12 / lg=16 / xl=24）或像素数值 |
-| align | `'start' \| 'center' \| 'end' \| 'stretch'` | - | 交叉轴对齐 |
-| justify | `'start' \| 'center' \| 'end' \| 'between' \| 'around'` | - | 主轴对齐 |
-| wrap | `boolean` | - | 水平排列时是否自动换行 |
-| fill | `boolean` | - | 是否占满父容器宽度 |
-| customClass | `string` | - | 自定义根节点类名 |
+| direction | `'horizontal' \| 'vertical'` | `'horizontal'` | Stack direction (`horizontal` or `vertical`) |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | `'md'` | Gap token (`xs=4`, `sm=8`, `md=12`, `lg=16`, `xl=24`) or pixel value (inherits from `<ms-config-provider>` when omitted) |
+| align | `'start' \| 'center' \| 'end' \| 'stretch'` | `'center'` | Cross-axis alignment |
+| justify | `'start' \| 'center' \| 'end' \| 'between' \| 'around'` | `'start'` | Main-axis alignment |
+| wrap | `boolean` | `false` | Wraps items onto multiple lines when `direction` is `horizontal` |
+| fill | `boolean` | `false` | Expands container to full parent width (implicit when `direction` is `vertical`) |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Default content |
+| default | Child items arranged with uniform spacing |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| sync() | Exposed instance method `sync` |
+| `sync(): void` | Re-applies direct child `margin-right` and `margin-bottom` values on App platforms (no-op on Web and Mini Program) |

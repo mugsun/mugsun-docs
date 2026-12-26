@@ -47,7 +47,26 @@ This component ships in the optional `uni_modules/ms-kits` package (auto-depends
 </template>
 
 <script setup lang="ts">
+type PayChannel = {
+  key: string
+  label: string
+  desc?: string
+  icon?: string
+  disabled?: boolean
+}
+
+type PayConfirmPayload = {
+  channel: string
+  amount: number
+  pin: string
+}
+
+const defaultPayRef = ref<any>(null)
+const verifyPayRef = ref<any>(null)
+const payOpen = ref(false)
 const directOpen = ref(false)
+const verifyOpen = ref(false)
+const verifyErr = ref('')
 
 const mixedChannels: PayChannel[] = [
   { key: 'wechat', label: '微信支付', desc: '推荐 · 免密快捷扣款', icon: 'wechat-line' },
@@ -55,59 +74,75 @@ const mixedChannels: PayChannel[] = [
   { key: 'balance', label: '账户余额', desc: '当前余额不足，暂不可用', icon: 'wallet-3-line', disabled: true },
 ]
 
-const payOpen = ref(false)
-
-const verifyErr = ref('')
-
-const verifyOpen = ref(false)
-
-function onConfirm(payload: { channel: string; amount: number }) : void {
-  console.log('onConfirm')
+function onVerifyBeforeConfirm(payload: PayConfirmPayload): Promise<boolean> {
+  verifyErr.value = ''
+  return new Promise<boolean>((resolve) => {
+    setTimeout(() => {
+      if (payload.pin == '123456') {
+        resolve(true)
+      } else {
+        verifyErr.value = '支付密码错误，请重试'
+        verifyPayRef.value?.clearPin?.()
+        resolve(false)
+      }
+    }, 300)
+  })
 }
 
-function onAgreementClick() : void {
+function onConfirm(payload: PayConfirmPayload): void {
+  verifyOpen.value = false
+  console.log('onConfirm', payload)
+}
+
+function onAgreementClick(): void {
   console.log('onAgreementClick')
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- For server-side PIN verification, combine `beforeConfirm` with `:auto-close-on-pin="false"` and call `clearPin()` on rejection or `close()` on success.
+- Backdrop taps, swipe-to-close, hardware back keys, and keypad input automatically lock while `loading` or `beforeConfirm` is in flight.
+- On Web, the PIN step accepts physical `0`–`9` and `Backspace` keys, and `Escape` dismisses the sheet when idle.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | - | 是否打开收银台（支持 v-model:visible / v-model） |
-| modelValue | `boolean` | - | 兼容 v-model |
-| amount | `number` | - | 支付金额（元，负值自动钳位为 0） |
-| currency | `string` | - | 货币符号 |
-| subject | `string` | - | 订单说明（缺省为空，绝不暴露假账单文案） |
-| channels | `any[] \| null` | - | 支付渠道列表 |
-| requirePin | `boolean` | - | 是否需要 6 位安全密码确认步骤 |
-| autoCloseOnPin | `boolean` | - | 输满 6 位密码后是否自动关闭；异步验密场景设 false，由宿主校验后调用 close() 或 clearPin() |
-| loading | `boolean` | - | 提交中加载态 |
-| errorMessage | `string` | - | 密码错误或支付失败提示 |
-| agreementText | `string` | - | 可选协议勾选文案（非空时展示协议勾选行） |
-| defaultAgreed | `boolean` | - | 协议是否默认勾选 |
-| beforeConfirm | `((payload: any) => boolean \| Promise<boolean>) \| null` | - | 可选确认前异步钩子（返回 false 阻止关闭并留在当前步） |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| zIndex | `number` | - | 弹层层级 z-index（0 使用全局弹层栈自动分配） |
-| customClass | `string` | - | 外部自定义类名 |
+| visible | `boolean` | `false` | Controls sheet visibility (`v-model:visible`) |
+| modelValue | `boolean` | `false` | Default `v-model` visibility binding |
+| amount | `number` | `0` | Payable amount formatted with thousands separators and two decimals (clamped to `>= 0`) |
+| currency | `string` | `'¥'` | Currency symbol displayed before the amount |
+| subject | `string` | `''` | Order subject line (hidden when empty) |
+| channels | `PayChannel[] \| null` | `null` | Payment channels (`null` uses built-in WeChat Pay, Alipay, and Bank Card options; items support `disabled`) |
+| requirePin | `boolean` | `true` | Advances to the 6-digit PIN pad after channel confirmation; set `false` for direct checkout |
+| autoCloseOnPin | `boolean` | `true` | Automatically closes after 6 digits pass verification; set `false` to close or call `clearPin()` manually |
+| loading | `boolean` | `false` | Shows submission loading state and locks dismissal and keypad input |
+| errorMessage | `string` | `''` | Validation or payment error message shown on both channel and PIN steps |
+| agreementText | `string` | `''` | Optional service agreement checkbox label (must be checked before paying when non-empty) |
+| defaultAgreed | `boolean` | `false` | Pre-checks the service agreement checkbox initially |
+| beforeConfirm | `((payload: PayConfirmPayload) => boolean \| Promise<boolean>) \| null` | `null` | Sync or async pre-confirm guard; returning `false` or rejecting clears the PIN and stays open |
+| haptic | `boolean` | `true` | Triggers haptic feedback on channel selection, PIN entry, failure, and confirmation |
+| zIndex | `number` | `0` | Overlay `z-index` (`0` auto-allocates from the global layer stack) |
+| customClass | `string` | `''` | Extra CSS class applied to the sheet container |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| agreement-click | Emitted on `agreement-click` |
-| close | Emitted on `close` |
-| confirm | Emitted on `confirm` |
-| update:modelValue | Emitted on `update:modelValue` |
-| update:visible | Emitted on `update:visible` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| update:visible | `(visible: boolean)` | Emitted when visibility changes (`v-model:visible`) |
+| update:modelValue | `(visible: boolean)` | Syncs `v-model` visibility changes |
+| confirm | `(payload: { channel: string; amount: number; pin: string })` | Emitted on direct checkout or after 6-digit PIN passes `beforeConfirm` (`pin` is `''` when `requirePin` is `false`) |
+| close | — | Emitted when the sheet closes and resets back to the channel step |
+| agreement-click | — | Emitted when the agreement text is tapped so the host can open full terms |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| backToChannel() | Exposed instance method `backToChannel` |
-| clearPin() | Exposed instance method `clearPin` |
-| close() | Exposed instance method `close` |
-| open() | Exposed instance method `open` |
+| `open(): void` | Opens the checkout sheet at the channel selection step |
+| `close(): void` | Closes the checkout sheet and emits `close` |
+| `clearPin(): void` | Clears the 6-digit PIN buffer and resets internal submission state |
+| `backToChannel(): void` | Returns from the PIN step to channel selection and clears the PIN (ignored while busy) |

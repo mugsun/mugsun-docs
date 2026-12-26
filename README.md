@@ -141,7 +141,7 @@ flowchart LR
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.0.4` | 原生 uni-app x 蒸汽模式五端 UI 组件库（151 个组件 + 9 套场景模板） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **双语文档站 [docs.mugsun.com](https://docs.mugsun.com/) 与 `llms.txt` 源码** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 11 套 Agent Skills 工程化协作技能包（规划、设计、多库迁移、TDD、巡检与审查） |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 套 Agent Skills 工程化协作技能包（含 `mugsun-ui` 蒸汽开发、规划、多库迁移、TDD、巡检与审查） |
 
 > ⭐ **100% MIT 开源，无加密包、无商业墙。** 如果文档帮你省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。
 

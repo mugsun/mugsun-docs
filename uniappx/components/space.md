@@ -48,13 +48,17 @@ demo: pages/demo/basic/space
 </template>
 
 <script setup lang="ts">
+import type { MsSize } from '@/uni_modules/ms-ui/types'
+
 const sizeValues: MsSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
+
+const sizePxList = [4, 8, 12, 16, 24]
+
+const sizeIndex = ref(2)
 
 const activeSize = computed((): MsSize => sizeValues[sizeIndex.value])
 
 const followed = ref(false)
-
-const sizeIndex = ref(2)
 
 const sizeLabels = ['极小', '小', '中', '大', '特大']
 
@@ -65,26 +69,32 @@ function toggleFollow(): void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- Web 与微信小程序走原生 CSS `gap`，App 端自动同步子节点边距并清零尾项留白。
+- `wrap` 仅在水平排布生效，App 端以内层负边距抵消换行余量，避免外容器溢出。
+- App 端若通过跨层逻辑异步增删子元素，可在 `nextTick` 后调用 `sync()` 重新对齐。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| direction | `'horizontal' \| 'vertical'` | - | 排列方向：horizontal \| vertical |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | - | 间距档位（xs=4 / sm=8 / md=12 / lg=16 / xl=24）或像素数值 |
-| align | `'start' \| 'center' \| 'end' \| 'stretch'` | - | 交叉轴对齐 |
-| justify | `'start' \| 'center' \| 'end' \| 'between' \| 'around'` | - | 主轴对齐 |
-| wrap | `boolean` | - | 水平排列时是否自动换行 |
-| fill | `boolean` | - | 是否占满父容器宽度 |
-| customClass | `string` | - | 自定义根节点类名 |
+| direction | `'horizontal' \| 'vertical'` | `'horizontal'` | 子元素排列方向：`horizontal`（横向）或 `vertical`（纵向） |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | `'md'` | 间距档位（`xs=4` / `sm=8` / `md=12` / `lg=16` / `xl=24`）或像素数（未传继承 `<ms-config-provider>`） |
+| align | `'start' \| 'center' \| 'end' \| 'stretch'` | `'center'` | 交叉轴对齐方式 |
+| justify | `'start' \| 'center' \| 'end' \| 'between' \| 'around'` | `'start'` | 主轴对齐方式 |
+| wrap | `boolean` | `false` | 水平排列时是否允许自动换行 |
+| fill | `boolean` | `false` | 是否占满父容器宽度（`direction="vertical"` 时默认占满） |
+| customClass | `string` | `''` | 根节点外部自定义样式类 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 默认内容 |
+| default | 需要统一管理间距的子元素列表 |
 
 ## 方法
 
 | 方法 | 说明 |
 | --- | --- |
-| sync() | 实例方法 `sync` |
+| `sync(): void` | 在 App 端立即重新同步直接子节点的 `margin-right` 与 `margin-bottom`（Web / 小程序为空操作） |

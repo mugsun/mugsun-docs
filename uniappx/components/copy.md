@@ -51,36 +51,44 @@ function onCopyError(err: any) : void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- `text` 为空字符串时自动禁点，不会向剪贴板写入空值或占位数据。
+- `chip` 与 `button` 在切换「已复制」前会锁定原宽，避免视觉跳动。
+- Web 端若 `setClipboardData` 失败，会自动降级至 `navigator.clipboard`。
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| text | `string` | - | 待复制的文本（默认空串；为空时静默拦截复制） |
-| label | `string` | - | 未复制时展示的文案（inline 模式下默认显示 text） |
-| copiedLabel | `string` | - | 复制成功后展示的反馈文案 |
-| variant | `'inline' \| 'chip' \| 'button' \| 'icon'` | - | 外观形态 |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | - | 尺寸阶梯 |
-| resetDelay | `number` | - | 复制后保持成功态的时长（ms） |
-| toast | `boolean` | - | 复制成功是否调用系统轻提示 |
-| disabled | `boolean` | - | 是否禁用 |
-| haptic | `boolean` | - | 复制成功是否触发轻触觉 |
-| customClass | `string` | - | 外部自定义样式类 |
+| text | `string` | `''` | 待复制文本；为空串时自动进入禁用态并静默拦截复制 |
+| label | `string` | `''` | 未复制时展示文案（`inline` 形态留空默认显示 `text`，其余形态默认显示「复制」） |
+| copiedLabel | `string` | `'已复制'` | 复制成功后的反馈文案（默认文案自动本地化，`inline` 形态保持原文不跳宽） |
+| variant | `'inline' \| 'chip' \| 'button' \| 'icon'` | `'chip'` | 外观形态：`inline` 行内文本、`chip` 浅色胶囊、`button` 主色按钮、`icon` 纯图标方钮 |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 尺寸阶梯（未传时继承外层 `<ms-config-provider>`） |
+| resetDelay | `number` | `1800` | 复制成功后保持对勾状态的时长（ms）；`<= 0` 时不自动复原 |
+| toast | `boolean` | `false` | 复制成功后是否弹出轻提示 |
+| disabled | `boolean` | `false` | 是否禁用复制交互 |
+| haptic | `boolean` | `true` | 复制成功后是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| copy | 触发 `copy` 事件 |
-| error | 触发 `error` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| copy | `(text: string)` | 写入剪贴板成功后触发，返回实际复制的文本内容 |
+| error | `(err: any)` | 剪贴板写入及 Web 端降级路径均失败时触发 |
 
 ## 插槽
 
-| 插槽 | 说明 |
-| --- | --- |
-| default | 默认内容 |
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| default | `{ copied, copy, disabled }` | 自定义复制触发器内部内容，接收当前状态与触发函数 `copy()` |
 
 ## 方法
 
+通过组件的 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
+
 | 方法 | 说明 |
 | --- | --- |
-| copy() | 实例方法 `copy` |
+| `copy()` | 编程式复制 `text` 到剪贴板；当 `disabled` 为 `true`、`text` 为空或正在复制中时自动忽略 |

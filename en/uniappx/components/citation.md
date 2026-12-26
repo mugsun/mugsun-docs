@@ -120,40 +120,48 @@ function onOpenLink(src: { title: string }) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Tapping a numbered citation chip opens the bottom sheet and automatically scrolls to and highlights the matching source card.
+- With `open-link` enabled, Web opens valid `http(s)` links in a new tab while App and Mini Program fall back gracefully to copying the URL with a toast.
+- Automatically hides itself when no sources are provided, so no wrapper `v-if` check is needed.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| sources | `any[]` | - | 引用来源列表（默认空数组，无来源时自动隐藏） |
-| items | `any[]` | - | sources 的别名（兼容通用列表属性约定） |
-| title | `string` | - | 汇总栏标题模板（默认「已引用 N 篇来源」） |
-| sheetTitle | `string` | - | 弹层标题 |
-| maxChips | `number` | - | 行内最多直接展示的角标数量，超出折叠为 +N 胶囊 |
-| openLink | `boolean` | - | 点击来源卡片时是否尝试直接打开外链（App/Web）；false 时仅复制链接并派发 select |
-| zIndex | `number` | - | 弹层层级 |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| sources | `CitationSource[]` | `[]` | Source list; each item takes `title` plus optional `id`, `domain`, `url`, `snippet`, and `icon` (hidden when empty) |
+| items | `CitationSource[]` | `[]` | Alias for `sources` (`sources` takes precedence when non-empty) |
+| title | `string` | `''` | Custom summary pill text (defaults to a localized cited-source count) |
+| sheetTitle | `string` | `'引用来源'` | Bottom sheet header title (auto-localized by locale with count appended) |
+| maxChips | `number` | `6` | Maximum inline numbered chips before collapsing overflow into a `+N` pill (`<= 0` shows all) |
+| openLink | `boolean` | `false` | Attempts to open `http(s)` links directly on card tap (new tab on Web; copies link with toast elsewhere); when `false`, only copies the link |
+| zIndex | `number` | `0` | Custom `z-index` for the bottom sheet (`0` uses the `<ms-popup>` default) |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when opening the sheet, selecting a source, or copying a link |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| close | Emitted on `close` |
-| copy-fail | Emitted on `copy-fail` |
-| open | Emitted on `open` |
-| open-link | Emitted on `open-link` |
-| select | Emitted on `select` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| open | `(index: number)` | Fires when the source sheet opens; passes `0..N-1` for numbered chips or `-1` for the summary/`+N` pill |
+| close | — | Fires when the source sheet closes |
+| select | `(source: CitationSource, index: number)` | Fires when a source card inside the sheet is tapped |
+| open-link | `(source: CitationSource, index: number)` | Fires on card tap when `openLink` is `true` and `source.url` is a valid `http://` or `https://` URL |
+| copy-fail | `(err: any)` | Fires when copying a source URL to the clipboard fails |
 
 ## Slots
 
-| Slot | Description |
-| --- | --- |
-| item | Named slot `#item` |
-| summary | Named slot `#summary` |
+| Slot | Scope | Description |
+| --- | --- | --- |
+| summary | `{ count, text }` | Custom content inside the summary pill (defaults to link icon and source count label) |
+| item | `{ source, index, active }` | Custom card template for each source item inside the bottom sheet |
 
 ## Methods
 
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
 | Method | Description |
 | --- | --- |
-| close() | Exposed instance method `close` |
-| open() | Exposed instance method `open` |
+| `open(index: number)` | Programmatically opens the source sheet and highlights/scrolls to `index` (pass `-1` to open without highlighting) |
+| `close()` | Programmatically closes the source sheet and emits `close` |

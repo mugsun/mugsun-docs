@@ -120,40 +120,48 @@ function onOpenLink(src: { title: string }) : void {
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- 点击行内编号角标会展开底部溯源抽屉，并自动滚动高亮对应来源卡片。
+- 开启 `open-link` 时，Web 端新标签打开外链，App 与小程序自动降级为复制链接。
+- 来源列表为空时组件自动隐藏，无需业务层额外编写空态判断。
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| sources | `any[]` | - | 引用来源列表（默认空数组，无来源时自动隐藏） |
-| items | `any[]` | - | sources 的别名（兼容通用列表属性约定） |
-| title | `string` | - | 汇总栏标题模板（默认「已引用 N 篇来源」） |
-| sheetTitle | `string` | - | 弹层标题 |
-| maxChips | `number` | - | 行内最多直接展示的角标数量，超出折叠为 +N 胶囊 |
-| openLink | `boolean` | - | 点击来源卡片时是否尝试直接打开外链（App/Web）；false 时仅复制链接并派发 select |
-| zIndex | `number` | - | 弹层层级 |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| sources | `CitationSource[]` | `[]` | 引用来源列表，每项含 `title`，可选 `id`、`domain`、`url`、`snippet`、`icon`；空数组时自动隐藏 |
+| items | `CitationSource[]` | `[]` | `sources` 的兼容别名（当 `sources` 非空时优先读取 `sources`） |
+| title | `string` | `''` | 汇总胶囊自定义文案（留空时按语言显示「已引用 N 篇来源」） |
+| sheetTitle | `string` | `'引用来源'` | 底部溯源弹层标题（默认文案自动本地化并附带数量） |
+| maxChips | `number` | `6` | 行内最多直接展示的编号角标数，超出折叠为 `+N` 胶囊（`<= 0` 时全量展示） |
+| openLink | `boolean` | `false` | 点击含 `http(s)` 链接的来源卡片时是否尝试直开外链（Web 新标签打开，非 Web 降级为复制并轻提示）；`false` 时仅复制链接 |
+| zIndex | `number` | `0` | 底部溯源弹层层级（`0` 时沿用 `<ms-popup>` 默认层级） |
+| haptic | `boolean` | `true` | 打开弹层、点选来源或复制链接时是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| close | 触发 `close` 事件 |
-| copy-fail | 触发 `copy-fail` 事件 |
-| open | 触发 `open` 事件 |
-| open-link | 触发 `open-link` 事件 |
-| select | 触发 `select` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| open | `(index: number)` | 打开底部溯源弹层时触发；点编号角标传对应下标 `0..N-1`，点汇总条或 `+N` 胶囊传 `-1` |
+| close | — | 底部溯源弹层关闭时触发 |
+| select | `(source: CitationSource, index: number)` | 点击弹层内某条来源卡片时触发，返回来源对象与下标 |
+| open-link | `(source: CitationSource, index: number)` | `openLink` 为 `true` 且来源含有效 `http://` 或 `https://` 链接时点击卡片触发 |
+| copy-fail | `(err: any)` | 调用剪贴板复制来源链接失败时触发 |
 
 ## 插槽
 
-| 插槽 | 说明 |
-| --- | --- |
-| item | 具名插槽 `#item` |
-| summary | 具名插槽 `#summary` |
+| 插槽 | 作用域参数 | 说明 |
+| --- | --- | --- |
+| summary | `{ count, text }` | 自定义汇总胶囊内部内容（默认渲染链接图标与来源总数文案） |
+| item | `{ source, index, active }` | 自定义溯源弹层中单条来源卡片内容 |
 
 ## 方法
 
+通过组件的 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
+
 | 方法 | 说明 |
 | --- | --- |
-| close() | 实例方法 `close` |
-| open() | 实例方法 `open` |
+| `open(index: number)` | 编程式打开底部溯源弹层并滚动高亮 `index` 对应条目（传 `-1` 仅展开不高亮） |
+| `close()` | 编程式关闭底部溯源弹层并派发 `close` 事件 |

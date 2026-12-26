@@ -59,48 +59,56 @@ function toggleDeepThink(): void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- The text area auto-grows with multi-line input and caps smoothly at `120px` so long drafts never push the page off-screen.
+- Setting `streaming` replaces the send arrow with a stop square button that emits `stop`.
+- Desktop Web supports `Enter` to send and `Shift+Enter` for newlines while ignoring active IME composition.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `string` | - | 输入框双向绑定值 |
-| placeholder | `string` | - | 占位提示文案 |
-| streaming | `boolean` | - | 是否正在流式生成（显示停止按钮） |
-| disabled | `boolean` | - | 是否禁用 |
-| maxlength | `number` | - | 最大字符长度 |
-| showCount | `boolean` | - | 是否显示字数统计（默认 false；传入 true 或接近 maxlength 时显示） |
-| clearOnSend | `boolean` | - | 发送后是否自动清空输入框 |
-| autoFocus | `boolean` | - | 自动聚焦 |
-| holdKeyboard | `boolean` | - | 点击发送/停止时是否保持键盘不收起（App/小程序） |
-| enterToSend | `boolean` | - | 桌面 Web 是否启用 Enter 发送、Shift+Enter 换行 |
-| safeAreaInsetBottom | `boolean` | - | 底部安全区适配 |
-| keyboardAvoid | `boolean` | - | 是否自动避让软键盘 |
-| bordered | `boolean` | - | 是否显示顶部分割线 |
-| haptic | `boolean` | - | 发送/停止时是否触发触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| modelValue | `string` | `''` | Two-way bound input text (supports `v-model`) |
+| placeholder | `string` | `'问点什么…'` | Input placeholder text (auto-localized by locale) |
+| streaming | `boolean` | `false` | Shows the stop button in place of send while an AI response is streaming |
+| disabled | `boolean` | `false` | Disables text editing and the send/stop button |
+| maxlength | `number` | `2000` | Maximum character length (values `<= 0` disable the counter) |
+| showCount | `boolean` | `false` | Always displays the character counter; when `false`, appears automatically once length reaches 90% of `maxlength` |
+| clearOnSend | `boolean` | `false` | Automatically clears the draft and resets input height after emitting `send` |
+| autoFocus | `boolean` | `false` | Focuses the text input automatically on mount |
+| holdKeyboard | `boolean` | `true` | Keeps the soft keyboard open when tapping send or stop (App and Mini Program) |
+| enterToSend | `boolean` | `true` | Enables `Enter` to send and `Shift+Enter` for newline on desktop Web |
+| safeAreaInsetBottom | `boolean` | `true` | Reserves bottom safe-area padding when the soft keyboard is closed |
+| keyboardAvoid | `boolean` | `true` | Automatically pads the bottom by keyboard height on non-Web platforms |
+| bordered | `boolean` | `true` | Shows a top hairline divider |
+| haptic | `boolean` | `true` | Triggers haptic feedback on send (`light`) or stop (`medium`) |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| blur | Emitted on `blur` |
-| focus | Emitted on `focus` |
-| send | Emitted on `send` |
-| stop | Emitted on `stop` |
-| update:modelValue | Emitted on `update:modelValue` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| update:modelValue | `(value: string)` | Fires on input edits, `clear()`, or `clearOnSend` reset for `v-model` |
+| send | `(text: string)` | Fires on send tap or submit when trimmed text is non-empty, passing the trimmed string |
+| stop | — | Fires when the stop button is tapped while `streaming` is `true` |
+| focus | `(event: any)` | Fires when the underlying `<textarea>` receives focus |
+| blur | `(event: any)` | Fires when the underlying `<textarea>` loses focus |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| prefix | Named slot `#prefix` |
-| suffix | Named slot `#suffix` |
-| toolbar | Named slot `#toolbar` |
-| top | Named slot `#top` |
+| top | Area stacked above the input pill (ideal for `<ms-attachment-bar>` or reply quote bars) |
+| prefix | Leading inline controls inside the input box (e.g. voice switch or `+` menu button) |
+| suffix | Trailing inline controls right before the send/stop button |
+| toolbar | Footer toolbar row below the input box, aligned opposite the character counter |
 
 ## Methods
 
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
 | Method | Description |
 | --- | --- |
-| blur() | Exposed instance method `blur` |
-| clear() | Exposed instance method `clear` |
+| `clear()` | Clears the draft text, resets input height to minimum, and emits `update:modelValue('')` |
+| `blur()` | Removes focus and dismisses the soft keyboard (blurs `<textarea>` on Web; calls `uni.hideKeyboard()` elsewhere) |

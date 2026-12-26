@@ -5,7 +5,7 @@ demo: pages/demo/media/ai-toolbar
 
 # AI Toolbar
 
-Action toolbar for AI assistant messages with copy, regenerate, feedback, and share.
+Compact pill toolbar for AI quick actions—ships with rewrite, translate, polish, and summarize presets plus per-item loading state.
 
 ## Basic usage
 
@@ -21,14 +21,7 @@ Action toolbar for AI assistant messages with copy, regenerate, feedback, and sh
     @select="onSelect"
   >
     <template #suffix>
-      <view
-        :ref="(el: any) => bindMsA11y(el, { role: 'button', tabindex: '0', 'aria-label': '重置' })"
-        hover-class="demo-ai-reset--pressed"
-        :hover-start-time="0"
-        :hover-stay-time="70"
-        @click="onReset"
-        @keydown="onResetKeydown"
-      >
+      <view @click="onReset">
         <ms-icon name="refresh" size="sm" tone="secondary" :pressable="false" />
       </view>
     </template>
@@ -57,10 +50,6 @@ function onReset() : void {
   console.log('onReset')
 }
 
-function onResetKeydown(evt: any) : void {
-  console.log('onResetKeydown')
-}
-
 function onQuick(item: { key: string; label: string }) : void {
   console.log('onQuick')
 }
@@ -68,30 +57,36 @@ function onQuick(item: { key: string; label: string }) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Omitting `items` renders the four built-in localized actions (rewrite, translate, polish, summarize); passing an empty array `[]` hides the toolbar.
+- Plain strings in `items` are automatically normalized into `{ key, label }` entries.
+- Enable `loading-lock` to prevent concurrent clicks on sibling pills while one action is running.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| items | `(string \| any)[] \| null` | - | 工具项列表；不传（null）时使用内置默认项，显式传空数组 [] 则隐藏 |
-| activeKey | `string` | - | 当前选中项 key（支持 v-model:activeKey） |
-| loadingKey | `string` | - | 当前正在执行中的项 key（显示旋转加载态） |
-| loadingText | `string` | - | 加载中文案覆盖；不传时中文拼「…中」、英文拼「…」 |
-| size | `'sm' \| 'md'` | - | 尺寸档位 |
-| scrollable | `boolean` | - | 是否启用横向滚动容器（设为 false 时自动换行排列） |
-| loadingLock | `boolean` | - | 当某一项加载中时是否锁定其余项防止并发点击 |
-| disabled | `boolean` | - | 是否禁用整条 |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| items | `(string \| AiToolbarItem)[] \| null` | `null` | Action items as strings or `{ key, label, icon?, disabled? }` objects; `null` uses the 4 built-in presets, while `[]` hides the bar |
+| activeKey | `string` | `''` | Currently active item `key` (supports `v-model:activeKey`) |
+| loadingKey | `string` | `''` | Key of the item currently running, showing a spinning icon and disabling taps on it |
+| loadingText | `string` | `''` | Override text while loading; defaults to appending an ellipsis for ASCII labels or localized running suffix |
+| size | `'sm' \| 'md'` | `'md'` | Size tier (inherits from `<ms-config-provider>` when omitted) |
+| scrollable | `boolean` | `true` | Enables horizontal scrolling; set to `false` to wrap pills onto multiple lines |
+| loadingLock | `boolean` | `false` | Locks all other items while `loadingKey` is non-empty to prevent concurrent triggers |
+| disabled | `boolean` | `false` | Disables the entire toolbar |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when an item is tapped |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| select | Emitted on `select` |
-| update:activeKey | Emitted on `update:activeKey` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| select | `(item: AiToolbarItem)` | Fires when an enabled item is tapped, passing the normalized `{ key, label, icon, disabled }` object |
+| update:activeKey | `(key: string)` | Fires when the active item changes for `v-model:activeKey` two-way binding |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| suffix | Named slot `#suffix` |
+| suffix | Pinned trailing area with a left divider that stays fixed outside horizontal scrolling |

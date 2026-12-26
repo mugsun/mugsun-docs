@@ -77,38 +77,44 @@ const welcomeItems = [
   { icon: 'bulb', label: '润色产品发布文案', description: '精简 30% 冗余表达，更口语自然' },
 ]
 
-function onSelect(payload: Record<string, any>) : void {
-  console.log('onSelect')
+function onSelect(payload: Record<string, any>): void {
+  console.log('onSelect', payload.label)
 }
 
-function rotateFollowUps() : void {
-  console.log('rotateFollowUps')
+function rotateFollowUps(): void {
+  followUpBatch.value = (followUpBatch.value + 1) % followUpGroups.length
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- `items` 支持字符串与对象混传，空串或缺少 `label` 与 `description` 的项会自动过滤。
+- `horizontal` 模式仅单行截断展示 `label`，需展示副标题时建议使用 `list` 或 `grid`。
+- `grid` 在 `columns="0"` 时按屏宽在 1–4 列间自适应切换，适配折叠屏与宽屏平板。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| title | `string` | - | 分组标题（可选） |
-| items | `any[]` | - | 提示词数组：可传字符串或 { label, description?, icon?, iconTone?, disabled?, key?, ... } |
-| layout | `'list' \| 'wrap' \| 'grid' \| 'horizontal'` | - | 布局：list / wrap / grid / horizontal |
-| columns | `number` | - | grid 布局列数；0 表示按屏幕宽度自适应（<320px: 1 列，320-599px: 2 列，600-899px: 3 列，>=900px: 4 列） |
-| haptic | `boolean` | - | 点击推荐词时是否触发轻触觉反馈 |
-| customClass | `string` | - | 外部自定义样式类 |
+| title | `string` | `''` | 分组标题（可选；为空且无 `#header-extra` 时不渲染头部栏） |
+| items | `any[]` | `[]` | 提示词数组，支持字符串或 `{ label, description?, icon?, iconTone?, disabled?, key? }` |
+| layout | `'list' \| 'wrap' \| 'grid' \| 'horizontal'` | `'list'` | 布局模式：竖排卡片 `list`、流式胶囊 `wrap`、网格 `grid`、单行横滑 `horizontal` |
+| columns | `number` | `0` | `grid` 固定列数（`1`–`4`）；`0` 时按屏宽自适应（`< 320px`: 1 列，`320–599px`: 2 列，`600–899px`: 3 列，`>= 900px`: 4 列） |
+| haptic | `boolean` | `true` | 点击非禁用提示词时是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 根节点外部自定义样式类 |
 
 ## 事件
 
-| 事件 | 说明 |
-| --- | --- |
-| select | 触发 `select` 事件 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| select | `payload: { index: number; label: string; description: string; item: any }` | 点击非禁用提示词或按 `Enter`/`Space` 时触发，`item` 为传入的原始数据项 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| empty | 具名插槽 `#empty` |
-| header-extra | 具名插槽 `#header-extra` |
-| item | 具名插槽 `#item` |
+| header-extra | 头部右侧扩展插槽（如「换一批」按钮），仅传此插槽也会渲染头部栏 |
+| item | 自定义单个提示词渲染，作用域参数 `{ item: any; index: number }` |
+| empty | 有效提示词列表为空时展示的空态占位内容 |

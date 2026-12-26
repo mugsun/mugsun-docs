@@ -42,51 +42,59 @@ const plate = ref('京AD12345')
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Phone mode strips pasted `+86` prefixes, formats as 3-4-4 when blurred, and keeps `v-model` strictly raw digits.
+- ID card mode validates real calendar dates plus the GB 11643-1999 check digit and lazily mounts a dedicated security keypad.
+- Plate mode renders 7-slot standard plates and an 8th green slot for EV plates, opening a dedicated license plate keyboard on tap.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| modelValue | `string` | - | 绑定原始值（不含空格，支持 v-model） |
-| mode | `'phone' \| 'idcard' \| 'plate'` | - | 输入模式：phone 手机号 / idcard 身份证 / plate 车牌号 |
-| type | `'' \| 'phone' \| 'idcard' \| 'plate'` | - | mode 兼容别名：支持按 &lt;input type&gt; 习惯传入 phone / idcard / plate |
-| label | `string` | - | 标签 |
-| required | `boolean` | - | 是否必填（显示星号标记） |
-| placeholder | `string` | - | 占位提示 |
-| maskable | `boolean` | - | 是否启用隐私脱敏展示开关（phone >= 7 位 / idcard >= 14 位生效） |
-| clearable | `boolean` | - | 是否显示一键清空按钮 |
-| validateTrigger | `'blur' \| 'change'` | - | 校验报错时机：blur 失焦或满位后报红（默认）/ change 实时报红 |
-| error | `boolean` | - | 外部强制错误态 |
-| errorMessage | `string` | - | 外部自定义错误提示 |
-| openTypeGetPhone | `boolean` | - | 微信小程序手机号模式是否提供原生一键获取手机号按钮 |
-| getPhoneText | `string` | - | 一键获取手机号按钮文案 |
-| disabled | `boolean` | - | 是否禁用 |
-| adjustPosition | `boolean` | - | 键盘弹起时是否自动上推页面 |
-| cursorSpacing | `number` | - | 光标与键盘的距离（px） |
-| haptic | `boolean` | - | 轻触觉反馈 |
-| customClass | `string` | - | 外部自定义类名 |
+| modelValue | `string` | `''` | Raw sanitized value without spaces or separators (supports `v-model`) |
+| mode | `'phone' \| 'idcard' \| 'plate'` | `'phone'` | Input mode: `phone` (11-digit mainland mobile), `idcard` (18-digit ID), or `plate` (7/8-char plate) |
+| type | `'' \| 'phone' \| 'idcard' \| 'plate'` | `''` | Alias for `mode` matching `<input type>` conventions; takes precedence when non-empty |
+| label | `string` | `''` | Top field label (auto-localized by `mode` when empty) |
+| required | `boolean` | `false` | Displays a required red asterisk before the label |
+| placeholder | `string` | `''` | Placeholder text (auto-localized by `mode` when empty) |
+| maskable | `boolean` | `true` | Shows a privacy mask toggle (`phone >= 7` digits or `idcard >= 14` chars; unused in `plate` mode) |
+| clearable | `boolean` | `true` | Shows a one-tap clear button in the header when non-empty and enabled |
+| validateTrigger | `'blur' \| 'change'` | `'blur'` | Validation timing: `blur` checks after blur or full length, `change` validates live on every edit |
+| error | `boolean` | `false` | Forces the error visual state externally |
+| errorMessage | `string` | `''` | Custom external error message (takes priority and enables error state when non-empty) |
+| openTypeGetPhone | `boolean` | `false` | Displays a native WeChat Mini Program `getPhoneNumber` quick-fill button in `phone` mode |
+| getPhoneText | `string` | `'快捷填入'` | Label for the WeChat quick-fill phone button (auto-localized by locale) |
+| disabled | `boolean` | `false` | Disables editing and keyboard triggers (also inherits `<ms-form>` disabled/readonly state) |
+| adjustPosition | `boolean` | `true` | Automatically pushes the page up when the soft keyboard opens in `phone` mode |
+| cursorSpacing | `number` | `16` | Distance in `px` between cursor and keyboard in `phone` mode |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when opening the custom keypad, toggling mask, or clearing |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| blur | Emitted on `blur` |
-| change | Emitted on `change` |
-| clear | Emitted on `clear` |
-| focus | Emitted on `focus` |
-| getphonenumber | Emitted on `getphonenumber` |
-| update:modelValue | Emitted on `update:modelValue` |
-| valid | Emitted on `valid` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| update:modelValue | `(value: string)` | Fires whenever the sanitized value changes for `v-model` |
+| change | `(value: string)` | Fires on input change with the sanitized raw value (no spaces or separators) |
+| valid | `(isValid: boolean)` | Fires alongside every value update with the latest format/checksum validation result |
+| focus | — | Fires when the phone input focuses or the ID/plate keypad opens |
+| blur | — | Fires when the phone input blurs or the ID/plate keypad closes |
+| clear | — | Fires when the value is cleared via button tap or `clear()` |
+| getphonenumber | `(event: any)` | Passes through the WeChat Mini Program native `getPhoneNumber` callback |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| action | Named slot `#action` |
+| action | Trailing header slot placed after the privacy mask toggle and clear button |
 
 ## Methods
 
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
 | Method | Description |
 | --- | --- |
-| clear() | Exposed instance method `clear` |
-| isValid() | Exposed instance method `isValid` |
-| openKeyboard() | Exposed instance method `openKeyboard` |
+| `isValid(): boolean` | Returns whether the current value passes format and national-standard checksum validation |
+| `openKeyboard()` | Lazily mounts and opens the dedicated keypad in `idcard` or `plate` mode (unmasks and emits `focus`) |
+| `clear()` | Clears the value, resets mask and touched state, and emits `update:modelValue('')`, `change('')`, `valid(false)`, and `clear` |

@@ -12,6 +12,21 @@
 
 <InlinePhoneDemo />
 
+## 核心能力动态演示
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="/readme/demo-theme-studio.gif" alt="实时暗黑切换、4 套品牌预设与工作台场景" width="260" /><br/>
+      <sub>实时明暗切换 · 4 套品牌气质 · 工作台场景</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="/readme/demo-chart-ai.gif" alt="零依赖 2D Canvas 图表、AI 深度思考与流式对话" width="260" /><br/>
+      <sub>零依赖 2D Canvas 图表 · AI 深度思考 · 流式对话</sub>
+    </td>
+  </tr>
+</table>
+
 ## 为什么选择 ms-ui
 
 | 维度 | 工程落地优势 |
@@ -30,6 +45,7 @@
 - [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗主题、品牌色、字号缩放与性能分级。
 - [Chart 图表](/uniappx/components/chart) 八种跨端图表，五端内置 2D Canvas 零依赖直出，Web 可选接入 ECharts 6。
 - [场景模板](/uniappx/scenes/) 九套可整页复制的生产场景模板，打开右侧手机即可直接交互。
+- [AI 助手与技能](https://github.com/mugsun/mugsun-skills/blob/main/mugsun-ui/SKILL.md) 装入 `mugsun-ui` 技能与 [uniappx/llms.txt](/uniappx/llms.txt)，规范生成蒸汽代码。
 
 </div>
 

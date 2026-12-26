@@ -56,41 +56,49 @@ function onCardSeek(sec: number) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- Passing `src` binds directly to `uni.createInnerAudioContext()` and destroys the native context automatically on unmount.
+- Leaving `src` empty runs a smooth simulated playback mode so prototypes and demos work with zero audio assets.
+- The card progress bar supports both tap-to-seek and keyboard arrow stepping; `show-rate` is automatically hidden on HarmonyOS.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| src | `string` | - | 音频资源地址（留空时进入模拟演示播放模式） |
-| duration | `number` | - | 音频总时长（秒），用于首帧渲染宽度与时间显示 |
-| variant | `'bubble' \| 'card'` | - | 展示形态：bubble（语音气泡）\| card（播放卡片） |
-| direction | `'left' \| 'right'` | - | 气泡朝向：left（接收方浅底）\| right（发送方品牌色底） |
-| title | `string` | - | 卡片标题 |
-| subtitle | `string` | - | 卡片副标题（如来源、大小） |
-| unread | `boolean` | - | 是否未读（仅 bubble 形态显示小红点，首次播放后自动触发 read 事件） |
-| loop | `boolean` | - | 是否循环播放 |
-| showRate | `boolean` | - | 卡片模式是否显示倍速切换（1x / 1.5x / 2x） |
-| disabled | `boolean` | - | 是否禁用 |
-| haptic | `boolean` | - | 点击是否触发轻触觉 |
-| customClass | `string` | - | 自定义根节点类名 |
+| src | `string` | `''` | Audio file URL; leave empty to run in simulated preview mode |
+| duration | `number` | `12` | Total audio duration in seconds, used for initial bubble width and time display |
+| variant | `'bubble' \| 'card'` | `'bubble'` | Presentation style: `bubble` for chat voice notes or `card` for player cards |
+| direction | `'left' \| 'right'` | `'left'` | Bubble alignment: `left` (incoming muted surface) or `right` (outgoing brand surface, `bubble` only) |
+| title | `string` | `'音频播放'` | Card title (auto-localized by locale) |
+| subtitle | `string` | `''` | Optional card subtitle such as source or file size |
+| unread | `boolean` | `false` | Shows an unread dot on `bubble` variant and emits `read` on first playback |
+| loop | `boolean` | `false` | Repeats playback continuously when reaching the end |
+| showRate | `boolean` | `false` | Shows playback speed toggle (`1.0x` / `1.5x` / `2.0x`) in `card` mode (hidden on HarmonyOS) |
+| disabled | `boolean` | `false` | Disables playback, seeking, and rate switching |
+| haptic | `boolean` | `true` | Triggers light haptic feedback on toggle, seek, or speed change |
+| customClass | `string` | `''` | Extra CSS class appended to the root element |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| ended | Emitted on `ended` |
-| error | Emitted on `error` |
-| pause | Emitted on `pause` |
-| play | Emitted on `play` |
-| read | Emitted on `read` |
-| seek | Emitted on `seek` |
-| timeupdate | Emitted on `timeupdate` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| play | — | Fires when playback starts or resumes |
+| pause | — | Fires when playback pauses |
+| ended | — | Fires when non-looping playback reaches the end |
+| timeupdate | `(currentTime: number, duration: number)` | Fires continuously during playback with current position and total duration in seconds |
+| seek | `(position: number)` | Fires after tapping the track, arrow-key stepping, or calling `seek()`, passing the clamped position in seconds |
+| read | — | Fires on first playback when `unread` is `true` so callers can clear the unread state |
+| error | `(err: any)` | Fires when audio context creation or playback fails |
 
 ## Methods
 
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
 | Method | Description |
 | --- | --- |
-| pause() | Exposed instance method `pause` |
-| play() | Exposed instance method `play` |
-| seek() | Exposed instance method `seek` |
-| stop() | Exposed instance method `stop` |
-| toggle() | Exposed instance method `toggle` |
+| `play()` | Starts or resumes playback; ignored when disabled, and emits `read` if `unread` is `true` |
+| `pause()` | Pauses playback, stops wave animation, and emits `pause` if currently playing |
+| `toggle()` | Toggles between play and pause (respects `disabled` and `haptic`) |
+| `stop()` | Stops playback immediately, stops wave animation, and resets current position to `0` |
+| `seek(position: number)` | Seeks to `position` in seconds (clamped to `[0, duration]`) and emits `seek` |

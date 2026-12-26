@@ -42,33 +42,39 @@ const horizMode = ref('left' as HorizPos)
 
 const posMode = ref('top' as TopPos)
 
-function onWrapAction() : void {
+function onWrapAction(): void {
   console.log('onWrapAction')
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## 使用要点
+
+- 空内容时渲染带 `aria-hidden="true"` 的纯占位块；传入默认插槽则切换为内边距包裹。
+- 多实例共享全局响应式安全区 store，横竖屏旋转、分屏与折叠屏展开时自动实时同步。
+- Web 端除 `header` 外自动合并 `env(safe-area-inset-*)` 取最大值，适配全面屏浏览器。
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| position | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right'` | - | 安全区位置：top / bottom / header / left / right |
-| placement | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right' \| ''` | - | position 别名：安全区位置 |
-| minHeight | `number` | - | 最小保底尺寸（px，避免安卓/Web 安全区为 0 时紧贴屏幕边缘，同时不在全面屏上叠加虚高） |
-| extra | `number` | - | 额外追加尺寸（px） |
-| customClass | `string` | - | 外部自定义样式类 |
+| position | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right'` | `'bottom'` | 安全区方位；`header` 为状态栏加导航栏总高（微信小程序自动对齐右上角胶囊） |
+| placement | `'top' \| 'bottom' \| 'header' \| 'left' \| 'right' \| ''` | `''` | `position` 的别名，非空时优先于 `position` |
+| minHeight | `number` | `0` | 最小保底尺寸（px），与真实安全区取较大值，避免无安全区设备贴边且不叠加虚高 |
+| extra | `number` | `0` | 在最终安全区尺寸基础上额外追加的像素值（px） |
+| customClass | `string` | `''` | 根节点外部自定义样式类 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 默认内容 |
+| default | 包裹模式内容插槽；传入时在对应方位输出安全区 `padding`，未传时仅作纯占位容器 |
 
-## 方法
+## 方法与暴露属性
 
-| 方法 | 说明 |
+| 成员 | 说明 |
 | --- | --- |
-| metrics() | 实例方法 `metrics` |
-| refresh() | 实例方法 `refresh` |
-| size() | 实例方法 `size` |
+| `refresh(): void` | 主动重新采集窗口与安全区指标并刷新全局共享状态 |
+| `metrics` | 响应式安全区指标 `Ref<MsSafeAreaMetrics>`（含 `top`、`bottom`、`left`、`right`、`statusBarHeight`、`navBarHeight`、`headerHeight`、`capsuleRightWidth` 等） |
+| `size` | 当前方位最终生效尺寸 `ComputedRef<number>`（px，已合并 `minHeight` 与 `extra`） |

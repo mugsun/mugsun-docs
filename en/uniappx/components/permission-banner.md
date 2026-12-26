@@ -39,64 +39,68 @@ This component ships in the optional `uni_modules/ms-kits` package (auto-depends
 </template>
 
 <script setup lang="ts">
+const bannerRef = ref<any>(null)
+
 const customVisible = ref(false)
 
-function onShow(info: { title: string }) : void {
-  console.log('onShow')
+function onShow(info: { title: string; desc: string }): void {
+  console.log('onShow', info)
 }
 
-function onHide() : void {
+function onHide(): void {
   console.log('onHide')
 }
 
-function onSetting() : void {
-  console.log('onSetting')
-}
-
-function openSetting(e: any) : void {
-  console.log('openSetting')
+function onSetting(info: { permissions: string[] }): void {
+  console.log('onSetting', info)
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Usage notes
+
+- On Android, `autoListen` is enabled by default and hooks into `uni.createRequestPermissionListener()` to slide in on system prompts and dismiss automatically on completion.
+- Simultaneous permission requests are deduplicated and merged automatically; pass `descriptions` to override or extend the 14 built-in Android permission presets.
+- While open, the banner registers with the global back stack and supports Web `Escape` dismissal; use the `#action` slot to link users directly to system app settings.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| autoListen | `boolean` | - | 是否在 Android 上自动注册 uni.createRequestPermissionListener() 监听 |
-| visible | `boolean` | - | 受控显隐（支持 v-model:visible，用于 iOS/Web/小程序或手动触发） |
-| modelValue | `boolean \| null` | - | 受控显隐（兼容默认 v-model） |
-| title | `string` | - | 默认标题（未命中已知权限映射表时作为通用兜底） |
-| desc | `string` | - | 默认用途说明 |
-| description | `string` | - | desc 别名：默认用途说明 |
-| descriptions | `Record<string, any>` | - | 自定义权限说明映射表（覆盖或扩展内置常见 Android 权限文案） |
-| autoHideMs | `number` | - | 手动展示后的自动收起时长（ms，0 表示不自动收起） |
-| zIndex | `number` | - | 浮层层级 |
-| haptic | `boolean` | - | 点击关闭按钮是否触发轻触觉 |
-| customClass | `string` | - | 自定义根节点类名 |
+| autoListen | `boolean` | `true` | Automatically registers `uni.createRequestPermissionListener()` on Android |
+| visible | `boolean` | `false` | Controlled visibility supporting `v-model:visible` (useful for iOS, Web, Mini Program, or manual triggers) |
+| modelValue | `boolean \| null` | `null` | Controlled visibility for default `v-model` (takes precedence over `visible` when non-null) |
+| title | `string` | `'应用权限使用说明'` | Fallback heading when a permission is not found in the guide map (auto-localized by locale) |
+| desc | `string` | `'该权限仅用于当前正在使用的功能，拒绝后不影响其他核心体验。'` | Fallback rationale description (auto-localized by locale) |
+| description | `string` | `''` | Alias for `desc`; takes precedence over `desc` when non-empty |
+| descriptions | `Record<string, PermissionGuideEntry>` | `{}` | Custom `{ title, desc }` map keyed by Android permission name to override or extend the 14 built-in presets |
+| autoHideMs | `number` | `0` | Auto-dismiss delay in milliseconds after manual display (`0` disables auto-hide) |
+| zIndex | `number` | `0` | Overlay z-index (`0` delegates to the global overlay stack) |
+| haptic | `boolean` | `true` | Triggers light haptic feedback when tapping close or opening settings |
+| customClass | `string` | `''` | Extra CSS class appended to the root container |
 
 ## Events
 
-| Event | Description |
-| --- | --- |
-| hide | Emitted on `hide` |
-| setting | Emitted on `setting` |
-| show | Emitted on `show` |
-| update:modelValue | Emitted on `update:modelValue` |
-| update:visible | Emitted on `update:visible` |
+| Event | Arguments | Description |
+| --- | --- | --- |
+| show | `payload: { title: string; desc: string }` | Fires when the banner is shown via instance methods or the Android auto listener |
+| hide | — | Fires when the banner is dismissed |
+| setting | `payload: { permissions: string[] }` | Fires before opening system authorization settings via `openSetting()`, passing active permission keys |
+| update:visible | `value: boolean` | Fires when visibility changes to sync `v-model:visible` |
+| update:modelValue | `value: boolean` | Fires when visibility changes to sync default `v-model` |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| action | Named slot `#action` |
+| action | Footer action area receiving `{ openSetting: () => void }` scoped prop for opening app authorization settings |
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| hide() | Exposed instance method `hide` |
-| openSetting() | Exposed instance method `openSetting` |
-| show() | Exposed instance method `show` |
-| showPermission() | Exposed instance method `showPermission` |
+| `show(customTitle?: string, customDesc?: string): void` | Displays the banner manually, falling back to `title` and `desc` when omitted |
+| `showPermission(permission: string \| string[]): void` | Resolves one or more Android permission keys (merging multiple entries) and displays the banner |
+| `hide(): void` | Dismisses the banner immediately and clears pending auto-hide timers |
+| `openSetting(): void` | Emits `setting` and invokes `uni.openAppAuthorizeSetting()` on App and WeChat Mini Program |
