@@ -5,111 +5,136 @@ demo: pages/demo/nav/tabs
 
 # Tabs
 
-Switch between grouped views within a page, supporting `line`, `tag`, and `card` themes, horizontal scrolling, icons, and badges.
+In-page navigation supporting numeric indexes or string `name` identifiers, `line`/`tag`/`card` themes, async `beforeChange` guards, and swipeable content panels.
 
-## Basic & Scrollable
+## Basic and scrollable tabs
 
-Bind the active index with `v-model:value`; set `:space-evenly="false"` for horizontally scrollable tab strips.
+Supports `v-model` and `v-model:value`, plus shorthand string arrays. Set `:space-evenly="false"` for horizontally scrollable tabs that auto-center on selection.
 
 ```vue
 <template>
-  <ms-tabs v-model:value="active" :items="items" />
-  <ms-tabs v-model:value="channel" :items="channels" :space-evenly="false" />
+  <ms-tabs v-model="active" :items="['For You', 'Latest', 'Popular']" />
+  <ms-tabs
+    v-model="channel"
+    :items="channels"
+    :space-evenly="false"
+    @change="onChannelChange"
+  />
 </template>
 
 <script setup lang="ts">
 const active = ref(0)
-const channel = ref(0)
+const channel = ref('design')
 
-const items = [
-  { label: 'Tab 1' },
-  { label: 'Tab 2' },
-  { label: 'Tab 3' },
-] as Record<string, any>[]
+const channels: Record<string, any>[] = [
+  { label: 'For You', name: 'feed' },
+  { label: 'Design', name: 'design' },
+  { label: 'Frontend', name: 'fe' },
+  { label: 'Mobile', name: 'mobile' },
+  { label: 'Architecture', name: 'arch' },
+  { label: 'Performance', name: 'perf' },
+]
 
-const channels = [
-  { label: 'Featured' },
-  { label: 'Trending' },
-  { label: 'New' },
-  { label: 'Apparel' },
-  { label: 'Digital' },
-  { label: 'Home' },
-] as Record<string, any>[]
+function onChannelChange(name: string | number): void {
+  console.log('active channel:', name)
+}
 </script>
 ```
 
-## Icons, Badges & Content Panel
+## Icons, badges, async guards, and swipeable panels
 
-Items support `icon`, `dot`, `count`, `badge`, and `content`; enable `show-content` to render the panel area below.
+Each item supports `activeIcon`, `dot`, `count`, and `badge`. Combine `before-change`, `show-content`, and `swipeable` for guarded swipeable panes.
 
 ```vue
 <template>
-  <ms-tabs v-model:value="tab" :items="richItems" show-content />
+  <ms-tabs
+    v-model="tab"
+    :items="richItems"
+    show-content
+    swipeable
+    :before-change="guardLeave"
+  />
 </template>
 
 <script setup lang="ts">
-const tab = ref(0)
+const tab = ref('home')
+const hasUnsavedDraft = ref(false)
 
-const richItems = [
-  { label: 'Home', icon: 'home-3-line', content: 'Home overview content' },
-  { label: 'Inbox', dot: true, content: 'Unread messages list' },
-  { label: 'Alerts', count: 8, content: 'System notifications' },
-] as Record<string, any>[]
+const richItems: Record<string, any>[] = [
+  { label: 'Home', name: 'home', icon: 'home-3-line', activeIcon: 'home-3-fill', content: 'Home content' },
+  { label: 'Inbox', name: 'msg', dot: true, content: 'Unread messages' },
+  { label: 'Tasks', name: 'todo', count: 8, content: 'Pending approvals' },
+]
+
+async function guardLeave(_next: number | string): Promise<boolean> {
+  if (!hasUnsavedDraft.value) return true
+  uni.showToast({ title: 'Save draft first', icon: 'none' })
+  return false
+}
 </script>
 ```
 
-## Themes, Sizes & Disabled
+## Themes and custom tab slots
 
-Supports `theme="tag"` / `theme="card"`, `size="lg"`, `:show-line="false"`, and per-item `disabled: true`.
+Switch between `tag` and `card` variants, enable `line-full` full-width indicators, or customize individual tabs through the scoped `#tab` slot.
 
 ```vue
 <template>
-  <ms-tabs v-model:value="tagIdx" :items="items" theme="tag" />
-  <ms-tabs v-model:value="cardIdx" :items="items" theme="card" />
-  <ms-tabs v-model:value="disabledIdx" :items="disabledItems" size="lg" />
+  <ms-tabs v-model="styleIdx" :items="['All', 'Active', 'Done']" theme="tag" />
+  <ms-tabs v-model="cardIdx" :items="['Overview', 'Details', 'Logs']" theme="card" size="lg" />
 </template>
 
 <script setup lang="ts">
-const tagIdx = ref(0)
+const styleIdx = ref(0)
 const cardIdx = ref(0)
-const disabledIdx = ref(0)
-
-const items = [
-  { label: 'Tab 1' },
-  { label: 'Tab 2' },
-  { label: 'Tab 3' },
-] as Record<string, any>[]
-
-const disabledItems = [
-  { label: 'Active' },
-  { label: 'Available' },
-  { label: 'Disabled', disabled: true },
-] as Record<string, any>[]
 </script>
 ```
+
+::: details Cross-platform tips and gotchas
+- If `ms-tabs` mounts inside a hidden popup or `v-show="false"` container, invoke `tabsRef.value?.resize()` after becoming visible so the indicator bar remeasures accurately.
+- When syncing with an external `<swiper>`, call `tabsRef.value?.setProgress(floatIndex)` during swipe transitions to move the indicator bar continuously.
+- On Web, `ArrowLeft`, `ArrowRight`, `Home`, and `End` keys navigate across enabled tabs automatically.
+- Pass `:bordered="false"` when placing `ms-tabs` at the edge of a rounded card to hide the hairline divider.
+:::
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| value | `number` | `0` | Active tab index; supports `v-model:value` |
-| items | `Record<string, any>[]` | `[]` | Tab descriptors supporting `label`, `icon`, `count`, `badge`, `dot`, `disabled`, `content` |
-| theme | `'line' \| 'tag' \| 'card'` | `'line'` | Visual style |
-| size | `'md' \| 'lg'` | `'md'` | Tab bar height |
-| spaceEvenly | `boolean` | `true` | Distribute equally across width; `false` enables horizontal scroll |
-| showLine | `boolean` | `true` | Show bottom active indicator under `line` theme |
-| showContent | `boolean` | `false` | Render panel area below tab bar |
+| modelValue / value | `number \| string \| null` | `null` | Active index or item `name`; uncontrolled when omitted |
+| items | `(string \| Record<string, any>)[]` | `[]` | Strings or `{ label, name?, icon?, activeIcon?, count?, badge?, dot?, disabled?, content? }` |
+| theme | `'line' \| 'tag' \| 'card'` | `'line'` | Visual theme |
+| size | `'md' \| 'lg'` | `'md'` | Tab height (inherits from `ms-config-provider` when omitted) |
+| spaceEvenly | `boolean` | `true` | `true` distributes evenly; `false` scrolls horizontally and centers active tab |
+| bordered | `boolean` | `true` | Renders bottom hairline in `line` theme |
+| showLine | `boolean` | `true` | Renders active indicator bar in `line` theme |
+| lineFull | `boolean` | `false` | Matches indicator width to the full tab width |
+| showContent | `boolean` | `false` | Renders the content panel below the bar |
+| swipeable | `boolean` | `false` | Enables horizontal swipe gestures on the content panel |
+| beforeChange | `((next: number \| string, item: Record<string, any>) => boolean \| Promise<boolean>) \| null` | `null` | Async/sync guard; returning `false` cancels switch and snaps indicator back |
+| haptic | `boolean` | `true` | Light haptic feedback on tab change |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 
-| Event | Payload | Description |
+| Event | Arguments | Description |
 | --- | --- | --- |
-| update:value | `(index: number)` | Active index updated for `v-model:value` |
-| change | `(index: number)` | Emitted when active tab changes |
-| click | `(index: number)` | Emitted when any non-disabled tab is tapped |
+| update:modelValue / update:value | `(val: number \| string)` | Syncs active index or `name` |
+| change | `(val: number \| string)` | Fires after tab change commits |
+| click | `(val: number \| string)` | Fires when tapping any enabled tab |
 
 ## Slots
 
-| Slot | Description |
+| Slot | Scope | Description |
+| --- | --- | --- |
+| default | — | Custom panel content when `showContent` is `true` |
+| tab | `{ item, index, active }` | Custom template for each tab item |
+
+## Methods
+
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
+| Method | Description |
 | --- | --- |
-| default | Custom panel content when `showContent` is `true` (falls back to active item's `content`) |
+| `resize()` | Remeasures tab layout and realigns the active indicator |
+| `setProgress(floatIndex: number)` | Drives live indicator position from an external swiper progress float |

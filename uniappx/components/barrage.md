@@ -13,20 +13,30 @@ demo: pages/demo/media/barrage
 ```vue
 <template>
   <!-- 基础弹幕 -->
-  <ms-barrage :list="list" :height="120" :rows="3" :paused="paused" @complete="onComplete">
+  <ms-barrage ref="mainBarrage" :list="list" :height="104" :rows="3" loop clickable @complete="onComplete" @itemclick="onItemClick">
     <view>
-      <text>多行轨道 · 实时弹幕</text>
+      <text>多行轨道 · 点弹幕或点赞</text>
+      <view
+        :ref="(el: any) => bindMsA11y(el, { role: 'button', tabindex: '0' })"
+        hover-class="demo-barrage-like--pressed"
+        :hover-start-time="0"
+        :hover-stay-time="70"
+        @click="likeStage"
+        @keydown="onLikeKeydown"
+      >
+        <text>点赞 {{ stageLikes }}</text>
+      </view>
     </view>
   </ms-barrage>
   <!-- 轨道与速度 -->
-  <ms-barrage :list="slowList" :height="88" :rows="2" :speed="40">
+  <ms-barrage :list="slowList">
     <view>
-      <text>2 轨 · 40px/s</text>
+      <text>默认三轨</text>
     </view>
   </ms-barrage>
-  <ms-barrage :list="fastList" :height="140" :rows="4" :speed="120">
+  <ms-barrage :list="fastList" :height="132" :rows="4" :speed="120" loop>
     <view>
-      <text>4 轨 · 120px/s</text>
+      <text>四轨快速滚动</text>
     </view>
   </ms-barrage>
 </template>
@@ -34,25 +44,35 @@ demo: pages/demo/media/barrage
 <script setup lang="ts">
 const seed = [
   '用户 A 下单成功',
+  { text: 'VIP 用户已到场', highlight: true } as Record<string, any>,
   '李** 已购买礼包',
   '欢迎新同学',
   '活动火热进行中',
   '不错，推荐',
-  'VIP 用户已到场',
   '库存告急',
   '互动加一',
-] as string[]
+] as any[]
 
 const fastList = ['快速 A', '快速 B', '快速 C', '快速 D', '快速 E', '快速 F', '快速 G', '快速 H'] as string[]
 
-const list = ref(seed.slice(0) as string[])
-
-const paused = ref(false)
+const list = ref(seed.slice(0) as any[])
 
 const slowList = ['慢速弹幕一', '慢速弹幕二', '慢速弹幕三', '慢速弹幕四'] as string[]
 
 function onComplete() : void {
   console.log('onComplete')
+}
+
+function onItemClick(raw: any) : void {
+  console.log('onItemClick')
+}
+
+function likeStage() : void {
+  console.log('likeStage')
+}
+
+function onLikeKeydown(e: any) : void {
+  console.log('onLikeKeydown')
 }
 </script>
 ```

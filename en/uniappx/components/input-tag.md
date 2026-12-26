@@ -17,7 +17,8 @@ Inside `ms-form-item` with side labels or inside a card group, the border and ba
   <!-- 标签在外 / 在内 -->
   <ms-input-tag
     v-model="outsideTags"
-    placeholder="输入后回车或点添加"
+    :separators="tagSeparators"
+    placeholder="输入或逗号添加"
     @add="onAdd"
     @remove="onRemove"
   />
@@ -32,6 +33,7 @@ Inside `ms-form-item` with side labels or inside a card group, the border and ba
   <ms-input-tag
     v-model="limitTags"
     :max-count="3"
+    show-count
     button-text="加入"
     placeholder="最多添加 3 个"
     @add="onAdd"
@@ -45,11 +47,22 @@ Inside `ms-form-item` with side labels or inside a card group, the border and ba
     @add="onAdd"
     @remove="onRemove"
   />
+  <ms-input-tag
+    v-model="blurTags"
+    clearable
+    save-on-blur
+    placeholder="失焦自动添加"
+    @add="onAdd"
+    @remove="onRemove"
+    @clear="onClear"
+  />
   <!-- 禁用态 -->
   <ms-input-tag v-model="disabledTags" disabled placeholder="已禁用" />
 </template>
 
 <script setup lang="ts">
+const blurTags = ref(['设计系统', '蒸汽模式'] as string[])
+
 const disabledTags = ref(['只读标签', '不可删除'] as string[])
 
 const insideTags = ref(['前端', '后端', '测试'] as string[])
@@ -59,6 +72,8 @@ const limitTags = ref(['默认标签'] as string[])
 const noBtnTags = ref([] as string[])
 
 const outsideTags = ref(['产品', '设计'] as string[])
+
+const tagSeparators = [',', '，'] as string[]
 
 function onAdd(tag: string) : void {
   console.log('onAdd')
@@ -70,6 +85,10 @@ function onRemove(tag: string, index: number) : void {
 
 function onExceed(max: number) : void {
   console.log('onExceed')
+}
+
+function onClear() : void {
+  console.log('onClear')
 }
 </script>
 ```

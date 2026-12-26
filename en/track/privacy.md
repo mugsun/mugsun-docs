@@ -1,49 +1,53 @@
 # Privacy
 
-This page describes what the SDK actually does: what it collects by default, what it never collects, and what gets masked. Data is sent only to the backend that `endpoint` points to, never to a third party.
+This page documents what `@mugsun/track-web` `1.0.0` actually does: what it collects by default, what it never collects, and how redaction works.
 
-::: danger Tell users first, then collect
-China's Personal Information Protection Law requires your privacy policy to tell users what is collected, what it is used for and how long it is kept. For sensitive personal information such as ID numbers, bank card numbers or location trails, separate consent is required as well.
+All data is sent solely to your self-hosted backend at `endpoint`, never to any third-party service.
 
-This is the responsibility of whoever integrates the SDK. The SDK collects by default, which does not mean the user has agreed. Follow your legal counsel on the details.
+::: danger Inform users first, then collect
+Data protection laws such as China's Personal Information Protection Law require disclosing collection scope, purpose, and retention in your privacy policy, and obtaining separate consent for sensitive personal data such as ID numbers, bank cards, or precise location trails.
+
+This obligation rests on the integrator. Default SDK collection does not imply user consent; follow your legal counsel.
 :::
 
 ## Defaults
 
-In `1.0.0`, replay shows original text, personal data in response bodies is uploaded as is, and every error is reported. If your pages show personal data, tighten things as described in [Turning on masking and filtering](#turning-on-masking-and-filtering).
+In `1.0.0`, the SDK respects DNT by default, masks all replay input values (`maskAllInputs: true`), and redacts credential keys in URLs and response bodies.
+
+Page text in replay is still recorded verbatim, personal data fields in response bodies are unmasked unless enabled, and all errors are reported; tighten these in [Turning on masking and filtering](#turning-on-masking-and-filtering).
 
 | Item | Default behavior |
 | --- | --- |
-| Do Not Track | Respected. Nothing is collected when the browser has it on |
-| Global Privacy Control | Ignored. Set `respectGpc: true` if your users are in a region that treats it as an opt-out request |
-| User refusal | After `optOut()`, collection and replay stop and the local queue is cleared. `optIn()` resumes |
-| Typed input | Auto-captured events never carry the value of an input |
-| Session replay | Off. Once on, page text and input values are shown as they are |
-| Response bodies | Not captured. Once on, personal data fields are uploaded as is, and credential fields always become `***` |
-| Errors | All reported, including the ones already handled |
-| Custom events | Reported as they are |
+| Do Not Track | Respected (`respectDnt: true`); collection stops when enabled |
+| Global Privacy Control | Ignored by default; set `respectGpc: true` where required |
+| User opt-out | `optOut()` stops collection and replay immediately and clears the local queue; `optIn()` resumes |
+| Logout reset | `reset()` clears user identity, rotates anonymous ID and session, and clears geo super-properties |
+| Auto-captured inputs | `$click` and `form_submit` never read input or textarea values |
+| Session replay | Off by default; when enabled, all inputs are masked (`maskAllInputs: true`), while page text is verbatim |
+| Response bodies | Off by default; when enabled, credential keys always become `***`, and personal fields require `apiBodyMaskEnabled` |
+| Errors and custom events | All reported by default; filter with `ignoreErrors`, `skipHandledErrors`, and `beforeSend` |
 
 ### Before you have consent
 
-While the user has not agreed yet, there are three ways to go:
+Before a user grants consent, you have three options:
 
-- Delay the call to `createTracker()` and initialize after consent.
-- Initialize first, call `optOut()` right away, and call `optIn()` after consent. The refusal is stored locally and survives a reload.
-- If you only want to avoid screen recording and response bodies, it is enough not to register `replayPlugin()` and to leave `apiBodyEnabled` off.
+- Defer calling `createTracker()` until after consent.
+- Initialize and call `optOut()` immediately, then call `optIn()` on consent; the opt-out flag persists across reloads.
+- If you only need to avoid screen recording and response bodies, omit `replayPlugin()` and keep `apiBodyEnabled` off.
 
 ### What is never collected
 
-No switch turns these on:
+These safeguards are hardcoded and cannot be turned off:
 
-- Password fields. Neither auto-capture nor replay touches them.
-- Elements with `data-track-mask`, and areas matched by `maskSelectors`.
-- Inputs whose `autocomplete` is `cc-*` or `one-time-code` in replay, that is, bank card and verification code fields.
-- Canvas content in replay.
-- Response bodies of credential endpoints such as login, token issuing and sending verification codes; see [Plugins](/en/track/plugins#api-monitoring) for how they are detected.
+- Password fields (`input[type="password"]`): untouched by auto-capture and replay.
+- Elements with `data-track-mask` and areas matching `maskSelectors`.
+- Bank card (`autocomplete^="cc-"`) and one-time code (`autocomplete="one-time-code"`) inputs in replay.
+- `canvas` drawings in replay.
+- Response bodies of credential endpoints (login, token, OTP, etc.); see [Plugins](/en/track/plugins#api-monitoring).
 
 ## URL redaction
 
-Every address the SDK reports has the values of sensitive parameters masked first, while business parameters stay:
+Every reported URL has sensitive parameter values redacted to `***` while preserving ordinary business parameters:
 
 ```text
 /api/order?id=42&token=abc      →   /api/order?id=42&token=***
@@ -51,22 +55,22 @@ Every address the SDK reports has the values of sensitive parameters masked firs
 /#/login?code=abc               →   /#/login?code=***
 ```
 
-The properties below all go through this step:
+All six URL sources go through the same redactor:
 
 | Source | Properties |
 | --- | --- |
-| API monitoring | `url` of `api_request` |
+| API monitoring | `url` on `api_request` (including manual `trackApiError`) |
 | Shared properties | `referrer` |
-| Auto-capture | `href` of a link |
-| Errors | `resource_url` and `filename` |
-| Page address in replay | The address recorded with each snapshot |
-| DOM in replay | `href` `src` `srcset` `imagesrcset` `action` `xlink:href` `formaction` `poster` `data` |
+| Auto-capture | Link `href` |
+| Errors | `resource_url` and `filename` (stack frame URLs also strip query and hash) |
+| Replay page URL | `location.href` recorded on each Meta snapshot |
+| Replay DOM attributes | `href` `src` `srcset` `imagesrcset` `action` `xlink:href` `formaction` `poster` `data` |
 
-`url_path` takes only the path, so it never has a query string or hash in the first place.
+`url_path` records the pathname only and never includes query strings or hashes.
 
 ### Which keys are masked
 
-Credential keys are masked in both addresses and response bodies:
+Credential keys are replaced with `***` in both URLs and JSON response bodies:
 
 ```text
 token  access_token  refresh_token  id_token  authorization  auth  jwt
@@ -75,53 +79,54 @@ password  passwd  pwd  cookie  set-cookie  session  session_id  jsessionid
 x-amz-signature  x-amz-security-token  x-goog-signature
 ```
 
-The keys below are masked only in addresses. In response bodies they are often business fields, so their values are kept there:
+The keys below are redacted in URLs only (including cloud storage pre-signed parameters), because they are commonly ordinary business fields in response bodies:
 
 ```text
 code  sign  signature  ticket  otp
 sig  q-signature  x-oss-signature  x-oss-security-token  x-cos-security-token
 ```
 
-Matching ignores case as well as `_` and `-`, so `accessToken` and `Refresh-Token` both count.
+Matching ignores case, `_`, and `-`, so `accessToken` and `Refresh-Token` both match.
 
-After ignoring those differences the key has to be exactly equal, so `tokenCount` and `sessionTimeout` are not masked.
+Normalized keys must match exactly, so `tokenCount` and `sessionTimeout` are left untouched.
 
 ### Places other than the query string
 
 | Place | Handling |
 | --- | --- |
-| Parameters in the hash | Handled like query parameters, which covers the OAuth implicit flow and hash routing |
+| Hash parameters | Redacted like query parameters, covering OAuth implicit flow and hash routes |
 | Path parameters | `;jsessionid=…` becomes `;jsessionid=***` |
-| User name and password in the address | `user:pass` in `https://user:pass@host/` becomes `***` |
+| URL userinfo | `user:pass` in `https://user:pass@host/` becomes `***` |
+| `srcset` candidate lists | Each candidate URL is redacted while keeping descriptors; `data:` entries are skipped |
 
-The scheme, the host and the rest of the path are kept verbatim. Relative addresses are handled the same way.
+The scheme, host, and remaining path are preserved verbatim. Relative URLs are handled identically.
 
 ### What is not covered
 
-Addresses in the places below are not processed:
+URL redaction does not process:
 
-- CSS `url()` addresses in styles.
-- `data-*` attributes.
-- `srcdoc` of an `iframe` and `content` of a `meta`.
-- Addresses that appear in page text.
-- Tokens embedded in the path, such as `/reset/<token>`.
-- Addresses with a backslash in the user name or password, and forms without `//` such as `https:u:p@h`.
+- CSS `url()` values in stylesheets or inline styles.
+- Custom `data-*` attributes.
+- `iframe` `srcdoc` and `meta` `content`.
+- URLs rendered as plain page text.
+- Tokens embedded inside path segments such as `/reset/<token>`.
+- URLs containing a backslash in userinfo, or schemeless forms missing `//` like `https:u:p@h`.
 
-If these places may carry tokens or signatures, add `data-track-mask` to the element so that replay skips the whole block.
+Add `data-track-mask` to elements that may expose tokens in these locations so replay omits the entire block.
 
-`data-track-mask` has to be present when recording starts or when the element is inserted into the page. Adding it later cannot hide what was already recorded.
+`data-track-mask` must exist when recording starts or when the node is inserted; adding it later cannot redact earlier snapshots.
 
 ## Credential fields in response bodies
 
-With response body capture on, the values of credential keys in the JSON always become `***`, whether `apiBodyMaskEnabled` is on or not. Key names are matched by the same rules as in addresses.
+With response body capture enabled, JSON credential keys are always replaced with `***` regardless of `apiBodyMaskEnabled`.
 
-| Category | Keys | When they are masked |
+| Category | Keys | When masked |
 | --- | --- | --- |
-| Credentials | The first group above, such as `token` `password` `cookie` `session` | Always |
-| Personal data | `phone` `mobile` `email` `idcard` `id_card` `bankcard` `bank_card` | When `apiBodyMaskEnabled: true` is set |
-| Business fields | `code` `sign` `signature` `ticket` `otp` | Normally not |
+| Credentials | First group above (`token`, `password`, `cookie`, `session`, etc.) | Always |
+| Personal data | `phone` `mobile` `email` `idcard` `id_card` `bankcard` `bank_card` | When `apiBodyMaskEnabled: true` |
+| Business fields | `code` `sign` `signature` `ticket` `otp` | Not by default |
 
-Values of `code` and `ticket` that look like tokens are masked too. That means the shape of a JWT, or at least 16 characters with both letters and digits:
+Values of `code` and `ticket` are still redacted when they look like tokens: JWT format, or >= 16 token characters with both letters and digits (exempting `UPPER_SNAKE_CODE` business codes):
 
 ```text
 {"code":0,"msg":"ok","data":{"sign":true,"ticket":1}}   →   uploaded as is
@@ -132,15 +137,15 @@ Values of `code` and `ticket` that look like tokens are masked too. That means t
 
 | Case | Handling |
 | --- | --- |
-| Nested deeper than 8 levels | The deeper part becomes `***` as a whole and is never uploaded as is |
-| The response is not JSON | Not captured, including HTML, plain text and binary |
-| Declared as JSON but fails to parse | Not captured; the event is marked `body_skipped: 'unparsable'` |
+| JSON nested deeper than 8 levels | Subtree is replaced as a whole with `***`, never uploaded raw |
+| Non-JSON response | Skipped, including HTML, plain text, SSE, and binary |
+| Declared JSON but unparsable | Body discarded; event tagged `body_skipped: 'unparsable'` |
 
-Tokens under key names that are not on the list are not masked, for example `sessionKey` and `userToken`. If you have many such fields, turn `apiBodyEnabled` off.
+Tokens stored under custom keys not on the list (such as `sessionKey` or `userToken`) are not masked automatically. Disable `apiBodyEnabled` if your APIs use many custom token keys.
 
 ## Turning on masking and filtering
 
-By default nothing is masked or filtered. Turn things on one by one as shown below when you need them:
+URL credential redaction, response-body credential masking, and replay input masking (`maskAllInputs: true`) are active by default. Add page text masking, personal-field masking, and event filters as needed:
 
 ```ts
 import { createTracker, defaultPlugins, apiMonitorPlugin } from '@mugsun/track-web'
@@ -149,11 +154,11 @@ import { replayPlugin } from '@mugsun/track-web/replay'
 const tracker = createTracker({
   endpoint: 'https://api.example.com',
   appKey: 'your-app-key',
-  // Phone numbers, emails and ID numbers in response bodies also become ***
+  // Also mask phone, email, ID card, and bank card fields in response bodies
   apiBodyMaskEnabled: true,
-  // These areas are not auto-captured and not recorded in replay
+  // Exclude these areas from auto-capture and replay
   maskSelectors: ['.user-card', '#id-number'],
-  // Rewrite or drop an event before it is queued
+  // Rewrite or drop business events before queuing
   beforeSend: (e) => {
     if (e.props?.phone) e.props.phone = '***'
     return e
@@ -161,7 +166,7 @@ const tracker = createTracker({
   plugins: [
     ...defaultPlugins(),
     apiMonitorPlugin(),
-    // In replay, all text shows as * and every input value is masked
+    // Mask all page text; inputs are already masked by default (maskAllInputs: true)
     replayPlugin({ maskTextSelector: '*', maskAllInputs: true }),
   ],
 })
@@ -169,69 +174,69 @@ const tracker = createTracker({
 
 | Goal | What to use |
 | --- | --- |
-| Mask text in replay | `maskTextSelector`. Pass `'*'` to mask everything, or a selector such as `'.user-info'` to mask only part. Text in attributes is not covered, see [Options and masking](/en/track/plugins#options-and-masking) |
-| Mask input values in replay | `maskAllInputs: true` |
-| Keep a whole area out of replay and auto-capture | Add `data-track-mask` to the element, or put its selector in `maskSelectors` |
-| Mask personal data in response bodies | `apiBodyMaskEnabled: true`, or turn on "Response body masking" in the admin console |
-| Stop reporting errors that were already handled | `skipHandledErrors: true` |
-| Rewrite or drop certain events | `beforeSend` |
+| Mask page text in replay | `maskTextSelector`: pass `'*'` for all text or `.user-info` for a region; see [Options and masking](/en/track/plugins#options-and-masking) |
+| Control input masking in replay | `maskAllInputs` defaults to `true` (all masked); pass `false` only if raw inputs are needed |
+| Exclude a whole region from capture and replay | Add `data-track-mask` to the element or put its selector in `maskSelectors` |
+| Mask personal data in response bodies | Set `apiBodyMaskEnabled: true` or enable "Response body masking" in the admin console |
+| Skip handled or expected errors | `skipHandledErrors: true` |
+| Rewrite or drop specific events | `beforeSend` (drops the event on throw by default) |
 
-`beforeSend` does not reach replay or response bodies; those two only have their own options from the table. To still count the API errors you skip, see [Error filtering and API failures](/en/track/install#error-filtering-and-api-failures).
+`beforeSend` does not cover session events, replay, or response bodies; configure those with their own options above. To still count skipped API errors, see [Error filtering and API failures](/en/track/install#error-filtering-and-api-failures).
 
 ```html
-<!-- This block is not recorded in replay, and clicks inside it are not collected -->
+<!-- Excluded from replay and auto-captured clicks -->
 <div data-track-mask>ID number: …</div>
 ```
 
 ## Strict masking preset {#strict-masking}
 
-To mask all page text and input values in replay as well as personal data fields in response bodies, use this configuration:
+To mask all page text, all input values, and personal data fields in response bodies, use this minimal setup:
 
 ```ts
-import { createTracker } from '@mugsun/track-web'
+import { createTracker, defaultPlugins } from '@mugsun/track-web'
 import { replayPlugin } from '@mugsun/track-web/replay'
 
 const tracker = createTracker({
   endpoint: 'https://api.example.com',
   appKey: 'your-app-key',
-  // Mask phone numbers, emails and ID numbers in response bodies as ***
+  // Mask phone, email, ID card, and bank card fields in response bodies as ***
   apiBodyMaskEnabled: true,
   plugins: [
-    // ...your enabled plugins
-    // Mask all page text and every input value
+    ...defaultPlugins(),
+    // Mask all page text; maskAllInputs already defaults to true in 1.0.0
     replayPlugin({ maskTextSelector: '*', maskAllInputs: true }),
   ],
 })
 ```
 
-Check the admin console too. "Response body masking" in the application form is off by default, and when `apiBodyMaskEnabled` is omitted in code, the SDK uses the backend setting on its next start.
+Also verify "Response body masking" in the admin console: when `apiBodyMaskEnabled` is omitted in code, the SDK uses the backend switch on its next startup.
 
-To skip errors that were already handled, also add `skipHandledErrors: true`.
+Add `skipHandledErrors: true` as well if you want to skip handled business errors.
 
 ## View permissions and retention
 
-Replay and response bodies are more sensitive than ordinary events, so each has its own view permission and retention period:
+Replay and response bodies are more sensitive than ordinary events and carry dedicated permissions and retention settings:
 
 | Data | View permission | Retention |
 | --- | --- | --- |
-| Events | The permission of each analysis page | "Data retention period", 90 days by default |
-| Session replay | `sys:track-replay:view` | "Replay retention", 14 days by default |
-| Response bodies | `sys:track-user:view-body` | "Response body retention", 7 days by default |
+| Ordinary events | Each analysis page's view permission | "Data retention period", default 90 days |
+| Session replay | `sys:track-replay:view` | "Replay retention", default 14 days |
+| API response bodies | `sys:track-user:view-body` | "Response body retention", default 7 days |
 
-Retention is set per application in the application form. Viewing a replay or a response body writes an operation log entry, so you can find out who looked.
+Retention is configured per application in the app form. Every replay or response body view writes an audit entry in operation logs.
 
 ## Compliance tips
 
-- State what is collected in your privacy policy and give users a way to refuse that calls `optOut()`.
-- Add `data-track-mask` to areas with personal data, or put them in `maskSelectors`.
-- Decide whether you really need response body capture before turning it on. If bodies may carry personal data, turn on `apiBodyMaskEnabled`.
-- Error messages may contain phone numbers, order numbers or backend exception text. Rewrite them with `beforeSend` when needed.
-- Grant the view permissions for replay and response bodies only to the people who need them, and keep the retention as short as you can.
-- Who may see the data and how long it is kept follow your company's rules.
+- Disclose collection scope and retention in your privacy policy and provide an opt-out toggle calling `optOut()`.
+- Mark cards or forms holding personal data with `data-track-mask` or `maskSelectors`.
+- Evaluate whether response body capture is truly needed; always enable `apiBodyMaskEnabled` if bodies may carry personal data.
+- Scrub phone numbers, order IDs, or backend stack text from error messages in `beforeSend` when needed.
+- Always call `reset()` on logout or account switch so anonymous IDs, sessions, and coordinates never carry over.
+- Grant replay and response body permissions strictly on least privilege and keep retention short.
 
 <div class="ms-cards">
 
-- [Plugins](/en/track/plugins) What each plugin collects, and how credential endpoints are detected.
-- [Security checklist](/en/boot/security-checklist) Security settings to verify one by one before going live.
+- [Plugins](/en/track/plugins) Credential endpoint rules and plugin collection details.
+- [Security checklist](/en/boot/security-checklist) Production security settings to verify before launch.
 
 </div>

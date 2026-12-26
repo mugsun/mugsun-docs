@@ -16,7 +16,6 @@ demo: pages/demo/form/calendar
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 内嵌日历 -->
   <ms-calendar
     v-model:value="inlineText"
     type="range"
@@ -28,7 +27,6 @@ demo: pages/demo/form/calendar
     :marks="inlineMarks"
     @change="onInlineChange"
   />
-  <!-- 程序化重置 -->
   <ms-calendar
     ref="resetCalRef"
     value="2026-04-10"
@@ -41,9 +39,18 @@ demo: pages/demo/form/calendar
     max-date="2026-04-30"
     @change="onResetCalChange"
   />
+  <ms-calendar
+    v-model:visible="defaultCalVisible"
+    v-model:value="defaultCalText"
+    @confirm="onSingleConfirm"
+  />
 </template>
 
 <script setup lang="ts">
+const defaultCalText = ref('')
+
+const defaultCalVisible = ref(false)
+
 const inlineMarks = [
   { date: '2026-03-12', prefix: '', suffix: '¥60' } as Record<string, any>,
   { date: '2026-03-15', prefix: '休', suffix: '' } as Record<string, any>,
@@ -57,6 +64,10 @@ function onInlineChange(v: string) : void {
 
 function onResetCalChange(v: string) : void {
   console.log('onResetCalChange')
+}
+
+function onSingleConfirm(v: string) : void {
+  console.log('onSingleConfirm')
 }
 </script>
 ```
@@ -72,7 +83,7 @@ function onResetCalChange(v: string) : void {
 | maxDate | `string` | `''` | 可选最大日期（YYYY-MM-DD） |
 | firstDayOfWeek | `number` | `0` | 一周起始：0=周日 … 6=周六 |
 | disabledDates | `string[]` | `[]` | 禁用日期列表（YYYY-MM-DD） |
-| marks | `UTSJSONObject[]` | `[]` | 日期标记（含 date/text 等字段） |
+| marks | `Record<string, any>[]` | `[]` | 日期标记（含 date/text 等字段） |
 | switchMode | `string` | `'none'` | 头部切换：none 不切换；month 按月切换 |
 | title | `string` | `''` | 弹层标题；空则用当前年月 |
 | weekdays | `string[]` | `[]` | 星期栏文案；空则用默认日一二… |

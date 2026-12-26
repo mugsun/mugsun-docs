@@ -12,29 +12,29 @@ demo: pages/demo/media/finger
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 点按与滑动 -->
+  <!-- {{ isEn ? 'Tap & Swipe' : '点按与滑动' }} -->
   <ms-finger @tap="onTap" @doubletap="onDouble" @longpress="onLong">
     <view>
-      <text>点按 / 双击 / 长按</text>
-      <text>{{ basicLog }}</text>
+      <text>{{ isEn ? 'Tap, double tap, or hold' : '点按 / 双击 / 长按' }}</text>
+      <text>{{ basicDisplay }}</text>
     </view>
   </ms-finger>
   <ms-finger @swipe="onSwipe">
     <view>
-      <text>上下左右滑动</text>
-      <text>{{ swipeLog }}</text>
+      <text>{{ isEn ? 'Swipe any direction' : '上下左右滑动' }}</text>
+      <text>{{ swipeDisplay }}</text>
     </view>
   </ms-finger>
-  <!-- 双指与禁用 -->
+  <!-- {{ isEn ? 'Multi-touch & Disabled' : '双指与禁用' }} -->
   <ms-finger @pinch="onPinch" @rotate="onRotate">
     <view>
-      <text>双指捏合 / 旋转</text>
+      <text>{{ isEn ? 'Pinch or rotate with two fingers' : '双指捏合 / 旋转' }}</text>
       <text>{{ pinchLog }}</text>
     </view>
   </ms-finger>
   <ms-finger disabled @tap="onDisabledTap">
     <view>
-      <text>已禁用 · 不响应手势</text>
+      <text>{{ isEn ? 'Disabled · Gestures blocked' : '已禁用 · 不响应手势' }}</text>
     </view>
   </ms-finger>
 </template>
@@ -84,16 +84,16 @@ function onDisabledTap(_e: Record<string, any>) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| start | `point: UTSJSONObject` | Fires on touch start; `point` has the touch coordinates `x` and `y` |
-| move | `payload: UTSJSONObject` | Fires while one finger moves; `payload` has `x`, `y` and the offsets `dx` and `dy` from the start point |
-| end | `point: UTSJSONObject` | Fires on touch end |
-| tap | `point: UTSJSONObject` | Fires on a single tap |
-| click | `point: UTSJSONObject` | Fires on a single tap, right after `tap` |
-| doubletap | `point: UTSJSONObject` | Fires when two taps land within `doubleTapInterval` |
-| longpress | `point: UTSJSONObject` | Fires when the finger stays still longer than `longPressDelay` |
-| swipe | `payload: UTSJSONObject` | Fires on release after moving farther than `swipeThreshold`; `payload` has `direction`, `dx` and `dy`, where `direction` is `up`, `down`, `left` or `right` |
-| pinch | `payload: UTSJSONObject` | Fires during a two-finger pinch; `payload.scale` is the scale relative to the starting distance |
-| rotate | `payload: UTSJSONObject` | Fires during a two-finger rotation; `payload.angle` is the angle turned from the starting direction |
+| start | `point: Record<string, any>` | Fires on touch start; `point` has the touch coordinates `x` and `y` |
+| move | `payload: Record<string, any>` | Fires while one finger moves; `payload` has `x`, `y` and the offsets `dx` and `dy` from the start point |
+| end | `point: Record<string, any>` | Fires on touch end |
+| tap | `point: Record<string, any>` | Fires on a single tap |
+| click | `point: Record<string, any>` | Fires on a single tap, right after `tap` |
+| doubletap | `point: Record<string, any>` | Fires when two taps land within `doubleTapInterval` |
+| longpress | `point: Record<string, any>` | Fires when the finger stays still longer than `longPressDelay` |
+| swipe | `payload: Record<string, any>` | Fires on release after moving farther than `swipeThreshold`; `payload` has `direction`, `dx` and `dy`, where `direction` is `up`, `down`, `left` or `right` |
+| pinch | `payload: Record<string, any>` | Fires during a two-finger pinch; `payload.scale` is the scale relative to the starting distance |
+| rotate | `payload: Record<string, any>` | Fires during a two-finger rotation; `payload.angle` is the angle turned from the starting direction |
 
 ## Slots
 

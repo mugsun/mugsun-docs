@@ -151,7 +151,7 @@
 | 空间分析里选了源图层、没有粘贴数据时的「缓冲」和「包含」 | 交给图层查询，在数据库里计算 | 交给图层查询的 Java 路径 |
 | 空间分析的其他情况，以及带 `engine=java` 的请求 | Java 路径 | Java 路径 |
 
-- 没有 PostGIS 的情况指 MySQL、达梦这类数据库。
+- 没有 PostGIS 的数据库（如 MySQL、openGauss、达梦、金仓等）自动走 Java 路径，见[信创与多数据库](/guide/xinchuang)。
 - 地图页右上角的标签显示「PostGIS」或者「Java 回落」，表示数据库有没有 PostGIS。
 - 图层查询接口和分析接口都接受 `engine=java`，强制走 Java 路径，用来诊断和对比。
 - `engine=java` 只有平台超管能用，其他人带上它会返回 403。

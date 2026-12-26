@@ -1,61 +1,89 @@
 # Messages and announcements
 
-In-app messages go to selected users; announcements go to everyone or to a chosen scope. Both are pushed to online users over WebSocket.
+In-app messages target specific recipients, while announcements broadcast to all users or scoped departments and accounts. Both push in real time over a ticket-authenticated WebSocket channel.
 
-![The message list: one row per message with its type, read status and send time](/screenshots/features/message.png)
+![My Messages page: one row per message showing type, read status, and sent time](/screenshots/features/message.png)
 
 ## What it does
 
-- Send Message lets you pick recipients and write a title and body, or use a Message Template.
-- Recipients read messages in My Messages. The bell in the top bar shows the unread count, and messages can be marked read one by one or all at once.
-- Announcements can be pinned, limited to chosen users or departments, and record who read them and how many times.
-- Users read the announcements visible to them in My Notifications.
+- Send direct messages to chosen recipients with custom content or reusable message templates.
+- Track live unread counts on the header bell icon and mark single or all messages as read under My Messages.
+- Publish pinned or scoped announcements restricted to specific users or departments, with read receipts and read counts.
+- Show each user only the announcements within their visibility scope under My Notices.
 
 ## Enable it
 
-Messages and announcements start with the backend. The WebSocket address is `/ws/message`, and the handshake carries the login token as a query parameter:
+Messages and announcements start with the backend automatically. WebSocket handshakes use a two-step one-time ticket so long-lived access tokens never appear in URLs:
 
-```text
-ws://localhost:8080/ws/message?token=<login token>
+<div class="ms-flow ms-flow--3">
+
+1. Call `POST /auth/ws-ticket` with your `Authorization` header to obtain a one-time ticket (300-second TTL).
+2. Connect to `ws://localhost:8080/ws/message?ticket=<one-time-ticket>`.
+3. `WsHandshakeInterceptor` atomically consumes the ticket, rechecks session and tenant status, and opens the socket.
+
+</div>
+
+In multi-instance deployments, keep the default Redis fanout mode so messages broadcast across nodes via `mugsun:ws:broadcast`:
+
+```yaml
+mugsun:
+  websocket:
+    sender-type: redis
 ```
 
-With several instances, keep the default `mugsun.websocket.sender-type: redis` so that messages are relayed to every instance through Redis publish/subscribe. Use `local` only for single-machine debugging.
+Use `local` only for single-instance local debugging.
 
 ## Use it
 
-The admin console is already connected to the WebSocket and needs no extra work. To send an in-app message from the backend, call `POST /system/message/send`, or use the in-app channel of `NotifySendApi` described in [SMS and mail](./notify).
+The admin console handles ticket exchange, reconnection, and heartbeats automatically.
 
-Pushed frames have the types `message.new` (new message), `notice.new` (new announcement) and `force.offline` (forced sign-out).
+From backend code, send an in-app message via `POST /system/message/send` or use `NotifySendApi` from [SMS and mail](./notify) with the `in_app` channel.
+
+WebSocket frame types and heartbeat protocol:
+
+| Frame type / text | Direction | Purpose |
+| --- | --- | --- |
+| `message.new` | Server → Client | Push a new in-app message and increment unread count |
+| `notice.new` | Server → Client | Push a newly published announcement |
+| `force.offline` | Server → Client | Notify the browser of session kickout and redirect to login |
+| `ping` / `pong` | Bidirectional text | Client sends `ping`; server replies `pong` |
 
 ## Notes
 
-- Sending messages and managing message templates need `sys:message:manage`; managing announcements needs `sys:notice:manage`.
-- A handshake with an invalid token is rejected.
-- Users cannot see announcements outside their scope; opening one by id is treated as not found.
+- Sending messages or managing templates requires `sys:message:manage`; managing announcements requires `sys:notice:manage`.
+- Legacy `?token=` WebSocket URLs are disabled; expired, reused, revoked-session, or disabled-tenant handshakes are rejected.
+- Scoped announcements enforce visibility strictly; unauthorized users receive a not-found response even by ID.
+- In read-only demo mode, all inbound WebSocket payloads except `ping` heartbeats are ignored.
 
 ## Verify
 
-Send yourself a message:
+Request a one-time WebSocket handshake ticket:
+
+```bash
+curl -s -X POST http://localhost:8080/auth/ws-ticket -H "Authorization: $TOKEN"
+```
+
+Send a test in-app message to yourself:
 
 ```bash
 curl -s -X POST http://localhost:8080/system/message/send \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"title":"Test","content":"In-app message test","recipientIds":["<your user id>"]}'
+  -d '{"title":"Test message","content":"In-app message check","recipientIds":["<your-user-id>"]}'
 ```
 
-The response says it was sent to 1 person, the unread count on the bell goes up by one, and the message appears in My Messages.
-
-The unread count matches this query:
+The header bell unread count increases by one and matches SQL:
 
 ```sql
-SELECT count(*) FROM sys_message_user WHERE user_id = <your user id> AND is_read = 0 AND is_deleted = 0;
+SELECT count(*) FROM sys_message_user
+WHERE user_id = <your-user-id> AND is_read = 0 AND is_deleted = 0;
 ```
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [SMS and mail](./notify) Send one notification to in-app messages, mail and SMS with a single call.
-- [Admin console overview](/en/pc/) What the admin console contains and how to run it locally.
+- [SMS and mail](./notify) Fan out notifications across in-app, mail, and SMS through one API.
+- [Online sessions and login clients](./session) See how `force.offline` pairs with session kickout.
+- [Admin console overview](/en/pc/) Explore console pages and local startup steps.
 
 </div>

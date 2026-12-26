@@ -104,16 +104,20 @@ export function mountSections(root, opts) {
 
   const facts = $('#facts')
 
-  function countUp(node, to) {
-    if (reduced || to < 2) return
+  function countUp(node, raw) {
+    const str = String(raw ?? '')
+    const to = Number(str)
+    if (reduced || !Number.isFinite(to) || to < 2) return
+    const decimals = str.includes('.') ? str.split('.')[1].length : 0
     node.style.display = 'inline-block'
     node.style.minWidth = `${node.offsetWidth}px`
     const dur = 500 + Math.min(900, to * 9)
     const t0 = performance.now()
-    node.textContent = '0'
+    node.textContent = decimals ? (0).toFixed(decimals) : '0'
     const step = (t) => {
       const k = clamp((t - t0) / dur, 0, 1)
-      node.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 4))))
+      const val = to * (1 - Math.pow(1 - k, 4))
+      node.textContent = decimals ? val.toFixed(decimals) : String(Math.round(val))
       if (k < 1 && !dead) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
@@ -123,7 +127,7 @@ export function mountSections(root, opts) {
     if (!entries.some((e) => e.isIntersecting)) return
     io.disconnect()
     facts.classList.add('in')
-    $$('b[data-to]', facts).forEach((b, i) => setTimeout(() => countUp(b, Number(b.dataset.to)), 100 + i * 80))
+    $$('b[data-to]', facts).forEach((b, i) => setTimeout(() => countUp(b, b.dataset.to), 100 + i * 80))
   })
 
   /* ----- the product window ----- */
@@ -147,10 +151,11 @@ export function mountSections(root, opts) {
   let winHold = 0
   let winElapsed = 0
   let winLast = 0
+  let winLivePaused = false
 
-  // a shot without a dark version is shown light
-  const toneOf = (i) => (theme === 'dark' && shots[i].dark ? 'dark' : 'light')
-  const srcOf = (i) => shots[i][toneOf(i)]
+  // a shot without a dark version is shown light (unless it is a live H5 demo supporting both)
+  const toneOf = (i) => (theme === 'dark' && (shots[i].dark || shots[i].liveDemo) ? 'dark' : 'light')
+  const srcOf = (i) => (shots[i][toneOf(i)] || shots[i].light)
 
   function swap(i) {
     const shot = shots[i]
@@ -193,12 +198,13 @@ export function mountSections(root, opts) {
     docEl.hidden = !shot.link
     if (shot.link) docEl.href = shot.link
     themeBtns.forEach((b) => {
-      b.disabled = b.dataset.theme === 'dark' && !shot.dark
+      b.disabled = b.dataset.theme === 'dark' && !shot.dark && !shot.liveDemo
       b.setAttribute('aria-pressed', String(b.dataset.theme === tone))
     })
     // the window itself goes dark or light with the screenshot in it
     frame.classList.toggle('tone-dark', tone === 'dark')
     frame.classList.toggle('tone-light', tone === 'light')
+    opts.onShotChange?.(cur, tone, Boolean(byUser))
     swap(cur)
     winElapsed = 0
     if (byUser) winHold = performance.now() + 12000
@@ -229,12 +235,21 @@ export function mountSections(root, opts) {
     const dt = Math.min(0.1, (t - winLast) / 1000)
     winLast = t
     if (dead || !winVisible) return
-    if (!winHover && !reduced && t > winHold) {
+    if (!winHover && !winLivePaused && !reduced && t > winHold) {
       winElapsed += dt
       if (winElapsed >= WIN_SECONDS) show(cur + 1, false)
     }
-    tabs[cur].style.setProperty('--p', clamp(winElapsed / WIN_SECONDS, 0, 1).toFixed(4))
+    tabs[cur].style.setProperty('--p', winLivePaused ? '1' : clamp(winElapsed / WIN_SECONDS, 0, 1).toFixed(4))
     requestAnimationFrame(winTick)
+  }
+
+  function setLivePaused(on) {
+    winLivePaused = Boolean(on)
+    frame.classList.toggle('is-live', winLivePaused)
+    if (winLivePaused) {
+      frame.style.setProperty('--rx', '0deg')
+      frame.style.setProperty('--ry', '0deg')
+    }
   }
 
   watch(win, { threshold: 0.25 }, ([e]) => {
@@ -249,6 +264,7 @@ export function mountSections(root, opts) {
   // the window leans towards the pointer a little, and its edge lights up there
   if (!reduced && matchMedia('(hover: hover)').matches) {
     winMain.addEventListener('pointermove', (e) => {
+      if (winLivePaused) return
       const r = winMain.getBoundingClientRect()
       const x = clamp((e.clientX - r.left) / r.width, 0, 1)
       const y = clamp((e.clientY - r.top) / r.height, 0, 1)
@@ -504,6 +520,7 @@ export function mountSections(root, opts) {
   return {
     show,
     playTerm,
+    setLivePaused,
     /** The page went dark or light: the product window follows. */
     setTheme(dark) {
       theme = dark ? 'dark' : 'light'

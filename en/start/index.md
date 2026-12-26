@@ -1,41 +1,57 @@
 # Project generator
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) is the mugsun project generator, built on Spring Initializr. You pick a project type and optional modules, and it produces a project archive to download.
+[mugsun-start](https://github.com/mugsun/mugsun-start) is the project generator for mugsun (`0.1.0-SNAPSHOT`), built on Spring Initializr.
 
-::: warning Still in development
-`/starter.zip` currently returns a generic Spring Boot skeleton. The mugsun templates are not wired in yet.
+After picking a project type and optional modules, it previews the directory layout and produces a downloadable archive.
 
-`start.mugsun.com` is not deployed either, so you can only run it locally. To use mugsun today, see [Getting started](/en/guide/getting-started).
+::: warning In development — not live yet
+`/starter.zip` currently outputs a generic Spring Boot skeleton and does not bundle mugsun `1.0.0` templates yet.
+
+`start.mugsun.com` is not deployed yet. To run or build on mugsun today, clone `mugsun-boot` directly and follow [Getting started](/en/guide/getting-started).
 :::
 
-![The wizard page](/readme/start-wizard-en.png)
+![Wizard UI](/readme/start-wizard.png)
 
-The screenshot shows the wizard page running locally. Its content comes from mock data built into the frontend.
+The screenshot above shows the wizard running locally with built-in mock metadata.
 
-## Run it locally
+## Recommended way to start today
+
+To start a mugsun `1.0.0` project now, clone `mugsun-boot` and bring up the full stack with Docker Compose:
+
+```bash
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml run --rm init show
+```
+
+See [Getting started](/en/guide/getting-started) for ports, credentials, and running from source.
+
+## Run the generator locally
+
+To try the generator source locally or contribute, run the server and wizard UI as follows.
 
 <div class="ms-steps">
 
-### Start the generator service
+### Start the generator server
 
-The backend is in `server/` and needs JDK 21.
+The server lives in `server/` (Spring Boot 3 + Spring Initializr) and requires JDK 21:
 
 ```bash
 git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/server
 ./mvnw spring-boot:run
 ```
 
-The service listens on port 8090. Change it with the `MUGSUN_START_PORT` environment variable.
+It listens on port `8090` by default; override with `MUGSUN_START_PORT`.
 
-### Download a project
+### Download a skeleton archive
 
 ```bash
-curl -o demo.zip 'localhost:8090/starter.zip?type=mugsun-backend'
+curl -o demo.zip 'http://localhost:8090/starter.zip?type=mugsun-backend'
 ```
 
-### Open the wizard page
+### Start the wizard UI
 
-The wizard page is in `web/` and needs Node.js 22 and pnpm 11.
+The UI lives in `web/` (Vue 3 + Element Plus) and requires Node.js 22 and pnpm 11:
 
 ```bash
 cd mugsun-start/web
@@ -43,63 +59,49 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3093> in your browser. The page uses built-in mock data at this point, so the backend does not need to be running.
+Open <http://localhost:3093>. By default the wizard uses built-in mock data and does not require the backend.
 
 </div>
 
-To connect the wizard page to your local backend, put `VITE_API_BASE=http://localhost:8090` in `web/.env.local` and run `pnpm dev` again.
+To connect the UI to your local server, put `VITE_API_BASE=http://localhost:8090` in `web/.env.local` and restart `pnpm dev`.
 
-## What you can choose
+## Options and endpoints
 
-| Option | Values |
+| Option | Current values |
 | --- | --- |
-| Project type | Backend only `mugsun-backend`, or full stack `mugsun-fullstack` |
-| Optional modules | GIS `gis`, analytics `track`, AI `ai` |
+| Project type | `mugsun-backend` (backend only), `mugsun-fullstack` (backend + frontend) |
+| Optional modules | `gis`, `track`, `ai` (core system & auth modules are always included) |
 | Database | PostgreSQL only for now |
-
-Permanent modules such as system administration, authentication and security cannot be removed. They are ignored if you pass them in a request.
-
-## Endpoints
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /metadata/client` | Standard Initializr metadata that IDEs and curl can use directly |
-| `GET /api/v1/metadata` | Metadata for the wizard page |
-| `POST /api/v1/preview` | Returns the directory tree of the project for the current selection |
-| `GET /starter.zip`, `POST /starter.zip` | Generates and downloads the project archive |
+| `GET /metadata/client` | Standard Initializr metadata (send `Accept: application/vnd.initializr.v2.2+json`) |
+| `GET /api/v1/metadata` | Metadata used by the wizard UI |
+| `POST /api/v1/preview` | Returns the generated file tree for selected options |
+| `GET /starter.zip`, `POST /starter.zip` | Generates and downloads the archive (returns 429 + `Retry-After` over concurrency cap) |
 
-Send an `Accept` header when you read the standard metadata:
-
-```bash
-curl -s localhost:8090/metadata/client -H 'Accept: application/vnd.initializr.v2.2+json'
-```
-
-The number of concurrent generation tasks is capped. Beyond the cap, the service returns 429 with `Retry-After`.
-
-## Build the wizard page
-
-`pnpm build` requires one of the two variables below. Without one, the build fails.
+::: details Build variables for the wizard UI
+Running `pnpm build` requires setting one of the two variables below or the build fails:
 
 | Variable | Description |
 | --- | --- |
-| `VITE_API_BASE` | Backend address. Use `/` for a same-origin deployment, or a full URL for cross-origin |
-| `VITE_USE_MOCK` | Set to `1` to build the demo that uses mock data. Takes precedence over `VITE_API_BASE` |
+| `VITE_API_BASE` | Backend URL; use `/` for same-origin deployment or a full origin for cross-origin |
+| `VITE_USE_MOCK` | Set to `1` to build a mock-data demo; takes precedence over `VITE_API_BASE` |
 
-Both variables are written into the build output. Changing them after the build has no effect, so you need to build again.
+Both variables are baked in at build time (for example in `web/.env.production.local`) and require a rebuild after changes.
+:::
 
-You can put them in `web/.env.production.local`. See `web/.env.example` for the format.
+## Current limitations
 
-## Current limits
-
-- The generated archive is still a generic Spring Boot skeleton with no mugsun code in it.
-- There is no hosted site. `start.mugsun.com` is not deployed yet.
-- PostgreSQL is the only database you can choose.
+- Still at `0.1.0-SNAPSHOT`; `/starter.zip` produces a generic Spring Boot skeleton without mugsun code.
+- No hosted instance exists yet; `start.mugsun.com` is not live.
+- Only PostgreSQL is selectable; no Maven artifacts, npm packages, or Docker images are published.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Run the whole system with Docker. Start here to use mugsun today.
-- [Backend overview](/en/boot/) Generated projects will use released versions of mugsun-boot as the template.
+- [Getting started](/en/guide/getting-started) Launch the full mugsun `1.0.0` stack with Docker Compose.
+- [Backend overview](/en/boot/) Inspect `mugsun-boot` modules and Maven build profiles.
 
 </div>

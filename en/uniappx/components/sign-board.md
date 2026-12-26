@@ -19,24 +19,49 @@ Call `getImage()` to get the signature as an image.
     ref="boardRef"
     :pen-type="currentPen"
     :stroke-width="strokeWidth"
+    :stroke-color="strokeColor"
     placeholder="请在此区域手写签名"
     @end="onStrokeEnd"
   />
+  <!-- 撤销与重做（保留原笔锋） -->
+  <ms-sign-board
+    ref="histBoardRef"
+    :pen-type="histPen"
+    :stroke-width="histStrokeWidth"
+    placeholder="切换笔型多画几笔，体验撤销与重做"
+    @history-change="onHistoryChange"
+  />
   <!-- 禁用态 -->
   <ms-sign-board disabled placeholder="当前已禁用书写" :stroke-width="8" />
+  <!-- 默认签名板 -->
+  <ms-sign-board />
 </template>
 
 <script setup lang="ts">
+type DemoPen = 'default' | 'pen' | 'pencil'
+
+const histPenIndex = ref(2)
+
 const penIndex = ref(0)
 
-const penValues = ['default', 'pen', 'pencil']
+const penValues: DemoPen[] = ['default', 'pen', 'pencil'] as DemoPen[]
 
-const currentPen = computed((): string => penValues[penIndex.value])
+const currentPen = computed((): DemoPen => penValues[penIndex.value])
+
+const histPen = computed((): DemoPen => penValues[histPenIndex.value])
+
+const histStrokeWidth = ref(10)
+
+const strokeColor = ref('#000000')
 
 const strokeWidth = ref(8)
 
 function onStrokeEnd() : void {
   console.log('onStrokeEnd')
+}
+
+function onHistoryChange(e: Record<string, any>) : void {
+  console.log('onHistoryChange')
 }
 </script>
 ```

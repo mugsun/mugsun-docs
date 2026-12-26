@@ -1,215 +1,226 @@
-# Error reference
+---
+title: Error Reference
+description: Look up HTTP codes, captcha codes, GM/T crypto, startup guards, and database migration errors in mugsun 1.0.0.
+---
 
-This page lists common errors from API responses, startup logs and database migrations. The original text is taken from the source code on the main branches of boot, core and pc, and each entry explains the cause and the fix.
+# Error Reference
 
-The messages are in Chinese, exactly as the code produces them. Parts that vary, such as a number of minutes or a field name, are shown as `…`.
+This page indexes common API, startup guard, migration, and console errors directly from `1.0.0` source code.
 
-## API status codes
+Type a code or keyword below to filter and jump straight to the cause and fix; variable parts are shown as `…`.
 
-Every backend API returns the same structure, `{"code":…,"msg":…}`. The number in each heading of this section is the HTTP status code.
+<ErrorLookup />
 
-### 400: operation failed
+## HTTP Status Codes
+
+Backend APIs return `{"code":…,"msg":…}`. Headings below refer to HTTP status codes.
+
+### 400 Operation failed
 
 ```text
 操作失败
 ```
 
-Returned with HTTP 400 when a parameter has the wrong type, a required parameter is missing, or the request body is not valid JSON.
+Returned for bad parameter types, missing required fields, or invalid JSON. Validation failures replace `msg` with the field message.
 
-Check the parameters and the body format. When validation fails, `msg` is replaced by the validation message configured on the field.
-
-### 400: data already exists
+### 400 Data already exists
 
 ```text
 数据已存在，请勿重复提交
 ```
 
-An insert or update violated a unique constraint, for example a duplicate account or code. The message does not name the field, and the error is not written to the error log table.
+A database unique constraint was violated. The response omits column names intentionally and is not written to the error log table.
 
-Submit a value that is not used yet. To see which field it was, raise the log level to DEBUG, and the log contains the full SQL.
+Pick a unique value and retry, or enable DEBUG logging locally to inspect the SQL statement.
 
-### 401: not authorized
+### 401 Unauthorized
 
 ```text
 请求未授权
 ```
 
-The request has no sign-in token, or the token expired or was kicked out. The admin console signs out and shows "Unauthorized access, please login again".
+The session token is missing, expired, or revoked. The console signs you out automatically.
 
-Sign in again. The token lives only in the current tab, so a new tab also needs a fresh sign-in.
+Sign in again. Tokens live in `sessionStorage` per browser tab, so opening a new tab requires signing in again.
 
-### 403: no permission
+### 403 No access permission
 
 ```text
 没有访问权限
 ```
 
-The current role lacks the permission code or role that the API requires.
+The current role lacks the `@SaCheckPermission` or `@SaCheckRole` grant required by this endpoint.
 
-Ask an admin to grant the matching menu or button permission to the role under Role Management.
+Ask an administrator to grant the corresponding menu or button permission under System settings -> Roles.
 
-### 403: no access to an API path
+### 403 No API scope permission
 
 ```text
 没有接口「…」的访问权限。请让管理员在接口权限中把该路径授给当前角色
 ```
 
-The API has an API scope rule, and the current role has not been granted the path.
+This path is protected by `sys_api_scope` rules and is not granted to the current role.
 
-Grant the path to the role under API Scope, as the message says.
+Grant the path to the role in API Permissions.
 
-### 403: platform-only resource
+### 403 Platform resource only
 
 ```text
 仅平台超管可访问平台级资源
 ```
 
-An account of an ordinary tenant opened a platform-only feature, such as scheduled tasks, reports or storage settings.
+A regular tenant user attempted to access a platform-only feature such as tenant management, storage settings, jobs, or reports.
 
-Sign in as the super admin of the platform tenant `000000`, then try again.
+Sign in as a platform superadmin under tenant `000000`.
 
-### 403: read-only demo
+### 403 Demo environment is read-only
 
 ```text
 演示环境只读
 ```
 
-This environment runs in read-only demo mode, which rejects every request that would change data. The response also carries an `errorCode` with the value `DEMO_READONLY`.
+Read-only demo mode (`errorCode: DEMO_READONLY`) blocks all state-changing requests.
 
-This is expected. To change data, run your own copy on your machine, see [Live demo](/en/demo#local). For the other rejection codes, see [Read-only demo mode](/en/boot/demo-mode#responses).
+This is expected. To edit data, run locally via [Live demo](/en/demo#local) or review [Read-only demo mode](/en/boot/demo-mode#responses).
 
-### 404: resource not found
+### 404 Resource not found
 
 ```text
 资源不存在
 ```
 
-The path does not exist. This usually means a typo, or the module that provides the API is turned off.
+The route path is wrong, or the optional module (analytics, GIS, or AI) was excluded at build time or disabled at startup.
 
-Check the API path. When GIS, AI or another module is off, its APIs do not exist.
+Verify the URL and check `MUGSUN_GIS_ENABLED`, `MUGSUN_TRACK_ENABLED`, and `MUGSUN_AI_ENABLED`.
 
-### 405: method not allowed
+### 405 Method not allowed
 
 ```text
 请求方法不允许
 ```
 
-The wrong HTTP method was used, for example GET on an API that expects POST.
+The HTTP method does not match the endpoint (for example, `GET` sent to a `POST` route).
 
-Use the method from the API documentation.
+### 415 Unsupported Media Type
 
-### 500: internal server error
+```text
+Unsupported Media Type
+```
+
+A `multipart` upload targeted a path not listed in `mugsun.security.multipart.allowed-paths`.
+
+Add your custom upload path alongside the default entries; see [Permissions](/en/boot/permissions#anonymous-multipart-requests).
+
+### 429 Too many requests
+
+```text
+请求过于频繁，请稍后再试
+```
+
+Triggered by dynamic rate limiting, Open API quotas, or registration limits. Wait `Retry-After` seconds before retrying.
+
+Behind a reverse proxy, set `MUGSUN_OPENAPI_TRUSTED_PROXIES` so all users do not collapse onto one proxy IP.
+
+### 500 Internal server error
 
 ```text
 服务器内部异常
 ```
 
-The backend hit an unhandled exception. The details are only in the server log, which has a line about an uncaught exception followed by the full stack trace.
+An unhandled backend exception occurred. Full stack traces are recorded only in server logs and the Error Log table.
 
-Find the stack trace in the server log by the value of the `X-Trace-Id` response header. boot also writes the error to the error log.
+Search server logs or Error Log using the `X-Trace-Id` response header.
 
-## Captcha
+### 503 Service busy (KDF concurrency limit)
 
-Captcha errors are HTTP 200 with the business codes below in `code`. The codes are defined in `CaptchaCodes` in boot.
+```text
+服务繁忙，请稍后再试
+```
 
-### 40010: verification expired
+Concurrent logins exceeded the fair semaphore bound on `KdfBoundedPasswordEncoder` (Argon2id) and timed out.
+
+This guardrail prevents Virtual Thread memory exhaustion under login floods. Retry shortly or scale out instances.
+
+## Captcha Business Codes
+
+Captcha errors return HTTP 200 with business codes defined in `CaptchaCodes`.
+
+### 40010 Challenge expired
 
 ```text
 验证已过期，请重新验证
 ```
 
-The captcha challenge, or the `captchaToken` issued after verification, has expired.
+The captcha challenge or `captchaToken` expired. Request a new challenge and verify again.
 
-Fetch a new challenge and verify again.
-
-### 40011: verification failed
+### 40011 Verification failed
 
 ```text
 验证未通过，请再试一次
 ```
 
-The drag position, rotation angle or click order was wrong. Every failure returns the same message to resist probing.
+The slide offset, rotation angle, or click sequence did not match. Retry with a fresh challenge.
 
-Complete the check again.
-
-### 40012: too many attempts
+### 40012 Too many attempts
 
 ```text
 尝试次数过多，请稍后再试
 ```
 
-Too many failures from the same source in a short time triggered rate limiting.
+Repeated failures triggered captcha rate limiting. Wait `data.retryAfter` seconds before retrying.
 
-Wait and try again. `data.retryAfter` in the response is the number of seconds to wait.
-
-### 40013: security check required
+### 40013 Security verification required
 
 ```text
 请先完成安全验证
 ```
 
-The captcha is on, but the request to sign in, register or send a code has no `captchaToken`. Old frontends that still call the removed `GET /auth/captcha` also get this.
+Captcha is enabled, but the login, registration, or SMS request omitted `captchaToken`.
 
-Get a `captchaToken` from `/auth/captcha/challenge` and `/auth/captcha/verify` first and put it in the request body.
+Complete `/auth/captcha/challenge` and `/auth/captcha/verify` first; see [Behavioral captcha](/en/boot/captcha).
 
-For the upgrade notes, see the [backend upgrade guide](/en/boot/upgrade#legacy-digit-captcha-removed).
-
-### 40014: no check needed
+### 40014 Verification not required
 
 ```text
 当前无需安全验证
 ```
 
-The tenant has the captcha turned off, but the frontend still fetched a challenge.
+The client requested a challenge even though captcha is disabled for this tenant. Check `GET /auth/captcha/config` first.
 
-The frontend should call `GET /auth/captcha/config` first and show the captcha only when it says so.
-
-### 40015: accessible method not enabled
+### 40015 Accessible verification unavailable
 
 ```text
 未启用无障碍验证方式
 ```
 
-A challenge was requested for keyboard use, but the tenant has neither the slider nor the rotate type enabled. Keyboard use supports only those two.
+Keyboard-accessible verification requires either slider or rotation enabled in tenant captcha settings.
 
-Enable at least one of slider or rotate in the tenant's captcha settings.
-
-### 40016: no method available
+### 40016 Verification unavailable
 
 ```text
 验证方式暂不可用，请联系管理员
 ```
 
-None of the tenant's enabled types can be used, for example only icon click is enabled and the icon list is missing.
+All enabled captcha types are unavailable (for example, missing icon assets). Enable another type or restore assets.
 
-Enable another type in the tenant's captcha settings, or restore the icon resources.
+## Login, MFA, and Accounts
 
-## Sign-in and accounts
-
-### Wrong account or password
+### Invalid username or password
 
 ```text
 账号或密码错误。请核对账号和密码后再登录
 ```
 
-The account does not exist or the password is wrong. Both cases return the same message so that nobody can probe which accounts exist.
-
-Check the account and password. Repeated failures lock the account.
+Returned for both unknown accounts and wrong passwords to prevent account enumeration. Repeated failures lock the account.
 
 ### Account locked
 
 ```text
 账号已锁定，请 … 分钟后再试
 账号已锁定，请联系管理员解锁
-账号已锁定：…。请 … 分钟后再试，或联系管理员解锁
-账号已锁定：…。请联系管理员解锁
 ```
 
-After as many wrong passwords as the security policy allows, the account is locked for a while, and the message gives the minutes left.
-
-When an admin locked it by hand, the message includes the reason the admin entered. When the lock has no end time, the message asks you to contact an admin.
-
-Wait for the lock to expire, or ask an admin to unlock the account under User Management.
+Triggered by excessive failed attempts or an admin lock. Wait for the lockout window or ask an admin to unlock in User Management.
 
 ### Account disabled
 
@@ -217,9 +228,7 @@ Wait for the lock to expire, or ask an admin to unlock the account under User Ma
 账号已停用，请联系管理员
 ```
 
-An admin disabled the account.
-
-Ask an admin to enable it under User Management.
+The account is disabled. Ask an administrator to re-enable it in User Management.
 
 ### Session expired
 
@@ -227,9 +236,7 @@ Ask an admin to enable it under User Management.
 登录已失效，请重新登录
 ```
 
-The session is no longer valid, for example the token expired or was kicked out before an API that needs sign-in was called.
-
-Sign in again.
+Your session expired, was revoked, or was force-logged out by an administrator. Sign in again.
 
 ### Tenant account limit reached
 
@@ -237,145 +244,112 @@ Sign in again.
 租户账号数已达上限（…），请联系管理员开通
 ```
 
-When creating a user, the tenant already has as many accounts as its limit allows.
+The tenant reached its configured user cap. Ask a platform superadmin to raise the quota in Tenant Management.
 
-Ask a platform admin to raise the tenant's account limit under Tenant Management.
+## GM/T Crypto and Payload Encryption
 
-## API encryption
+Endpoints annotated with `@ApiDecrypt` accept only SM4-GCM payloads and return HTTP 200 with `code=400` on failure.
 
-APIs annotated with `@ApiDecrypt` accept only encrypted request bodies. The errors in this section are HTTP 200 with `code` 400.
-
-### Request body not encrypted
+### Unencrypted request body
 
 ```text
 请求体须为加密报文
 缺少加密字段 encryptData
 ```
 
-The request body is not valid JSON, or the JSON has no `encryptData` field.
+The request body is not valid JSON or lacks `encryptData`. Wrap the ciphertext per [Keys and encryption](/en/boot/crypto-keys#api-key-format).
 
-Send the body as `{"encryptData":"…"}`, where the value is the ciphertext. For the ciphertext format, see [Key management](/en/boot/crypto-keys#api-key-format).
-
-### Encrypted body cannot be decrypted
+### Failed to decrypt payload
 
 ```text
 加密报文解密失败
 ```
 
-The key used for the ciphertext does not match the backend's current key, or the ciphertext was modified or has the wrong format. All of these return the same message.
+The client key does not match the backend key, or GCM tag verification failed (often after a container restart without a persistent key volume).
 
-In the admin console, refresh the page so that it fetches the key again. For why the backend changed its key after a restart, see the [FAQ](/en/guide/faq#transport-key).
+Refresh the browser to fetch the current key, and configure a fixed `MUGSUN_API_KEY` in production; see [FAQ](/en/guide/faq#transport-key).
 
-## Startup and configuration {#startup}
+## Startup and Configuration Guards {#startup}
 
-These errors come from wrong settings. Except for the last one, they appear in the startup log, and the application exits.
+These errors appear in startup logs and terminate the process fail-closed to prevent unsafe production launches.
 
-For refusals caused by turning off SM-series crypto or open API signing, see [Settings that stop startup](/en/boot/configuration#settings-that-stop-startup).
-
-### SM4 field encryption key missing
+### Missing SM4 field encryption key
 
 ```text
-未配置 SM4 字段加密密钥 MUGSUN_SM4_KEY，拒绝启动；本地开发用 dev profile（设 mugsun.crypto.sm4-local-key-file）
+未配置 SM4 字段加密密钥 MUGSUN_SM4_KEY，拒绝启动
 ```
 
-No field encryption key is configured.
+Non-`dev` environments require `MUGSUN_SM4_KEY`. Pass `--spring.profiles.active=dev` locally, or generate 32 hex chars with `openssl rand -hex 16`.
 
-For local development, start with `--spring.profiles.active=dev`, which creates a local key file.
-
-In production, generate a key with `openssl rand -hex 16` and set it as `MUGSUN_SM4_KEY`.
-
-### SM4 key in the wrong format
+### Invalid SM4 key format
 
 ```text
-MUGSUN_SM4_KEY 格式不对：须为 32 位 hex、解码后 16 字节的标准 base64，或过渡期的 16 字符旧写法；不补零不截断，拒绝启动
+MUGSUN_SM4_KEY 格式不对：须为 32 位 hex、解码后 16 字节的标准 base64
 ```
 
-The key has the wrong length or encoding.
+Keys are never padded or truncated. Provide a valid 32-character hex key or standard 16-byte Base64 value.
 
-Use 32 hex characters, for example the output of `openssl rand -hex 16`.
-
-### SM4 key cannot decrypt existing data
+### SM4 key cannot decrypt existing rows
 
 ```text
-MUGSUN_SM4_KEY 解不开库里已有的加密数据（…），拒绝启动。可能是换了密钥没迁移，或旧部署配的是 32 位 hex / 24 位 base64（旧版只取前 16 个字符）：请按文档「迁移」设 MUGSUN_SM4_OLD_KEY_LEGACY_PADDED=true 跑 Sm4KeyMigrationTool，或填回原来的密钥
+MUGSUN_SM4_KEY 解不开库里已有的加密数据（…），拒绝启动
 ```
 
-During the startup self-check, the current key cannot decrypt fields that are already encrypted in the database. Usually the key was changed without migrating the data.
+`Sm4KeySelfCheck` detected ciphertext that cannot be decrypted with the current key, usually after changing keys without migrating data.
 
-Put the original key back. If you really need a new key, follow the steps in [Migrating old data](/en/boot/crypto-keys#migrate).
+Restore the original key or migrate ciphertext using `Sm4KeyMigrationTool`; see [Keys and encryption](/en/boot/crypto-keys#migrate).
 
-### API transport key rejected
+### Rejected API transport key
 
 ```text
-MUGSUN_API_KEY 等于已删除的旧内置默认值，拒绝启动：请换成新密钥（openssl rand -hex 16），或删掉该配置让系统自动生成
-MUGSUN_API_KEY 格式不对：须为 32 位 hex，或带填充的标准 base64 且解码后正好 16 字节，拒绝启动
+MUGSUN_API_KEY 等于已删除的旧内置默认值，拒绝启动
+MUGSUN_API_KEY 格式不对：须为 32 位 hex，或带填充的标准 base64 且解码后正好 16 字节
 ```
 
-The first line means the configured value equals the default key built into older versions. The second means the length or encoding is wrong.
+Remove the legacy default to let the backend generate a key under `~/.mugsun`, or supply a new 32-char hex key via `openssl rand -hex 16`.
 
-Remove the `MUGSUN_API_KEY` setting, and the backend generates and saves a key by itself. To set your own, generate it with `openssl rand -hex 16`.
-
-All instances must use the same key, see [API transport key](/en/boot/crypto-keys#api-transport-key).
-
-### Initial password missing
+### Missing initial password
 
 ```text
-生产环境必须注入初始口令（环境变量 MUGSUN_INIT_PASSWORD 或配置 mugsun.security.init-password），禁止使用内置默认口令启动；本地自测请显式激活 dev profile
+生产环境必须注入初始口令（环境变量 MUGSUN_INIT_PASSWORD 或配置 mugsun.security.init-password）
 ```
 
-The backend started as production, but no initial password is configured. Without a development profile such as `dev`, it also counts as production.
+Launching without a `dev` profile enforces production rules. Export `MUGSUN_INIT_PASSWORD` in prod, or activate `dev` locally.
 
-In production, set `MUGSUN_INIT_PASSWORD`. For local testing, add `--spring.profiles.active=dev`.
-
-### SM2 transport keys missing
+### Missing SM2 transport keypair
 
 ```text
 strict-keys 模式：未注入 SM2 传输密钥（MUGSUN_SM2_PRIVATE_KEY/MUGSUN_SM2_PUBLIC_KEY），拒绝启动
 ```
 
-The `prod` profile turns on `strict-keys`, and then the SM2 transport key pair must be configured.
+The `prod` profile enables `strict-keys`. Generate and inject both SM2 variables; see [Generate keys](/en/boot/crypto-keys#generate-keys).
 
-Set the two environment variables named in the message. For how to generate them, see [Generate keys](/en/boot/crypto-keys#generate-keys).
-
-A missing audit-signing key does not stop startup. The backend generates one into `~/.mugsun/audit-sign-sm2.key` and logs a WARN.
-
-### Local file signing secret
+### Invalid local file signing secret
 
 ```text
-prod 开启了本地存储直出（x-file-storage local-plus enable-access=true），必须配置 mugsun.file.local-access.sign-secret（MUGSUN_FILE_SIGN_SECRET，至少 32 字符）
-prod 开启了本地存储直出，mugsun.file.local-access.sign-secret（MUGSUN_FILE_SIGN_SECRET）至少 32 字符，当前 … 字符
-mugsun.file.local-access.sign-secret 至少需要 32 个字符
+prod 开启了本地存储直出，必须配置 mugsun.file.local-access.sign-secret（MUGSUN_FILE_SIGN_SECRET，至少 32 字符）
 ```
 
-Serving downloads from local storage needs a secret to sign the download links. Under `prod` it must be configured, and a secret shorter than 32 characters is rejected as well.
+Local storage direct download in `prod` requires `MUGSUN_FILE_SIGN_SECRET` with at least 32 characters shared across all instances.
 
-Set `MUGSUN_FILE_SIGN_SECRET` to at least 32 characters. All instances must use the same value.
-
-### In-memory stores in production
+### In-memory stores forbidden in production
 
 ```text
 mugsun.captcha.store=memory 不能用于生产，请改为 redis
 mugsun.login-lock.store=memory 不能用于生产，请改为 redis
 ```
 
-The in-memory stores for the captcha and for sign-in locks work only within one instance, so they are not allowed when the backend starts as production.
+Remove the `memory` override or explicitly set both stores to `redis` for production deployments.
 
-Remove the setting named in the message, or change its value to `redis`.
-
-### Frontend URL missing
+### Missing frontend URL
 
 ```text
 未配置 mugsun.web.front-url（环境变量 MUGSUN_FRONT_URL），无法跳转 OAuth 同意页
-mugsun.web.front-url 必须是 http/https 绝对地址：…
 ```
 
-This one is not reported at startup. The API returns 500 when the OAuth authorization URL is opened, and the text above is written to the server log.
+Logged when OAuth authorization attempts to redirect. Set `MUGSUN_FRONT_URL` to your full `https://` admin console origin.
 
-OAuth authorization in the open platform redirects to the consent page in the admin console, so the backend has to know the console URL.
-
-Set `MUGSUN_FRONT_URL` to the full console URL, such as `https://admin.example.com`.
-
-## Database migrations
+## Database Migrations and Xinchuang
 
 ### Migration checksum mismatch
 
@@ -383,47 +357,43 @@ Set `MUGSUN_FRONT_URL` to the full console URL, such as `https://admin.example.c
 Migration checksum mismatch for migration version 1
 ```
 
-The development database was created from an early `main` branch and holds the checksum of an old V1 script.
+The database was initialized by a pre-`1.0.0` snapshot and does not match the frozen single-baseline `V1__baseline.sql`.
 
-For the fix, see the [FAQ](/en/guide/faq#checksum).
+Recreate an empty database for dev environments; see [FAQ](/en/guide/faq#checksum) and [Backend upgrade](/en/boot/upgrade#baseline).
 
-### V7 aborted
-
-```text
-V7 升级中止：sys_user 有 … 组同租户重复手机号（未删除用户），手机号唯一索引建不了。…
-```
-
-Only on openGauss and Dameng. The database has duplicate phone numbers within a tenant, so the unique index cannot be built.
-
-Find and resolve the duplicates as described in [Duplicate phone numbers within a tenant](/en/boot/upgrade#duplicate-phone-numbers-within-a-tenant), then run the migration again.
-
-### V11 aborted
+### openGauss Flyway startup failure
 
 ```text
-V11 升级中止：sys_tenant 有 … 个租户编号被重复使用（含已删除行），全量唯一索引建不了。…
+SET ROLE ... requires password
 ```
 
-A tenant code has been used more than once, counting deleted tenants.
+Community Flyway's PostgreSQL driver issues `SET ROLE` without a password, which openGauss rejects.
 
-Find and resolve the reused codes as described in [Tenant code reused](/en/boot/upgrade#v11), then run the migration again.
+Load `db/migration-og/V1__baseline.sql` manually via `gsql`; see [Xinchuang & multi-DB](/en/guide/xinchuang).
 
-## Admin console messages
+### Missing MySQL or domestic JDBC driver
 
-When the backend response carries a `msg`, the admin console shows that `msg`, which is the original text from the sections above. 401 is the exception and always shows the first row of the table.
+```text
+Failed to load driver class ...
+```
 
-Without a `msg`, the console picks one of the messages below by HTTP status. The table lists the English text from `src/locales/langs/en.json` in pc.
+The default JAR bundles PostgreSQL only. Rebuild with the matching Maven profile (`-Pmysql`, `-Pdameng`, `-Pkingbase`, `-Poracle`, or `-Psqlserver`).
 
-| Message | When it appears | Fix |
+See [Xinchuang & multi-DB](/en/guide/xinchuang) for exact build commands.
+
+## Admin Console Messages
+
+When a backend error includes `msg`, the console shows it directly (except 401). Without `msg`, HTTP codes map as follows:
+
+| Console Message | HTTP Status | Resolution |
 | --- | --- | --- |
-| Unauthorized access, please login again | The backend returned 401 | Sign in again |
-| Access to this resource is forbidden | A 403 without `msg` in the response | Most likely blocked by the gateway, so check its access rules |
-| The requested resource does not exist | A 404 without `msg` in the response | Check the API path and the gateway's forwarding path |
-| Internal server error, please try again later | A 500 without `msg` in the response | Check the gateway and backend logs |
-| Bad gateway error, please try again later | The gateway returned 502 | Check that the backend is running and the proxy target is right |
-| Service temporarily unavailable, please try again later | The gateway returned 503 | The backend is restarting or overloaded, so try again later |
-| Gateway timeout, please try again later | The gateway returned 504 | Check slow APIs, or raise the proxy timeout |
-| Network connection error, please check your connection | The request got no response at all | Check the network, the backend URL and the CORS settings |
+| Unauthorized, please sign in again | 401 | Sign in again; note `sessionStorage` is per tab |
+| Access forbidden | 403 (no `msg`) | Often blocked by proxy/gateway rules; inspect gateway logs |
+| Resource not found | 404 (no `msg`) | Check `/api` prefix rewrite and module toggles |
+| Internal server error | 500 (no `msg`) | Inspect backend logs with `X-Trace-Id` |
+| Gateway error / unavailable / timeout | 502 / 503 / 504 | Verify backend health, proxy target, or proxy timeout |
+| Network connection failed | No response | Check network connectivity, backend port, and CORS |
 
-## Your error is not here
+## Still stuck?
 
-Look in the [FAQ](/en/guide/faq) as well. If you are still stuck, open an issue on the relevant repository with the steps to reproduce, the version and your system.
+Check the [FAQ](/en/guide/faq), or open an issue on the relevant repository with your exact version, OS, and reproduction steps.

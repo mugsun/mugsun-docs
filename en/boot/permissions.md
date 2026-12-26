@@ -1,202 +1,172 @@
 # Permissions & attachments
 
-This page explains how endpoints are authorized and which permission codes the attachment, avatar, import and export endpoints need. Upload limits and deployment requirements are here too.
+This page covers API authorization, attachment permission codes, upload limits, the multipart allowlist, and avatar endpoints.
 
-Grant permission codes in System Settings → Role Manage: click Authorize on a role and check its menus and buttons.
+Assign permission codes under **System Management -> Roles** in the admin console by clicking **Authorize** on a role and selecting menus and buttons.
 
-![Role management page: each role has an Authorize button on the right](/screenshots/pc/system-roles.png)
+![Roles page in the admin console showing the Authorize button on each role row](/screenshots/pc/system-roles.png)
 
 ## Permission model
 
-- The backend delivers menus, button permission codes and user info. The admin console renders the sidebar and buttons from them and keeps no second copy of the permissions.
-- Endpoints declare access with Sa-Token annotations: `@SaCheckLogin` needs any signed-in user, `@SaCheckPermission` needs a permission code.
-- Tenant isolation is enforced at the query layer. Data from another tenant, or data you can't access, is reported as not found, so error messages don't reveal whether it exists.
-- Creating, updating and deleting users, and syncing their roles, run in one transaction.
-- Deleting a user removes its role links and, after commit, signs out its sessions.
+Authorization is powered by Sa-Token. Menu trees, button permission codes, and user profiles are issued by the backend so the admin console never stores a separate copy.
 
-### Write endpoints that declare no permission {#derived-code}
+| Mechanism | Behavior |
+| --- | --- |
+| Annotation guards | `@SaCheckLogin` requires a session, `@SaCheckPermission` checks codes, `@SaCheckRole` checks roles, and `@SaIgnore` opens public routes |
+| Tenant first | Business queries apply tenant filtering before permissions; cross-tenant or unauthorized lookups return not-found without leaking existence |
+| Transactional sync | User mutations and role updates run in one transaction; deleting a user clears links and kicks out active sessions after commit |
 
-When a POST, PUT or DELETE endpoint under `/system/` declares no permission, the backend derives a permission code from the path and checks it.
+### Write endpoints without explicit permissions {#derived-code}
 
-"Declares no permission" means that neither the method nor the class has `@SaCheckPermission`, `@SaCheckRole` or `@SaIgnore`.
+Any `POST`, `PUT`, or `DELETE` handler under `/system/` that declares none of `@SaCheckPermission`, `@SaCheckRole`, or `@SaIgnore` is checked by `PermissionGuardInterceptor` using a derived code.
 
-The code has the form `sys:<domain>:<action>`. The domain is the first path segment after `/system/`, and the action is the second, mapped as follows:
+Derived codes follow `sys:<domain>:<action>`, where domain is the first segment after `/system/` and action is mapped by `PermissionModules`:
 
-| Action in the path | Action in the code |
+| Path action segment | Derived permission action |
 | --- | --- |
 | `submit`, `save`, `create`, `update`, `add` | `save` |
 | `remove`, `delete` | `remove` |
 | `status`, `enable`, `disable` | `edit` |
 | `import` | `import` |
 | `grant` | `grant` |
-| anything else | used as is |
+| Any other verb | Kept as-is |
 
-For example, `POST /system/demo/submit` requires `sys:demo:save`. Users without that code get 403. Administrators, who hold the wildcard `*`, pass as usual.
+For example, `POST /system/demo/submit` requires `sys:demo:save`. Callers lacking the code receive 403, while admins holding `*` pass automatically.
 
-- A path with only two segments, such as `POST /system/demo`, yields no code and needs sign-in only.
-- Personal and shared endpoints, such as the workbench, messages, and starting or handling a flow, are exempt from this rule.
-- The full exemption list is `PermissionModules.EXEMPT_PREFIXES` in the backend.
+Two-segment paths such as `POST /system/demo` cannot derive an action and require only login. Personal and shared write routes (workbench, personal messages, workflow task actions) are listed in `PermissionModules.EXEMPT_PREFIXES`.
 
 ## Attachment permission codes
 
-| Code | Name | Effect |
+Attachments are handled by `FileController` with five dedicated permission codes:
+
+| Permission code | Name | Purpose |
 | --- | --- | --- |
-| `sys:file:list` | List attachments | View the attachment list |
-| `sys:file:upload` | Upload attachments | Call `/system/file/upload`, `presigned-put` and `create` to upload attachments |
-| `sys:file:manage` | Manage all attachments | Download or delete other users' private attachments; private attachments with no recorded uploader can only be handled with this code |
-| `sys:file:public` | Upload public attachments | Allows marking an upload as public; without it, uploads are always private |
-| `sys:file:remove` | Delete attachments | Delete attachments; you must also be the uploader or hold `sys:file:manage` |
+| `sys:file:list` | Attachment list | View paginated attachment records |
+| `sys:file:upload` | Upload attachment | Call `/system/file/upload`, `presigned-put`, and `create` |
+| `sys:file:manage` | Manage all attachments | Download or delete other users' private files and legacy private files without an uploader |
+| `sys:file:public` | Upload public attachment | Allow setting `accessLevel=public`; without it, uploads are forced to private |
+| `sys:file:remove` | Delete attachment | Delete an attachment (must also be the uploader or hold `sys:file:manage`) |
 
-The `manage`, `public` and `remove` codes are pre-granted to the admin role by a database migration. Grant them to other roles in Role Manage as needed.
-
-A newly created role needs the upload permission checked, otherwise uploads return 403.
+Baseline migrations pre-grant `manage`, `public`, and `remove` to the admin role. New business roles that need upload access must be granted **Upload attachment**.
 
 ### Who can download and delete
 
-Every check filters by tenant first:
+All checks apply tenant isolation first; cross-tenant, missing, or unauthorized IDs always return 404:
 
-| Action | Allowed for |
+| Action | Allowed callers |
 | --- | --- |
-| Download | The uploader; holders of `sys:file:manage`; any signed-in user in the same tenant if the attachment is public |
-| Delete | The uploader or a holder of `sys:file:manage`, and `sys:file:remove` is required as well |
-| Upload as public | Holders of `sys:file:public`; other users asking for public get private instead |
+| Download | Uploader, holder of `sys:file:manage`, or any signed-in user in the same tenant (public files only) |
+| Delete | Uploader or holder of `sys:file:manage`, AND holder of `sys:file:remove` |
+| Upload as public | Holder of `sys:file:public`; otherwise automatically downgraded to private |
 
-Other tenants' attachments, missing attachments and attachments you can't access all return 404, so their existence isn't revealed.
+Authorized downloads offer two endpoints:
 
-Legacy attachments have no recorded uploader. Their private ones can only be downloaded or deleted with `sys:file:manage`.
+| Download endpoint | Behavior |
+| --- | --- |
+| `GET /system/file/download/{id}` | Returns a short-lived cloud presigned URL or an HMAC-signed local URL from `LocalFileUrlSigner` |
+| `GET /system/file/download-stream/{id}` | Streams bytes through the backend when direct local file serving is disabled |
 
 ## Upload limits
 
 ### File types and size
 
-- Images (png, jpg, gif, webp, bmp), PDF and Office documents are accepted.
-- txt, csv, md, zip, mp4 and mp3 are accepted too. html, svg, js, xml and the like are always rejected.
-- The server checks both the extension and the file header, so a file with a changed extension is rejected.
-- The header check only catches a changed extension. It does not check that the file is complete.
-- A single file is limited to 20MB. A larger upload is cut off while it is being received and gets HTTP 400.
-- The stored file name and the Content-Type are decided by the server from the extension.
-- The file name sent by the user is only displayed, and the type reported by the client is ignored.
+General uploads are checked by `UploadPolicy` across all 8 supported storage providers:
 
-On download, both local serving and authorized downloads send `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
-
-Public files get the same headers. Objects in cloud storage are written with `Content-Disposition: attachment` at upload time.
+| Dimension | Rule |
+| --- | --- |
+| Allowed types | Images (png/jpg/jpeg/gif/webp/bmp), PDF, Office documents, txt/csv/md, zip, mp4, mp3 |
+| Blocked types | Active or scriptable types (`html`, `svg`, `js`, `xml`, etc.) are always rejected |
+| Magic-byte check | Verifies extension and file header bytes (text files cannot start with `<`); guards against renamed extensions, not full integrity |
+| Size limit | 20 MB per file; oversized uploads are cut off during streaming with HTTP 400 |
+| Storage & headers | Server assigns a random UUID filename and allowlisted MIME; downloads always emit `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff` |
 
 ### How oversized requests are rejected
 
-The backend sets `server.tomcat.max-swallow-size: 32MB` so that an oversized upload reliably gets the 400 response.
+The backend sets `server.tomcat.max-swallow-size: 32MB` (above `max-request-size: 21MB`) so direct-to-Tomcat oversized uploads reliably receive HTTP 400 instead of a dropped socket.
 
-- By default Tomcat reads only 2MB of a rejected body, then closes the connection, and the client may never see the 400.
-- The value must be larger than the request limit (`max-request-size`, 21MB).
-- Requests over 32MB are still cut off before the body is fully read. This is deliberate bandwidth protection.
-- Keep `server.tomcat.connection-timeout` at the default or shorter. Do not raise it.
+Payloads above 32 MB are disconnected early to protect bandwidth. Keep `server.tomcat.connection-timeout` at its default or lower.
 
-In production, set `client_max_body_size` on the reverse proxy to about 21MB (or the equivalent limit) as the first gate.
-
-The 32MB setting only matters when clients reach Tomcat directly.
+In production, set `client_max_body_size 21m` (or equivalent) on your reverse proxy as the first gate.
 
 ## Direct upload from the browser
 
-The browser can send a file straight to object storage without passing it through the backend. There are three steps:
+When the active object storage supports presigned URLs, browsers upload directly to storage without streaming bytes through the backend:
 
 <div class="ms-steps">
 
-### Request an upload URL
+### Request a presigned URL
 
-Call `POST /system/file/presigned-put` with `filename` and `size` (in bytes) in the body. More than 20MB is rejected right away.
+Call `POST /system/file/presigned-put` with `filename`, `fileSize` (bytes), and optional `accessLevel`.
 
-The response holds `uploadUrl`, `headers` and a one-time `ticket`, valid for 15 minutes.
-
-When the active storage cannot sign upload URLs (local storage, for example), the response is `supported: false`. Use `/system/file/upload` instead.
+On success, the endpoint returns `uploadUrl`, `headers`, and a one-time Redis `ticket` valid for 15 minutes. Providers that do not support presigning (such as local storage) return `supported: false` so the client falls back to `/system/file/upload`.
 
 ### Upload the file
 
-PUT the file to `uploadUrl` and send the returned `headers` unchanged.
+Send a `PUT` request to `uploadUrl` with the returned `headers` untouched.
 
-The signature covers `Content-Length`, `Content-Type` and `Content-Disposition: attachment`. Change any of them and the signature no longer matches.
+The signature binds `Content-Length`, `Content-Type`, and `Content-Disposition: attachment`. Altering any of them invalidates the signature.
 
 ### Register the attachment
 
-Call `POST /system/file/create` with the `ticket` from the first step in the body. When the checks pass, the response is the attachment.
-
-A ticket works once. After it is used or expires, start again from the first step.
+Call `POST /system/file/create` with the `ticket`. The server atomically consumes the ticket via Redis `GETDEL`, verifies the object, and returns the saved attachment record.
 
 </div>
 
-### What the server checks
+### Server verification and staging cleanup
 
-- Upload URLs are only signed for the private staging prefix `tmp/`, never directly for `public/` or `private/`.
-- On registration, the server first copies the staged object to a new key that the client does not know.
-- The new key is under `public/` or `private/`, and the server then reads back the **new key**.
-- If the size or type differs from the request, or the file header does not match, both the old and the new object are deleted and the request is rejected.
-- The bytes that are checked are the bytes that get registered, so nothing can be overwritten between the check and the registration.
-- The `filename` of the returned attachment differs from the file name in the upload URL.
+Presigned URLs target only the private `tmp/` staging prefix, never `public/` or `private/`.
 
-### Cleaning up staged objects
+During registration, the server copies the staged object to a fresh random key unknown to the client, then verifies size, Content-Type, and magic bytes on that final key—eliminating check-then-overwrite races.
 
-- The staged object is deleted right after the copy, and once more after the signature expires (15 minutes plus 1 minute).
-- The second delete removes anything that was PUT again while the URL was still valid.
-- Objects that can't be deleted go into a pending-delete queue. A scheduled job retries every 10 minutes.
-- After 20 failed deletes in a row, an error is logged and the object needs manual cleanup.
-- If registering a new key throws, the key is queued at once but handled only after 60 seconds. The job checks the attachment table first and keeps registered objects.
-- If the attachment table can't be queried, the item goes back unchanged, the failure isn't counted, and the next round retries.
-- After more than 144 rounds (about 1 day) without a successful lookup, one summary error is logged and the items are still kept.
-- The summary carries the number of items that crossed the limit in that round and the first 5 keys.
-- Before each delete the job checks again: only objects under `tmp/`, or freshly generated random keys that aren't registered, are deleted.
-- Registered objects are never deleted. A warning is logged and the item is dropped from the queue.
-- Local storage doesn't sign direct uploads, but the job still removes files under the local `tmp/` that are older than 1 day.
+::: details PendingObjectCleaner queue and safety guards
+- Immediately after copying, the staged object is deleted and a delayed cleanup is scheduled after signature expiry (16 minutes) to sweep any repeat `PUT` uploads.
+- Failed deletions enter a Redis queue retried every 10 minutes under a distributed lock by `PendingObjectCleaner`, logging an error for manual intervention after 20 failures.
+- If DB registration throws, the new random key is checked against `sys_attach` after a 60-second delay; registered objects are never deleted, and persistent DB lookup failures emit a summary error after 144 rounds (~1 day).
+- Even though local storage does not issue presigned URLs, the scheduled sweep removes any files in local `tmp/` older than 1 day.
+:::
 
-### Deployment: the staging prefix `tmp/`
+### Deployment: staging prefix `tmp/`
 
-`tmp/` is only a staging area for direct uploads. A deployment must do two things:
+`tmp/` is strictly a transit area. Never expose `tmp/` for public read or CDN origin (expose only `public/`), and configure a 1-day lifecycle rule as a crash-recovery fallback:
 
-- **No public read, no CDN.** Configure public-read policies and CDN origins for `public/` only.
-- **Add a lifecycle rule that deletes objects under `tmp/` after 1 day.** This is the safety net on the deployment side.
-
-The server already deletes staged objects. The lifecycle rule covers a crashed process or a lost queue. How to write it for each storage:
-
-| Storage | Rule |
+| Provider | 1-day expiration rule |
 | --- | --- |
-| S3 | Lifecycle rule, filter prefix `tmp/`, Expiration Days=1 |
-| Alibaba Cloud OSS | Lifecycle rule by prefix `tmp/`, object expiration 1 day |
-| Tencent Cloud COS | Lifecycle, prefix `tmp/`, delete objects after 1 day |
+| S3 / RustFS | Lifecycle rule with prefix `tmp/` and Expiration Days = 1 |
+| Aliyun OSS | Lifecycle rule expiring objects under prefix `tmp/` after 1 day |
+| Tencent COS | Lifecycle rule deleting objects under prefix `tmp/` after 1 day |
 | MinIO | `mc ilm rule add --prefix "tmp/" --expire-days 1 <alias>/<bucket>` |
 
-When a basePath is configured, write the prefix as `<basePath>tmp/`.
+When a storage `basePath` is configured, set the lifecycle prefix to `<basePath>tmp/`.
 
 ## Multipart allowlist {#anonymous-multipart-requests}
 
-The backend checks multipart requests before any other filter, deciding from the request line and headers only.
+`MultipartAuthFilter` runs at `Ordered.HIGHEST_PRECEDENCE`, inspecting only the request line and headers before the servlet container parses multipart bodies.
 
-Only these 7 paths accept multipart. Multipart sent to any other path gets 415:
+Only the 7 exact paths in `MultipartGuardProperties.DEFAULT_ALLOWED_PATHS` accept `multipart/*`; all other paths receive HTTP 415:
 
-- `/system/file/upload`
-- `/auth/avatar/upload`
-- `/system/richtext/image/upload`
-- `/system/user/import`
-- `/system/region/import`
-- `/system/track/sourcemap/upload`
-- `/system/ai/knowledge/asset/upload-file`
+| Allowed path | Purpose |
+| --- | --- |
+| `/system/file/upload` | General attachment upload |
+| `/auth/avatar/upload` | User avatar upload |
+| `/system/richtext/image/upload` | Rich-text editor image upload |
+| `/system/user/import` | Bulk user import |
+| `/system/region/import` | Administrative region import |
+| `/system/track/sourcemap/upload` | Analytics SourceMap upload |
+| `/system/ai/knowledge/asset/upload-file` | AI knowledge base file upload |
 
-These 7 paths need a signed-in user, otherwise the response is 401. Tokens that were kicked out, replaced by another login, or expired also get 401.
+Allowlisted paths without a valid active session token return HTTP 401 (including expired or kicked sessions). Matching enforces:
 
-The endpoint's own permission codes still apply. The rules:
+- All `multipart/*` content types (case-insensitive); exact match against raw URI (trailing slashes, matrix `;` params, percent-encoding variants, or double slashes return 415).
+- Tokens are read only from the `Authorization` header or matching Cookie; query-string tokens return 401.
+- Rejected requests never parse body streams or write temp files, and respond with `Connection: close`.
 
-- Every `multipart/*` type counts, and the Content-Type check ignores case.
-- Paths must match exactly. A trailing slash, `;params`, encoded characters, double slashes or different case are treated as not listed and get 415.
-- The token is read only from the `Authorization` header or a cookie of the same name. A multipart request that passes the token as a URL parameter gets 401.
-- Rejected multipart requests are never parsed or written to disk, and the response carries `Connection: close`.
-
-::: warning For deployments and clients
-Within `server.tomcat.max-swallow-size`, the container may still read the rest of the body and discard it. In production, always set a request body limit on the reverse proxy (about 21MB).
-
-Clients should make sure they are signed in before uploading. When not signed in, they may see the connection closed instead of a 401.
+::: warning Reverse proxy and client notes
+Within `server.tomcat.max-swallow-size`, Tomcat may still drain the rejected body, so enforce a ~21 MB body limit at the reverse proxy. Clients should confirm login status before uploading; unauthenticated callers may see a closed connection instead of 401.
 :::
 
-### Add an upload endpoint
+### Adding a new upload endpoint
 
-To add an upload endpoint, add its path to `mugsun.security.multipart.allowed-paths`.
-
-A YAML list replaces the default as a whole, so list the 7 default paths too:
+When adding a custom upload endpoint, list all 7 default paths together with your new path under `mugsun.security.multipart.allowed-paths`:
 
 ```yaml
 mugsun:
@@ -210,65 +180,50 @@ mugsun:
         - /system/region/import
         - /system/track/sourcemap/upload
         - /system/ai/knowledge/asset/upload-file
-        - /system/demo/upload   # your new endpoint
+        - /system/demo/upload
 ```
 
-- Use the servletPath, without the context path. Wildcards aren't supported.
-- The backend refuses to start if an entry is empty, doesn't start with `/`, or contains `*`, `**`, `..`, `;`, `{` or `}`.
-- Upload endpoints cannot use path variables.
-- At startup the backend compares the list with the endpoints that receive files and logs a WARN for any that are missing.
-- It recognizes file parameters, `@RequestPart` and `consumes=multipart/*`.
-- Endpoints that call `getParts()` directly in the method body cannot be detected and must be added by hand.
+Entries must be exact `servletPath` values without `context-path`. Blank entries, wildcards `*`, `..`, `;`, or path variables `{}` fail startup immediately. At startup, `MultipartEndpointAudit` scans multipart handlers and logs a `WARN` for any missing path.
 
-## Form, flow and platform write endpoints
+## Form, workflow and platform write endpoints
 
-| Endpoint | Permission code | Notes |
+Selected sensitive write endpoints enforce dedicated permission codes and platform superadmin (`000000` + `admin`) checks on top of path guards:
+
+| Endpoint | Permission requirement | Notes |
 | --- | --- | --- |
-| `POST /system/form/submit`, `/remove` | `sys:form:save`, `sys:form:remove` | Form design |
-| `POST /system/flow/deploy` | `sys:flow:deploy` | Deploy the sample flow |
-| `POST /system/flow/design`, `/design-graph` | `sys:flow:design`, `sys:flow:design-graph` | Flow design |
-| `POST /system/flow/definition/publish/{id}`, `unpublish/{id}` | `sys:flow:definition` | Publish, unpublish |
-| `POST /system/rule/tenant-init` | `sys:rule:tenant-init` + platform super admin | Demo rule chain that only records three step names |
-| Write endpoints for tenants, plans and tenant data sources | `sys:tenant:*`, `sys:tenant-package:*`, `sys:tenant-datasource:*` + platform super admin | One more layer on top of the path check |
-
-The platform super admin is an account that holds the `admin` role in the platform tenant `000000`.
+| `POST /system/form/submit`, `/remove` | `sys:form:save`, `sys:form:remove` | Form designer save and delete |
+| `POST /system/flow/deploy` | `sys:flow:deploy` | Deploy sample workflow |
+| `POST /system/flow/design`, `/design-graph` | `sys:flow:design`, `sys:flow:design-graph` | Workflow definition design |
+| `POST /system/flow/definition/publish/{id}`, `unpublish/{id}` | `sys:flow:definition` | Publish and unpublish workflow |
+| `POST /system/rule/tenant-init` | `sys:rule:tenant-init` + platform superadmin | Rule-engine demo chain |
+| Tenant, plan, datasource write endpoints | `sys:tenant:*`, `sys:tenant-package:*`, `sys:tenant-datasource:*` + platform superadmin | Dual-layer platform guard |
 
 ## Export and import permission codes
 
-Export, import and template download each use their own permission code, named `module:resource:export|import`.
-
-A role that only has list access (`*:list`) cannot export the whole table.
+Export, import, and template downloads require dedicated codes (`module:resource:export|import`); list access (`*:list`) alone does not permit bulk export:
 
 | Endpoint | Permission code | Data scope |
 | --- | --- | --- |
-| `GET /system/user/export` | `sys:user:export` | Same as the user list: tenant isolation plus the role's data permissions |
-| `GET /system/user/import-template` | `sys:user:import` | Header row and one sample row only |
-| `POST /system/user/import` | `sys:user:import` | Writes into the current tenant |
-| `GET /system/region/export` | `sys:region:export` | Regions are global data |
-| `GET /system/region/template`, `POST /system/region/import` | `sys:region:import` | Global data |
-| `GET /system/ai/*/export`, `POST /system/ai/app/import` | The AI module's own export and import codes | See the AI docs |
+| `GET /system/user/export` | `sys:user:export` | Tenant isolation + role data scope; phone follows field masking; ID card excluded |
+| `GET /system/user/import-template` | `sys:user:import` | Header and one sample row only |
+| `POST /system/user/import` | `sys:user:import` | Imports into current tenant |
+| `GET /system/region/export` | `sys:region:export` | Global region data (superadmin only) |
+| `GET /system/region/template`, `POST /system/region/import` | `sys:region:import` | Global region data |
+| `GET /system/ai/*/export`, `POST /system/ai/app/import` | Module-specific AI export/import codes | See AI module docs |
 
-- User Manage has two button permissions: export users (`sys:user:export`) and import users (`sys:user:import`).
-- Regions have no menu node, so `sys:region:*` is available only to the super administrator (wildcard `*`).
-- Without the permission the endpoint returns HTTP 403, and `code` in the body is 403.
-- Export and import both write operation logs. User export follows data permissions the same way the list does.
-- The phone number follows field permissions: empty without view access, masked without plaintext access. The ID number is not among the exported columns.
-
-When you upgrade from an older version, these codes are granted automatically according to the permissions a role already has. See the [Upgrade guide](/en/boot/upgrade#perm-codes).
+All export and import actions write operation audit logs. For upgrade auto-grants from older versions, see [Upgrade guide](/en/boot/upgrade#perm-codes).
 
 ## Avatars
 
-Avatars don't need `sys:file:public`. Use the dedicated endpoints:
+Avatars do not require `sys:file:public` and are served through `AvatarUploadController`:
 
-| Endpoint | Auth | Description |
+| Endpoint | Auth | Notes |
 | --- | --- | --- |
-| `POST /auth/avatar/upload` | Signed in | `multipart/form-data` with a `file` field. Sets the upload as your avatar and returns the attachment (`data.url` is the avatar URL) |
-| `GET /auth/avatar/raw/{id}` | Anonymous | Serves the avatar image, usable directly as `<img src>`; avatar public area only, regardless of storage (local, MinIO or OSS) |
-| `POST /auth/update-avatar` | Signed in | Binds an existing attachment as your avatar. Only public attachments you uploaded in your tenant are accepted; external URLs are rejected |
+| `POST /auth/avatar/upload` | Login | `multipart/form-data` field `file`; updates the caller's avatar in one transaction and returns `data.url` |
+| `GET /auth/avatar/raw/{id}` | Anonymous (`@SaIgnore`) | Serves only `public/avatar/` files with `Cache-Control: public, max-age=86400`, independent of storage backend |
+| `POST /auth/update-avatar` | Login | Binds an existing public attachment uploaded by the same user in the same tenant; external URLs rejected |
 
-- Only png, jpg / jpeg, gif and webp are accepted. The extension, MIME type and file header are checked, and svg is rejected.
-- One image is limited to 2MB.
-- Through the gateway, add the `/api` prefix as for other `/auth` endpoints.
+Avatars accept `png`, `jpg`/`jpeg`, `gif`, and `webp` up to 2 MB (extension, MIME, and header verified; `svg` rejected).
 
 ```bash
 curl -X POST http://localhost:8080/auth/avatar/upload \
@@ -276,14 +231,14 @@ curl -X POST http://localhost:8080/auth/avatar/upload \
   -F "file=@avatar.png"
 ```
 
-The avatar upload in the admin console's User Center uses `/auth/avatar/upload`.
+The **Profile** page in the admin console uploads via `/auth/avatar/upload`. Add the `/api` prefix when routing through a reverse proxy.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Data permissions](/en/boot/datascope/) Beyond permission codes, filter data by department and owner.
-- [Open API](/en/boot/open-api) Let external systems call the API with a key or OAuth.
-- [Security checklist](/en/boot/security-checklist) Go through it item by item before going live.
+- [Data permissions](/en/boot/datascope/) Filter rows by department or owner beyond function permissions.
+- [Open API](/en/boot/open-api) Expose OAuth2 endpoints, API keys, and the authenticated MCP Server.
+- [Security checklist](/en/boot/security-checklist) Review permissions, uploads, and proxy settings before launch.
 
 </div>

@@ -1,10 +1,12 @@
 # 在代码里切换租户
 
-请求线程里的当前租户来自登录会话，一般不需要处理。定时任务、启动任务、跨租户统计等没有会话的场景，要在代码里指定租户。
+Web 请求线程的当前租户由登录会话或开放令牌提供，通常无需手工干预。
+
+定时任务、启动初始化、异步线程与跨租户统计没有登录会话，必须在代码中显式声明租户作用域。
 
 ## 指定租户
 
-`TenantContext.execute` 在一段代码里临时切到指定租户，结束后恢复原来的租户：
+`TenantContext.execute` 在指定作用域内切到目标租户，结束时自动恢复外层旧值，支持嵌套重入：
 
 ```java
 long count = TenantContext.execute("226994",
@@ -13,36 +15,68 @@ long count = TenantContext.execute("226994",
 
 ## 忽略租户
 
-`TenantContext.ignore` 在一段代码里不加租户条件，用于平台级的跨租户读取：
+`TenantContext.ignore` 在作用域内不施加租户过滤，用于平台级的跨租户读取或级联清理：
 
 ```java
 List<SysTenant> all = TenantContext.ignore(
 	() -> tenantMapper.selectListByQuery(QueryWrapper.create()));
 ```
 
-`ignore` 是唯一的忽略入口，不要直接调用 MyBatis-Flex 的 `withoutTenantCondition`。忽略租户不会关闭数据权限。
+`TenantContext.ignore` 是唯一允许的忽略入口，勿直接调用 `withoutTenantCondition`。
 
-## 异步任务
+忽略租户只关闭 `tenant_id` 条件，不会关闭 `@DataScope` 数据权限。
 
-`@Async` 方法运行在虚拟线程上。`AsyncConfig` 给执行器设置了 `TenantTaskDecorator`。
+## 异步任务与追踪透传
 
-提交任务时，装饰器记下当前租户和日志的 traceId，在工作线程里恢复，任务结束后清除。
+`@Async` 任务运行在 `AsyncConfig` 虚拟线程执行器上，并发上限 `MAX_CONCURRENCY = 256`。
 
-自己创建的线程池不会自动带上租户。需要时给它设置同一个装饰器：
+执行器内置 `TenantTaskDecorator`，提交任务时一次性捕获三类上下文并在工作线程结束时清理：
+
+| 捕获上下文 | 作用 |
+| --- | --- |
+| `TenantContext.current()` | 防止虚拟线程复用导致租户串号 |
+| SLF4J `MDC` | 保留异步日志的 `traceId` 与 `spanId` |
+| Micrometer `ContextSnapshot` | 透传 Observation 与 OpenTelemetry 追踪链路 |
+
+自建线程池不会自动带装饰器，按需显式挂载即可：
 
 ```java
 executor.setTaskDecorator(new TenantTaskDecorator());
 ```
 
-## 缓存
+## 跨框架桥接与 Outbox
 
-JetCache 的键由 `tenantKeyConvertor` 统一加上当前租户前缀，同一个 `@Cached` 方法在不同租户下各有一份缓存。
+`MugsunTenantContextBridge` 启动时向 `TenantContextHolder` 注册租户上下文提供方。
 
-没有租户上下文时前缀为 `-`。
+借助这层桥接，本地消息表组件自动保持租户上下文一致：
+
+- `OutboxTemplate` 写库时持久化当前有效 `tenantId`。
+- `OutboxRelay` 后台投递消息时自动切入记录对应的租户，并在完成后恢复线程现场。
+
+## 缓存与凭据清理扩展
+
+JetCache 通过 `TenantKeyConvertor`（`bean:tenantKeyConvertor`）为 `@Cached` 键加上租户前缀。
+
+底层使用 `Jackson3KeyConvertor` 序列化键对象；无租户上下文时前缀为 `-`，自然与租户缓存隔开。
+
+可选模块若有独立的租户开放凭据，可实现 `TenantCredentialPurger` 接口接入删租户事务：
+
+```java
+@Component
+public class CustomCredentialPurger implements TenantCredentialPurger {
+
+	@Override
+	public void purgeByTenantCode(String tenantCode) {
+		// 调用方已在 TenantContext.ignore 与删租户同一事务中
+	}
+}
+```
+
+例如 AI 模块的 `AiSecretTenantPurger` 实现了该接口，删除租户时自动级联清理 `ai_secret`。
 
 ## 验证
 
-在一个没有会话的定时任务里直接查询用户表：
+在没有登录会话的定时任务中直接查询用户表：
 
 ```java
 @Scheduled(fixedDelay = 60000)
@@ -51,15 +85,15 @@ public void count() {
 }
 ```
 
-日志里出现 `TenantException`，提示缺少租户上下文。
+日志会记录 `TenantException`，提示缺少租户上下文并拒绝无隔离查询。
 
-改成用 `TenantContext.execute("226994", ...)` 包起来后，返回的条数与下面这条语句一致：
+改用 `TenantContext.execute("226994", ...)` 包裹后，返回结果与下面查询一致：
 
 ```sql
 SELECT count(*) FROM sys_user WHERE tenant_id = '226994' AND is_deleted = 0;
 ```
 
-改成用 `TenantContext.ignore(...)` 包起来后，返回的条数与下面这条语句一致：
+改用 `TenantContext.ignore(...)` 包裹后，返回结果与跨租户全量查询一致：
 
 ```sql
 SELECT count(*) FROM sys_user WHERE is_deleted = 0;
@@ -69,8 +103,8 @@ SELECT count(*) FROM sys_user WHERE is_deleted = 0;
 
 <div class="ms-cards">
 
-- [第一个定时任务](/boot/tutorial/first-job) 动手写一个没有登录会话的后台任务。
-- [第一个缓存](/boot/tutorial/first-cache) 给方法加缓存，缓存键会自动带上租户前缀。
-- [数据权限](/boot/datascope/) 忽略租户不会关掉数据权限，规则在这里。
+- [第一个定时任务](/boot/tutorial/first-job) 编写一个无会话后台任务并指定租户上下文。
+- [第一个缓存](/boot/tutorial/first-cache) 使用自动带租户前缀的 JetCache 缓存。
+- [数据权限](/boot/datascope/) 了解与租户隔离正交的行级数据权限。
 
 </div>

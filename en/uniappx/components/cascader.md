@@ -13,27 +13,14 @@ demo: pages/demo/form/cascader
 ```vue
 <template>
   <ms-cascader
-    v-model:visible="stepVisible"
-    v-model:value="stepValue"
-    :options="areaOptions"
-    title="请选择地址"
-    @change="onStepChange"
-    @pick="onStepPick"
-  />
-  <ms-cascader
-    v-model:visible="tabVisible"
-    :options="areaOptions"
-    theme="tab"
-    title="请选择地址"
-    @change="onTabChange"
-  />
-  <ms-cascader
-    v-model:visible="looseVisible"
-    :options="areaOptions"
-    check-strictly
-    :close-btn="false"
-    title="任意级可选"
-    @change="onLooseChange"
+    v-model:value="inlineSingleVal"
+    v-model:values="inlineMultiVals"
+    :options="inlineOptions"
+    :use-popup="false"
+    :multiple="inlineMultiple"
+    :options-height="220"
+    :title="demoLocale == 'en-US' ? 'Region' : '常驻级联面板'"
+    @change="onInlineChange"
   />
 </template>
 
@@ -55,28 +42,37 @@ const areaOptions = [
   { value: '330203', label: '海曙区', parent: '330200' } as Record<string, any>,
 ] as Record<string, any>[]
 
-const looseVisible = ref(false)
+const enAreaOptions = [
+  { value: '110000', label: 'Beijing', parent: '' } as Record<string, any>,
+  { value: '120000', label: 'Tianjin', parent: '' } as Record<string, any>,
+  { value: '330000', label: 'Zhejiang', parent: '' } as Record<string, any>,
+  { value: '110100', label: 'Beijing City', parent: '110000' } as Record<string, any>,
+  { value: '120100', label: 'Tianjin City', parent: '120000' } as Record<string, any>,
+  { value: '330100', label: 'Hangzhou', parent: '330000' } as Record<string, any>,
+  { value: '330200', label: 'Ningbo', parent: '330000' } as Record<string, any>,
+  { value: '110101', label: 'Dongcheng', parent: '110100' } as Record<string, any>,
+  { value: '110105', label: 'Chaoyang', parent: '110100' } as Record<string, any>,
+  { value: '110108', label: 'Haidian', parent: '110100' } as Record<string, any>,
+  { value: '120101', label: 'Heping', parent: '120100' } as Record<string, any>,
+  { value: '330102', label: 'Shangcheng', parent: '330100' } as Record<string, any>,
+  { value: '330106', label: 'Xihu', parent: '330100' } as Record<string, any>,
+  { value: '330203', label: 'Haishu', parent: '330200' } as Record<string, any>,
+] as Record<string, any>[]
 
-const stepValue = ref('110105')
+const demoLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
 
-const stepVisible = ref(false)
+const inlineMultiVals = ref<string[]>(['110101', '330106'])
 
-const tabVisible = ref(false)
+const inlineMultiple = ref<boolean>(false)
 
-function onStepChange(value: string, label: string) : void {
-  console.log('onStepChange')
-}
+const inlineOptions = computed((): Record<string, any>[] => {
+  return demoLocale.value == 'en-US' ? enAreaOptions : areaOptions
+})
 
-function onStepPick(_value: string, label: string, level: number) : void {
-  console.log('onStepPick')
-}
+const inlineSingleVal = ref<string>('330106')
 
-function onTabChange(_value: string, label: string) : void {
-  console.log('onTabChange')
-}
-
-function onLooseChange(_value: string, label: string) : void {
-  console.log('onLooseChange')
+function onInlineChange(valOrVals: any, labelOrLabels: any) : void {
+  console.log('onInlineChange')
 }
 </script>
 ```
@@ -86,7 +82,7 @@ function onLooseChange(_value: string, label: string) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| options | `UTSJSONObject[]` | `[]` | Flat nodes: value + label + parent (root parent = '') |
+| options | `Record<string, any>[]` | `[]` | Flat nodes: value + label + parent (root parent = '') |
 | value | `string` | `''` | Selected leaf value. Works with `v-model:value` |
 | visible | `boolean` | `false` | Whether visible |
 | title | `string` | `''` | Popup title |

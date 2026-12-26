@@ -1,125 +1,107 @@
+---
+title: Architecture
+description: Repository responsibilities, storage, security boundaries, and two-layer module switches in mugsun 1.0.0.
+---
+
 # Architecture
 
-The open-source release centers on `mugsun-boot`, a modular backend packaged as one executable JAR, paired with the `mugsun-pc` single-page admin console.
+mugsun 1.0.0 ships `mugsun-boot` as a modular monolith packaged into one executable JAR, paired with the `mugsun-pc` SPA.
 
 <ArchDiagram />
 
-At runtime the backend needs only PostgreSQL and Redis, and also supports MySQL and domestic databases.
+PostgreSQL and Redis are the default runtime dependencies, with MySQL, openGauss, Dameng DM8, and KingbaseES verified alongside them.
 
-## Repository layout
+## Repository roles
 
-| Repository | Responsibility | What it exposes |
+| Repository | Responsibility | Delivery |
 | --- | --- | --- |
-| [mugsun-boot](/en/boot/) | Business features and three optional modules; Flyway owns the schema | HTTP, port `8080` by default |
-| [mugsun-pc](/en/pc/) | Admin console; menus and button permissions come from the backend | Port `3006` in development |
-| [@mugsun/track-web](/en/track/) | Browser analytics SDK | npm package `@mugsun/track-web` |
-| [mugsun-core](/en/core/) | Shared library: response body, errors, API crypto and starters | Maven coordinates `com.mugsun` |
-| [ms-ui](/en/uniappx/) | uni-app x component library with no backend dependency | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
+| [mugsun-boot](/en/boot/) | Core platform plus optional analytics, GIS, and AI modules with Flyway migrations | Single JAR, HTTP `8080` |
+| [mugsun-pc](/en/pc/) | Admin console with backend-driven menus, routes, and button permissions | SPA, dev port `3006` |
+| [@mugsun/track-web](/en/track/) | Browser product analytics SDK, decoupled from admin console | npm `@mugsun/track-web` |
+| [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 16 Starters | Maven Central `com.mugsun` |
+| [ms-ui](/en/uniappx/) | uni-app x Vapor-mode component library, backend-agnostic | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
 | [mugsun-start](/en/start/) | Project generator (in development) | Spring Initializr |
 
-`mugsun-boot` depends on `mugsun-core` `1.0.0` from Maven Central, running on Spring Boot 4.1 and Jackson 3.
+`mugsun-boot` runs on JDK 21, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 1.0.0` directly from Maven Central.
 
-The admin console calls backend HTTP endpoints directly and does not depend on `mugsun-core`.
+The admin console communicates purely over HTTP (`/api`) and has zero dependency on `mugsun-core`.
 
-## Data storage and migrations
+## Storage and single-baseline migrations
 
-The default deployment uses one main database (`mugsun`) and a dedicated analytics database (`mugsun_track`), both managed by Flyway.
+Default deployments separate the primary business database `mugsun` from the analytics database `mugsun_track`.
 
-The main database ships single-baseline migration scripts (`V1__baseline.sql`) across six dialects: PostgreSQL, MySQL, openGauss, Dameng DM8, KingbaseES and Oracle/SQL Server.
+- Primary single-baseline `V1__baseline.sql` ships in six dialect directories covering PG/KingbaseES, MySQL, openGauss, DM8, Oracle, and SQL Server.
+- Analytics ships `T1__baseline.sql` for PostgreSQL and MySQL 8, with monthly table partitioning on PostgreSQL.
+- Redis powers Sa-Token sessions, JetCache distributed caching, distributed locks, dynamic rate limits, and WebSocket broadcast.
 
-The analytics database uses its own baseline script (`T1__baseline.sql`) on PostgreSQL with monthly partitioned event tables.
+See [Xinchuang & multi-DB](/en/guide/xinchuang) for database verification tiers and switching commands.
 
-Redis backs login sessions, JetCache remote caching, distributed locks, dynamic rate-limit counters and multi-instance WebSocket broadcasts.
+## Security isolation and built-in integrations
 
-## Permissions, tenants and built-in guards
+Authentication, multi-tenancy, row-level data scope, and API permissions are all enforced server-side.
 
-Accounts, roles, menus, data permissions and API scopes are enforced on the backend; the frontend renders only what the backend authorizes.
+- Auth & crypto: Sa-Token sessions, concurrency-bounded Argon2id password hashing, TOTP MFA, and SM2/SM3/SM4-GCM GM/T crypto.
+- Multi-tenancy: three isolation modes — shared `tenant_id` column, dedicated schema, and dedicated database.
+- Row & API scope: six `@DataScope` rules combined with `sys_api_scope` path allow-lists.
+- Audit & protection: SM3 hash-chain plus SM2 signatures on operation logs, and Redis-synced dynamic rate limiting.
 
-Multi-tenancy uses a shared schema isolated by `tenant_id`, with tenant context enforced at the MyBatis layer across queries and writes.
+See [Security & quality](/en/guide/security) for the defense-in-depth layout and MLPS 2.0 Level 3 self-checks.
 
-Security and common platform features live inside `mugsun-boot-core`:
+| Integration | Count | Supported providers |
+| --- | --- | --- |
+| Object storage | 8 | Local, MinIO, RustFS, Aliyun OSS, Tencent COS, Huawei OBS, Qiniu, S3-compatible |
+| SMS channels | 6 | Aliyun, Tencent Cloud, Huawei Cloud, Qiniu, Yunpian, CTYun |
+| Report datasets | 5 | `user_status`, `tenant_user`, `dept_user`, `role_user`, `user_growth_7d` |
 
-- Dynamic rate limiting: counts globally or by IP, user or tenant, sharing Redis buckets across instances with live reload broadcasts.
-- Inbound XSS filtering: off by default (`mugsun.security.xss.enabled=false`), opt-in with `@XssIgnore` exemptions.
-- Holiday calendar: schema managed by the Flyway baseline, exposed via `HolidayService` for workday checks and offsets.
-- Reports: `SysReportController` reads only registered dataset ports and never accepts custom SQL from clients.
+`SysReportController` only queries registered read-only datasets and never executes arbitrary SQL submitted from clients.
 
-| Capability | Built-in providers |
-| --- | --- |
-| Object storage (7) | Local, MinIO, Aliyun OSS, Tencent COS, Huawei OBS, Qiniu, S3-compatible |
-| SMS gateways (6) | Aliyun, Tencent, Huawei, Qiniu, Yunpian, CTYun |
+## Two layers of module switches {#two-layers-of-module-switches}
 
-Five built-in read-only datasets are registered for Reports and the workbench:
-
-| Key | Meaning |
-| --- | --- |
-| `user_status` | Users by status |
-| `tenant_user` | Users per tenant (platform super admin only) |
-| `dept_user` | People per department |
-| `role_user` | Grants per role |
-| `user_growth_7d` | New users over the last 7 days |
-
-## Optional modules {#two-layers-of-module-switches}
-
-Maps, analytics and AI have two layers of switches. Build-time profiles decide what enters the JAR, and startup variables can still turn off a packaged module.
+Analytics, GIS, and AI support two layers of switches: Maven profiles at build time and environment variables at runtime.
 
 ```bash
+# Package core only (omit analytics, GIS, and AI)
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
 
-| Profile | Modules in the JAR |
+| Profile | Effect |
 | --- | --- |
-| `full` (default) | core, gis, track, ai |
-| `basic` | core only |
-| `gis-only` `track-only` `ai-only` | core plus one optional module |
-| `kingbase` `dameng` `mysql` | Adds that JDBC driver on top of the selection above |
+| `full` (default) | Includes core plus analytics, GIS, and AI |
+| `basic` | Includes `mugsun-boot-core` only (must pair with `'!full'`) |
+| `gis-only` `track-only` `ai-only` | Core plus one optional module (must pair with `'!full'`) |
+| `mysql` `dameng` `kingbase` `oracle` `sqlserver` | Adds the matching JDBC driver and migration support |
 
-`basic` and the three single-module profiles must also include `'!full'`.
+Disable any bundled module at startup without rebuilding the JAR:
 
-Set the matching environment variable to `false` to turn a module off without rebuilding.
+- `MUGSUN_TRACK_ENABLED=false`: disables analytics (environment variable only).
+- `MUGSUN_GIS_ENABLED=false`: disables GIS (also toggleable via `gis.module.enabled`).
+- `MUGSUN_AI_ENABLED=false`: disables AI (also toggleable via `ai.module.enabled`).
 
-The variables are `MUGSUN_GIS_ENABLED`, `MUGSUN_TRACK_ENABLED` and `MUGSUN_AI_ENABLED`.
+Disabled modules return 404 and disappear from menus while preserving existing role grants if re-enabled later.
 
-After a module is turned off, its APIs return 404 and its menus disappear. Grants already stored on roles remain and work again when the module is turned back on.
-
-Maps and AI can also be toggled with system parameters `gis.module.enabled` and `ai.module.enabled`. Analytics uses the environment variable only.
-
-| Value | Environment variable and yml | System parameter |
+| Value | Env var and yml | System parameter |
 | --- | --- | --- |
-| Unset | On | On |
-| Empty string | Startup fails | On |
-| `true` / `false` | On / off | On / off |
+| Unset | Enabled | Enabled |
+| Empty string | Startup fails | Enabled |
+| `true` / `false` | Enabled / disabled | Enabled / disabled |
 | Anything else | Startup fails | Rejected on save |
 
-The admin console build variables are `VITE_ENABLE_GIS`, `VITE_ENABLE_TRACK` and `VITE_ENABLE_AI`.
+In `mugsun-pc`, set `VITE_ENABLE_GIS`, `VITE_ENABLE_TRACK`, or `VITE_ENABLE_AI` to `false` and rebuild to strip frontend modules.
 
-Set one to `false` and rebuild.
+## End-to-end request conventions
 
-## Other repositories
-
-The admin console `mugsun-pc` sends requests to `/api`. In development the proxy strips that prefix and forwards to the backend.
-
-The token is sent in the `Authorization` header with no `Bearer` prefix. Menus and buttons come from the backend, and the console does not store tenant rules.
-
-The analytics SDK `mugsun-track` batches events in the browser and posts them to `/track/collect` with an application key and no login token.
-
-The project generator `mugsun-start` has its own pages and `/api/v1`. It generates project skeletons and does not share login or tenants with the backend.
-
-The landing site `mugsun-site` is static and does not call backend APIs.
-
-The component library `mugsun-uniappx-ui` (ms-ui) provides cross-platform UI components only and does not call mugsun APIs.
-
-`mugsun-core` (`1.0.0`) is the shared library providing the BOM, core utilities and Spring Boot 4 starters.
-
-`mugsun-skills` holds public engineering workflow skills for coding assistants and is not part of the runtime.
+- Requests from `mugsun-pc` to `/api` have the prefix stripped by the Vite dev proxy or Nginx before reaching `mugsun-boot`.
+- Session tokens travel in the `Authorization` header (without `Bearer`) and default to `sessionStorage`.
+- `@mugsun/track-web` posts events to `/track/collect` using `appKey` with no user session token.
+- Open API and the built-in AI MCP Server (`McpServerController`) enforce API Key or OAuth2 authentication.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Run the whole system locally with Docker.
-- [Backend overview](/en/boot/) See what `mugsun-boot` ships with and how to start it.
-- [Benchmarks](/en/guide/benchmark) Inspect real 10M-row multi-database benchmark results.
-- [Reports](/en/boot/features/report) See how the five built-in analytics datasets work.
+- [Performance benchmarks](/en/guide/benchmark) See how this architecture behaves at 10M rows and 200 VUs.
+- [Security & quality](/en/guide/security) Explore GM/T crypto, tenant isolation, and CI quality gates.
+- [Xinchuang & multi-DB](/en/guide/xinchuang) Review the 7-database matrix and ARM64 validation.
+- [Backend overview](/en/boot/) Start building your first business module in `mugsun-boot`.
 
 </div>

@@ -1,73 +1,79 @@
+---
+title: 介绍
+description: 了解 mugsun 1.0.0 的组成、核心优势、适用边界与上手路径。
+---
+
 # 介绍
 
-mugsun 是一套开源的中后台系统，后端和管理后台配套提供，自带埋点分析、GIS 和 AI 三个可选模块。
+mugsun 1.0.0 是一套 MIT 许可的开源中后台平台，后端和管理后台配套交付。
 
-多租户、工作流和代码生成这些功能已经做好，你在它上面写自己的业务。
+账号权限、多租户、工作流与代码生成已就绪，埋点、GIS 与 AI 作为可选模块按需启用。
 
-![管理后台的埋点数据概览页](/readme/track-overview.png)
+![登录后看到的工作台](/screenshots/pc-workbench.png)
+
+## 为什么选择 mugsun 1.0.0
+
+| 维度 | 实测与工程依据 | 详细文档 |
+| --- | --- | --- |
+| 千万级性能 | PG 16 在 1,007 万行 103 页下 P50 `19.99 ms`，查询优化最高提速 `14.52x` | [性能压测基准](/guide/benchmark) |
+| 国密与安全 | SM2 传输、SM4-GCM 全量字段加密、Argon2id、审计哈希链与 100% 变异门禁 | [安全与工程质量](/guide/security) |
+| 信创与多库 | 五大数据库千万级全页面零报错实测，另有 Oracle 与 SQL Server 单基线方言 | [信创与多数据库](/guide/xinchuang) |
+| 全栈协同 | 后端下发动态菜单、按钮与接口权限，前端零硬编码，移动端附实时 H5 演示 | [在线演示](/demo) |
+| 工程严苛度 | 103 页真 UI 无头 E2E 零绕过通过，Trivy 0 严重漏洞，Sigstore 供应链签名 | [安全与工程质量](/guide/security) |
 
 ## 它由哪几部分组成
 
-| 部分 | 是什么 | 技术栈 |
-| --- | --- | --- |
-| [mugsun-boot](/boot/) | 后端，打包后是一个可执行 JAR | JDK 21、Spring Boot 4 和 MyBatis-Flex |
-| [mugsun-pc](/pc/) | 管理后台，菜单和按钮权限由后端返回 | Vue 3、Vite 7 和 Element Plus |
-| [@mugsun/track-web](/track/) | 浏览器埋点 SDK，发布在 npm 上 | TypeScript，会话回放基于 rrweb |
-| [ms-ui](/uniappx/) | uni-app x 组件库，有 119 个组件 | uvue 和 uts |
-| [mugsun-core](/core/) | 后端的公共依赖，也可以单独引入 | Spring Boot Starter |
-| [mugsun-start](/start/) | 项目生成器，还在开发中 | Spring Initializr |
+| 仓库 | 角色 | 版本 | 核心技术栈 |
+| --- | --- | --- | --- |
+| [mugsun-boot](/boot/) | 单体模块化后端（单 JAR） | `1.0.0` | JDK 21、Spring Boot 4、MyBatis-Flex |
+| [mugsun-pc](/pc/) | 管理后台（103 个实测页面） | `1.0.0` | Vue 3、Vite 7、Element Plus |
+| [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
+| [ms-ui](/uniappx/) | uni-app x 组件库（151 组件） | `v1.0.1` | uni-app x 蒸汽模式、uvue、TypeScript |
+| [mugsun-core](/core/) | 后端公共 BOM 与 16 套 Starter | `1.0.0` | Maven Central（`com.mugsun`） |
+| [mugsun-start](/start/) | 项目生成器 | 开发中 | Spring Initializr |
 
-这几部分都以 MIT 许可发布，可以整套使用，也可以只用其中一部分。
+仓库均以 MIT 许可发布，可以整套落地，也可以只引入 `mugsun-core`、`@mugsun/track-web` 或 `ms-ui`。
 
-ms-ui 已在 GitHub 开源（[mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.0.0`），各仓版本见[版本总览](/guide/upgrade/)。
+`ms-ui` 源码在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)，文档站提供 120 篇交互组件页与 8 套场景说明。
+
+移动端业务参考应用骨架 `mugsun-app` 目前处于开发中，说明见 [ms-ui 概述](/uniappx/)。
 
 ## 它是怎么运行的
 
 <ArchDiagram />
 
-- 后端是一个可执行 JAR，运行时需要 PostgreSQL 和 Redis，也支持国产数据库与 MySQL。
-- 管理后台是一个单页应用，请求都发给后端。菜单和按钮权限由后端的 `/auth/info` 接口返回。
-- GIS、埋点分析和 AI 是三个可选模块。打包时可以去掉，启动时也可以用环境变量关闭。
-- 埋点数据保存在单独的 `mugsun_track` 库里，和业务库分开。
+- 后端打成一个可执行 JAR，默认搭配 PostgreSQL 和 Redis，也可切换到 MySQL 或国产数据库。
+- 管理后台将业务请求发往 `/api`，菜单、路由与按钮权限由 `/auth/info` 统一返回。
+- 埋点、GIS 与 AI 三个可选模块既可在构建期裁剪，也可在启动期用环境变量独立关闭。
+- 埋点事件落入独立的 `mugsun_track` 库，与核心业务库分离。
 
-各仓库的分工和模块开关的规则见[架构](/guide/architecture)。
+各仓库职责与开关细节见[架构](/guide/architecture)。
 
-## 自带哪些功能
+## 选择你的上手路线
 
-| 功能 | 说明 |
-| --- | --- |
-| [账号与权限](/boot/permissions) | 用户、角色和部门。菜单和按钮权限在后台配置，数据权限按角色限定能看到哪些行 |
-| [多租户](/boot/tenant/) | 一个库、一套表服务多个租户，业务表按 `tenant_id` 自动隔离 |
-| [工作流](/boot/features/workflow) | 在后台画流程，支持条件、并行和会签 |
-| [代码生成](/boot/codegen/) | 把一张表变成后端代码、管理后台页面和菜单 SQL |
-| [开放平台](/boot/open-api) | 第三方系统用 OAuth2 或 API Key 接入 |
-| [埋点分析](/track/) | 可选。看板、错误监控和会话回放 |
-| [GIS 与地图](/pc/gis) | 可选。图层、场景和空间查询 |
-| [AI 中心](/pc/ai-center) | 可选。模型接入、对话和知识库 |
-
-其余功能见[功能概览](/boot/features/)。
+| 目标 | 推荐入口 | 预计耗时 |
+| --- | --- | --- |
+| 零源码在本机看完整管理后台 | [快速开始（Docker）](/guide/getting-started) | 5 分钟 |
+| 本地调试后端接口与前端页面 | [快速开始（从源码启动）](/guide/getting-started#本地开发) | 10 分钟 |
+| 评估千万级并发与数据库表现 | [性能压测基准](/guide/benchmark) | 3 分钟 |
+| 国产数据库、ARM64 与国密合规 | [信创与多数据库](/guide/xinchuang) | 5 分钟 |
+| 直接试用跨端移动端组件库 | [在线演示](/demo#ms-ui) | 1 分钟 |
 
 ## 适合与不适合
 
 | 适合 | 不适合 |
 | --- | --- |
-| 数据不能出内网的中后台项目 | 想要拖拽生成页面、完全不写代码的项目 |
-| 既要管理后台又要行为分析，不想再接一套公有云分析服务 | 只需要前端模板、不需要后端的项目 |
-| 要求使用人大金仓、达梦数据库或国密算法的项目 | 想直接用公有云上的埋点服务的项目 |
-
-## 先看看效果
-
-ms-ui 的组件可以在[在线演示](/demo)里直接操作。
-
-管理后台和埋点分析目前没有公网演示环境。按[快速开始](/guide/getting-started)可以在本机完整启动。
+| 数据必须留在内网的企业中后台与 SaaS 系统 | 追求完全无代码拖拽建站的项目 |
+| 需要兼顾管理后台与自托管行为分析的团队 | 只需要静态前端模板、不配后端的项目 |
+| 有国产数据库、国密算法或等保合规要求的项目 | 希望直接采购公有云托管埋点服务的团队 |
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [快速开始](/guide/getting-started) 用 Docker 在本机启动整套系统。
-- [架构](/guide/architecture) 各个仓库负责什么，可选模块怎么开关。
-- [后端概述](/boot/) 后端自带的功能和本地开发的方法。
-- [常见问题](/guide/faq) 启动和部署时常见的问题。
+- [快速开始](/guide/getting-started) 三条 Docker 命令在本机打开完整的管理后台。
+- [性能压测基准](/guide/benchmark) 查看五大数据库千万级全页面压测数据与图表。
+- [安全与工程质量](/guide/security) 查看国密加密、等保自检与自动化质量门禁。
+- [信创与多数据库](/guide/xinchuang) 查看七大数据库分级支持矩阵与切换命令。
 
 </div>

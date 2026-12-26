@@ -22,19 +22,24 @@ demo: pages/demo/media/webview
     :src="src"
     :allow-hosts="allowedHosts"
     :height="190"
+    show-copy
     @load="onLoad"
     @error="onError"
     @navigate="onNavigate"
+    @copy="onCopyUrl"
+    @blocked="onBlocked"
   />
   <!-- 无工具条与空态 -->
-  <ms-webview :src="src" :allow-hosts="allowedHosts" :height="140" :show-toolbar="false" :show-status="false" />
-  <ms-webview src="" :height="88" :show-toolbar="false" />
+  <ms-webview :src="staticSrc" :allow-hosts="allowedHosts" :height="140" :show-toolbar="false" :show-status="false" />
+  <ms-webview />
 </template>
 
 <script setup lang="ts">
-const allowedHosts = ref(['example.com', 'example.org'] as string[])
+const allowedHosts = ref(['doc.dcloud.net.cn', 'uniapp.dcloud.net.cn'] as string[])
 
-const src = ref('https://example.com/')
+const src = ref('https://doc.dcloud.net.cn/uni-app-x/')
+
+const staticSrc = ref('https://doc.dcloud.net.cn/uni-app-x/')
 
 function onLoad(payload: Record<string, any>) : void {
   console.log('onLoad')
@@ -46,6 +51,14 @@ function onError(_payload: Record<string, any>) : void {
 
 function onNavigate(payload: Record<string, any>) : void {
   console.log('onNavigate')
+}
+
+function onCopyUrl(url: string) : void {
+  console.log('onCopyUrl')
+}
+
+function onBlocked(payload: Record<string, any>) : void {
+  console.log('onBlocked')
 }
 </script>
 ```
@@ -67,11 +80,11 @@ function onNavigate(payload: Record<string, any>) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| load | `payload: UTSJSONObject` | 网页加载完成时触发，`payload.url` 是当前地址 |
-| error | `payload: UTSJSONObject` | 加载失败时触发，`payload.errMsg` 是错误信息；地址被白名单拦截时也会触发，这时带 `url` 和 `reason` |
-| message | `payload: UTSJSONObject` | 网页向应用发消息时触发，`payload.count` 是消息条数；Web 端不触发 |
-| navigate | `payload: UTSJSONObject` | 后退、前进或刷新时触发，`payload.action` 是 back / forward / reload |
-| blocked | `payload: UTSJSONObject` | 地址被白名单拦截时触发，`payload` 含 `url` 和 `reason` |
+| load | `payload: Record<string, any>` | 网页加载完成时触发，`payload.url` 是当前地址 |
+| error | `payload: Record<string, any>` | 加载失败时触发，`payload.errMsg` 是错误信息；地址被白名单拦截时也会触发，这时带 `url` 和 `reason` |
+| message | `payload: Record<string, any>` | 网页向应用发消息时触发，`payload.count` 是消息条数；Web 端不触发 |
+| navigate | `payload: Record<string, any>` | 后退、前进或刷新时触发，`payload.action` 是 back / forward / reload |
+| blocked | `payload: Record<string, any>` | 地址被白名单拦截时触发，`payload` 含 `url` 和 `reason` |
 
 ## 方法
 

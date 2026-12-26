@@ -12,29 +12,29 @@ demo: pages/demo/media/finger
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 点按与滑动 -->
+  <!-- {{ isEn ? 'Tap & Swipe' : '点按与滑动' }} -->
   <ms-finger @tap="onTap" @doubletap="onDouble" @longpress="onLong">
     <view>
-      <text>点按 / 双击 / 长按</text>
-      <text>{{ basicLog }}</text>
+      <text>{{ isEn ? 'Tap, double tap, or hold' : '点按 / 双击 / 长按' }}</text>
+      <text>{{ basicDisplay }}</text>
     </view>
   </ms-finger>
   <ms-finger @swipe="onSwipe">
     <view>
-      <text>上下左右滑动</text>
-      <text>{{ swipeLog }}</text>
+      <text>{{ isEn ? 'Swipe any direction' : '上下左右滑动' }}</text>
+      <text>{{ swipeDisplay }}</text>
     </view>
   </ms-finger>
-  <!-- 双指与禁用 -->
+  <!-- {{ isEn ? 'Multi-touch & Disabled' : '双指与禁用' }} -->
   <ms-finger @pinch="onPinch" @rotate="onRotate">
     <view>
-      <text>双指捏合 / 旋转</text>
+      <text>{{ isEn ? 'Pinch or rotate with two fingers' : '双指捏合 / 旋转' }}</text>
       <text>{{ pinchLog }}</text>
     </view>
   </ms-finger>
   <ms-finger disabled @tap="onDisabledTap">
     <view>
-      <text>已禁用 · 不响应手势</text>
+      <text>{{ isEn ? 'Disabled · Gestures blocked' : '已禁用 · 不响应手势' }}</text>
     </view>
   </ms-finger>
 </template>
@@ -84,16 +84,16 @@ function onDisabledTap(_e: Record<string, any>) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| start | `point: UTSJSONObject` | 手指按下时触发，`point` 含触点坐标 `x` 和 `y` |
-| move | `payload: UTSJSONObject` | 单指移动时触发，`payload` 含坐标 `x`、`y` 和相对起点的位移 `dx`、`dy` |
-| end | `point: UTSJSONObject` | 手指抬起时触发 |
-| tap | `point: UTSJSONObject` | 单击时触发 |
-| click | `point: UTSJSONObject` | 单击时触发，紧跟在 `tap` 之后 |
-| doubletap | `point: UTSJSONObject` | 在 `doubleTapInterval` 内连续点击两次时触发 |
-| longpress | `point: UTSJSONObject` | 按住不动超过 `longPressDelay` 时触发 |
-| swipe | `payload: UTSJSONObject` | 滑动距离超过 `swipeThreshold` 后抬起时触发，`payload` 含 `direction`、`dx` 和 `dy`；`direction` 为 `up`、`down`、`left` 或 `right` |
-| pinch | `payload: UTSJSONObject` | 双指捏合时触发，`payload.scale` 是相对起始距离的缩放比例 |
-| rotate | `payload: UTSJSONObject` | 双指旋转时触发，`payload.angle` 是相对起始方向转过的角度 |
+| start | `point: Record<string, any>` | 手指按下时触发，`point` 含触点坐标 `x` 和 `y` |
+| move | `payload: Record<string, any>` | 单指移动时触发，`payload` 含坐标 `x`、`y` 和相对起点的位移 `dx`、`dy` |
+| end | `point: Record<string, any>` | 手指抬起时触发 |
+| tap | `point: Record<string, any>` | 单击时触发 |
+| click | `point: Record<string, any>` | 单击时触发，紧跟在 `tap` 之后 |
+| doubletap | `point: Record<string, any>` | 在 `doubleTapInterval` 内连续点击两次时触发 |
+| longpress | `point: Record<string, any>` | 按住不动超过 `longPressDelay` 时触发 |
+| swipe | `payload: Record<string, any>` | 滑动距离超过 `swipeThreshold` 后抬起时触发，`payload` 含 `direction`、`dx` 和 `dy`；`direction` 为 `up`、`down`、`left` 或 `right` |
+| pinch | `payload: Record<string, any>` | 双指捏合时触发，`payload.scale` 是相对起始距离的缩放比例 |
+| rotate | `payload: Record<string, any>` | 双指旋转时触发，`payload.angle` 是相对起始方向转过的角度 |
 
 ## 插槽
 

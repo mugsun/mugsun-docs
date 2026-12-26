@@ -15,16 +15,18 @@ demo: pages/demo/media/devtool
   <!-- 请求记录 -->
   <ms-devtool
     v-model:open="mainOpen"
-    title="请求记录"
+    :title="demoLocale == 'en-US' ? 'Request Log' : '请求记录'"
     host="https://api.example.com"
     :entries="entries"
     :show-env="false"
     @clear="onClear"
+    @copy="onCopy"
     @entry-click="onEntry"
   />
   <!-- 环境信息与折叠态 -->
-  <ms-devtool v-model:open="envOpen" title="环境信息" :entries="entries" :max-height="120" />
-  <ms-devtool v-model:open="foldOpen" title="默认折叠" :entries="entries" :show-env="false" />
+  <ms-devtool />
+  <ms-devtool v-model:open="envOpen" title="环境信息" host="https://api.example.com" :entries="envEntries" :max-height="120" @clear="onClearEnv" />
+  <ms-devtool v-model:open="foldOpen" title="默认折叠" :entries="foldEntries" :show-env="false" @clear="onClearFold" />
 </template>
 
 <script setup lang="ts">
@@ -37,13 +39,24 @@ function entry(api: string, status: string, time: string, result: string): Recor
   return row
 }
 
+const demoLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
+
 const entries = ref([
   entry('/app/home', '200', '128 ms', 'ok'),
   entry('/app/todos', '200', '96 ms', 'ok'),
   entry('/app/inbox', '401', '42 ms', 'unauthorized'),
 ] as Record<string, any>[])
 
+const envEntries = ref([
+  entry('/app/config', '200', '64 ms', 'ok'),
+  entry('/app/version', '200', '28 ms', 'ok'),
+] as Record<string, any>[])
+
 const envOpen = ref(true)
+
+const foldEntries = ref([
+  entry('/app/sync', '200', '82 ms', 'ok'),
+] as Record<string, any>[])
 
 const foldOpen = ref(false)
 
@@ -53,8 +66,20 @@ function onClear(_payload: Record<string, any>) : void {
   console.log('onClear')
 }
 
+function onCopy(payload: Record<string, any>) : void {
+  console.log('onCopy')
+}
+
 function onEntry(payload: Record<string, any>) : void {
   console.log('onEntry')
+}
+
+function onClearEnv(_payload: Record<string, any>) : void {
+  console.log('onClearEnv')
+}
+
+function onClearFold(_payload: Record<string, any>) : void {
+  console.log('onClearFold')
 }
 </script>
 ```
@@ -66,7 +91,7 @@ function onEntry(payload: Record<string, any>) : void {
 | --- | --- | --- | --- |
 | title | `string` | `'调试面板'` | Title; the default is Chinese for "Debug panel" |
 | host | `string` | `''` | Request host; hidden when empty |
-| entries | `UTSJSONObject[]` | `[]` | Log entries; each item supports api / status / time / result |
+| entries | `Record<string, any>[]` | `[]` | Log entries; each item supports api / status / time / result |
 | open | `boolean` | `false` | Whether expanded; works with `v-model:open` |
 | showEnv | `boolean` | `true` | Whether to show environment info |
 | maxHeight | `number` | `220` | Maximum height of the log area (px) |
@@ -76,5 +101,5 @@ function onEntry(payload: Record<string, any>) : void {
 | Event | Arguments | Description |
 | --- | --- | --- |
 | update:open | `value: boolean` | Fires when the title bar is tapped to toggle the panel; used by `v-model:open` |
-| clear | `payload: UTSJSONObject` | Fires when the clear button is tapped; `payload.count` is the current number of entries. The page clears the entries itself |
-| entry-click | `payload: UTSJSONObject` | Fires when an entry is tapped; `payload` has `index`, `api` and `status` |
+| clear | `payload: Record<string, any>` | Fires when the clear button is tapped; `payload.count` is the current number of entries. The page clears the entries itself |
+| entry-click | `payload: Record<string, any>` | Fires when an entry is tapped; `payload` has `index`, `api` and `status` |

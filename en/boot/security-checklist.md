@@ -1,165 +1,104 @@
-# Security checklist
+# Security checklist (pre-launch)
 
-Go through this page from top to bottom before you expose a deployment to the internet. Each item comes with a self-check. Every check is read-only and changes nothing in the system.
+Run through every item before exposing mugsun to the public internet. Every command below is read-only and makes no changes.
 
-You can tick the box in front of each item. Ticks are saved only in your own browser and do not follow you to another computer.
+Checkboxes save state in your current browser only.
 
-## Before you start
+## Before you begin
 
-- Replace `https://your-host` in the examples with your own domain, and fill in each `<...>`.
-- When you reach the backend through the admin console gateway, endpoint paths need the `/api` prefix. The examples below already include it.
-- `CODE` is a curl call that prints only the HTTP status code. Define it first:
+Replace `https://your-host` with your real domain. Requests routed through the admin console gateway use the `/api` prefix. Define a quick status-code alias:
 
 ```bash
 alias CODE="curl -s -o /dev/null -w '%{http_code}\n'"
 ```
 
-## Accounts and keys
+## Live MLPS 2.0 Level 3 compliance self-check
 
-- [ ] `MUGSUN_INIT_PASSWORD` is set, and no environment reachable from outside uses the public default from the repository
-  - Run the command below on the host. It only tells you whether the variable is set and never prints the value:
+`1.0.0` exposes a live GB/T 22239-2019 (MLPS 2.0 Level 3) self-check endpoint (`SecurityComplianceController`) restricted to platform superadmins:
 
-    ```bash
-    printenv MUGSUN_INIT_PASSWORD >/dev/null && echo set || echo MISSING
-    ```
+- [ ] Query the compliance report and verify all 6 controls are `PASS` with `overallStatus: "COMPLIANT"`
 
-- [ ] The built-in admin account changed its password after the first sign-in
-  - Sign in as admin, open User Center, and replace the initial value under Change Password.
-  - Password resets and new tenant admins get their own random one-time values. They never reuse the initial one.
-- [ ] The backend runs in production mode: `SPRING_PROFILES_ACTIVE` contains `prod`
-  - Run `printenv SPRING_PROFILES_ACTIVE`. The result should contain `prod` and none of `dev`, `test` or `local`.
-  - The startup log should contain `The following 1 profile is active: "prod"`. Several profiles are listed together.
-  - `prod` sets `strict-keys` to `true` and turns off the API docs and mock social login.
-  - With no profile at all, the startup guards still treat the deployment as production, but those production defaults do not apply.
-  - See [Startup guards](/en/boot/configuration#startup-guards-and-exemption-switches).
-- [ ] All four kinds of keys have a fixed source and none is generated on the fly ([Keys and encryption](/en/boot/crypto-keys))
-  - `MUGSUN_SM4_KEY` and the SM2 transport key pair must be set by you. In production the backend refuses to start without them.
-  - The API transport key and the audit signing key are generated into `~/.mugsun` when not set.
-  - In a container without a volume for that directory, or with several instances, you must set these two as well.
-  - Search the startup log for key warnings. The log text is in Chinese:
+```bash
+curl -s https://your-host/api/system/security/compliance-report \
+  -H "Authorization: $SUPER_ADMIN_TOKEN" | jq '{overallStatus, score, controls: [.controls[] | {clause, status}]}'
+```
 
-    ```bash
-    grep -E "临时生成|自动生成的密钥|本地开发密钥文件|检测到容器环境" <log file> \
-      && echo CHECK || echo OK
-    ```
+It verifies live runtime status of concurrency-bounded Argon2id, RFC 6238 TOTP MFA, SM4-GCM + blind index, outbound SSRF blocking, `ProdHardeningGuard`, and `sys_oper_log` hash-chain signatures.
 
-  - `OK` passes. On `CHECK`, read the matching lines:
-    - Only the second pattern matched (an auto-generated audit signing key), on a single instance with a persistent key directory: acceptable.
-    - Anything else: add the missing key settings.
-- [ ] Mock social login is off (off by default under prod)
-  - Run `curl -s https://your-host/api/auth/social/sources`.
-  - `mockEnabled` in the response `data` should be `false`.
-- [ ] `mugsun.lab.seed-fronttest` is not turned on
-  - It creates a test account with a weak password. In production the backend refuses to start when it is on.
-  - As admin, search for `fronttest` in System Settings → User Manage. The account should not exist.
-- [ ] The SM crypto switch `mugsun.crypto.gm-enabled` stays on, especially where compliance reviews apply
-  - When it is off, passwords are protected by TLS alone. See [Configuration](/en/boot/configuration#security-and-keys).
-  - Open the sign-in page and the Network panel of the browser developer tools, then submit a wrong password.
-  - The password field in the request body should be ciphertext, with the value you typed nowhere in sight.
-- [ ] No `i-understand-...` exemption switch is turned on
-  - Search the deployment settings and environment variables for `i-understand` and `I_UNDERSTAND`. There should be no match.
-  - If you really need one, write down why, and make sure all sign-in and password-change traffic uses HTTPS.
-  - The switches are listed under [Startup guards](/en/boot/configuration#startup-guards-and-exemption-switches).
-- [ ] Self-registration stays off unless you need it (off by default under prod)
-  - Run `curl -s 'https://your-host/api/auth/captcha/config?scene=login'`.
-  - `registerMode` in the response `data` should be `OFF`.
-  - Before you open registration, set up rate limits and trusted proxies. See [Self-registration](/en/boot/configuration#self-registration).
+## Accounts, auth, and keys
 
-## Network and gateway
+- [ ] Non-default `MUGSUN_INIT_PASSWORD` is injected and the built-in `admin` password has been changed after first sign-in
+  - Check presence without printing the value: `printenv MUGSUN_INIT_PASSWORD >/dev/null && echo set || echo MISSING`.
+- [ ] Running with production profile: `SPRING_PROFILES_ACTIVE` includes `prod` and excludes `dev`, `test`, and `local`
+  - Confirm `The following 1 profile is active: "prod"` in startup logs; see [Startup guards](/en/boot/configuration#startup-guards-and-exemption-switches).
+- [ ] All five key classes have persistent or explicitly injected sources with no ephemeral warnings ([Keys and encryption](/en/boot/crypto-keys))
+  - Confirm `MUGSUN_SM4_KEY` and SM2 transport keys are configured; set a separate `MUGSUN_SM4_INDEX_KEY` in production.
+  - Ephemeral containers and multi-instance clusters must pin `MUGSUN_API_KEY` and the audit signing keypair:
 
-- [ ] The API docs are off in production (off by default under prod)
-  - `CODE https://your-host/api/v3/api-docs` should not return 200.
-  - `CODE https://your-host/api/swagger-ui/index.html` should not return 200.
-- [ ] Without signing in, only `health` and `info` are reachable under actuator
-  - `CODE https://your-host/api/actuator/health` should return 200. It is used for liveness probes.
-  - `CODE https://your-host/api/actuator/prometheus` should return 401 when not signed in.
-  - `CODE https://your-host/api/actuator/env` should return 401 as well.
-  - The deployment settings do not add `env` or `heapdump` to `management.endpoints.web.exposure.include`.
-- [ ] Behind a reverse proxy, the trusted proxies list holds only the real proxy ranges
-  - Run `printenv MUGSUN_OPENAPI_TRUSTED_PROXIES`.
-  - The result should not contain `0.0.0.0/0`, `::/0` or the whole `10.0.0.0/8`.
-  - Sign in once, then open System Settings → Login Logs. The recorded address should be the real client IP.
-  - If it is the proxy's IP, the trusted proxies are wrong. See [Open API](/en/boot/open-api#client-ip-and-trusted-proxies).
-- [ ] Allowed IPs on every AI key holds only the caller's address or the smallest range
-  - Check each key in AI Center → API keys.
-  - An empty value or `*` means any source is allowed. `0.0.0.0/0` should not appear.
-- [ ] Signature checks on Open API stay on: `mugsun.open-api.sign-required` is `true`
-  - Get a valid token as described in [Open API](/en/boot/open-api#make-your-first-open-api-call) and store it in `TOKEN`.
-  - Then call `/open/ping` with a signature that is wrong on purpose:
+```bash
+grep -E "临时生成|自动生成的密钥|本地开发密钥文件|检测到容器环境" <logfile> \
+  && echo CHECK || echo OK
+```
 
-    ```bash
-    curl -s -w '\n%{http_code}\n' https://your-host/api/open/ping \
-      -H "Authorization: Bearer $TOKEN" \
-      -H "X-Timestamp: $(($(date +%s) * 1000))" \
-      -H "X-Nonce: $(openssl rand -hex 16)" \
-      -H "X-Sign: invalid"
-    ```
+- [ ] Platform superadmins and privileged operators have RFC 6238 TOTP MFA bound with recovery codes stored safely
+- [ ] `mugsun.crypto.gm-enabled` stays `true` and zero `i-understand-...` exemption switches are active
+  - Search deployment config and env vars for `i-understand` / `I_UNDERSTAND` (expect zero hits); see [Security and keys](/en/boot/configuration#security-and-keys).
+- [ ] Mock social login and `mugsun.lab.seed-fronttest` are both disabled
+  - Verify `data.mockEnabled` is `false` on `GET /api/auth/social/sources`, and no `fronttest` user exists.
+- [ ] Self-registration stays `OFF` unless explicitly needed (default in `prod`)
+  - Verify `data.registerMode` is `OFF` on `GET /api/auth/captcha/config?scene=login`; see [Self-registration](/en/boot/configuration#self-registration).
 
-  - It should return 401 with a signature error. A 200 means signature checks are off.
-  - A request with no token also returns 401, but that is the token check and proves nothing about signatures.
-- [ ] `MUGSUN_FRONT_URL` points to the production domain of the admin console
-  - Run `printenv MUGSUN_FRONT_URL`.
-  - The result should be your production domain, starting with `https://` and without `localhost`.
-- [ ] The behavioral captcha is on and not limited to auxiliary types ([Behavioral captcha](/en/boot/captcha))
-  - `default-types` must not consist only of `ROTATE` and `ICON_CLICK`, the two auxiliary types.
-  - `store` is `redis` and `show-code` is `false`.
-  - Sign out and open the sign-in page. A captcha should appear. Refresh a few times: you should see more than rotate and icon-click.
-  - The command below fetches one sign-in challenge. `type` in the response is the type drawn this time. The challenge itself holds no answer:
+## Network, gateway, and open platform
 
-    ```bash
-    curl -s -X POST https://your-host/api/auth/captcha/challenge \
-      -H "Content-Type: application/json" -d '{"scene":"login"}'
-    ```
+- [ ] API documentation is disabled in production (enforced by `ProdHardeningGuard`)
+  - Neither `CODE https://your-host/api/v3/api-docs` nor `CODE https://your-host/api/swagger-ui/index.html` returns `200`.
+- [ ] Unauthenticated Actuator access allows only `health` and `info`
+  - `CODE https://your-host/api/actuator/health` returns `200`; `/actuator/prometheus` and `/actuator/env` return `401` without login.
+- [ ] Trusted proxies list only real proxy CIDRs (no `0.0.0.0/0` or overly broad private ranges)
+  - Check `printenv MUGSUN_OPENAPI_TRUSTED_PROXIES` and verify Login Logs record real client egress IPs; see [Client IP and trusted proxies](/en/boot/open-api#client-ip-and-trusted-proxies).
+- [ ] Open API request signing stays on (`mugsun.open-api.sign-required=true`)
+  - Obtain a valid `$TOKEN` via [Make your first open API call](/en/boot/open-api#make-your-first-open-api-call) and verify an invalid signature returns `401`:
 
-  - Every tenant with the captcha turned off has a clear reason for it.
-- [ ] You know that CORS currently allows every origin
-  - This version allows cross-origin requests from any origin, without credentials. This item is a reminder, not a failure.
-  - You can confirm it with a preflight from an unrelated origin:
+```bash
+curl -s -w '\n%{http_code}\n' https://your-host/api/open/ping \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "X-Timestamp: $(($(date +%s) * 1000))" \
+  -H "X-Nonce: $(openssl rand -hex 16)" \
+  -H "X-Sign: invalid"
+```
 
-    ```bash
-    curl -s -i -X OPTIONS https://your-host/api/auth/captcha/config \
-      -H "Origin: https://evil.example" \
-      -H "Access-Control-Request-Method: GET" | grep -i '^access-control-allow-origin'
-    ```
+- [ ] MCP Server (`POST /api/mcp`) rejects unauthenticated calls with `401` and grants `ai:mcp:invoke` only where required
+  - Check: `CODE -X POST https://your-host/api/mcp -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"ping"}'` returns `401` (or `404` when AI is disabled).
+- [ ] Every AI API key's IP allowlist lists only real caller CIDRs, and `MUGSUN_FRONT_URL` uses the real `https://` origin
+- [ ] Behavioral captcha is enabled without relying solely on auxiliary types ([Behavioral captcha](/en/boot/captcha))
+  - Verify `store=redis`, `show-code=false`, default repo assets replaced, and avoid enabling only `ROTATE` or `ICON_CLICK`.
 
-## Data and attachments
+## Data, attachments, and outbound requests
 
-- [ ] The manage, public and delete permissions for attachments are granted only to roles that need them ([Permissions & attachments](/en/boot/permissions#attachment-permission-codes))
-  - Click Authorize on each role in System Settings → Role Manage.
-  - Check the three entries for `sys:file:manage`, `sys:file:public` and `sys:file:remove`.
-- [ ] The file storage directory is not under the web root
-  - Run `printenv FILE_STORAGE_PATH`. The directory should not sit under the nginx `root` directory.
+- [ ] Sensitive attachment permissions are restricted to needed roles ([Attachment permission codes](/en/boot/permissions#attachment-permission-codes))
+  - Audit `sys:file:manage`, `sys:file:public`, and `sys:file:remove` in Role Management.
+- [ ] Local storage directory is outside the Nginx web root and `/file/**` direct access is disabled in production
+- [ ] Outbound allowlists contain only required internal hosts ([AI outbound allowlist](/en/boot/configuration#ai-outbound-allowlist))
+  - Verify neither `mugsun.ai.outbound.allow-hosts` nor `mugsun.oss.outbound.allow-hosts` includes `*` or cloud metadata IPs.
+- [ ] If AI is unused, `MUGSUN_AI_ENABLED=false` is set or the JAR is packaged with `-Pbasic,'!full'`
+  - Verify `CODE https://your-host/api/system/ai/model/list` returns `404` when unauthenticated.
 
-## AI and outbound requests
+## Supply chain and analytics privacy
 
-- [ ] `mugsun.ai.outbound.allow-hosts` lists only the internal hosts you really need
-  - Check this setting in your deployment. It should not contain `*` or `169.254.169.254`.
-  - Internal, loopback and cloud metadata addresses that are not listed are rejected by default.
-  - The rules are in [AI outbound allowlist](/en/boot/configuration#ai-outbound-allowlist).
-- [ ] The AI module is off when unused: `MUGSUN_AI_ENABLED=false`, or a build without the ai module
-  - Without signing in, run `CODE https://your-host/api/system/ai/model/list`.
-  - It returns 404 when the module is off and 401 when it is on.
+- [ ] Dependency and static scans pass (Trivy, Semgrep, SpotBugs + FindSecBugs, gitleaks) and `tika-core` is `>= 3.2.2`
+  - Verify bundled version: `unzip -l mugsun-boot.jar | grep tika-core`.
+- [ ] Session replay, response-body capture, and input masking follow [Privacy](/en/track/privacy#turning-on-masking-and-filtering)
 
-## Dependencies and tracking
+## Reporting vulnerabilities
 
-- [ ] The dependency scan passes, and the document parser `tika-core` is at least 3.2.2
-  - Confirm in the repository's GitHub Actions that the latest dependency scan passed.
-  - Run `unzip -l mugsun-boot.jar | grep tika-core` to see the version packed into the jar.
-- [ ] Session replay, response body capture and masking in tracking follow [Privacy & compliance](/en/track/privacy)
-  - These switches live in the front-end code that creates the tracker. The admin console has no settings page for them.
-  - Check whether `replayPlugin()` is registered, whether `apiBodyEnabled` is on, and how masking is configured.
-  - Tell users in your privacy policy before turning them on. See [Turning on masking and filtering](/en/track/privacy#turning-on-masking-and-filtering).
-
-## Report a security issue
-
-Please disclose security issues privately instead of opening a public issue. See `SECURITY.md` in each repository, or [mugsun/.github](https://github.com/mugsun/.github).
+Report security issues privately following `SECURITY.md` in each repository or [mugsun/.github](https://github.com/mugsun/.github)—never open a public issue.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Configuration](/en/boot/configuration) The settings and environment variables this checklist mentions.
-- [Keys and encryption](/en/boot/crypto-keys) How to set the four kinds of keys and migrate old data.
-- [Upgrade guide](/en/boot/upgrade) Read it before you update to a newer main.
+- [Security & quality](/en/guide/security) Four-layer defense-in-depth, 100% security mutation testing, and OIDC supply-chain gates.
+- [Configuration](/en/boot/configuration) Full reference for settings and exemption switches mentioned here.
+- [Keys and encryption](/en/boot/crypto-keys) Five key classes and offline rotation walkthrough.
 
 </div>

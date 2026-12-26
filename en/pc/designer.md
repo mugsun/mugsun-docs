@@ -1,306 +1,207 @@
 # Designers
 
-The admin console has four designers. This page covers the two flow designers and AI app orchestration; for the form designer, see [Forms](/en/boot/features/form).
+The admin console includes four visual designers. This page covers the two approval flow designers and the AI app orchestration canvas; see [Forms](/en/boot/features/form) for the form designer.
 
-## Which designers there are
+## Choosing a designer
 
-| Designer | Where to open it | What it is for |
+| Designer | Where to open | Best for |
 | --- | --- | --- |
-| Flow designer | "Design Flow" in "System Settings → Flow Definitions" | Line up approval nodes in order; can bind a form |
-| Graphical flow designer | "Design Flow Graphically" in "System Settings → Flow Designer" | Draw approval flows with branches and AI nodes |
-| App orchestration | "Orchestrate" on an app card in "AI Center → Apps" | Connect LLM, knowledge base and other nodes into an AI app |
-| Form designer | "System Settings → Form Designer" | Build a form by drag and drop |
+| Flow designer | "Design Flow" under "System Settings → Flow Definitions" | Sequential approvals with form binding and per-node field permissions |
+| Graphical flow designer | "Design Flow Graphically" under "System Settings → Flow Designer" | Approvals needing conditional branches, parallel joins or AI pre-review |
+| AI app orchestration | "Orchestrate" on a card in "AI Center → Apps" | Wiring LLM, knowledge base, HTTP and MCP nodes on a Vue Flow canvas |
+| Form designer | "System Settings → Form Designer" | Drag-and-drop business forms for workflows or standalone entries |
 
-- Use the flow designer when a flow binds a form or controls field access per node.
-- Use the graphical flow designer when a flow has condition branches, parallel branches or an AI pre-check.
-- Flows published by either flow designer share one list, shown on both the "Flow Definitions" and "Flow Designer" pages.
-- Only the platform super admin can use the two flow designers.
+- Both flow designers publish into the same definition list and are restricted to the platform super admin.
 
 ## Flow designer
 
-Open "System Settings → Flow Definitions" and click "Design Flow". The button needs the `sys:flow:design` permission.
+Open "System Settings → Flow Definitions" and click "Design Flow" (requires `sys:flow:design`).
 
 <div class="ms-steps">
 
-### Enter the code and name
+### Enter code and name
 
-"Flow Code" is an English identifier such as `purchase`. "Flow Name" is the name people see. Both are required.
+Provide a unique English "Flow Code" (such as `purchase`) and a display "Flow Name". Both are required.
 
-### Bind a form
+### Bind a form (optional)
 
-"Bind Form" is optional. With a form bound, the starter fills it in when starting the flow, and approvers see it when they handle a task.
+Attach a designed form so initiators fill it on start and approvers see fields according to node permissions.
 
 ### Add approval nodes
 
-The dialog starts with one "Department Approval" node. Click "+ Add Approval Node" to add more; the flow moves through the nodes in the order they are listed.
-
-Each node needs a name and at least one candidate.
+Start from the default "Department Approval" node and click "+ Add Approval Node" in execution order, assigning at least one candidate per node.
 
 ### Publish
 
-Click "Publish Flow". On success the message "Flow published" appears, the flow shows up in the list, and "Start" starts it.
+Click "Publish Flow". Once "Flow published" appears, click "Start" in the list to run an instance.
 
 </div>
 
-For starting and approving, see [Workflow](/en/boot/features/workflow).
+For runtime execution and approvals, see [Workflow](/en/boot/features/workflow).
 
 ### Choosing candidates {#candidates}
 
-Both flow designers offer the same candidate types.
+Both flow designers share five candidate types and allow multiple candidates per node:
 
-| Type | Who approves |
+| Type | Approvers |
 | --- | --- |
-| Role | Users who have this role |
-| Department | Users in this department |
-| Specific User | The selected user; search by username or nickname |
-| Initiator | The person who started the flow |
-| Department Leader | The leader of the initiator's department |
-
-A node can have several candidates; click "+ Candidate" to add one.
+| Role | Users holding the role |
+| Department | Users in the department |
+| Specific User | User chosen by username or nickname search |
+| Initiator | Account that started the flow |
+| Department Leader | Leader of the initiator's department |
 
 ### Field permissions
 
-Once a flow has a form bound, each node gets a "Field Permissions" button.
+With a form bound, each node displays a "Field Permissions" button to mark each field "Writable" (default), "Read-only" or "Hidden".
 
-- Each form field can be "Writable", "Read-only" or "Hidden"; the default is "Writable".
-- When an approver handles this node, the form follows these settings.
-- Binding a different form clears the field permissions already set.
+Rebinding to another form clears previously configured field permissions.
 
 ## Graphical flow designer
 
 ![A leave approval flow in the graphical flow designer](/screenshots/pc/flow-graph-designer.png)
 
-Open "System Settings → Flow Designer" and click "Design Flow Graphically". The button needs the `sys:flow:design-graph` permission.
+Open "System Settings → Flow Designer" and click "Design Flow Graphically" (requires `sys:flow:design-graph`).
 
-The designer is a full-screen dialog. Enter "Flow Code" and "Flow Name" first; "Category" is optional.
+Fill in "Flow Code", "Flow Name" and optional "Category". The canvas starts with "Start → Approval → End"; click "+" between nodes to insert steps.
 
-The canvas starts as "Start → Approval → End". Click the "+" between two nodes and choose the node to insert.
+### Node types and sign modes
 
-### Node types
-
-| Node | What it does | What to set |
+| Node | Purpose | Key settings |
 | --- | --- | --- |
-| Approval Node | Waits for candidates to approve | Node name, candidates and sign mode |
-| Condition Branch | Takes one branch based on flow variables | Name and conditions of each branch |
-| Parallel Branch | Runs several branches at once and continues after all finish | At least two branches |
-| AI node | Runs an AI app and writes the verdict into flow variables | App, timeout, failure handling and variable maps |
+| Approval Node | Human review | Name, candidates (see [above](#candidates)) and sign mode |
+| Condition Branch | Route by flow variables | Branch labels, expressions and "Otherwise" default branch |
+| Parallel Branch | Run branches concurrently and join | At least two branches |
+| AI node | Invoke an AI app and write results back | AI app, timeout, failure policy and variable maps |
 
-An approval node has three sign modes. For candidates, see [Choosing candidates](#candidates).
-
-| Sign mode | Meaning |
+| Sign mode | Pass rule |
 | --- | --- |
-| Any-sign | The node passes when any one candidate approves |
-| All-sign | The node passes only when all candidates approve |
-| Majority-sign | The node passes when more than half of the candidates approve |
+| Any-sign | Passes when any single candidate approves |
+| All-sign | Passes only when every candidate approves |
+| Majority-sign | Passes when more than half approve |
 
 ### Condition branch
 
-A new condition branch comes with two branches: "Branch One" and "Otherwise". Click "+ Branch" to add more.
+A new condition branch starts with "Branch One" and "Otherwise". Click "+ Branch" to expand and combine multiple rules with AND or OR.
 
-- A branch can have several conditions; click "+ Condition" to add one.
-- A condition has a variable, a comparison and a value; the variable is the name of a flow variable.
-- With more than one condition, choose "AND" or "OR" to combine them.
-- A branch with "Otherwise (default branch)" ticked needs no condition. The flow takes it when no other branch matches.
-- A variable name starts with a letter or underscore and contains only letters, digits and underscores.
-- A value cannot contain `|`, `@@` or a line break.
+- Tick "Otherwise (default branch)" for the fallback branch with no conditions.
+- Variable names start with a letter or underscore and use letters, digits or underscores; values must not contain `|`, `@@` or newlines.
 
-| Comparison | Used for |
+| Comparison | Use |
 | --- | --- |
-| Equals / Not equals | Whether two values are the same |
-| Greater than / Greater than or equal / Less than / Less than or equal | Comparing sizes |
-| Contains / Does not contain | Whether a text includes a fragment |
+| Equals / Not equals | Exact comparison |
+| Greater / Greater or equal / Less / Less or equal | Numeric or ordered comparison |
+| Contains / Does not contain | Substring match |
 
 ### AI node
 
-When a flow reaches an AI node, it runs an AI app automatically; this is commonly used for a pre-check.
-
-| Setting | Description |
+| Setting | Notes |
 | --- | --- |
-| "AI app" | An enabled workflow or chat flow app in the current tenant. Click "Refresh" if the list looks wrong |
-| "Timeout" | 1000 to 300000 ms; the default is 120000 |
-| "On failure" | "Reject to previous" or "Stay on this node", or transfer to a role |
-| "Input map" | Which flow variables are passed to the app. The map is required but may have no rows |
-| "Output map" | Which flow variables the app's outputs are written back to |
+| AI app | Enabled workflow or chat flow app in the current tenant (up to 100 per type) |
+| Timeout | `1000` to `300000` ms, default `120000` |
+| On failure | Reject to previous, stay on node, or transfer to a role |
+| Input / Output map | Maps variables between flow and AI app; input map is required but may have zero rows |
 
-- Prompts are maintained in the AI app; here you only choose the app and the variable maps.
-- A new app is enabled by default. The dropdown lists at most 100 apps of each type.
-- For the meaning of each field and what happens after a failure, see [AI pre-check in Workflow](/en/boot/features/workflow#ai-approval).
+Prompts live inside the AI app itself; see [Workflow AI pre-check](/en/boot/features/workflow#ai-approval) for full runtime rules.
 
-### Publish the flow
+### Publish and version management
 
-Click "Publish Flow". The designer checks the flow first and tells you which node to fix:
+Clicking "Publish Flow" validates code, name, non-empty nodes, approval candidates, branch defaults, parallel branch count and AI app selection.
 
-- The flow code or name is missing.
-- There is no node at all.
-- An approval node has no candidate.
-- A branch of a condition branch has neither a condition nor "Otherwise" ticked.
-- A parallel branch has fewer than two branches.
-- An AI node has no app selected.
+::: warning The graphical designer keeps no draft
+Canceling or closing the dialog discards unsaved work. To revise a published flow, redraw and publish under the same flow code to create a new version.
+:::
 
-After the checks pass, the flow is published right away and the message "Flow published" appears. The designer keeps no draft: click "Cancel" or close the dialog and what you drew is gone.
+Each version occupies a row on "Flow Designer" (actions require `sys:flow:definition`):
 
-### Manage published flows
-
-In the list on the "Flow Designer" page, each version takes one row.
-
-| Action | What it does |
+| Action | Effect |
 | --- | --- |
-| "Disabled" | The flow can no longer start new instances. Click "Enabled" to restore it |
-| "Copy as New Version" | Copies the flow as a version one higher, in the "Unpublished" state |
-| "Delete" | Deletes this one version. A flow that someone has started cannot be deleted; disable it instead |
+| Disable / Enable | Blocks or restores starting new instances |
+| Copy as New Version | Clones an "Unpublished" copy with version + 1 |
+| Delete | Removes an unused version; disable flows that already have instances |
 
-- These three actions need the `sys:flow:definition` permission.
-- Publishing again with the same code adds a new version, and the previous version becomes "Unpublished".
-- The designer always opens with a new flow; it cannot open an existing flow for editing.
-- To change a flow, draw it again with the same code and publish.
-
-## AI app orchestration
+## AI app orchestration {#ai-app-orchestration}
 
 ![The app orchestration canvas with node properties on the right](/screenshots/pc/ai-app-orchestration.png)
 
-Open "AI Center → Apps", click "New app" and enter a name, type and description, then click "Orchestrate" on the app card.
+Open "AI Center → Apps", create an app, then click "Orchestrate" on its card.
 
-| App type | What the orchestration page shows |
+| App type | Orchestration view |
 | --- | --- |
-| Workflow | A canvas. A new app already has "Start → LLM → End" connected |
-| Chat flow | A canvas. A new app already has "Start → LLM → End" connected |
-| Text generation | A canvas. A new app already has "Start → Text → End" connected |
-| Chat assistant | No canvas, only a form for model parameters, the system prompt, the opening message and preset questions |
+| Workflow / Chat flow | Canvas pre-wired with "Start → LLM → End" |
+| Text generation | Canvas pre-wired with "Start → Text → End" |
+| Chat assistant | Form for model parameters, system prompt, opening and starter questions (no canvas) |
 
-### Working on the canvas
+### Canvas actions and node catalog
 
-- Drag a node from the left onto the canvas.
-- Drag from the dot on the right of one node to the dot on the left of another to draw a line with an arrow.
-- Click a node to change its name and settings under "Node properties" on the right.
-- Select a node or a line and press Backspace to delete it. A node can also be deleted with "Delete node" under "Node properties".
-- A flow can have only one "Start" and one "End".
-- A node cannot connect to itself, and two nodes can have only one line in the same direction.
+Drag nodes from the left palette, wire right-to-left handles, edit settings in "Node properties" on the right, and press Backspace to remove selected items.
 
-### Nodes
+Each canvas allows exactly one "Start" and one "End", with no self-loops or duplicate edges in the same direction.
 
-| Node | Type | What it does | What "Node properties" lets you set |
+| Node | Type | Purpose | Inspector fields |
 | --- | --- | --- | --- |
-| Start | `start` | Entry of the flow | Name |
-| End | `end` | Exit of the flow; gives the final result | Name |
-| Branch | `switch` | Evaluates an expression and decides which node comes next | Expression and expected value |
-| For each | `foreach` | Runs the loop body once for each element of an array | See [For each and Parallel nodes](#ai-flow-control) |
-| Parallel | `parallel` | Runs several branches at the same time | See [For each and Parallel nodes](#ai-flow-control) |
-| LLM | `llm` | Sends the prompt to a large language model | Prompt |
-| Knowledge base | `rag` | Searches a knowledge base | Knowledge base ID |
-| Question classifier | `question` | Puts the input into a category | Name only |
-| Information extraction | `extract` | Extracts fields from text | Prompt |
-| Content optimization | `optimize` | Polishes, rewrites, translates or summarizes | Prompt |
-| Database | `db` | Runs one read-only query | SQL |
-| Code | `code` | Does not run code for now | Name only |
-| Text | `text` | Builds a text from a template | Template |
-| Update variable | `updateVar` | Changes the value of variables | Name only |
-| HTTP | `http` | Requests a URL | URL |
-| MCP | `mcp` | Calls an MCP tool | Name only |
-| Notification | `notice` | Sends a notification through a message channel | Name only |
+| Start / End | `start` / `end` | Entry and final output | Name |
+| Branch | `switch` | Route next node by expression | Expression and expected value |
+| For each / Parallel | `foreach` / `parallel` | Array loop or concurrent branches | See [For each and Parallel nodes](#ai-flow-control) |
+| LLM | `llm` | Send prompt to chat model | Prompt |
+| Knowledge base | `rag` | Retrieve knowledge-base chunks | Knowledge base ID |
+| Extract / Optimize | `extract` / `optimize` | Extract fields or rewrite/summarize | Prompt |
+| Database | `db` | Run a read-only SQL query | SQL |
+| Text | `text` | Render a string template | Template |
+| HTTP | `http` | Call an external endpoint | URL |
+| Classifier / Update var / MCP / Notice / Code | `question` / `updateVar` / `mcp` / `notice` / `code` | Classify, mutate vars, call MCP, notify or placeholder | Name (extra fields via DSL below) |
 
-- Every node except "Start" and "End" has an "Output variable" that stores the node's result in a variable.
-- Prompts and templates refer to variables as <code v-pre>{{name}}</code>.
-- The user's input is in the variable `input`, and the previous node's result is in the variable `output`.
+All nodes except Start and End accept an "Output variable". Reference variables with <code v-pre>{{name}}</code>; `input` holds user input and `output` holds the prior node result.
 
-### Save, run and share
+### Save, run and export
 
-| Button | What it does | Permission needed |
+| Button | Action | Permission |
 | --- | --- | --- |
-| "Save" | Saves what is on the canvas after the checks pass | `ai:app:design` |
-| "Run" | Runs once with a fixed greeting as the input; the result appears below the canvas | `ai:app:run` |
-| "Share" | Creates a share link | `ai:app:publish` |
-| "Export DSL" | Downloads what is on the canvas as `ai-app-<app id>.json` | None |
+| Save | Validates and persists the canvas | `ai:app:design` |
+| Run | Executes once with a fixed greeting and displays output below | `ai:app:run` |
+| Share | Generates a shareable link | `ai:app:publish` |
+| Export DSL | Downloads canvas JSON as `ai-app-<app id>.json` | None |
 
-Saving checks three things:
-
-- There is exactly one "Start" and one "End".
-- Every node is connected. Nodes selected in a loop body or a parallel branch need no lines.
-- "For each" and "Parallel" nodes are fully configured.
-
-::: warning Save before you run, and save before you leave
-"Run" uses the content saved last; unsaved changes on the canvas are not included. The page does not warn you when you leave, and unsaved changes are lost.
+::: warning Save before running or leaving
+"Run" executes the last saved revision, and leaving the page does not prompt before discarding unsaved edits.
 :::
 
 ## For each and Parallel nodes {#ai-flow-control}
 
-"For each" and "Parallel" are two control nodes. The nodes they run are chosen under "Node properties", not by lines.
+"For each" and "Parallel" are control nodes: drop child nodes on the canvas first, then select them inside "Node properties" without drawing wires.
 
-Drag the nodes you need onto the canvas first, then click the control node and select them on the right. The selected nodes need no lines.
-
-### For each
-
-| Setting | Description |
+| Node | Key settings and defaults |
 | --- | --- |
-| "Input path" | Required. The variable name or dotted path of the array, such as `items` or `data.list` |
-| "Item variable" and "Index variable" | The variables that receive the current element and index; the defaults are `item` and `index` |
-| "Max iterations" | The most rounds to run, 1 to 100; the default is 20 |
-| "Timeout (ms)" | The timeout of the whole node, 1000 to 300000; the default is 120000 |
-| "Aggregate" | How the results of the rounds are combined: "Array", "Last" or "None" |
-| "On item failure" | Whether to "Continue" or "Abort" after a round fails |
-| "Body nodes" | The nodes to run in each round, selected in running order |
-| "Output variable" | The variable that receives the combined result; the default is `foreachResults` |
+| For each (`foreach`) | Required "Input path" (`items`, `data.list`); item/index vars default `item`/`index`; max iterations 1–100 (default 20); timeout 1000–300000 ms (default 120000); aggregate (Array/Last/None); item failure (Continue/Abort); output var default `foreachResults` |
+| Parallel (`parallel`) | At least 2 branches, max 2–16 (default 8); unique branch IDs (`b1`/`b2`); output var default `branch_<branch ID>`; timeout default 120000 ms; wait-for-all and isolated branch failure are locked |
 
-### Parallel
+- Loop bodies and parallel branches cannot nest another `foreach` or `parallel` node.
+- Running displays "Control node results": "Truncated" means array length exceeded max iterations; "Partial success" means at least one branch failed.
+- See [Workflow control nodes](/en/boot/features/workflow#ai-flow-control) for runtime rules and error codes.
 
-| Setting | Description |
-| --- | --- |
-| "Parallel branches" | At least two. Click "Add branch" and "Remove branch" to change the number |
-| "Branch ID" | The identifier of a branch, unique within the node; the defaults are `b1` and `b2` |
-| "Branch label" | The name people see |
-| "Branch nodes" | The nodes this branch runs, in order |
-| "Output variable" | The variable that receives this branch's result; the default is `branch_<branch ID>` |
-| "Max branches" | The most branches allowed, 2 to 16; the default is 8 |
-| "Timeout (ms)" | The timeout of the whole node, 1000 to 300000; the default is 120000 |
-| "Wait for all" and "On branch failure" | Locked. The flow continues after all branches end, and one failed branch does not affect the others |
+## Limits and extending via DSL
 
-### Rules for both nodes
+A single execution runs at most 200 steps. Non-branch nodes with multiple outgoing edges follow the first edge only. The `code` node returns a notice without executing scripts, and `extract` / `optimize` do not read inspector prompts yet.
 
-- A loop body or a branch cannot contain another "For each" or "Parallel".
-- After you click "Run", "Control node results" appears below the result and lists each round and each branch.
-- "Truncated" means the array is longer than "Max iterations" and only the leading elements were processed.
-- "Partial success" means a branch of a Parallel node failed.
+::: details Adding fields not yet exposed in Node properties
+These runtime fields are configured via DSL: Database `datasourceId`, MCP `mcpToolId`, Notification `channelId`, Classifier `categories`, Update variable `operations` and Branch downstream `case`.
 
-For field defaults, running rules and error codes, see [Workflow](/en/boot/features/workflow#ai-flow-control).
-
-## Current limits of app orchestration
-
-An app runs from "Start" and follows the lines one node at a time, for at most 200 steps.
-
-- When a node has several outgoing lines, only the first is followed. Only the "Branch" node picks the next node by its result.
-- The "Code" node does not run code; it only returns a notice.
-- "Information extraction" and "Content optimization" do not read the prompt under "Node properties" when they run.
-- Some nodes need fields at run time that "Node properties" does not offer yet; see the table below.
-
-| Node | Fields missing from "Node properties" |
-| --- | --- |
-| Database | `datasourceId`: the data source ID, required |
-| MCP | `mcpToolId`: the MCP tool ID, required |
-| Notification | `channelId`: the message channel ID, required |
-| Question classifier | `categories`: the list of categories |
-| Update variable | `operations`: the changes to make |
-| Branch | `case` on downstream nodes: the node that matches the result is chosen |
-
-Write these fields into the DSL directly:
-
-1. Build the flow on the canvas, save it, and click "Export DSL".
-2. In the exported file, add the fields to the `data` of the node.
-3. Submit the edited content as the `dsl` string to the save endpoint; this needs the `ai:app:design` permission.
+Save on the canvas, click "Export DSL", add the fields inside each node's `data`, and POST the updated string (requires `ai:app:design`); later canvas saves preserve them:
 
 ```http
 POST /system/ai/app/dsl/save?id=<app id>
 Content-Type: application/json
 
-{ "dsl": "<the edited DSL as a JSON string>" }
+{ "dsl": "<edited DSL JSON string>" }
 ```
-
-The fields are kept when you save on the canvas again.
+:::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Workflow](/en/boot/features/workflow) Start and approve flows, with the full rules for AI pre-check and control nodes.
-- [Forms](/en/boot/features/form) Design a form, then bind it to a flow.
-- [AI center](/en/pc/ai-center) Configure models and knowledge bases, and manage AI apps.
+- [Workflow](/en/boot/features/workflow) Start flows, handle approvals and configure AI pre-checks.
+- [Forms](/en/boot/features/form) Design forms and bind them to approval flows.
+- [AI center](/en/pc/ai-center) Configure models, knowledge bases and the MCP toolbox.
 
 </div>

@@ -1,73 +1,79 @@
+---
+title: Introduction
+description: Learn what mugsun 1.0.0 includes, its verified engineering strengths, boundaries, and entry paths.
+---
+
 # Introduction
 
-mugsun is an open-source admin platform. The backend and the admin console ship together, and product analytics, GIS and AI come as three optional modules.
+mugsun 1.0.0 is an MIT-licensed open-source enterprise admin platform where the backend and admin console ship together.
 
-Multi-tenancy, workflow and code generation are already built, and you write your own business logic on top.
+Permissions, multi-tenancy, workflows, and code generation work out of the box, while product analytics, GIS, and AI are optional modules.
 
-![The analytics overview page in the admin console](/readme/track-overview-en.png)
+![Workbench shown after signing in](/screenshots/pc-workbench.png)
 
-## What it is made of
+## Why mugsun 1.0.0
 
-| Part | What it is | Stack |
+| Area | Verified evidence | Guide |
 | --- | --- | --- |
-| [mugsun-boot](/en/boot/) | The backend, packaged as one executable JAR | JDK 21, Spring Boot 4, MyBatis-Flex |
-| [mugsun-pc](/en/pc/) | The admin console. Menus and button permissions come from the backend | Vue 3, Vite 7, Element Plus |
-| [@mugsun/track-web](/en/track/) | The browser analytics SDK, published on npm | TypeScript, session replay built on rrweb |
-| [ms-ui](/en/uniappx/) | A uni-app x component library with 119 components | uvue, uts |
-| [mugsun-core](/en/core/) | Shared backend libraries that you can also use on their own | Spring Boot starters |
-| [mugsun-start](/en/start/) | A project generator, still in development | Spring Initializr |
+| 10M-row performance | PG 16 P50 `19.99 ms` across 103 routes at 10.07M rows, up to `14.52x` query speedup | [Benchmarks](/en/guide/benchmark) |
+| GM/T security | SM2 transport, SM4-GCM field encryption, Argon2id, hash-chain audit, 100% mutation gate | [Security & quality](/en/guide/security) |
+| Xinchuang & multi-DB | 5 databases verified at 10M rows with 0% error, plus Oracle and SQL Server single-baseline DDL | [Xinchuang & multi-DB](/en/guide/xinchuang) |
+| Full-stack synergy | Backend drives dynamic menus, routes, and permissions; mobile ships with a live H5 demo | [Live demo](/en/demo) |
+| Engineering rigor | 103/103 zero-bypass real-UI Playwright E2E, Trivy 0 Critical CVEs, Sigstore OIDC signing | [Security & quality](/en/guide/security) |
 
-All of them are released under the MIT license. Use the whole set, or only the parts you need.
+## What is included
 
-ms-ui is open source on GitHub at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.0`). For released versions, see [Versions](/en/guide/upgrade/).
+| Repository | Role | Version | Core stack |
+| --- | --- | --- | --- |
+| [mugsun-boot](/en/boot/) | Modular backend (single JAR) | `1.0.0` | JDK 21, Spring Boot 4, MyBatis-Flex |
+| [mugsun-pc](/en/pc/) | Admin console (103 verified pages) | `1.0.0` | Vue 3, Vite 7, Element Plus |
+| [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
+| [ms-ui](/en/uniappx/) | uni-app x UI library (151 components) | `v1.0.1` | uni-app x Vapor mode, uvue, TypeScript |
+| [mugsun-core](/en/core/) | Shared BOM and 16 Starters | `1.0.0` | Maven Central (`com.mugsun`) |
+| [mugsun-start](/en/start/) | Project generator | In dev | Spring Initializr |
+
+All repositories are released under MIT. You can adopt the full stack or use `mugsun-core`, `@mugsun/track-web`, or `ms-ui` standalone.
+
+`ms-ui` is open-sourced at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui); this docs site provides 120 interactive component pages and 8 scene guides.
+
+The reference mobile app skeleton `mugsun-app` is currently in development; see the [ms-ui overview](/en/uniappx/).
 
 ## How it runs
 
 <ArchDiagram />
 
-- The backend is one executable JAR. At runtime it needs PostgreSQL and Redis, and also supports MySQL and domestic databases.
-- The admin console is a single-page app that sends every request to the backend. Menus and button permissions come from the backend's `/auth/info` endpoint.
-- GIS, analytics and AI are three optional modules. Leave them out at build time, or switch them off with environment variables at startup.
-- Analytics data lives in its own `mugsun_track` database, separate from the business database.
+- The backend builds into a single executable JAR backed by PostgreSQL and Redis, with optional MySQL and domestic DB profiles.
+- The admin console sends API traffic to `/api`; menus, routes, and button permissions come from `/auth/info`.
+- Analytics, GIS, and AI can be omitted at Maven build time or toggled off via environment variables at startup.
+- Product analytics events are stored in a dedicated `mugsun_track` database isolated from business tables.
 
-For what each repository does and the rules for the module switches, see [Architecture](/en/guide/architecture).
+See [Architecture](/en/guide/architecture) for repository boundaries and module switch rules.
 
-## What is built in
+## Choose your path
 
-| Feature | Description |
+| Goal | Recommended start | Est. time |
+| --- | --- | --- |
+| Try the full console with zero local build tools | [Getting started (Docker)](/en/guide/getting-started) | 5 min |
+| Develop backend APIs and console pages from source | [Getting started (from source)](/en/guide/getting-started#local-development) | 10 min |
+| Review 10M-row multi-DB performance numbers | [Performance benchmarks](/en/guide/benchmark) | 3 min |
+| Deploy on domestic databases, ARM64, or GM/T crypto | [Xinchuang & multi-DB](/en/guide/xinchuang) | 5 min |
+| Interact with the mobile component library right now | [Live demo](/en/demo#ms-ui) | 1 min |
+
+## Good fit vs. not a fit
+
+| Good fit | Not a fit |
 | --- | --- |
-| [Accounts and permissions](/en/boot/permissions) | Users, roles and departments. Menu and button permissions are configured in the console, and data permissions limit which rows a role can see |
-| [Multi-tenancy](/en/boot/tenant/) | One database and one set of tables serve many tenants. Business tables are isolated by `tenant_id` automatically |
-| [Workflow](/en/boot/features/workflow) | Draw processes in the console, with conditions, parallel branches and countersigning |
-| [Code generation](/en/boot/codegen/) | Turn a table into backend code, admin console pages and menu SQL |
-| [Open API](/en/boot/open-api) | Third-party systems connect with OAuth2 or an API key |
-| [Analytics](/en/track/) | Optional. Dashboards, error monitoring and session replay |
-| [GIS and maps](/en/pc/gis) | Optional. Layers, scenes and spatial queries |
-| [AI center](/en/pc/ai-center) | Optional. Model access, chat and knowledge bases |
-
-For the rest, see the [feature overview](/en/boot/features/).
-
-## When it fits and when it does not
-
-| A good fit | Not a good fit |
-| --- | --- |
-| Admin systems whose data cannot leave the internal network | Projects that want to drag and drop pages together without writing any code |
-| Teams that need both an admin console and behavior analytics, without adding a hosted analytics service | Projects that only need a frontend template and no backend |
-| Projects that must run on Kingbase or Dameng databases, or use the SM cryptographic algorithms | Projects that want a hosted analytics service |
-
-## See it in action
-
-You can try the ms-ui components in the [live demo](/en/demo).
-
-The admin console and analytics have no public demo yet. Follow [Getting started](/en/guide/getting-started) to run the whole system on your machine.
+| Enterprise admin and SaaS systems where data stays private | Pure no-code drag-and-drop website builders |
+| Teams wanting an admin console plus self-hosted analytics | Frontend-only template projects without a backend |
+| Projects requiring domestic databases, GM/T crypto, or MLPS compliance | Teams looking for a hosted cloud analytics service |
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Run the whole system on your machine with Docker.
-- [Architecture](/en/guide/architecture) What each repository does and how to switch the optional modules.
-- [Backend overview](/en/boot/) What the backend ships with and how to develop it locally.
-- [FAQ](/en/guide/faq) Common questions about startup and deployment.
+- [Getting started](/en/guide/getting-started) Launch the full stack locally with three Docker commands.
+- [Performance benchmarks](/en/guide/benchmark) Explore 10M-row benchmarks across five databases.
+- [Security & quality](/en/guide/security) Inspect GM/T encryption, MLPS checks, and quality gates.
+- [Xinchuang & multi-DB](/en/guide/xinchuang) Review the 7-database matrix and switching guide.
 
 </div>

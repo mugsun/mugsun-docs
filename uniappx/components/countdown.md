@@ -15,10 +15,10 @@ demo: pages/demo/display/countdown
 ```vue
 <template>
   <!-- 形态与格式 -->
+  <ms-countdown />
   <ms-countdown :time="demoTime" />
   <ms-countdown :time="demoTime" format="HH:mm:ss:SSS" millisecond />
-  <ms-countdown :time="demoTime" theme="square" />
-  <!-- 尺寸 -->
+  <!-- 尺寸与语义色 -->
   <ms-countdown :time="demoTime" size="sm" theme="square" />
   <ms-countdown :time="demoTime" size="md" theme="square" />
   <ms-countdown :time="demoTime" size="lg" theme="square" />

@@ -1,36 +1,38 @@
 ---
 pageClass: ms-first-col-nowrap
+title: Changelog
+description: Highlights of the mugsun 1.0.0 GA release and links to per-repository changelogs.
 ---
 
 # Changelog
 
-This page summarizes official release highlights across the mugsun repositories. Detailed per-repo entries live in each repository's root `CHANGELOG.md`; see [Full records by repository](#repos).
+This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
 
 ## 1.0.0 (2026-12-26)
 
 First unified `1.0.0` GA release across all public mugsun repositories under the MIT License.
 
-| Area | Change |
+| Repository | Key Changes |
 | --- | --- |
-| mugsun-core | Published `1.0.0` to Maven Central on JDK 21, Spring Boot 4.1 and Jackson 3, shipping the BOM, core utilities and Spring Boot starters. See [Core overview](/en/core/) |
-| mugsun-boot | Released `1.0.0` with RBAC, multi-tenancy, workflows, code generation, open API, dynamic rate limiting, holiday calendar, behavioral captcha and optional GIS, analytics and AI modules. See [Backend overview](/en/boot/) |
-| mugsun-boot | Ships single-baseline migrations `V1__baseline.sql` across six dialects and `T1__baseline.sql` for analytics, covering PostgreSQL, MySQL, openGauss, Dameng DM8 and KingbaseES |
-| mugsun-pc | Released `1.0.0` on Vue 3, Vite 7 and Element Plus covering the workbench, system administration, visual designers, GIS maps, AI center and analytics dashboards. See [Admin console](/en/pc/) |
-| Analytics SDK | Published `@mugsun/track-web@1.0.0` to npm with event capture, API monitoring, Web Vitals, error tracking, session replay, visual tagging and location plugins. See [Analytics overview](/en/track/) |
-| ms-ui | Open-sourced [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.0.0` with 111 core components, 8 optional plugins and 8 scene templates. See [ms-ui](/en/uniappx/) |
-| Docs | Published 10M-row five-database [Benchmarks](/en/guide/benchmark), interactive H5 demos and `llms.txt` build outputs |
+| mugsun-core | Published `1.0.0` to Maven Central on JDK 21, Spring Boot 4.1, and Jackson 3 with the BOM, utilities, and 16 Starters. See [Core overview](/en/core/) |
+| mugsun-boot | Released `1.0.0` with RBAC, 3-mode multi-tenancy, workflows, codegen, 8 OSS providers, Spring AI, live MCP Server, SM4-GCM field encryption, Argon2id, TOTP MFA, and audit hash chains. See [Backend overview](/en/boot/) |
+| mugsun-boot | Ships six-dialect single-baseline `V1__baseline.sql` and analytics `T1__baseline.sql`, verified at 10M rows on 5 DBs plus Oracle and SQL Server dialects. See [Xinchuang & multi-DB](/en/guide/xinchuang) |
+| mugsun-pc | Released `1.0.0` on Vue 3, Vite 7, and Element Plus with 103/103 real-UI Playwright E2E passing, non-root Nginx, and CSP hardening. See [Admin console](/en/pc/) |
+| `@mugsun/track-web` | Published `1.0.0` to npm with 4 entry points (core `<= 8 KB`), session replay defaulting to `maskAllInputs: true`, and Web Vitals. See [Analytics overview](/en/track/) |
+| ms-ui | Open-sourced [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.1` / `ms-ui 2.1.0`) with 151 components and 9 scene templates; docs provide 120 interactive pages and live H5 previews. See [ms-ui](/en/uniappx/) |
+| Docs | Launched rewritten `1.0.0` docs with interactive [Benchmarks](/en/guide/benchmark), [Security & quality](/en/guide/security), [Xinchuang & multi-DB](/en/guide/xinchuang), instant [Error reference](/en/guide/errors), and domain-grouped `llms.txt` |
 
 ## Key conventions and migration notes {#breaking}
 
-Review these points when deploying `1.0.0` or migrating from an earlier development build:
+Review these points when deploying `1.0.0` or moving from an earlier development build:
 
 | Topic | Summary | Reference |
 | --- | --- | --- |
-| Single SQL baseline | Main database uses `V1__baseline.sql` and analytics uses `T1__baseline.sql`; rebuild early development databases before migrating | [Backend upgrade guide](/en/boot/upgrade#baseline) |
-| Spring Boot 4 & Jackson 3 | Business JSON serialization runs on Jackson 3 (`tools.jackson.*`); Jackson 2 auto-configuration is banned | [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4) |
-| Behavioral captcha | Login, registration and verification codes require a behavioral `captchaToken` | [Behavioral captcha](/en/boot/captcha) |
-| Session & key hardening | Admin tokens live in `sessionStorage`; production requires explicit initial passwords and encryption keys | [Security checklist](/en/boot/security-checklist) |
-| Analytics privacy defaults | Replay shows original text and response bodies are unmasked by default; enable masking explicitly for pages with personal data | [Privacy](/en/track/privacy#turning-on-masking-and-filtering) |
+| Single SQL baseline | Main DB uses `V1__baseline.sql` and analytics uses `T1__baseline.sql`; recreate early dev databases before migrating | [Backend upgrade guide](/en/boot/upgrade#baseline) |
+| Spring Boot 4 & Jackson 3 | Business JSON runs on Jackson 3 (`tools.jackson.*`); Jackson 2 auto-configuration is banned at build time | [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4) |
+| SM4-GCM & Argon2id | All encrypted columns write SM4-GCM with HMAC-SM3 blind indexes; password hashing defaults to bounded Argon2id with automatic BCrypt upgrade | [Keys and encryption](/en/boot/crypto-keys) |
+| Captcha & startup guards | Login, registration, and SMS require behavioral `captchaToken`; `prod` fails closed when secrets or passwords are missing | [Security checklist](/en/boot/security-checklist) |
+| Analytics privacy defaults | `1.0.0` replay enables `maskAllInputs: true` by default; configure page text and response body masking explicitly as needed | [Privacy](/en/track/privacy#turning-on-masking-and-filtering) |
 
 ## Full records by repository {#repos}
 

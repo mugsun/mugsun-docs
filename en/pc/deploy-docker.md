@@ -1,8 +1,8 @@
 # Docker deployment
 
-Build the admin console into an image. Nginx serves the pages and forwards `/api` to the backend.
+Build `mugsun-pc` into a hardened non-root Nginx image that serves static assets and proxies `/api` and WebSocket traffic to the backend.
 
-If you only want to try the whole system, the single command in [Getting started](/en/guide/getting-started) is less work.
+If you only want a quick local trial of the full platform, the single Docker Compose command in [Getting started](/en/guide/getting-started) is faster.
 
 ## Build and run
 
@@ -15,7 +15,7 @@ git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 docker build -t mugsun/pc:local .
 ```
 
-The build caps the Node heap at 6144 MB by default. If Docker has less than 8 GB of memory, raise its memory limit first.
+The build sets the Node heap limit to 6144 MB by default; raise Docker memory if fewer than 8 GB are allocated.
 
 ### Start the container
 
@@ -25,56 +25,54 @@ docker run -d -p 8088:8080 \
   mugsun/pc:local
 ```
 
-Set `MUGSUN_API_UPSTREAM` to the backend address, without `/api`.
+Point `MUGSUN_API_UPSTREAM` to the backend root URL without a trailing `/api`.
 
-### Check that it is up
+### Verify health
 
 ```bash
 curl http://localhost:8088/healthz
 ```
 
-`ok` means Nginx is running. Then open <http://localhost:8088>; you should see the sign-in page.
+An `ok` response confirms Nginx is ready. Open <http://localhost:8088> to see the login page.
 
 </div>
 
-## Environment variables
+## Environment variables and build args
 
-The container reads these variables at startup, so you can move between environments without rebuilding the image.
+These runtime variables are read on container start so one image moves across environments without rebuilding:
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `MUGSUN_API_UPSTREAM` | `http://mugsun-boot:8080` | Backend address, without `/api` |
-| `MUGSUN_GATEWAY_CIDRS` | empty | Networks your front gateway lives in, see [Behind another gateway](#gateway) |
-| `MUGSUN_CSP_MODE` | `report-only` | Whether the content security policy reports or blocks, see [CSP](/en/pc/csp) |
-| `MUGSUN_CSP_REPORT_URI` | empty | Where violation reports are sent |
-| `MUGSUN_CSP_TILE_HOSTS` | empty | Extra map tile hosts allowed by the CSP |
-| `MUGSUN_CSP_TRACK_HOSTS` | empty | Extra analytics hosts allowed by the CSP |
+| `MUGSUN_API_UPSTREAM` | `http://mugsun-boot:8080` | Backend root URL without `/api` |
+| `MUGSUN_GATEWAY_CIDRS` | empty | Trusted front gateway subnets, see [Behind another gateway](#gateway) |
+| `MUGSUN_CSP_MODE` | `report-only` | CSP `report-only` or `enforce`, see [CSP](/en/pc/csp) |
+| `MUGSUN_CSP_REPORT_URI` | empty | Endpoint for CSP violation reports |
+| `MUGSUN_CSP_TILE_HOSTS` | empty | Extra map tile hosts permitted by CSP |
+| `MUGSUN_CSP_TRACK_HOSTS` | empty | Extra analytics hosts permitted by CSP |
 
-The next three are build arguments. Pass them with `docker build --build-arg`.
+These build arguments apply via `docker build --build-arg`:
 
-| Argument | Default | Notes |
+| Build arg | Default | Notes |
 | --- | --- | --- |
-| `VITE_API_URL` | `/` | API address. `/` means same origin as the pages, forwarded by Nginx |
-| `VITE_BASE_URL` | `/` | Path prefix for pages and static assets |
-| `NODE_MAX_OLD_SPACE` | `6144` | Node heap limit during the build, in MB |
+| `VITE_API_URL` | `/` | API base URL; `/` proxies same-origin through Nginx |
+| `VITE_BASE_URL` | `/` | Public base path for pages and assets |
+| `NODE_MAX_OLD_SPACE` | `6144` | Node heap limit during build (MB) |
 
-- Change `VITE_API_URL` to the full backend address only when the admin console and the backend use different domains.
-- Nginx in the image serves pages at the root path only. If you change `VITE_BASE_URL`, your front gateway must strip that prefix before forwarding.
+- Set `VITE_API_URL` to a full backend origin only when hosting frontend and backend on different domains.
+- The container's Nginx serves at `/`; when customizing `VITE_BASE_URL`, strip that prefix at your front gateway.
 
-## What Nginx does
+## Nginx security and caching
 
-| Item | Behavior |
+| Area | Behavior |
 | --- | --- |
-| Runs as | A non-root user (uid 101), listening on `8080` inside the container |
-| API forwarding | `/api/xxx` goes to `<backend>/xxx`; WebSocket supported; 300-second read timeout |
-| Upload size | Request bodies up to 50 MB |
-| Page routing | Unknown paths return `index.html` |
-| Caching | `/assets/` for one year, `/cesiumStatic/` for one day, `index.html` never |
-| Compression | gzip; the `.gz` files produced by the build are sent first |
-| Health check | `GET /healthz` returns `ok`; the image ships a `HEALTHCHECK` |
-| Hidden files | Paths starting with `/.` return 404, except `/.well-known/` |
+| User & port | Non-root user (`uid 101`), listening on container port `8080` |
+| Bundle hardening | Zero `.map` files, zero `eval`, prefers precompressed `.gz` assets |
+| API proxy | Proxies `/api/xxx` to `<backend>/xxx` with WebSocket support and 300s read timeout |
+| Upload & routing | 50 MB max request body; SPA fallback to `index.html` |
+| Cache & health | `/assets/` 1 year, `/cesiumStatic/` 1 day, `index.html` never cached; `/healthz` returns `ok` |
+| Hidden files | Returns 404 for `/.` paths except `/.well-known/` |
 
-Every page and static file response carries the security headers below, plus the [CSP](/en/pc/csp).
+Every page and asset response sends these security headers alongside [CSP](/en/pc/csp):
 
 ```http
 X-Content-Type-Options: nosniff
@@ -84,55 +82,50 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(self)
 Cross-Origin-Opener-Policy: same-origin
 ```
 
-The image does not send an HSTS header. If you want HSTS, add it on the gateway that terminates HTTPS.
+The image does not emit HSTS; configure HSTS on the gateway terminating HTTPS.
 
-## Client IP
+## Client IP and front gateways
 
-The backend rate-limits and writes audit logs by client IP, so the IP that reaches it has to be the real one.
+The backend rate-limits and writes audit records by client IP, so the proxy chain must preserve the true client address.
 
-- When forwarding, Nginx overwrites `X-Forwarded-For` with the peer address. A value sent by the browser never reaches the backend.
-- The backend accepts this header only from trusted proxies. Add the IP of the admin console container to the backend's trusted proxy list.
-- Without a trusted proxy, every user looks like the Nginx IP to the backend, and per-IP rate limits are shared by the whole site.
-
-The backend variable is `MUGSUN_OPENAPI_TRUSTED_PROXIES`. For its format, see [Client IP and trusted proxies](/en/boot/open-api#client-ip-and-trusted-proxies).
+- Nginx overwrites `X-Forwarded-For` with the peer address, stripping any browser-spoofed header.
+- Register the admin console container IP in `MUGSUN_OPENAPI_TRUSTED_PROXIES` on the backend; see [Open platform](/en/boot/open-api#client-ip-and-trusted-proxies).
+- Without trusted proxy setup, every user appears as the Nginx IP and per-IP rate limits become site-wide.
 
 ### Behind another gateway {#gateway}
 
-If a TLS gateway or a load balancer sits in front of the admin console, put the gateway's networks in `MUGSUN_GATEWAY_CIDRS`.
+When a TLS gateway or load balancer sits in front of the admin console, list its subnets in `MUGSUN_GATEWAY_CIDRS`:
 
 ```bash
 MUGSUN_GATEWAY_CIDRS=10.0.0.0/16,192.168.10.5/32
 ```
 
-- Nginx restores the client IP from `X-Forwarded-For` only for requests that come from these networks.
-- The gateway's `X-Forwarded-Proto` is kept only in that case too. For other requests Nginx fills in the scheme it received.
-- The gateway must make sure the rightmost entry of `X-Forwarded-For` is the peer address it saw itself.
-- Separate several networks with commas. Leave it empty to trust no front proxy.
+- Only requests arriving from these subnets have `X-Forwarded-For` and `X-Forwarded-Proto` honored.
+- The gateway must append its observed peer IP as the rightmost entry; separate multiple subnets with commas or leave empty to trust none.
 
-The container checks every entry of this variable at startup and refuses to start if one of them fails.
+Container startup script `15-mugsun-gateway.sh` validates every entry and aborts startup on any invalid value:
 
 | Rule | Accepted | Rejected |
 | --- | --- | --- |
-| IPv4 prefix no shorter than `/8` | `10.0.0.0/8` | `0.0.0.0/0` |
-| IPv6 prefix no shorter than `/32` | `2001:db8::/32` | `::/0` |
-| The address must be valid | `192.168.10.5` | `192.168.10.300` |
+| IPv4 prefix length `>= /8` | `10.0.0.0/8` | `0.0.0.0/0` |
+| IPv6 prefix length `>= /32` | `2001:db8::/32` | `::/0` |
+| Valid IP / CIDR | `192.168.10.5` | `192.168.10.300` |
 
-::: warning Keep the networks narrow
-Any machine in these networks can forge a client IP, slip past rate limits and end up in the audit log. List only the gateway's own addresses.
+::: warning Keep CIDRs narrow
+Any host inside trusted CIDRs can spoof client IPs, bypass rate limits and falsify audit logs. List only your gateway addresses.
 :::
 
 ## Start it together with the backend {#compose}
 
-`docker/compose.pc.yml` builds the admin console and the backend from source, and starts PostgreSQL and Redis.
+`docker/compose.pc.yml` builds both the admin console and backend from source alongside PostgreSQL and Redis.
 
 <div class="ms-steps">
 
-### Clone the three repositories
+### Clone the backend and frontend repos
 
-The three repositories must sit in the same directory.
+Place `mugsun-boot` and `mugsun-pc` in the same parent folder; `mugsun-core 1.0.0` is resolved automatically from Maven Central.
 
 ```bash
-git clone https://github.com/mugsun/mugsun-core.git
 git clone https://github.com/mugsun/mugsun-boot.git
 git clone https://github.com/mugsun/mugsun-pc.git
 ```
@@ -147,9 +140,9 @@ for name in MUGSUN_DB_PASSWORD MUGSUN_POSTGRES_SUPER_PASSWORD MUGSUN_REDIS_PASSW
 done
 ```
 
-`docker/.env` is already excluded by `.gitignore` and `.dockerignore`, so it stays out of the repository and the image.
+`docker/.env` is excluded by `.gitignore` and `.dockerignore` and never enters images or commits.
 
-### Start
+### Build and start
 
 ```bash
 docker compose -f docker/compose.pc.yml --env-file docker/.env up -d --build
@@ -157,51 +150,47 @@ docker compose -f docker/compose.pc.yml --env-file docker/.env up -d --build
 
 ### Sign in
 
-Open <http://localhost:8088>. The account is `admin` and the password is `MUGSUN_INIT_PASSWORD` in `docker/.env`.
+Open <http://localhost:8088> and sign in as `admin` with `MUGSUN_INIT_PASSWORD` from `docker/.env`.
 
 </div>
 
-The Compose file has no default passwords or keys. If one of the variables below is missing, `up` exits with an error.
+The Compose file contains zero default credentials; startup exits with an error if any variable below is missing:
 
-| Variable | Notes |
+| Variable | Purpose |
 | --- | --- |
-| `MUGSUN_DB_PASSWORD` | Database password of the application account `mugsun`, shared by the main and analytics databases |
-| `MUGSUN_POSTGRES_SUPER_PASSWORD` | Password of the PostgreSQL superuser |
+| `MUGSUN_DB_PASSWORD` | Application DB password for `mugsun` (shared by main and tracking DBs) |
+| `MUGSUN_POSTGRES_SUPER_PASSWORD` | PostgreSQL superuser password |
 | `MUGSUN_REDIS_PASSWORD` | Redis password |
-| `MUGSUN_INIT_PASSWORD` | Password of the initial administrator `admin` |
-| `MUGSUN_SM4_KEY` | Field encryption key |
-| `MUGSUN_API_KEY` | API transport key |
+| `MUGSUN_INIT_PASSWORD` | Initial `admin` account password |
+| `MUGSUN_SM4_KEY` / `MUGSUN_API_KEY` | SM4-GCM field encryption key / API transport key |
 | `MUGSUN_SM2_PRIVATE_KEY` / `MUGSUN_SM2_PUBLIC_KEY` | SM2 transport key pair |
-| `MUGSUN_SIGN_PRIVATE_KEY` / `MUGSUN_SIGN_PUBLIC_KEY` | Audit signing key pair |
+| `MUGSUN_SIGN_PRIVATE_KEY` / `MUGSUN_SIGN_PUBLIC_KEY` | Audit hash-chain signing key pair |
 
-[Keys and encryption](/en/boot/crypto-keys) explains what each of the four keys is for and how to write it. Keep the keys fixed: once you change them, existing ciphertext and signatures stop working.
+See [Keys and encryption](/en/boot/crypto-keys) for formats and rotation; keep all keys persistent in production.
 
-### Variables you can adjust
+### Adjustable network and port variables
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `MUGSUN_PC_PORT` | `8088` | Host port mapped to the admin console |
-| `MUGSUN_FRONT_URL` | `http://localhost:8088` | Address users open the admin console at; change it together with the port or domain |
-| `MUGSUN_COMPOSE_SUBNET` | `172.30.88.0/24` | Subnet of the container network |
-| `MUGSUN_PC_IP` | `172.30.88.10` | Fixed IP of the admin console container |
-| `MUGSUN_COMPOSE_IP_RANGE` | `172.30.88.128/25` | Range other containers get their IPs from |
+| `MUGSUN_PC_PORT` | `8088` | Published host port |
+| `MUGSUN_FRONT_URL` | `http://localhost:8088` | Public console URL; update when changing port or domain |
+| `MUGSUN_COMPOSE_SUBNET` | `172.30.88.0/24` | Container bridge subnet |
+| `MUGSUN_PC_IP` | `172.30.88.10` | Fixed admin console IP automatically added to backend trusted proxies |
+| `MUGSUN_COMPOSE_IP_RANGE` | `172.30.88.128/25` | Dynamic allocation range for sibling containers |
 
-- The admin console container has a fixed IP, and Compose writes it into the backend's trusted proxy list.
-- If you set `MUGSUN_GATEWAY_CIDRS`, those networks are added to the list as well.
-- If the subnet clashes with your host network, change the last three variables together.
-- Mail and SMS are not configured by default. To use them, fill in the variables described in [SMS and mail](/en/boot/features/notify).
+- Change the last three variables together if the subnet conflicts with your host network; see [SMS and mail](/en/boot/features/notify) for messaging channels.
 
 ::: warning Keep untrusted containers off this network
-Containers on the same network can bypass Nginx and reach the backend, the database and Redis directly. To connect other services, create a separate network.
+Containers attached to this bridge can bypass Nginx and reach the backend, PostgreSQL and Redis directly.
 :::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Content Security Policy (CSP)](/en/pc/csp) Report first, then switch to blocking once there are no violations.
-- [Configuration](/en/boot/configuration) What the backend needs injected in production.
-- [Security checklist](/en/boot/security-checklist) Go through it before launch, including trusted proxies and keys.
-- [Local development](/en/pc/development) Run the admin console on your machine without Docker.
+- [Content Security Policy (CSP)](/en/pc/csp) Audit in report-only mode before enabling enforcement.
+- [Security & engineering quality](/en/guide/security) Explore full-stack defense layers and supply-chain gates.
+- [Security checklist](/en/boot/security-checklist) Verify keys, trusted proxies and exposed ports before launch.
+- [Local development](/en/pc/development) Run frontend and backend natively without Docker.
 
 </div>

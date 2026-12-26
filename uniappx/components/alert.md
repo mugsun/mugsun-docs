@@ -13,15 +13,13 @@ demo: pages/demo/feedback/alert
 ```vue
 <template>
   <!-- 语义主题 -->
+  <ms-alert>默认警告条，右侧自带关闭按钮</ms-alert>
   <ms-alert theme="primary" :closable="false">主色提醒</ms-alert>
   <ms-alert theme="info" :closable="false">常规信息提醒</ms-alert>
-  <ms-alert theme="success" :closable="false">操作成功提醒</ms-alert>
   <!-- 填充形态与标题 -->
   <ms-alert variant="solid" theme="primary" :closable="false">填充主色警告条</ms-alert>
+  <ms-alert variant="solid" theme="info" :closable="false">填充常规信息警告条</ms-alert>
   <ms-alert variant="solid" theme="danger" :closable="false">填充危险警告条</ms-alert>
-  <ms-alert theme="warning" title="账单即将到期" :closable="false">
-    请在 3 个工作日内完成续费确认，逾期将暂停部分高级功能。
-  </ms-alert>
   <!-- 图标、操作与关闭 -->
   <ms-alert
     theme="primary"
@@ -31,7 +29,7 @@ demo: pages/demo/feedback/alert
     @action="onAlertAction"
   >已恢复上次保存的草稿</ms-alert>
   <ms-alert theme="info" :show-icon="false" :closable="false" @click="onAlertBodyClick">无图标且可响应整条点击</ms-alert>
-  <ms-alert theme="success">非受控默认可直接点击右侧关闭</ms-alert>
+  <ms-alert theme="success">默认可直接点击右侧关闭</ms-alert>
 </template>
 
 <script setup lang="ts">

@@ -15,19 +15,25 @@ There is no horizontal marquee, because uni-app x does not support `@keyframes` 
 ```vue
 <template>
   <!-- 语义主题 -->
-  <ms-notice-bar theme="default" content="默认主题公告" />
-  <ms-notice-bar theme="primary" content="主色主题公告" />
+  <ms-notice-bar content="默认公告（主色）" />
+  <ms-notice-bar theme="default" content="中性灰底公告" />
   <ms-notice-bar theme="success" content="成功状态公告" />
-  <!-- 省略与纵向轮播 -->
+  <!-- 跑马灯、折行与纵向轮播 -->
   <ms-notice-bar
     theme="primary"
-    content="这是一条很长的公告文案，超出宽度时会自动省略显示而不会撑破布局"
+    scrollable
+    content="横向跑马灯公告：版本升级完成后将自动启用全新主题引擎与触觉反馈体验，长文案平滑循环播报"
+  />
+  <ms-notice-bar
+    theme="default"
+    wrapable
+    content="多行折行公告：当重要说明不宜截断时开启多行折行，图标与首行基线光学对齐，兼顾亮色与暗黑层次。"
   />
   <ms-notice-bar direction="vertical" theme="warning" :list="verticalList" :interval="2400" />
   <!-- 操作、图标与关闭 -->
   <ms-notice-bar
     theme="primary"
-    content="右侧可配操作文字与跳转箭头"
+    content="点右侧「详情」查看说明，点整条跳转"
     operation="详情"
     suffix-icon="arrow-right-s-line"
     @operation="onOperation"
@@ -35,6 +41,24 @@ There is no horizontal marquee, because uni-app x does not support `@keyframes` 
   />
   <ms-notice-bar theme="danger" content="自定义左侧图标" icon="volume-up-line" />
   <ms-notice-bar theme="success" content="隐藏左侧图标的简洁通知" :show-icon="false" />
+  <!-- 多操作组合 -->
+  <ms-notice-bar
+    theme="warning"
+    scrollable
+    content="系统检测到版本更新，建议在网络稳定环境下完成升级以获得完整体验"
+    operation="查看说明"
+    suffix-icon="arrow-right-s-line"
+    @operation="onOperation"
+    @click="onNoticeClick"
+  />
+  <ms-notice-bar
+    theme="danger"
+    scrollable
+    content="紧急告警：网络切换期间数据将自动暂存至本地缓存队列"
+    operation="处理"
+    closable
+    @operation="onOperation"
+  />
 </template>
 
 <script setup lang="ts">

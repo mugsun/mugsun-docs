@@ -1,81 +1,112 @@
 # ms-ui（uni-app x）
 
-ms-ui 是 mugsun 的 uni-app x 组件库，面向 App、小程序和 H5，以蒸汽模式和 TypeScript 编写，标签以 `ms-` 开头。
+ms-ui 是面向 uni-app x 蒸汽模式的五端组件库，采用标准 TypeScript 编写，标签统一以 `ms-` 开头。
 
-核心库有 111 个组件，另有 8 个可选插件。每个组件一页，列出属性、事件、插槽和方法。
+仓库 `v1.0.1` 共收录 151 个组件、9 套场景模板与 388 个离线图标，全部以 MIT 许可开源，无收费墙。
 
-![演示工程的四个页面](/readme/uniappx-demo.png)
+文档站提供 120 篇交互组件文档与 8 套场景说明，内置手机预览实时运行最新 H5 演示工程。
 
-上图从左到右是演示工程的首页、按钮、图表和设置页，首页用的是深色主题。
+## 实时交互体验
+
+直接点击下方手机切换首页、按钮、表单、图表与设置页，也可同步切换亮暗主题或扫码在真机体验。
+
+<InlinePhoneDemo />
 
 ## 从哪里开始
 
 <div class="ms-cards">
 
-- [Button 按钮](/uniappx/components/button) 从最常用的组件看起，演示就在页面右侧的手机框里。
-- [Form 表单](/uniappx/components/form) 表单容器，和 `ms-form-item` 一起使用。
-- [Config Provider 主题配置](/uniappx/components/config-provider) 让一整块区域换一套主题，比如切换为暗色。
-- [Chart 图表](/uniappx/components/chart) 可选插件，用 canvas 画折线图、柱状图和饼图等八种图表。
+- [Button 按钮](/uniappx/components/button) 常用操作按钮，内置软填充样式、防连点节流与倒计时。
+- [Form 表单](/uniappx/components/form) 支持集中 `model`、并发异步校验与自动滚动到首个错误项。
+- [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗模式、品牌色、大字号、语言与性能档位。
+- [Chart 图表](/uniappx/components/chart) 可选扩展包，App 与小程序走原生 Canvas，Web 支持 ECharts 6。
+- [场景模板](/uniappx/scenes/) 八套可复制的完整业务页面骨架，打开即可在右侧手机体验。
 
 </div>
 
-## 查看演示
+## 三步快速接入
 
-带演示的组件页可以直接操作。宽屏时演示在页面右侧的手机框里，窄屏时点击底栏的「打开 H5 演示」。
+<div class="ms-steps">
 
-组件页「基础用法」里的代码取自演示页的模板，和手机框里运行的是同一个页面。
+### 1. 安装组件并开启蒸汽模式
 
-也可以在新标签页里打开<a href="/demo/index.html" target="_blank">完整的演示工程</a>，首页按分组列出所有演示页。
+通过 [DCloud 插件市场](https://ext.dcloud.net.cn/plugin?name=ms-ui) 在 HBuilderX 中一键导入 `ms-ui`，扩展包会自动解析核心依赖。
 
-## 在工程里使用
+也可以克隆 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) 仓库，将 `uni_modules/ms-ui` 及所需扩展包复制到工程目录。
 
-组件放在工程的 `uni_modules/ms-ui` 目录下。easycom 会自动注册，页面里直接写标签，不需要 import：
+确认根目录 `manifest.json` 已开启蒸汽模式与标准 TypeScript：
+
+```json
+{
+  "uni-app-x": {
+    "vapor": true,
+    "styleIsolationVersion": "2",
+    "vapor-default-script-lang": "ts"
+  }
+}
+```
+
+### 2. 引入总样式并初始化运行时
+
+在 `App.uvue` 引入总样式入口，一行同时载入亮暗变量、四套品牌预设、大字号与小程序图标字体：
+
+```scss
+/* App.uvue <style lang="scss"> */
+@import './uni_modules/ms-ui/styles/index.scss';
+```
+
+在 `App.uvue` 的 `onLaunch` 调用 `setupMsUI()`（可选），自动完成主题恢复、语言与 388 个离线图标字体加载：
+
+```ts
+// App.uvue <script setup lang="ts">
+import { setupMsUI } from '@/uni_modules/ms-ui'
+
+onLaunch(() => {
+  setupMsUI({
+    themeMode: 'auto', // 'auto' | 'light' | 'dark'
+    preset: 'default', // 'default' | 'obsidian' | 'wechat' | 'indigo'
+    scale: 'normal',   // 'normal' | 'lg'
+    locale: 'zh-CN',   // 'zh-CN' | 'en-US'
+  })
+})
+```
+
+### 3. 直接在页面写组件标签
+
+`uni_modules` 下的组件由 easycom 自动按需注册，页面中直接写标签，无需手动 `import`：
 
 ```vue
 <template>
-  <ms-button theme="primary" @click="save">保存</ms-button>
-  <ms-button variant="outline" size="sm">取消</ms-button>
+  <ms-config-provider primary="#5050d0">
+    <ms-button theme="primary" @click="save">保存</ms-button>
+    <ms-button variant="outline" size="sm">取消</ms-button>
+  </ms-config-provider>
 </template>
 
 <script setup lang="ts">
 function save(): void {
-  console.log('save')
+  uni.showToast({ title: '已保存', icon: 'none' })
 }
 </script>
 ```
 
-在 `App.uvue` 里引入主题和图标字体。微信小程序的图标样式按条件编译引入：
+</div>
 
-```scss
-@import '@/uni_modules/ms-ui/styles/theme.scss';
-/* #ifdef MP-WEIXIN */
-@import '@/uni_modules/ms-ui/styles/ms-icons-mp-face.scss';
-/* #endif */
-```
+::: tip 隐私授权前置门禁
+隐私弹窗同意前需禁止读取设备主题或硬件档位时，传 `consentGranted: false`。
 
-App 和 Web 在 `App.uvue` 的 `onLaunch` 里加载字体文件，否则图标不显示：
-
-```ts
-// #ifdef APP || WEB
-let iconFont = "url('/uni_modules/ms-ui/static/web/fonts/ms-icons.woff2')"
-// #ifdef APP
-iconFont = "url('/uni_modules/ms-ui/static/app/fonts/ms-icons.ttf')"
-// #endif
-uni.loadFontFace({ global: true, family: 'ms-icons', source: iconFont })
-// #endif
-```
-
-核心组件的目录是 `uni_modules/ms-ui/components/ms-<名称>`。
-
-可选插件各自是一个独立的模块，目录是 `uni_modules/ms-<名称>`。用到哪个，就把哪个放进工程。
-
-::: info 开源仓库
-ms-ui 以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.0`），克隆后将 `uni_modules/` 引入工程即可。
+用户点击同意后再调用 `grantMsConsent()` 激活主题与分级监听。
 :::
 
-### 调用组件的方法 {#methods}
+::: details 手动分项引入样式与图标字体（高级用法）
+无需预设或大字模式时，可只引 `theme.scss`（小程序另引 `ms-icons-mp-face.scss`）。
 
-有些组件页有「方法」一节。先用 `ref` 拿到组件实例，再调用方法：
+不调用 `setupMsUI()` 时，`<ms-icon>` 首次渲染也会自动调用 `ensureMsIconFontLoaded()` 懒加载内置字体。
+:::
+
+## 调用组件的方法 {#methods}
+
+带「方法」一节的组件需先用 `ref` 获取实例再调用，实例类型名为标签大驼峰加 `ComponentPublicInstance`：
 
 ```vue
 <template>
@@ -92,33 +123,23 @@ function onStart(): void {
 </script>
 ```
 
-实例的类型名由标签名得来：把 `ms-countdown` 写成大驼峰，再加上 `ComponentPublicInstance`。
+### 内置多语言文案
 
-### 内置文案
+组件内置中文与英文文案，用 `setMsLocale('en-US')` 或 `setupMsUI` 切换。
 
-组件自带的文案默认是中文，比如按钮上的「确定」和「取消」。做其他语言的界面时，用 `confirmText` 这类属性传入自己的文案。
+也可用 `registerMsMessages()` 扩展其他语种，或在单个组件上传入 `confirmText`、`emptyText` 等属性覆盖。
 
-### 主题 {#theme}
+## 主题与暗色模式 {#theme}
 
-组件只读 CSS 变量，默认配色按 iOS 系统色。底色分三层，页面根节点用 `--ms-color-bg-page`。
+组件由 CSS 变量驱动，默认分三层表面：页底、卡片底与控件填充。
 
-卡片和栏用 `--ms-color-bg`，搜索框和默认按钮这类控件填充用 `--ms-color-bg-muted`。
+分别对应 `--ms-color-bg-page`、`--ms-color-bg` 与 `--ms-color-bg-muted`。
 
-App 端有两条限制：变量不能引用另一个变量，同一变量的明暗值要用同一种颜色格式。
+App 蒸汽端有两条限制：CSS 变量不能嵌套引用另一个 `var()`，同一变量的明暗值须保持同一种颜色格式。
 
-#### 只跟随系统
+### 全局明暗切换与导航栏同步
 
-只跟着系统亮暗走时，把 `theme.scss` 换成 `theme-auto.scss`，页面不用加类名：
-
-```scss
-@import '@/uni_modules/ms-ui/styles/theme-auto.scss';
-```
-
-App 端在 `onLaunch` 里调 `uni.setAppTheme({ theme: 'auto' })`。不要与手动切换混用。
-
-#### 跟随系统和手动切换
-
-需要跟随系统、亮色和暗色三档切换时，引入 `common/theme.ts`，在 `onLaunch` 里调 `setupMsTheme()`：
+引入 `common/theme.ts`，根节点绑 `msThemeClass()`，在 `onPageShow` 调 `syncMsNavBar()`：
 
 ```vue
 <template>
@@ -128,8 +149,7 @@ App 端在 `onLaunch` 里调 `uni.setAppTheme({ theme: 'auto' })`。不要与手
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { msThemeClass, syncMsNavBar, toggleMsTheme } from '@/uni_modules/ms-ui/common/theme'
+import { msThemeClass, syncMsNavBar, toggleMsTheme } from '@/uni_modules/ms-ui'
 
 const rootClass = computed((): string => msThemeClass('page'))
 
@@ -139,45 +159,86 @@ onPageShow(() => {
 </script>
 ```
 
-| 导出 | 作用 |
+| 导出 | 说明 |
 | --- | --- |
-| `setupMsTheme(options)` | 改默认配置并读出上次的选择，不传参数用默认值 |
-| `setMsTheme(mode)` | 切到 `'auto'`、`'light'` 或 `'dark'` 并记住 |
-| `toggleMsTheme()` | 在亮暗之间切换，切完固定在当前模式 |
-| `msThemeClass(base)` | 返回页面根节点类名，暗色时追加 `ms-theme-dark` |
-| `syncMsNavBar()` | 同步原生导航栏和状态栏文字颜色 |
-| `msThemeMode` | 只读，当前选中的模式 |
-| `msThemeDark` | 只读，当前是否显示为暗色 |
-| `msSystemDark` | 只读，系统当前是否为暗色 |
+| `setupMsUI(options)` | 一站式初始化主题、品牌预设、字号缩放、语言、隐私门禁与性能分级 |
+| `setupMsTheme(options)` | 仅配置主题存储键、默认模式与原生导航栏亮暗底色 |
+| `setMsTheme(mode)` | 切换为 `'auto'`、`'light'` 或 `'dark'` 并持久化 |
+| `toggleMsTheme()` | 在亮色与暗色间取反切换并锁定为手动模式 |
+| `setMsBrandPreset(preset)` | 切换品牌预设：`'default'`、`'obsidian'`、`'wechat'`、`'indigo'` |
+| `setMsFontScale(scale)` | 切换字号档位：`'normal'`（标准）或 `'lg'`（适老化大字） |
+| `msThemeClass(base)` | 组合页面根节点类名（暗色、品牌预设、大字、性能档位与减弱动效） |
+| `syncMsNavBar()` | 同步原生导航栏底色与状态栏文字颜色 |
+| `msThemeMode` / `msThemeDark` | 只读响应式状态，分别表示选中模式与当前实际暗色状态 |
 
-`setupMsTheme` 支持以下可选参数：
+::: details 仅跟随系统与定制品牌色说明
+- 仅跟随系统时改引 `theme-auto.scss`，App 端调用 `uni.setAppTheme({ theme: 'auto' })`。
+- 微信小程序与 Web 须在 `manifest.json` 开启 `darkmode: true`，并配 `theme.json` 防闪白。
+- 局部换色与运行时算色见 [Config Provider 换品牌色](/uniappx/components/config-provider#brand)。
+- 全局静态换色可覆写 `--ms-color-primary`，或调用 `ms-brand-light` / `ms-brand-dark`。
+:::
 
-| 选项 | 默认值 | 说明 |
+## 平台与版本兼容矩阵
+
+需使用 HBuilderX `5.38` 或更高版本，推荐 `5.39+` 以获得 iOS 26 原生液态玻璃与最新蒸汽特性支持。
+
+| 目标平台 | 最低要求 | 渲染与特性说明 |
 | --- | --- | --- |
-| `storageKey` | `'ms-theme-mode'` | 记住选择用的存储键，传空串表示不记录 |
-| `defaultMode` | `'auto'` | 用户未选过时采用的默认模式 |
-| `navBgLight` | `'#f2f2f7'` | 亮色时原生导航栏底色 |
-| `navBgDark` | `'#000000'` | 暗色时原生导航栏底色 |
+| Web（H5） | 现代桌面与移动浏览器 | 同套源码运行，`ms-chart` 支持完整 Apache ECharts 6 `:option` |
+| 微信小程序 | 支持 uni-app x 的基础库 | 同套源码运行，离线图标经条件编译内联，核心包保持轻量 |
+| Android | Android 6.0+ | 蒸汽模式原生渲染，支持自适应性能分级与低端机视效降级 |
+| iOS | iOS 15.0+ | 蒸汽模式原生渲染；iOS 26+ 支持 `ms-blur` 原生 `<glass-effect-view>` 液态玻璃 |
+| HarmonyOS | HarmonyOS 6.0+ | 蒸汽模式原生渲染，内置 ArkUI 按钮稳宽与长列表渐进渲染适配 |
 
-- 微信小程序要在 `manifest.json` 的 `mp-weixin` 里设 `"darkmode": true`，微信才会同步主题。
-- 原生导航栏初始色建议在 `pages.json` 引用 `theme.json` 变量，Web 端同步开 `"darkmode": true`。
-- 局部换品牌色见 [Config Provider](/uniappx/components/config-provider#brand)。
-- 全局静态换色可用 `theme-vars.scss` 的 `ms-brand-light` 和 `ms-brand-dark`。
+## 仓库组成与扩展包总览
 
-## 平台和版本
+仓库内 `ms-ui` 核心含 137 组件、`ms-kits` 含 6 组件，另配 8 个扩展包，共 151 组件。
 
-| 项目 | 说明 |
+核心包不申请相机或网页容器等敏感权限，重型与合规组件按需引入即可，导入任意扩展包时 HBuilderX 会自动安装 `ms-ui`。
+
+| 模块 | 版本 | 组件数 | 定位与覆盖范围 |
+| --- | --- | --- | --- |
+| `ms-ui`（核心包） | `2.1.0` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（文档已收录 112 篇，另有 25 个新组件见下表） |
+| `ms-kits`（业务合规） | `2.0.0` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
+| `ms-blur` | `2.0.0` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
+| `ms-camera` | `2.0.0` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
+| `ms-chart` | `2.0.0` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，App/小程序原生 2D Canvas，Web 完整 ECharts 6 |
+| `ms-editor` | `2.0.0` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
+| `ms-graph` | `2.0.0` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
+| `ms-markdown` | `2.0.0` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
+| `ms-svg` | `2.0.0` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
+| `ms-webview` | `2.0.0` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
+
+::: details 仓库新增的 25 个 ms-ui 2.1.0 核心组件与 6 个 ms-kits 合规组件
+下列组件已随 `mugsun-uniappx-ui` 仓库发布并在[在线 H5 演示](/demo/index.html)中可直接体验，独立组件文档页持续补齐中：
+
+| 分组 | 组件标签 |
 | --- | --- |
-| HBuilderX | 5.33 或更高，建议 5.34 以上 |
-| 运行模式 | uni-app x 蒸汽模式 |
-| 已验证的平台 | Web、微信小程序和 iOS |
-| 还没验证的平台 | Android 和鸿蒙 |
+| 页面与布局壳（8） | `ms-page`、`ms-list-page`、`ms-action-bar`、`ms-footer-bar`、`ms-floating-panel`、`ms-feedback-host`、`ms-safe-area`、`ms-space` |
+| AI 对话与媒体（9） | `ms-chat-composer`、`ms-thinking`、`ms-prompts`、`ms-citation`、`ms-ai-toolbar`、`ms-attachment-bar`、`ms-voice-input`、`ms-audio`、`ms-cropper` |
+| 数据与输入增强（8） | `ms-descriptions`、`ms-timeline`、`ms-html`、`ms-copy`、`ms-read-more`、`ms-otp-input`、`ms-verify-code`、`ms-between-time` |
+| `ms-kits` 合规套件（6） | `ms-privacy-modal`、`ms-permission-banner`、`ms-china-input`、`ms-pay-sheet`、`ms-auth-bar`、`ms-share-sheet` |
+:::
 
-下面按分组列出全部组件。
+## 参考应用骨架 `mugsun-app`（开发中）
 
-## 基础
+若希望从完整跨端项目结构起步，可参考配套的 [mugsun-app](https://github.com/mugsun/mugsun-app) 骨架仓库，基于 uni-app x 蒸汽模式与标准 TypeScript 构建。
 
-| 组件 | 说明 |
+默认集成 `ms-ui`、`ms-kits` 与 `ms-markdown`，含 4 个主包页与 13 个分包页。
+
+内部包含离线优先乐观队列、`mock` / 通用 REST / `mugsun-boot` 三态后端适配器、合规分包页与 9 工具本地 MCP 自省服务。
+
+::: warning 开发中状态说明
+`mugsun-app` 目前处于 `[Unreleased]` 开发阶段，尚未发布正式版，目录结构与内部接口可能继续调整，鸿蒙真机实测尚未完成。
+:::
+
+## 文档已收录组件索引（120 篇）
+
+下表列出 120 篇交互文档，也可打开<a href="/demo/index.html" target="_blank">完整演示</a>。
+
+### 基础（16）
+
+| 组件 | 标签 |
 | --- | --- |
 | [Badge 徽标](/uniappx/components/badge) | `ms-badge` |
 | [Button 按钮](/uniappx/components/button) | `ms-button` |
@@ -196,9 +257,9 @@ onPageShow(() => {
 | [Text 文本](/uniappx/components/text) | `ms-text` |
 | [Transition 过渡](/uniappx/components/transition) | `ms-transition` |
 
-## 表单
+### 表单（27）
 
-| 组件 | 说明 |
+| 组件 | 标签 |
 | --- | --- |
 | [Calendar 日历](/uniappx/components/calendar) | `ms-calendar` |
 | [Cascader 级联](/uniappx/components/cascader) | `ms-cascader` |
@@ -228,9 +289,9 @@ onPageShow(() => {
 | [Textarea 多行输入](/uniappx/components/textarea) | `ms-textarea` |
 | [Weekbar 周选择条](/uniappx/components/weekbar) | `ms-weekbar` |
 
-## 导航布局
+### 导航布局（18）
 
-| 组件 | 说明 |
+| 组件 | 标签 |
 | --- | --- |
 | [Backtop 返回顶部](/uniappx/components/backtop) | `ms-backtop` |
 | [Col 栅格列](/uniappx/components/col) | `ms-col` |
@@ -251,11 +312,12 @@ onPageShow(() => {
 | [Tabs 选项卡](/uniappx/components/tabs) | `ms-tabs` |
 | [Title 标题](/uniappx/components/title) | `ms-title` |
 
-## 展示
+### 展示（28）
 
-| 组件 | 说明 |
+| 组件 | 标签 |
 | --- | --- |
 | [Avatar 头像](/uniappx/components/avatar) | `ms-avatar` |
+| [Avatar Group 头像组](/uniappx/components/avatar-group) | `ms-avatar-group` |
 | [Barcode 条码](/uniappx/components/barcode) | `ms-barcode` |
 | [Card 卡片](/uniappx/components/card) | `ms-card` |
 | [Collapse 折叠](/uniappx/components/collapse) | `ms-collapse` |
@@ -283,9 +345,9 @@ onPageShow(() => {
 | [Waterfall 瀑布流](/uniappx/components/waterfall) | `ms-waterfall` |
 | [Watermark 水印](/uniappx/components/watermark) | `ms-watermark` |
 
-## 反馈
+### 反馈（16）
 
-| 组件 | 说明 |
+| 组件 | 标签 |
 | --- | --- |
 | [Action Sheet 动作面板](/uniappx/components/action-sheet) | `ms-action-sheet` |
 | [Alert 警告条](/uniappx/components/alert) | `ms-alert` |
@@ -304,9 +366,9 @@ onPageShow(() => {
 | [Toast 轻提示](/uniappx/components/toast) | `ms-toast` |
 | [Upload 上传](/uniappx/components/upload) | `ms-upload` |
 
-## 媒体与高级功能
+### 媒体与高级交互（7）
 
-| 组件 | 说明 |
+| 组件 | 标签 |
 | --- | --- |
 | [Barrage 弹幕](/uniappx/components/barrage) | `ms-barrage` |
 | [Chat 对话](/uniappx/components/chat) | `ms-chat` |
@@ -316,16 +378,15 @@ onPageShow(() => {
 | [Finger 手势](/uniappx/components/finger) | `ms-finger` |
 | [View To Full 全屏](/uniappx/components/view-tofull) | `ms-view-tofull` |
 
-## 可选插件
+### 可选扩展包（8）
 
-| 组件 | 说明 |
+| 组件 | 标签 |
 | --- | --- |
-| [Blur 磨砂](/uniappx/components/blur) | `ms-blur` · 可选插件 |
-| [Camera 相机](/uniappx/components/camera) | `ms-camera` · 可选插件 |
-| [Chart 图表](/uniappx/components/chart) | `ms-chart` · 可选插件 |
-| [Editor Markdown 编辑器](/uniappx/components/editor) | `ms-editor` · 可选插件 |
-| [Graph 关系图](/uniappx/components/graph) | `ms-graph` · 可选插件 |
-| [Markdown](/uniappx/components/markdown) | `ms-markdown` · 可选插件 |
-| [Svg 矢量](/uniappx/components/svg) | `ms-svg` · 可选插件 |
-| [Webview 网页](/uniappx/components/webview) | `ms-webview` · 可选插件 |
-
+| [Blur 磨砂](/uniappx/components/blur) | `ms-blur` · 可选扩展包 |
+| [Camera 相机](/uniappx/components/camera) | `ms-camera` · 可选扩展包 |
+| [Chart 图表](/uniappx/components/chart) | `ms-chart` · 可选扩展包 |
+| [Editor Markdown 编辑器](/uniappx/components/editor) | `ms-editor` · 可选扩展包 |
+| [Graph 关系图](/uniappx/components/graph) | `ms-graph` · 可选扩展包 |
+| [Markdown](/uniappx/components/markdown) | `ms-markdown` · 可选扩展包 |
+| [Svg 矢量](/uniappx/components/svg) | `ms-svg` · 可选扩展包 |
+| [Webview 网页](/uniappx/components/webview) | `ms-webview` · 可选扩展包 |

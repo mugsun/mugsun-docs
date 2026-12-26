@@ -1,37 +1,45 @@
 # Data permissions
 
-Data permissions decide which rows a user can see inside one tenant. They apply after tenant isolation: rows are filtered by tenant first and by data scope second.
+Data permissions control which rows a user can see inside a tenant. They are orthogonal to multi-tenancy: tenant isolation runs first, followed by row-level data scope filtering.
 
-## Data scopes
+<TenantDataScopeDiagram />
 
-Every role has one data scope, stored in the `sys_role.data_scope` column:
+## Six data scope rules
 
-| Value | Scope | Filter |
-| --- | --- | --- |
-| 1 | All data | No condition |
-| 2 | Own department | Department column equals the user's department |
-| 3 | Department and sub-departments | Department column is in the user's department or any department below it |
-| 4 | Own data only | Owner column equals the current user |
-| 5 | Custom departments | Department column is in the departments selected on the role (`sys_role_dept`) |
-| 6 | Custom statement | The SQL fragment configured on the role (`sys_role.custom_sql`) |
+Each role stores one data scope in `sys_role.data_scope`, mapped to `DataScopeConstants` and six built-in rules:
 
-When a user has several roles, the scopes are combined as a union. If any role has "all data", no condition is added.
+| Value | Constant & rule class | Scope | Generated predicate |
+| --- | --- | --- | --- |
+| 1 | `ALL` / `AllDataRule` | All data | No row predicate injected |
+| 2 | `DEPT` / `DeptDataRule` | Own department | Department column equals current user's department |
+| 3 | `DEPT_AND_CHILD` / `DeptAndChildDataRule` | Own department and children | Department column in current department subtree |
+| 4 | `SELF` / `SelfDataRule` | Self only | Owner column equals current user ID |
+| 5 | `CUSTOM_DEPT` / `CustomDeptDataRule` | Custom departments | Department column in departments checked in `sys_role_dept` |
+| 6 | `CUSTOM_SQL` / `CustomSqlDataRule` | Custom SQL | WHERE fragment stored in `sys_role.custom_sql` |
 
-If the user has no department or no role, or the scopes produce no condition at all, the query returns no rows. It never falls back to all data.
+`CustomSqlDataRule` wraps every SQL fragment in parentheses so a top-level `OR` inside the fragment can never bypass tenant isolation or soft-delete predicates.
 
-## Configure it on a role
+## Union semantics and fail-closed defaults
 
-Add or edit a role under System Settings → Role Manage and choose a value from 1 to 5 in the data scope field. For custom departments, also select the visible departments.
+`DataScopeEngine` combines all of a user's roles with `OR` union semantics and fails closed whenever scope data is missing:
 
-Only the platform super admin can set "all data" or a custom statement. A custom statement is not offered in the admin console dropdown; the platform super admin sets `customSql` when calling `POST /system/role/submit`.
+- If any role has `ALL`, no predicate is added unless a tighter table rule exists in `sys_data_scope`.
+- If the user has no department, no roles, or an empty custom department list, the engine injects `1 = 0` or `= -1` instead of falling back to all rows.
+- If the rule snapshot has not finished loading (`DataScopeRuleIndex.isLoaded()` is `false`), queries also inject `1 = 0`.
+
+## Configure on a role
+
+In **System Management -> Roles**, create or edit a role and pick scope 1 through 5 under **Data Scope**. When choosing custom departments, check the visible departments in the tree.
+
+![Add role dialog showing the five options in the Data Scope dropdown](/screenshots/datascope/role-data-scope.png)
+
+Only platform superadmins may assign `ALL` or `CUSTOM_SQL`. Custom SQL is not exposed in the dropdown and is submitted via `customSql` on `POST /system/role/submit`.
 
 ## Verify
 
-Add a role whose data scope is "Own Data Only", grant it to the user `zhangsan`, and select User Manage in its menu permissions.
+Create a role whose data scope is **Self only**, assign it to user `zhangsan`, and grant **User Management** in menu permissions.
 
-![The new role dialog with the data scope dropdown open, showing five options](/screenshots/datascope/role-data-scope.png)
-
-Check users, roles and data scopes with this query:
+Verify the user, role, and data scope with SQL:
 
 ```sql
 SELECT u.username, r.role_code, r.data_scope
@@ -42,7 +50,9 @@ WHERE u.is_deleted = 0 AND u.tenant_id = '000000'
 ORDER BY u.username;
 ```
 
-The `data_scope` of `zhangsan` is 4. Sign in as `zhangsan` and call `GET /system/user/page`: `totalRow` is 1 and only he is returned. When the admin calls the same endpoint, every user of the tenant is returned, and the count matches this query:
+Confirm `data_scope` is `4` for `zhangsan`. Signing in as `zhangsan` and calling `GET /system/user/page` returns `totalRow = 1`.
+
+An admin calling the same endpoint receives all active users in the tenant, matching:
 
 ```sql
 SELECT count(*) FROM sys_user WHERE tenant_id = '000000' AND is_deleted = 0;
@@ -52,8 +62,8 @@ SELECT count(*) FROM sys_user WHERE tenant_id = '000000' AND is_deleted = 0;
 
 <div class="ms-cards">
 
-- [Enable it on an endpoint](./annotation) Add `@DataScope` to a query method and register the controlled table.
-- [Data permission rules](./rules) Put an upper bound on the scope of one table.
-- [Multi-tenancy](/en/boot/tenant/) The layer before data permissions: isolation by tenant.
+- [Enable on an endpoint](./annotation) Annotate queries with `@DataScope`, register tables, and guard writes with `UserDataScopeGuard`.
+- [Data and API scope rules](./rules) Configure table-level ceilings in `sys_data_scope` and endpoint rules in `sys_api_scope`.
+- [Multi-tenancy](/en/boot/tenant/) Review the three-mode tenant isolation layer that runs before data permissions.
 
 </div>

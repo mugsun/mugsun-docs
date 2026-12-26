@@ -14,14 +14,25 @@ demo: pages/demo/display/swiper
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 导航样式 -->
-  <ms-swiper :items="slides" :height="148" @change="onDotsChange" />
-  <ms-swiper :items="slides" :height="148" navigation="dots-bar" @change="onBarChange" />
-  <ms-swiper :items="slides" :height="148" navigation="fraction" @change="onFractionChange" />
-  <!-- 图片与无导航 -->
-  <ms-swiper :items="imageSlides" :height="148" navigation="dots" />
+  <!-- 实景图集与指示器 -->
+  <ms-swiper :items="imageSlides" @change="onDotsChange" />
+  <ms-swiper :items="imageSlides" :current="1" :height="156" effect="scale" navigation="dots-bar" />
+  <ms-swiper :items="imageSlides" :current="2" :height="156" navigation="fraction" @change="onFractionChange" />
+  <!-- 自定义卡片插槽与浅底样式 -->
+  <ms-swiper :items="featureSlides" :height="120" navigation="dots-bar">
+    <template #item="{ item, index }">
+      <view>
+        <view>
+          <text>0{{ index + 1 }}</text>
+        </view>
+        <view>
+          <text>{{ item.title }}</text>
+          <text>{{ item.desc }}</text>
+        </view>
+      </view>
+    </template>
+  </ms-swiper>
   <ms-swiper :items="mutedSlides" :height="100" navigation="fraction" />
-  <ms-swiper :items="slides" :height="100" navigation="none" />
   <!-- 自动播放与纵向 -->
   <ms-swiper :items="slides" :height="136" autoplay :interval="2400" @change="onAutoChange" />
   <ms-swiper :items="slides" :height="136" vertical @change="onVerticalChange" />
@@ -37,9 +48,17 @@ demo: pages/demo/display/swiper
 </template>
 
 <script setup lang="ts">
+const featureSlides = [
+  { title: '高帧率原生滑动', desc: '全端流畅跟手滑动，触底回弹与首尾衔接自然顺滑' } as Record<string, any>,
+  { title: '五种导航器形态', desc: '圆点、长条、分式页码、切换按钮与无指示器自由切换' } as Record<string, any>,
+  { title: '一键图集预览', desc: '开启大图预览后点击任意配图即可沉浸式缩放浏览' } as Record<string, any>,
+] as Record<string, any>[]
+
 const imageSlides = [
-  { image: '/static/demo-cover.png', label: '封面一' } as Record<string, any>,
-  { image: '/static/logo.png', label: '封面二' } as Record<string, any>,
+  { image: '/static/demo-cover-coast.jpg', label: '晨曦海岸' } as Record<string, any>,
+  { image: '/static/demo-cover-city.jpg', label: '蓝调城市' } as Record<string, any>,
+  { image: '/static/demo-cover-coffee.jpg', label: '午后手冲' } as Record<string, any>,
+  { image: '/static/demo-cover-arch.jpg', label: '极简建筑' } as Record<string, any>,
 ] as Record<string, any>[]
 
 const modelCurrent = ref(1)
@@ -57,10 +76,6 @@ const slides = [
 
 function onDotsChange(current: number) : void {
   console.log('onDotsChange')
-}
-
-function onBarChange(current: number) : void {
-  console.log('onBarChange')
 }
 
 function onFractionChange(current: number) : void {
@@ -82,7 +97,7 @@ function onVerticalChange(current: number) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| items | `UTSJSONObject[]` | `[]` | 轮播项，每项可含 `label`、`image` 和 `tone`（brand / success / warning / muted） |
+| items | `Record<string, any>[]` | `[]` | 轮播项，每项可含 `label`、`image` 和 `tone`（brand / success / warning / muted） |
 | current | `number` | `0` | 当前项的下标，可用 `v-model:current` |
 | height | `number` | `160` | 高度（px） |
 | autoplay | `boolean` | `false` | 是否自动播放 |

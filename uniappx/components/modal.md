@@ -5,39 +5,15 @@ demo: pages/demo/feedback/modal
 
 # Modal 对话框
 
-用于向用户告知重要信息或请求操作确认。
+居中模态对话框，支持异步 `beforeConfirm` 拦截与超时保护、内置 Prompt 输入模式及超长正文自动滚动。
 
-## 基础用法
+## 基础确认与危险操作
 
-默认单按钮提示；传入 `show-cancel` 变为确认弹窗。
-
-```vue
-<template>
-  <ms-button @click="visible = true">确认弹窗</ms-button>
-  <ms-modal
-    v-model:visible="visible"
-    title="确认提交"
-    content="提交后将进入审核流程，是否继续？"
-    show-cancel
-    @confirm="onConfirm"
-  />
-</template>
-
-<script setup lang="ts">
-const visible = ref(false)
-
-function onConfirm(): void {
-  uni.showToast({ title: '已确定', icon: 'none' })
-}
-</script>
-```
-
-## 危险操作与按钮竖排
-
-设置 `theme="danger"` 强调高危确认；`button-layout="vertical"` 切换竖排按钮。
+支持 `v-model` 与 `v-model:visible`；高危传 `theme="danger"`，也可切竖排按钮。
 
 ```vue
 <template>
+  <ms-button @click="visible = true">确认删除</ms-button>
   <ms-modal
     v-model:visible="visible"
     title="删除这条记录？"
@@ -45,91 +21,125 @@ function onConfirm(): void {
     theme="danger"
     confirm-text="删除"
     show-cancel
+    @confirm="onDelete"
   />
 </template>
 
 <script setup lang="ts">
 const visible = ref(false)
-</script>
-```
 
-## 自定义内容
-
-通过默认插槽在正文区放入输入框或其他自定义节点。
-
-```vue
-<template>
-  <ms-modal v-model:visible="visible" title="备注说明" show-cancel>
-    <ms-input v-model="remark" placeholder="请输入备注内容" />
-  </ms-modal>
-</template>
-
-<script setup lang="ts">
-const visible = ref(false)
-const remark = ref('')
-</script>
-```
-
-## 异步确认
-
-关闭 `close-on-confirm` 并绑定 `confirm-loading`，待异步完成后手动关闭。
-
-```vue
-<template>
-  <ms-modal
-    v-model:visible="visible"
-    title="异步提交"
-    content="确认后等待请求完成自动关闭。"
-    show-cancel
-    :close-on-confirm="false"
-    :confirm-loading="loading"
-    @confirm="onConfirm"
-  />
-</template>
-
-<script setup lang="ts">
-const visible = ref(false)
-const loading = ref(false)
-
-function onConfirm(): void {
-  loading.value = true
-  setTimeout(() => {
-    loading.value = false
-    visible.value = false
-  }, 900)
+function onDelete(): void {
+  uni.showToast({ title: '已删除', icon: 'none' })
 }
 </script>
 ```
+
+## 异步确认钩子（`beforeConfirm`）
+
+传入返回 `Promise<boolean>` 的 `beforeConfirm`，点击确认自动展示加载态并锁定遮罩与返回键，返回 `true` 后关闭。
+
+```vue
+<template>
+  <ms-button @click="open = true">异步提交</ms-button>
+  <ms-modal
+    v-model="open"
+    title="提交审批"
+    content="确认后将调用接口并等待处理完成。"
+    show-cancel
+    :before-confirm="handleBeforeConfirm"
+    :before-confirm-timeout="10000"
+  />
+</template>
+
+<script setup lang="ts">
+const open = ref(false)
+
+async function handleBeforeConfirm(): Promise<boolean> {
+  await new Promise((resolve) => setTimeout(resolve, 800))
+  return true
+}
+</script>
+```
+
+## 内置 Prompt 输入模式
+
+开启 `editable` 在弹窗内渲染输入框，在 `@confirm` 与 `beforeConfirm` 获取输入值。
+
+```vue
+<template>
+  <ms-button variant="outline" @click="promptOpen = true">重命名</ms-button>
+  <ms-modal
+    v-model:visible="promptOpen"
+    v-model:input-value="folderName"
+    title="重命名文件夹"
+    editable
+    input-placeholder="请输入新名称"
+    :input-maxlength="24"
+    show-cancel
+    @confirm="onRename"
+  />
+</template>
+
+<script setup lang="ts">
+const promptOpen = ref(false)
+const folderName = ref('')
+
+function onRename(val: string): void {
+  uni.showToast({ title: '已改为 ' + val, icon: 'none' })
+}
+</script>
+```
+
+::: details 跨端提示与避坑
+- 正文超过 160 字或显式传 `scrollable` 时自动切入定高 `scroll-view`（上限为视口高度 45%），防止底部操作按钮被挤出屏幕。
+- 异步确认加载期间自动锁定关闭按钮、遮罩点击、Esc 键与 Android 返回键，防止请求未完成时误关弹窗。
+- `beforeConfirmTimeout` 默认 `15000`ms，若接口挂起超时会自动解除加载锁，不会永久卡死界面。
+- 需要零模板直接弹窗时，也可配合页面中的 `<ms-feedback-host />` 调用命令式 `msModal()`。
+:::
 
 ## Props
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | 是否显示（支持 `v-model:visible`） |
-| title | `string` | `''` | 标题，留空则为无标题弹窗 |
+| visible / modelValue | `boolean` | `false` | 弹窗显隐，支持 `v-model` 与 `v-model:visible` |
+| title | `string` | `''` | 标题，留空为无标题弹窗 |
 | content | `string` | `''` | 正文文案 |
-| confirmText | `string` | `'确定'` | 确认按钮文字 |
-| cancelText | `string` | `'取消'` | 取消按钮文字 |
+| confirmText | `string` | `''` | 确认按钮文字（留空跟随当前语言默认「确定」） |
+| cancelText | `string` | `''` | 取消按钮文字（留空跟随当前语言默认「取消」） |
 | showCancel | `boolean` | `false` | 是否显示取消按钮 |
 | buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | 按钮排布方向 |
-| theme | `'default' \| 'danger'` | `'default'` | 确认按钮主题 |
+| theme | `'default' \| 'danger' \| 'error'` | `'default'` | 确认按钮主题 |
 | closeBtn | `boolean` | `false` | 是否显示右上角关闭按钮 |
-| closeOnOverlayClick | `boolean` | `false` | 点击遮罩是否关闭 |
-| closeOnConfirm | `boolean` | `true` | 点击确认后是否自动关闭 |
-| confirmLoading | `boolean` | `false` | 确认按钮加载中 |
-| zIndex | `number` | `1000` | 层级 |
+| closeOnOverlayClick | `boolean` | `false` | 点击遮罩是否关闭（亦兼容别名 `closeOnClickOverlay`） |
+| closeOnConfirm | `boolean` | `true` | 确认通过后是否自动关闭 |
+| confirmLoading | `boolean` | `false` | 外部受控确认按钮加载中 |
+| confirmDisabled | `boolean` | `false` | 是否禁用确认按钮 |
+| editable | `boolean` | `false` | 开启内置 Prompt 输入模式 |
+| inputValue | `string` | `''` | Prompt 输入值，支持 `v-model:input-value` |
+| inputPlaceholder | `string` | `''` | Prompt 占位文案 |
+| inputMaxlength | `number` | `-1` | Prompt 最大长度 |
+| inputType | `'text' \| 'number' \| 'digit' \| 'idcard' \| 'password'` | `'text'` | Prompt 输入类型 |
+| beforeConfirm | `((value?: string) => Promise<boolean> \| boolean) \| null` | `null` | 确认前拦截钩子，返回 `false` 阻止关闭 |
+| beforeConfirmTimeout | `number` | `15000` | `beforeConfirm` 超时解锁毫秒数（`0` 不限） |
+| scrollable | `boolean` | `false` | 强制启用滚动正文区（超过 160 字自动启用） |
+| maxContentHeight | `number` | `240` | 滚动正文区最大高度（px） |
+| haptic | `boolean` | `true` | 确认、取消与关闭触觉反馈 |
+| closeOnBack | `boolean` | `true` | 系统返回键是否允许关闭（加载期间自动锁定） |
+| zIndex | `number` | `0` | 层级（`0` 时由弹层栈自动分配） |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| update:visible | `(visible: boolean)` | 显示状态变化 |
-| confirm | — | 点击确认按钮时触发 |
+| update:visible / update:modelValue | `(visible: boolean)` | 显隐变化时同步 |
+| update:inputValue | `(value: string)` | Prompt 输入变化时同步 |
+| confirm | `(value?: string)` | 确认通过后触发；`editable` 为 `true` 时传入输入值 |
 | cancel | — | 点击取消按钮时触发 |
-| close | — | 关闭时触发 |
+| close | — | 弹窗关闭时触发 |
 
 ## 插槽
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 正文下方的自定义内容区 |
+| default | 正文与输入框下方的自定义内容区 |

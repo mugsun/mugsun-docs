@@ -1,22 +1,21 @@
 # Empty states
 
-Every place in the admin console that has no data uses the same empty-state component, `ArtEmptyState`. It consists of an icon, a title or one line of guidance, and optional action buttons.
+Every empty or error region in the admin console uses `ArtEmptyState`, combining a dual-tone custom SVG illustration (`ArtIllustration`), guidance copy and optional action buttons.
 
 ## Where it is used
 
-| Place | What it shows when there is no data |
+| Surface | Empty-state behavior |
 | --- | --- |
-| Lists built with `ArtTable` | An icon and one line of guidance. Pages that pass no guidance show "No Data" |
-| Billing in the AI center | The chart area shows "No calls in the last N days" and one line of explanation |
+| Lists using `ArtTable` | Auto-matched SVG illustration plus guidance text (defaults to "No Data") |
+| Charts, workbench cards and AI pages | Dedicated dual-tone illustration chosen by `scene` or inferred from copy |
 
-- The guidance tells people what to do next. Positions, for example, shows "No positions yet. Click Add Position to add one".
-- A search with no results shows a different line, such as "No positions match. Change the name, code, or type, then search again".
-- A failed request can be shown as an error state, with a red icon and the reason. The User Manage page does this today.
-- It looks the same in light and dark mode.
+- Guidance should tell users what to do next, such as "No positions yet. Click Add Position to add one".
+- Filtered empty results show search-specific copy, such as "No positions match. Adjust filters and try again".
+- Failed requests set `error` or pass `error-message` to switch to the error illustration with a Retry button across light and dark modes.
 
 ## In a list {#in-table}
 
-A list page only needs to pass `empty-text` to `ArtTable`. The empty state is built into the table component.
+List views only need to pass `empty-text` to `ArtTable`; the empty state is built into the table component:
 
 ```vue
 <ArtTable :data="data" :columns="columns" :empty-text="emptyText" />
@@ -32,20 +31,19 @@ const emptyText = computed(() =>
 
 | Prop or slot | Description |
 | --- | --- |
-| `empty-text` | Guidance shown when there is no data. The default is "No Data" |
-| `error-message` | The reason a request failed. When set, the table shows an error state with a red icon |
-| `empty-actions` slot | Holds action buttons, such as an add button |
+| `empty-text` | Guidance shown when there is no data; defaults to "No Data" |
+| `error-message` | Request failure reason; switches to the error illustration when set |
+| `empty-actions` slot | Action buttons such as Add or Retry |
 
-- The example above comes from the Positions page. It shows two different lines depending on whether a search is active.
-- The empty state is not shown while the table is still loading.
+- The empty state stays hidden while the table is loading.
 
 ## Elsewhere {#standalone}
 
-For areas such as charts and cards, use `ArtEmptyState` directly when there is no data.
+For charts, cards and standalone sections, use `ArtEmptyState` directly:
 
 ```vue
 <ArtEmptyState
-  icon="ri:line-chart-line"
+  scene="empty-chart"
   title="No calls in the last 30 days"
   description="Daily token usage appears here once AI apps or assistants are called."
   size="compact"
@@ -62,21 +60,21 @@ import ArtEmptyState from '@/components/core/others/art-empty-state/index.vue'
 
 | Prop | Description | Default |
 | --- | --- | --- |
-| `icon` | Iconify icon name | `ri:inbox-2-line` |
-| `title` | Title, optional | Empty |
-| `description` | One line of guidance | Empty |
-| `size` | `page` for lists and whole areas, `compact` for charts and cards | `page` |
-| `error` | Error state, with a red icon | `false` |
+| `scene` | Custom SVG scene: `empty-data`, `empty-search`, `empty-todo`, `empty-notice`, `empty-chart`, `empty-flow`, `empty-ai`, `error-state` | Inferred from title & description |
+| `title` | Optional heading | Empty |
+| `description` | Guidance line; also customizable via the `description` slot | Empty |
+| `size` | `page` for tables and full sections; `compact` for charts and cards | `page` |
+| `error` | Forces the `error-state` illustration when `true` | `false` |
+| `icon` | Legacy compatibility prop superseded by the SVG illustration set | Empty |
 
-- Buttons go into the `actions` slot.
-- The icon is 40px, the title 17px and the description 13px. With `compact`, the icon is 32px and the title 15px.
-- The example writes its text inline. A real page gets the text with `$t`.
+- Place buttons in the `actions` slot; `page` renders medium illustrations (15px title) and `compact` renders small ones (14px title).
+- Always pull production copy from i18n with `$t`.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Form validation](/en/pc/form-validation) How to write required and format messages.
-- [UI self-check](/en/pc/ui-check) Run the automatic check locally before you commit.
+- [Form validation](/en/pc/form-validation) Required and format validation conventions.
+- [UI self-check](/en/pc/ui-check) Run local UI checks and live smoke tests before committing.
 
 </div>

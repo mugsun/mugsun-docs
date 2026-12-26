@@ -12,79 +12,67 @@ demo: pages/demo/feedback/popover
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础与自定义内容 -->
-  <ms-popover v-model:visible="showArrow" content="带箭头气泡" placement="top">
-    <ms-button size="sm" variant="outline" theme="primary" @click="mark('arrow')">带箭头</ms-button>
+  <!-- 基础与快捷菜单 -->
+  <ms-popover content="轻点即可弹出提示">
+    <ms-button size="sm" variant="soft" theme="primary" @click="mark('default')">默认气泡</ms-button>
   </ms-popover>
-  <ms-popover v-model:visible="showNoArrow" content="不带箭头气泡" placement="top" :show-arrow="false">
-    <ms-button size="sm" variant="outline" theme="primary" @click="mark('no-arrow')">无箭头</ms-button>
+  <ms-popover
+    :actions="quickActions"
+    placement="bottom-left"
+    :overlay="true"
+    @select="onActionSelect"
+  >
+    <ms-button id="btn-popover-actions" size="sm" variant="outline" theme="primary" @click="mark('actions')">动作菜单</ms-button>
   </ms-popover>
-  <ms-popover v-model:visible="showCustom" placement="top">
-    <template #content>
-      <view>
-        <text>新建文档</text>
-        <text>扫一扫</text>
-        <text>帮助中心</text>
-      </view>
-    </template>
-    <ms-button size="sm" variant="outline" theme="primary" @click="mark('custom')">自定义列表</ms-button>
+  <ms-popover content="不带箭头气泡" :show-arrow="false">
+    <ms-button size="sm" variant="outline" @click="mark('no-arrow')">无箭头</ms-button>
   </ms-popover>
   <!-- 气泡主题 -->
-  <ms-popover v-model:visible="showDark" content="深色气泡" theme="dark">
+  <ms-popover content="深色气泡" theme="dark">
     <ms-button size="sm" variant="outline" @click="mark('dark')">深色</ms-button>
   </ms-popover>
-  <ms-popover v-model:visible="showLight" content="浅色气泡" theme="light">
+  <ms-popover content="浅色气泡" theme="light">
     <ms-button size="sm" variant="outline" @click="mark('light')">浅色</ms-button>
   </ms-popover>
-  <ms-popover v-model:visible="showBrand" content="品牌气泡" theme="brand">
+  <ms-popover content="品牌气泡" theme="brand">
     <ms-button size="sm" variant="outline" @click="mark('brand')">品牌</ms-button>
   </ms-popover>
   <!-- 六向定位 -->
-  <ms-popover v-model:visible="showTopLeft" content="顶部左" placement="top-left">
+  <ms-popover content="顶部左对齐" placement="top-left">
     <ms-button size="sm" variant="outline" @click="mark('top-left')">上左</ms-button>
   </ms-popover>
-  <ms-popover v-model:visible="showTop" content="顶部中" placement="top">
+  <ms-popover content="顶部居中" placement="top">
     <ms-button size="sm" variant="outline" @click="mark('top')">上中</ms-button>
   </ms-popover>
-  <ms-popover v-model:visible="showTopRight" content="顶部右" placement="top-right">
+  <ms-popover content="顶部右对齐" placement="top-right">
     <ms-button size="sm" variant="outline" @click="mark('top-right')">上右</ms-button>
   </ms-popover>
-  <!-- 交互与程序控制 -->
-  <ms-popover v-model:visible="showLocked" content="点外部不会关闭，再次点击按钮关闭" :close-on-click-outside="false">
-    <ms-button size="sm" variant="outline" theme="primary" @click="mark('locked')">点外不关</ms-button>
+  <!-- 视口边缘自动翻向 -->
+  <ms-popover content="顶部空间不足自动翻到下方" placement="top">
+    <ms-button size="sm" variant="outline" theme="primary" @click="mark('flip-top')">朝上自动翻</ms-button>
   </ms-popover>
-  <ms-popover ref="ctrlPopover" v-model:visible="showProgram" content="程序化打开的气泡">
-    <view>
-      <text>锚点</text>
-    </view>
+  <ms-popover content="底部空间不足自动翻到上方" placement="bottom">
+    <ms-button size="sm" variant="outline" theme="primary" @click="mark('flip-bottom')">朝下自动翻</ms-button>
+  </ms-popover>
+  <ms-popover content="关闭自动翻向，保持朝上" placement="top" :auto-flip="false">
+    <ms-button size="sm" variant="outline" @click="mark('no-flip')">关闭自动翻</ms-button>
   </ms-popover>
 </template>
 
 <script setup lang="ts">
-const showArrow = ref(false)
-
-const showBrand = ref(false)
-
-const showCustom = ref(false)
-
-const showDark = ref(false)
-
-const showLight = ref(false)
-
-const showLocked = ref(false)
-
-const showNoArrow = ref(false)
-
-const showProgram = ref(false)
-
-const showTop = ref(false)
-
-const showTopLeft = ref(false)
-
-const showTopRight = ref(false)
+const quickActions = [
+  { text: '新建文档', icon: 'document', value: 'new' },
+  { text: '扫一扫', icon: 'scan', value: 'scan' },
+  { text: '分享链接', icon: 'share', value: 'share', disabled: true },
+  { text: '删除条目', icon: 'trash', value: 'delete', danger: true },
+]
 
 function mark(tag: string) : void {
   console.log('mark')
+}
+
+function onActionSelect(e: Record<string, any>) : void {
+  console.log('onActionSelect')
 }
 </script>
 ```

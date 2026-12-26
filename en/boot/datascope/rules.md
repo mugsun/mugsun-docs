@@ -1,39 +1,62 @@
-# Data permission rules
+# Data and API scope rules
 
-A data permission rule sets a ceiling for one table on top of role scopes. Rules are stored in the `sys_data_scope` table and only the platform super admin can maintain them.
+Beyond role-level data scopes, platform superadmins can manage two live rule catalogs at runtime: table-level row ceilings in `sys_data_scope` and endpoint-level role allowlists in `sys_api_scope`.
 
-## Add a rule
+## Data scope ceiling rules (`sys_data_scope`)
 
-Open System Settings → Data Scope, click "Add rule" and fill in:
+`sys_data_scope` imposes an upper bound on a controlled table beyond individual role scopes, managed by `SysDataScopeController` (`/system/data-scope/*`).
 
-- a rule name and a rule code; the code may contain letters, digits, underscores and colons;
-- the controlled table, department column and owner column, in lowercase letters, digits and underscores; the two columns must differ;
-- the tightened scope: all, own department, department and sub-departments, or own data only;
-- enabled or disabled.
+In **System Management -> Data Permissions**, click **Add Rule** and fill in:
 
-A table can have only one enabled rule. A saved rule takes effect immediately without a restart.
+| Field | Constraints |
+| --- | --- |
+| Name and resource code | Letters, digits, underscores, and colons (max 64 chars), unique globally |
+| Table, dept column, user column | Lowercase identifiers starting with a letter; dept and user columns must differ |
+| Ceiling (`scope_type`) | Accepts 1 (`ALL`), 2 (`DEPT`), 3 (`DEPT_AND_CHILD`), or 4 (`SELF`) |
+| Status | Only one enabled rule is allowed per table at a time |
 
-## How a rule applies
+![Data permissions page showing sys_user · Own department under Currently Active](/screenshots/datascope/data-scope-rules.png)
 
-An enabled rule makes the table a controlled table. When a user's role scope is wider than the rule, rows are filtered by the rule's scope; when the role scope is already narrower, the role scope stays. A rule never widens the data anyone can see.
+On save or delete, `DataScopeRuleLoader` refreshes the in-memory `DataScopeRuleIndex` snapshot immediately with no restart:
 
-The rule also tightens roles whose scope is all data, including the admin.
+- Enabling a rule registers the table in `DataScopeTables` automatically; disabling or deleting unregisters it (`sys_user` always remains registered).
+- When a user's role scope is broader than the ceiling, the engine narrows it to the ceiling; when the role is already stricter, the role scope stands. Rules never widen access.
+- Ceilings apply even to roles configured with `ALL`, including tenant admins.
+
+## Endpoint scope rules (`sys_api_scope`)
+
+`sys_api_scope` adds a role allowlist on top of specific endpoint paths, storing role grants in `sys_role_api_scope` via `SysApiScopeController` (`/system/api-scope/*`).
+
+| Endpoint & permission code | Purpose |
+| --- | --- |
+| `GET /system/api-scope/page` (`sys:api-scope:list`) | List endpoint rules with granted role counts |
+| `POST /system/api-scope/submit` (`sys:api-scope:save`) | Create or update a path rule and reload `ApiScopeIndex` immediately |
+| `GET /system/api-scope/roles` / `POST /grant` (`sys:api-scope:grant`) | Query and assign roles permitted to call the path |
+| `POST /system/api-scope/remove` (`sys:api-scope:remove`) | Delete rules and grants so the path reverts to default access |
+
+`ApiScopeGuard` intercepts requests before controller invocation:
+
+- Platform superadmins always pass. Other signed-in callers hitting an enabled rule must hold a granted role or receive 403.
+- If the snapshot is not yet loaded (`ApiScopeIndex.isLoaded()` is `false`), requests fail closed to avoid startup bypass windows.
+- Paths must contain at least two segments (such as `/system/user/page`), and public auth paths (`/auth/login`, `/auth/captcha*`, `/auth/register`, password recovery) are blocked from enrollment to prevent self-lockout.
 
 ## Verify
 
-Add a rule with the controlled table `sys_user`, department column `dept_id`, owner column `id`, and the scope "own department". The "currently in effect" tag above the list now shows the rule for `sys_user`.
+Create a `sys_data_scope` rule on `sys_user` with department column `dept_id`, user column `id`, and ceiling **Own department**.
 
-![The data permission page: the "currently in effect" tag above the rule list shows the rule for sys_user](/screenshots/datascope/data-scope-rules.png)
-
-Check the enabled rules with this query:
+Confirm `sys_user · Own department` appears under **Currently Active**, then inspect active rules in SQL:
 
 ```sql
 SELECT resource_code, table_name, dept_column, user_column, scope_type, status
 FROM sys_data_scope
 WHERE is_deleted = 0 AND status = 1;
+
+SELECT resource_code, scope_path, scope_type, status
+FROM sys_api_scope
+WHERE is_deleted = 0 AND status = 1;
 ```
 
-`scope_type` is 2. Now when the admin calls `GET /system/user/page`, only users in the admin's department are returned, and the count matches this query. Replace `2001` with the admin's department id:
+Calling `GET /system/user/page` as an admin now returns only users in the admin's department, matching (replace `2001` with the admin's department ID):
 
 ```sql
 SELECT count(*)
@@ -41,13 +64,13 @@ FROM sys_user
 WHERE tenant_id = '000000' AND is_deleted = 0 AND dept_id = 2001;
 ```
 
-If the admin has no department, 0 rows are returned. Disable the rule and the admin sees every user again.
+If the admin has no department, 0 rows are returned. Disabling the rule immediately restores full-tenant visibility.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Enable it on an endpoint](./annotation) A rule only applies to queries marked with `@DataScope`.
-- [Multi-tenancy](/en/boot/tenant/) The layer before data permissions: isolation by tenant.
+- [Enable on an endpoint](./annotation) Rules apply only to queries annotated with `@DataScope`, alongside `UserDataScopeGuard` on writes.
+- [Multi-tenancy](/en/boot/tenant/) Review the three-mode tenant isolation layer that runs before data permissions.
 
 </div>

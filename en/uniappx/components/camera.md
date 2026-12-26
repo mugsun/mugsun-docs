@@ -14,23 +14,53 @@ This is an optional plugin. Install `uni_modules/ms-camera` separately; it depen
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础取景 -->
+  <!-- 实时取景舞台 -->
   <ms-camera
+    v-if="useDefaultCamera"
+    @photo="onPhoto"
+    @error="onError"
+  />
+  <ms-camera
+    v-else
+    :key="cameraMode"
     ref="cmdCamera"
+    :mode="cameraMode"
     :device-position="position"
-    flash="auto"
-    :height="180"
-    tip="真机可取景；不支持时显示占位"
+    :flash="flash"
+    :height="200"
+    :show-toolbar="showToolbar"
+    :tip="cameraTip"
     @photo="onPhoto"
     @error="onError"
     @position-change="onPositionChange"
-  />
-  <!-- 无工具条与提示 -->
-  <ms-camera device-position="front" flash="off" :height="140" :show-toolbar="false" tip="请对准证件" />
+    @flash-change="onFlashChange"
+    @scancode="onScanCode"
+  >
+    <template v-if="cameraMode == 'scanCode'" #overlay>
+      <view>
+        <view />
+      </view>
+    </template>
+  </ms-camera>
 </template>
 
 <script setup lang="ts">
+const cameraMode = ref('normal')
+
+const cameraTip = computed((): string => {
+  if (cameraMode.value == 'scanCode') {
+    return '扫码模式：对准二维码或条形码自动识别'
+  }
+  return '真机实时取景；Web / 鸿蒙自动降级占位'
+})
+
+const flash = ref('auto')
+
 const position = ref('back')
+
+const showToolbar = ref(true)
+
+const useDefaultCamera = ref(false)
 
 function onPhoto(payload: Record<string, any>) : void {
   console.log('onPhoto')
@@ -42,6 +72,14 @@ function onError(payload: Record<string, any>) : void {
 
 function onPositionChange(payload: Record<string, any>) : void {
   console.log('onPositionChange')
+}
+
+function onFlashChange(payload: Record<string, any>) : void {
+  console.log('onFlashChange')
+}
+
+function onScanCode(payload: Record<string, any>) : void {
+  console.log('onScanCode')
 }
 </script>
 ```
@@ -62,10 +100,10 @@ function onPositionChange(payload: Record<string, any>) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| photo | `payload: UTSJSONObject` | Fires after a photo is taken; `payload.tempFilePath` is the temporary file path |
-| error | `payload: UTSJSONObject` | Fires when capture fails, permission is denied or the camera is unavailable; `payload.errMsg` holds the message |
-| stop | `payload: UTSJSONObject` | Fires when the system interrupts the camera, for example when the app goes to the background; `payload` is empty |
-| position-change | `payload: UTSJSONObject` | Fires when the flip button is tapped; `payload.devicePosition` is the requested facing, and you update the `devicePosition` prop yourself |
+| photo | `payload: Record<string, any>` | Fires after a photo is taken; `payload.tempFilePath` is the temporary file path |
+| error | `payload: Record<string, any>` | Fires when capture fails, permission is denied or the camera is unavailable; `payload.errMsg` holds the message |
+| stop | `payload: Record<string, any>` | Fires when the system interrupts the camera, for example when the app goes to the background; `payload` is empty |
+| position-change | `payload: Record<string, any>` | Fires when the flip button is tapped; `payload.devicePosition` is the requested facing, and you update the `devicePosition` prop yourself |
 
 ## Methods
 

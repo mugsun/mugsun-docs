@@ -20,13 +20,16 @@ The last column supports single and multiple selection. Bind the selected path w
     :options="goodsOptions"
     @change="onBaseChange"
   />
-  <!-- 末级多选 -->
+  <!-- 末级多选（最多 2 项） -->
   <ms-tree-select
+    ref="multiRef"
     v-model:value="multiPath"
     v-model:leaf-values="multiLeaves"
     :options="teamOptions"
     multiple
+    :max="2"
     @update:leafValues="onMultiLeaves"
+    @over-limit="onMultiOverLimit"
   />
   <!-- 三级地区联动 -->
   <ms-tree-select
@@ -34,6 +37,8 @@ The last column supports single and multiple selection. Bind the selected path w
     :options="areaOptions"
     @change="onAreaChange"
   />
+  <!-- 空状态与多语言 -->
+  <ms-tree-select :options="emptyOptions" :height="140" />
 </template>
 
 <script setup lang="ts">
@@ -81,6 +86,8 @@ const areaOptions = [
 const areaValue = ref(['440000', '440300', '440305'] as string[])
 
 const baseValue = ref(['digital', 'pad'] as string[])
+
+const emptyOptions = [] as Record<string, any>[]
 
 const goodsOptions = [
   {
@@ -149,6 +156,10 @@ function onMultiLeaves(next: string[]) : void {
   console.log('onMultiLeaves')
 }
 
+function onMultiOverLimit(max: number) : void {
+  console.log('onMultiOverLimit')
+}
+
 function onAreaChange(next: string[]) : void {
   console.log('onAreaChange')
 }
@@ -160,7 +171,7 @@ function onAreaChange(next: string[]) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| options | `UTSJSONObject[]` | `[]` | Options; each has `label` and `value`, plus optional `children` and `disabled` |
+| options | `Record<string, any>[]` | `[]` | Options; each has `label` and `value`, plus optional `children` and `disabled` |
 | value | `string[]` | `[]` | Path made of the value selected in each column. Works with `v-model:value`; in single mode the last entry is the value picked in the last column |
 | leafValues | `string[]` | `[]` | Values checked in the last column in multiple mode. Works with `v-model:leafValues`; unused in single mode |
 | multiple | `boolean` | `false` | Whether the last column allows multiple selection |

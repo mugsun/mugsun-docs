@@ -18,23 +18,29 @@ demo: pages/demo/form/picker-city
 <template>
   <!-- 弹层选择 -->
   <ms-picker-city
+    v-model="zeroConfigValue"
+    field-label="全国省市区"
+    placeholder="请选择所在地区"
+    @confirm="onZeroConfirm"
+  />
+  <ms-picker-city
     v-model:value="popupValue"
     :options="regions"
     title="选择地区"
     @confirm="onPopupConfirm"
   >
-    <ms-cell title="省市区三级" :note="popupLabel" arrow />
+    <ms-cell title="所在地区" :note="popupLabel" arrow />
   </ms-picker-city>
   <ms-picker-city
     v-model:value="customValue"
     :options="regions"
     separator=" · "
-    title="自定义文案"
+    title="选择发货地"
     cancel-text="关闭"
     confirm-text="选用"
     @confirm="onCustomConfirm"
   >
-    <ms-cell title="点号分隔 · 自定义文案" :note="customLabel" arrow :bordered="false" />
+    <ms-cell title="发货地址" :note="customLabel" arrow :bordered="false" />
   </ms-picker-city>
   <!-- 内嵌滚轮 -->
   <ms-picker-city
@@ -58,13 +64,13 @@ demo: pages/demo/form/picker-city
 </template>
 
 <script setup lang="ts">
-const customLabel = ref('福建省 · 福州市 · 鼓楼区')
+const customLabel = ref<string>('福建省 · 福州市 · 鼓楼区')
 
 const customValue = ref<string[]>(['350000', '350100', '350102'])
 
-const inlineValue = ref<string[]>(['110000', '110100', '110102'])
+const inlineValue = ref<string[]>(['310000', '310100', '310104'])
 
-const popupLabel = ref('上海市 / 上海城区 / 徐汇区')
+const popupLabel = ref<string>('上海市 / 上海城区 / 徐汇区')
 
 const popupValue = ref<string[]>(['310000', '310100', '310104'])
 
@@ -78,6 +84,7 @@ const regions = [
   { value: '310100', label: '上海城区', parent: '310000' },
   { value: '310101', label: '黄浦区', parent: '310100' },
   { value: '310104', label: '徐汇区', parent: '310100' },
+  { value: '310106', label: '静安区', parent: '310100' },
   { value: '350000', label: '福建省', parent: '' },
   { value: '350100', label: '福州市', parent: '350000' },
   { value: '350102', label: '鼓楼区', parent: '350100' },
@@ -88,6 +95,12 @@ const regions = [
 ] as Record<string, any>[]
 
 const twoValue = ref<string[]>(['350000', '350200'])
+
+const zeroConfigValue = ref<string[]>([])
+
+function onZeroConfirm(_values: string[], label: string) : void {
+  console.log('onZeroConfirm')
+}
 
 function onPopupConfirm(_values: string[], label: string) : void {
   console.log('onPopupConfirm')
@@ -112,7 +125,7 @@ function onTwoConfirm(_values: string[], label: string) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| options | `UTSJSONObject[]` | `[]` | 地区列表，每项含 `value`、`label` 和 `parent` |
+| options | `Record<string, any>[]` | `[]` | 地区列表，每项含 `value`、`label` 和 `parent` |
 | value | `string[]` | `[]` | 各级选中的 `value`，留空时取每级第一项，可用 `v-model:value` |
 | level | `number` | `3` | 级数：`2` 选到市，`3` 选到区 |
 | visible | `boolean` | `false` | 是否显示 |

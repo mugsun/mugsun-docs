@@ -1,66 +1,71 @@
 # Preview and download
 
-When the table configuration is ready, click Preview in System Settings → Code Generator to view the generated code, or Download to get a zip.
+Once column settings are ready, click **Preview** under **System Management -> Code Generation** to inspect every file tab by tab, or click **Download** to grab the zip bundle.
 
-![The code preview dialog: one tab per generated file, showing the entity class](/screenshots/codegen/gen-preview.png)
+![Code preview dialog showing tabs for each generated file with the entity class open](/screenshots/codegen/gen-preview.png)
 
-## What is generated
+## Generated file list
 
-Paths inside the zip start with `mugsun-boot/` and `mugsun-pc/`. Unzip it in the directory that holds those two repositories.
+`GenRenderService` renders full-stack artifacts with jfinal Enjoy templates and packs them under `mugsun-boot/` and `mugsun-pc/` with built-in Zip Slip path validation.
 
-With module `system` and entity `ProductComment`:
+Using module `system` and entity `ProductComment` as an example:
 
-| File | Location |
+| Artifact | Path inside zip |
 | --- | --- |
-| Entity | `mugsun-boot/src/main/java/com/mugsun/boot/system/entity/ProductComment.java` |
-| Mapper | `mugsun-boot/src/main/java/com/mugsun/boot/system/mapper/ProductCommentMapper.java` |
-| Controller | `mugsun-boot/src/main/java/com/mugsun/boot/system/controller/ProductCommentController.java` |
-| List page | `mugsun-pc/src/views/system/productcomment/index.vue` |
-| API and types | `mugsun-pc/src/api/system/productcomment/index.ts`, `type.ts` |
-| Menu SQL | `sql/product_comment_menu.sql` |
+| Entity (`BaseEntity`) | `mugsun-boot/src/main/java/com/mugsun/boot/system/entity/ProductComment.java` |
+| MyBatis-Flex Mapper | `mugsun-boot/src/main/java/com/mugsun/boot/system/mapper/ProductCommentMapper.java` |
+| Controller (guarded & audited) | `mugsun-boot/src/main/java/com/mugsun/boot/system/controller/ProductCommentController.java` |
+| Vue 3 + Element Plus view | `mugsun-pc/src/views/system/productcomment/index.vue` |
+| TypeScript API & types | `mugsun-pc/src/api/system/productcomment/index.ts`, `type.ts` |
+| Menu & button SQL | `sql/product_comment_menu.sql` |
 
-The Master-Sub template also generates the child entity, its mapper and a service.
+Master-detail templates also emit the child Entity, child Mapper, and a coordinating `Service`.
 
-::: warning Backend files need one more move
-The backend is a multi-module project. Its source lives under `mugsun-boot/mugsun-boot-core/src/main/java/`.
-
-The zip puts backend files under `mugsun-boot/src/main/java/`. Move them into the same package directory inside `mugsun-boot-core`, or they are not compiled.
+::: warning Move backend files into the submodule
+`mugsun-boot` is a multi-module project whose core sources live under `mugsun-boot/mugsun-boot-core/src/main/java/`. Move the unzipped Java files into the matching package directory inside `mugsun-boot-core` so Maven compiles them.
 :::
 
-## Generated endpoints
+## Generated endpoints and annotations
 
-The controller path is `/{module}/{business name}`, which is `/system/productcomment` here:
+The generated controller maps to `/{module}/{businessKebab}` (for example `/system/productcomment`) with `@SaCheckLogin` at class level:
 
-| Endpoint | Purpose | Permission code |
+| Endpoint | Permission & built-in guards | Purpose |
 | --- | --- | --- |
-| `GET /page` | Paging | Login only |
-| `GET /detail?id=` | Detail | Login only |
-| `GET /tree?parentId=` | Tree template only: direct children of a node, or the root nodes when omitted | Login only |
-| `POST /submit` | Create or update | `system:productcomment:save` |
-| `POST /remove` | Delete by a list of ids | `system:productcomment:remove` |
+| `GET /page` | `@SaCheckPermission("{module}:{business}:list")` + `PageBounds` | Paginated query with bounded page size |
+| `GET /detail?id=` | `@SaCheckPermission("{module}:{business}:list")` | Fetch a single record (with children for master-detail) |
+| `GET /tree?parentId=` | `@SaCheckPermission("{module}:{business}:list")` | Tree template only; lazy-loads direct children and sets `hasChildren` |
+| `POST /submit` | `@SaCheckPermission("{module}:{business}:save")` + `@RepeatSubmit` + `@OperationLog` | Create or update with `sanitizeForInsert/Update` |
+| `POST /remove` | `@SaCheckPermission("{module}:{business}:remove")` + `@RepeatSubmit` + `@OperationLog` | Transactional batch delete with `PageBounds.requireBatchLimit` |
 
-::: warning Note
-Query endpoints only check that the user is signed in. Add `@SaCheckPermission` to those methods when the data must be restricted by permission.
-:::
+If rows also require department-level or owner-level filtering, add `@DataScope` and register the table as described in [Enable on an endpoint](/en/boot/datascope/annotation).
 
-## Go live
+## Ship to your project
 
-1. Unzip the archive in the directory that holds `mugsun-boot` and `mugsun-pc`.
-2. Move the backend files into the same package directory inside `mugsun-boot-core`, then rebuild the backend and the admin console.
-3. Run the menu SQL. It creates one menu with Add and Delete buttons. The parent menu defaults to the top level, and you can change `parent_id`.
-4. Grant the new menu to the roles that need it in role management.
+<div class="ms-steps">
+
+### Unpack and place backend sources
+
+Unpack `mugsun-gen-<tableId>.zip` beside `mugsun-boot` and `mugsun-pc`, then move the Java files into the matching package under `mugsun-boot-core`.
+
+### Rebuild backend and frontend
+
+Rebuild and restart `mugsun-boot` and `mugsun-pc` to confirm compilation and TypeScript checks pass.
+
+### Run menu SQL and grant roles
+
+Execute `sql/<table>_menu.sql` (includes `list`, `save`, and `remove` codes; adjust `parent_id` if needed), then grant the new menu and buttons under **Roles**.
+
+</div>
 
 ## Verify
 
-Click Preview on the table configuration row. The dialog shows Entity, Mapper, Controller, List Page, api.ts, type.ts and Menu SQL in tabs.
-
-Download ZIP at the bottom right downloads the files.
+Click **Preview** on a configured row to inspect the `entity`, `mapper`, `controller`, `vue`, `api`, `type`, and `menu` tabs, then click **Download zip** to save the archive.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Your first CRUD](/en/boot/tutorial/first-crud) Compare with the hand-written version to see what each generated part does.
-- [Enable it on an endpoint](/en/boot/datascope/annotation) Add data permissions to the generated page endpoint.
+- [Your first CRUD](/en/boot/tutorial/first-crud) Compare generated files against the hand-written tutorial.
+- [Enable on an endpoint](/en/boot/datascope/annotation) Add `@DataScope` row filtering to the generated pagination endpoint.
 
 </div>

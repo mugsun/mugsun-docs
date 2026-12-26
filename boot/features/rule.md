@@ -1,25 +1,35 @@
 # 规则编排
 
-规则编排基于 LiteFlow，把多个步骤写成一条链，按链的定义依次或并行执行。
+规则编排基于 LiteFlow 引擎，将复杂业务拆分为独立组件，用 EL 表达式编排成顺序或并行规则链执行。
 
 ## 能做什么
 
-- 每个步骤是一个组件，组件之间通过上下文对象传递数据。
-- 链用 LiteFlow 的 EL 表达式定义，例如 `THEN(a, b, c)` 表示依次执行。
-- 后端自带一条示例链 `tenantInitChain`，依次执行建角色、建部门、建管理员三个组件。
+- 每个处理步骤是一个独立 Spring 组件，组件间通过自定义上下文对象共享状态。
+- 使用 LiteFlow EL 表达式组合流程，例如 `THEN(a, b, c)` 顺序执行或 `WHEN(a, b)` 并行执行。
+- 后端自带示例链 `tenantInitChain`，顺序编排 `initRole`、`initDept` 和 `initAdmin` 三个步骤。
 
 ## 启用
 
-规则编排随后端一起启动。
+规则编排随后端默认启用，规则文件路径配置在 `application.yml`：
 
-链定义从 `classpath:flow/*.el.xml` 读取。
+```yaml
+liteflow:
+  rule-source: flow/*.el.xml
+```
 
-这个路径由 `application.yml` 里的 `liteflow.rule-source` 指定。
+启动时自动扫描 `classpath:flow/*.el.xml` 下的全部规则链定义。
 
 ## 使用
 
-1. 写组件：继承 LiteFlow 的 `NodeComponent`，加 `@LiteflowComponent("组件名")`。
-2. 在 `src/main/resources/flow/` 下新建 `.el.xml` 文件，定义链：
+<div class="ms-steps">
+
+### 编写规则组件
+
+继承 `NodeComponent` 并标注 `@LiteflowComponent("组件名")`，在 `process()` 中读取并更新上下文。
+
+### 定义规则链文件
+
+在 `src/main/resources/flow/` 下新增 `.el.xml` 文件，用 EL 表达式声明链路：
 
 ```xml
 <flow>
@@ -29,16 +39,21 @@
 </flow>
 ```
 
-3. 在业务代码里注入 `FlowExecutor`，调用 `execute2Resp("orderChain", 参数, 上下文类)` 执行。
+### 在业务层触发执行
+
+注入 `FlowExecutor` 调用 `execute2Resp("orderChain", 入参, 上下文类)`，并检查 `isSuccess()`。
+
+</div>
 
 ## 注意事项
 
-- 管理后台没有规则编排的页面，链定义随代码一起发布。
-- 链执行失败时，`LiteflowResponse.isSuccess()` 返回 false，要检查并处理。
+- 规则链随代码与资源文件一起构建发布，管理后台不提供在线修改 EL 表达式的入口。
+- 示例接口 `POST /system/rule/tenant-init` 仅限平台超管调用，且要求权限码 `sys:rule:tenant-init`。
+- 规则链执行失败时不会自动抛业务异常，调用方须检查 `LiteflowResponse.isSuccess()` 并处理错误信息。
 
 ## 验证
 
-调用示例链的接口：
+以平台超管身份触发内置示例链：
 
 ```bash
 curl -s -X POST http://localhost:8080/system/rule/tenant-init -H "Authorization: $TOKEN"
@@ -48,7 +63,7 @@ curl -s -X POST http://localhost:8080/system/rule/tenant-init -H "Authorization:
 {"code":200,"success":true,"data":["初始化默认角色","初始化默认部门","初始化默认管理员"],"msg":"操作成功","dataType":null}
 ```
 
-`data` 按执行顺序列出了三个组件。示例链只记录步骤，不写数据库，执行前后可以用下面的语句确认角色数没有变化：
+返回数组按执行顺序记录各节点轨迹；该示例链仅做步骤演示而不改动数据库，可用以下 SQL 核对角色数未变化：
 
 ```sql
 SELECT count(*) FROM sys_role WHERE is_deleted = 0;
@@ -58,7 +73,7 @@ SELECT count(*) FROM sys_role WHERE is_deleted = 0;
 
 <div class="ms-cards">
 
-- [工作流](./workflow) 需要人工审批的多级流程，用工作流来做。
-- [功能特性](./) 回到功能列表，看看后端还自带了什么。
+- [工作流](./workflow) 需要人工审批、退回或 AI 预审的多级流程请使用工作流。
+- [功能特性](./) 返回功能概览，查看其余内置业务模块。
 
 </div>

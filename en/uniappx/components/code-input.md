@@ -14,22 +14,19 @@ The cell skin, placeholder shape and password masking are configurable. Cells de
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 外观与占位 -->
   <ms-code-input v-model="vFill" skin="fill" />
   <ms-code-input v-model="vOutline" skin="outline" place-shape="line" />
-  <ms-code-input v-model="vDot" place-shape="dot" />
-  <!-- 密码与六位通栏 -->
+  <ms-code-input v-model="vUnderline" skin="underline" />
   <ms-code-input v-model="vPassword" password />
   <ms-code-input v-model="vSix" :length="6" block @complete="onComplete" />
-  <ms-code-input model-value="12" disabled />
-  <!-- 命令式聚焦与清空 -->
+  <ms-code-input v-model="vError" error />
   <ms-code-input ref="ctrlCode" v-model="probeValue" @change="onProbeChange" @complete="onComplete" />
 </template>
 
 <script setup lang="ts">
 const probeValue = ref('')
 
-const vDot = ref('')
+const vError = ref('9876')
 
 const vFill = ref('34')
 
@@ -38,6 +35,8 @@ const vOutline = ref('12')
 const vPassword = ref('678')
 
 const vSix = ref('12345')
+
+const vUnderline = ref('56')
 
 function onComplete(value: string) : void {
   console.log('onComplete')

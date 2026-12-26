@@ -18,11 +18,10 @@ demo: pages/demo/nav/sidebar
   <ms-sidebar
     v-model:value="baseIndex"
     :items="baseItems"
-    :height="240"
     @change="onBaseChange"
   >
     <text>{{ baseTitle }}</text>
-    <text>当前处于「{{ baseTitle }}」分类内容区，点击左侧导航切换。</text>
+    <text>{{ baseDesc }}</text>
   </ms-sidebar>
   <!-- 图标与徽标 -->
   <ms-sidebar
@@ -42,7 +41,7 @@ demo: pages/demo/nav/sidebar
     @change="onDisabledChange"
   >
     <text>{{ disabledTitle }}</text>
-    <text>禁用项不可点击，状态态样自动降对比。</text>
+    <text>禁用项不可点击，状态样式自动降对比。</text>
   </ms-sidebar>
 </template>
 
@@ -50,27 +49,27 @@ demo: pages/demo/nav/sidebar
 const badgeIndex = ref(0)
 
 const badgeItems = [
-  { label: '推荐', icon: 'home-3-line', badge: 'Hot' } as Record<string, any>,
-  { label: '消息', icon: 'megaphone-line', count: 6 } as Record<string, any>,
-  { label: '动态', icon: 'search-line', dot: true } as Record<string, any>,
-  { label: '我的', icon: 'user-3-fill' } as Record<string, any>,
+  { label: '推荐', icon: 'home', activeIcon: 'home-fill', badge: 'Hot' } as Record<string, any>,
+  { label: '消息', icon: 'megaphone', activeIcon: 'megaphone-fill', count: 6 } as Record<string, any>,
+  { label: '动态', icon: 'compass', activeIcon: 'compass-fill', dot: true } as Record<string, any>,
+  { label: '我的', icon: 'person', activeIcon: 'person-fill' } as Record<string, any>,
 ] as Record<string, any>[]
 
 const baseIndex = ref(0)
 
 const baseItems = [
-  { label: '选项一' } as Record<string, any>,
-  { label: '选项二' } as Record<string, any>,
-  { label: '选项三' } as Record<string, any>,
-  { label: '选项四' } as Record<string, any>,
+  { label: '精选推荐' } as Record<string, any>,
+  { label: '数码影音' } as Record<string, any>,
+  { label: '家居生活' } as Record<string, any>,
+  { label: '户外出行' } as Record<string, any>,
 ] as Record<string, any>[]
 
 const disabledIndex = ref(0)
 
 const disabledItems = [
-  { label: '可选一' } as Record<string, any>,
+  { label: '常用分类' } as Record<string, any>,
   { label: '已停用', disabled: true } as Record<string, any>,
-  { label: '可选二' } as Record<string, any>,
+  { label: '拓展配件' } as Record<string, any>,
 ] as Record<string, any>[]
 
 function onBaseChange(index: number) : void {
@@ -93,7 +92,7 @@ function onDisabledChange(index: number) : void {
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | value | `number` | `0` | 选中项的下标，可用 `v-model:value` |
-| items | `UTSJSONObject[]` | `[]` | 分类列表，每项含 `label`，可选 `icon` / `count` / `badge` / `dot` / `disabled` |
+| items | `Record<string, any>[]` | `[]` | 分类列表，每项含 `label`，可选 `icon` / `count` / `badge` / `dot` / `disabled` |
 | height | `number` | `320` | 组件高度（px） |
 
 ## 事件

@@ -1,288 +1,219 @@
 # Keys and encryption
 
-boot uses four kinds of keys. This page explains what each key protects, what happens when it is missing, how to write its value, and how to migrate old data.
+`mugsun-boot` `1.0.0` uses GM/T cryptography (SM2, SM3, SM4-GCM) end-to-end alongside concurrency-bounded Argon2id password storage, with zero hard-coded fallback keys.
 
-## The four keys
+This page covers the five key classes, SM4-GCM column encryption, HMAC-SM3 blind indexes, Argon2id & TOTP MFA storage, and offline key rotation.
 
-| Key | Environment variable | Purpose | When missing |
+## Five key classes
+
+| Key | Environment variable | Algorithm & purpose | When omitted |
 | --- | --- | --- | --- |
-| Field encryption key | `MUGSUN_SM4_KEY` | Encrypts sensitive fields stored in the database | Under `dev` a local key file is used; elsewhere startup is refused |
-| API transport key | `MUGSUN_API_KEY` | Encrypts the request body and response of encrypted endpoints | Generated and saved, then reused across restarts |
-| SM2 transport key pair | `MUGSUN_SM2_PRIVATE_KEY` / `MUGSUN_SM2_PUBLIC_KEY` | Encrypts passwords at sign-in, password change and registration | A temporary pair is generated on every start with a warning; under `prod` startup is refused |
-| Audit-signing key pair | `MUGSUN_SIGN_PRIVATE_KEY` / `MUGSUN_SIGN_PUBLIC_KEY` | Signs audit logs | Generated and saved, then reused across restarts |
+| Column encryption key | `MUGSUN_SM4_KEY` | SM4-GCM for all encrypted database columns | Uses local dev file under `dev`; refuses startup elsewhere |
+| Blind index key | `MUGSUN_SM4_INDEX_KEY` | HKDF-SM3 subkeys for HMAC-SM3 blind indexes | Optional; derives domain-separated subkeys from master key (WARN in `prod`) |
+| API transport key | `MUGSUN_API_KEY` | SM4-GCM obfuscation for `@ApiEncrypt`/`@ApiDecrypt` | Auto-generated in `~/.mugsun/api-transport.key` and reused |
+| SM2 transport keypair | `MUGSUN_SM2_PRIVATE_KEY` / `MUGSUN_SM2_PUBLIC_KEY` | SM2 password encryption on login, register, password change | Ephemeral per boot with WARN; fails startup if `strict-keys=true` |
+| Audit signing keypair | `MUGSUN_SIGN_PRIVATE_KEY` / `MUGSUN_SIGN_PUBLIC_KEY` | SM2 signatures for `sys_oper_log` hash chain | Auto-generated in `~/.mugsun/audit-sign-sm2.key` and reused |
 
-A few general rules:
+Auto-generated key files live in `~/.mugsun` (override via `mugsun.home` or `MUGSUN_HOME`). Logs record file paths only and never print key material.
 
-- Auto-generated key files live in `~/.mugsun`. Change the directory with `mugsun.home` or the `MUGSUN_HOME` environment variable.
-- `strict-keys` (environment variable `MUGSUN_STRICT_KEYS`) is on by default under `prod`.
-  - When it is on, a missing field encryption key or SM2 transport key pair stops startup.
-  - The API transport key and the audit-signing key are not affected and are still generated.
-- Logs record only the path of a key file, never the key itself.
+`strict-keys` (`MUGSUN_STRICT_KEYS`) defaults to `true` in `prod`, blocking startup whenever `MUGSUN_SM4_KEY` or the SM2 transport keypair is missing.
 
 ## Generate keys
 
-The boot repository ships a script that generates all the keys in one go:
+Use the bundled script to generate all GM/T keys at once (requires OpenSSL 1.1.1+ with SM2 support):
 
 ```bash
 scripts/gen-keys.sh >> .env
+# Add --all to also generate MUGSUN_INIT_PASSWORD and MUGSUN_FILE_SIGN_SECRET
+scripts/gen-keys.sh --all >> .env
+# Recommended in production: dedicated 32-byte blind index key
+echo "MUGSUN_SM4_INDEX_KEY=$(openssl rand -hex 32)" >> .env
 ```
 
-- The output is in `KEY=VALUE` form and contains `MUGSUN_SM4_KEY`, `MUGSUN_API_KEY` and two SM2 key pairs.
-- `--all` also generates `MUGSUN_INIT_PASSWORD` and `MUGSUN_FILE_SIGN_SECRET`.
-- It needs OpenSSL 1.1.1 or later, with SM2 support.
-- `.env` holds real keys. Don't commit it to git.
+Never commit `.env` to Git; mount secret files or inject variables from your secret store in containers.
 
-## Field encryption key
+## Column encryption (SM4-GCM)
 
-`MUGSUN_SM4_KEY` encrypts sensitive fields stored in the database, such as third-party credentials and ID card numbers. It has no built-in default, and it is never generated at random on each start.
+`1.0.0` removes all deterministic SM4-ECB writes: `Sm4Util.encrypt()` delegates to `encryptGcm()`, writing `gcm:<base64(12B-IV || ciphertext || 16B-Tag)>`.
 
-When you need only this one value, generate it with:
+Both `Sm4GcmTypeHandler` and `Sm4TypeHandler` write fresh random-IV SM4-GCM authenticated ciphertexts, preventing tampering and duplicate-value leakage.
 
-```bash
-openssl rand -hex 16
-```
+On reads, `Sm4Util.decrypt()` transparently handles new `gcm:` ciphertexts, legacy SM4-ECB ciphertexts, and pre-encryption plaintext. Decryption failures fail closed (returning `null` and logging an error).
 
-### Value format
+### Key format and startup self-check
 
-- Only three forms are accepted, after trimming surrounding whitespace:
-  - 32 hex characters, upper or lower case;
-  - standard base64 with padding that decodes to exactly 16 bytes;
-  - the legacy 16-character form, accepted only during the transition. It logs a WARN at startup, and the next version accepts only 32 hex characters.
-- Anything else stops startup: no zero-padding, no truncation, and no compatibility switch.
+After trimming whitespace, `MUGSUN_SM4_KEY` accepts 32-char hex (`openssl rand -hex 16`), standard padded base64 decoding to 16 bytes, or transitional 16-byte strings (with a warning).
 
-### Startup self-check
+Any other length fails startup immediately—no zero-padding or truncation.
 
-At startup the application tries to decrypt ciphertext already in the database with the current key. This catches a key that was changed without migrating the data:
+At startup, `Sm4KeySelfCheck` samples up to 3 existing ciphertexts per encrypted column and aborts startup if any cannot be decrypted, logging only table, column, and primary key.
 
-- Up to 3 rows are sampled per encrypted field, and every value that looks like ciphertext is tried.
-- If any one fails to decrypt, startup is refused. The message names the table, column and primary key, and suggests migrating with `LEGACY_PADDED`.
-- An empty database passes.
-- `mugsun.crypto.sm4-self-check=false` skips the check. Use it only temporarily while troubleshooting.
-- In production the switch has no effect and the check always runs.
+`mugsun.crypto.sm4-self-check=false` skips self-check only outside production; production always runs the check.
 
-### Which fields are encrypted
+### All 16 tables and 20 encrypted columns
 
-| Table | Columns |
+| Table | Encrypted columns | TypeHandler |
+| --- | --- | --- |
+| `sys_user` | `id_card` | `Sm4GcmTypeHandler` |
+| `sys_user_mfa` | `secret` (TOTP secret) | `Sm4GcmTypeHandler` |
+| `sys_tenant_datasource` | `ds_password` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_notify_channel` | `secret` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_oauth_client` | `client_secret` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_api_key` | `secret_key` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_oss` | `access_key`, `secret_key` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_sms` | `access_key`, `secret_key` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_gen_datasource` | `password` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `sys_job_server` | `app_password` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `ai_model` | `api_key`, `secret_key` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `ai_secret` | `secret_key` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `ai_datasource` | `password` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `ai_vector_store` | `password` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `ai_mcp_tool` | `api_key` | `Sm4TypeHandler` (writes SM4-GCM) |
+| `gis_map_provider` | `api_key`, `secret` | `Sm4TypeHandler` (writes SM4-GCM) |
+
+## HMAC-SM3 blind index search
+
+Because SM4-GCM produces randomized ciphertext on every write, exact and fuzzy lookups are powered by `BlindIndexService` and `@SearchableField` instead of ECB.
+
+`SysUser` annotates both `phone` and `id_card` with `@SearchableField(exact = true, ngram = 3)`, and `BlindIndexEntityListener` populates two index columns automatically on write:
+
+| Field | Exact column (64-hex HMAC-SM3) | Fuzzy 3-gram column (delimited 16-hex tokens) |
+| --- | --- | --- |
+| `sys_user.phone` | `phone_hash` | `phone_bidx` |
+| `sys_user.id_card` | `id_card_hash` | `id_card_bidx` |
+
+Key separation is enforced: `MUGSUN_SM4_INDEX_KEY` (at least 16 bytes; recommended `openssl rand -hex 32`) feeds HKDF-SM3 to derive separate `exactKey` and `ngramKey`.
+
+Setting `MUGSUN_SM4_INDEX_KEY` equal to `MUGSUN_SM4_KEY` fails startup. When omitted, domain-separated HKDF-SM3 subkeys are derived from the master key with a warning in `prod`.
+
+## Password hashing and TOTP MFA
+
+Password storage runs through `KdfBoundedPasswordEncoder` (wired in `SecurityConfig`) using concurrency-bounded **Argon2id** as the primary encoder with transparent BCrypt migration:
+
+| Mechanism | 1.0.0 default behavior |
 | --- | --- |
-| `sys_user` | `id_card` |
-| `sys_tenant_datasource` | `ds_password` |
-| `sys_notify_channel` | `secret` |
-| `sys_oauth_client` | `client_secret` |
-| `sys_api_key` | `secret_key` |
-| `sys_oss` | `access_key`, `secret_key` |
-| `ai_model` | `api_key`, `secret_key` |
-| `ai_secret` | `secret_key` |
-| `ai_datasource` | `password` |
-| `ai_vector_store` | `password` |
-| `ai_mcp_tool` | `api_key` |
-| `gis_map_provider` | `api_key`, `secret` |
+| Primary algorithm | `{argon2}` with OWASP parameters: `salt=16B`, `hash=32B`, `p=1`, `m=19456KiB`, `t=2` |
+| Concurrency guardrail | Fair `Semaphore(clamp(2 * CPU, 2, 16))` with 2s timeout, throwing `KdfBusyException` (HTTP 503) |
+| Virtual-thread OOM protection | Caps concurrent 19MiB Argon2id evaluations under login bursts |
+| Legacy BCrypt upgrade | `DelegatingPasswordEncoder` verifies `{bcrypt}` and prefixless `$2a$`, transparently re-hashing to `{argon2}` on login |
+| Micrometer metrics | `mugsun.kdf.active.permits`, `mugsun.kdf.max.permits`, `mugsun.kdf.rejected.total` |
 
-When decryption fails, the field comes back empty, and the empty value is never written back to the database.
-
-### Limits of ECB
-
-Field encryption currently uses SM4-ECB. Its ciphertext is deterministic, which is what lets `sys_user.id_card` be queried by equality. The limits:
-
-- the same plaintext gives the same ciphertext, so duplicate values in the database are visible;
-- ciphertext is not protected against tampering;
-- ciphertext is not bound to its row and can be moved to another row.
-
-ECB is an exception kept only for `id_card`. The other 14 fields need no equality query and are planned to move to SM4-GCM, which checks integrity.
+Multi-factor auth (`TotpService`) implements RFC 6238 in `sys_user_mfa`: `secret` is encrypted via `Sm4GcmTypeHandler` and one-time recovery codes are stored as Argon2id hashes.
 
 ## API transport key
 
-`MUGSUN_API_KEY` is for endpoint encryption, which uses SM4-GCM:
+`MUGSUN_API_KEY` encrypts `@ApiDecrypt` and `@ApiEncrypt` endpoints using SM4-GCM. See [Encrypt an endpoint's request and response](/en/core/#encrypt-an-endpoint-s-request-and-response).
 
-- on endpoints marked `@ApiDecrypt`, the request body travels encrypted;
-- on endpoints marked `@ApiEncrypt`, the `data` of the response travels encrypted.
+### Auto-generation and containers
 
-For how to use the annotations, see [Encrypt an endpoint's request and response](/en/core/#encrypt-an-endpoint-s-request-and-response) in core.
+When `MUGSUN_API_KEY` is omitted, first startup generates a 16-byte key with `SecureRandom`, saves it to `~/.mugsun/api-transport.key` (dir `700`, file `600`), and reuses it across restarts.
 
-### It starts without the key
+Writes use atomic rename and reject symlinks; configuring removed legacy default values fails startup.
 
-- When the key is missing, the first start generates a 16-byte key with SecureRandom and writes it to `~/.mugsun/api-transport.key`.
-- Every later restart reuses that file.
-- A newly created directory gets mode 700 and the file gets 600. A file with wider permissions than 600 logs a WARN but does not stop startup.
-- The key is written to a temporary file and renamed atomically, so several processes starting for the first time at once still generate only one key.
-- A key file that is a symbolic link stops startup.
-- When `MUGSUN_API_KEY` is set, that value is used. A value equal to the old, removed built-in default stops startup.
-
-::: warning These two deployments must set `MUGSUN_API_KEY` or mount a shared volume
-- Docker without a volume for `~/.mugsun` (or `MUGSUN_HOME`): every restart gets a new key.
-- Several instances: each generates its own key, and they can't decrypt each other's data.
-
-When a container environment is detected and no key is set, the startup log shows a WARN.
+::: warning Configure explicitly or mount a volume in containers and clusters
+Containers without a persisted `~/.mugsun` (`MUGSUN_HOME`) volume rotate keys on every restart, and multi-instance nodes generate mismatched keys—always inject `MUGSUN_API_KEY`.
 :::
 
-### Value format {#api-key-format}
+### Key format {#api-key-format}
 
-- Only two forms are accepted, after trimming surrounding whitespace:
-  - 32 hex characters, upper or lower case;
-  - standard base64 with padding that decodes to exactly 16 bytes.
-- Anything else stops startup, with no zero-padding and no truncation.
-- The ciphertext format is `base64(12-byte IV + ciphertext + 16-byte tag)`, and the padding is required.
-- Encryption includes an integrity check, so tampered ciphertext fails to decrypt.
+Accepts 32-char hex or standard padded base64 decoding to 16 bytes, with no padding or truncation. Ciphertext format is `base64(12B-IV || ciphertext || 16B-Tag)`.
 
-### How the frontend gets the same key
+### How the frontend gets the key
 
-At runtime, the admin console calls `GET /crypto/bootstrap` after sign-in to get `keyHex`:
+After login, the admin console calls `GET /crypto/bootstrap` (`CryptoBootstrapController`), receiving `algorithm: "SM4-GCM"` and `keyHex`:
 
-- The key is handed only to signed-in sessions. The endpoint is not on the anonymous allowlist, and the session must have a tenant.
-- It is rate-limited per user, 30 calls a minute by default. The setting is `mugsun.crypto.bootstrap.per-user-per-minute`.
-- Not signed in returns 401, a session without a tenant returns 403, and exceeding the limit returns 429. None of them contains the key.
-- The response carries `Cache-Control: no-store`. The log records who called, not the key.
-- When `MUGSUN_API_KEY` is set, the configured value is returned, normalized to 32 lowercase hex characters.
-- Only the transport key is handed out. No endpoint ever returns the signing key, the SM2 private key or the field encryption key.
+- Requires an authenticated tenant session and is rate-limited per user (default 30/min via `mugsun.crypto.bootstrap.per-user-per-minute`).
+- Sends `Cache-Control: no-store` and never exposes column encryption keys, blind index keys, SM2 private keys, or audit signing keys.
+- Under `dev`/`test`/`local`, the backend can sync `VITE_CRYPTO_API_KEY` into `mugsun-pc/.env.local` (requires `.gitignore` coverage; disable via `mugsun.crypto.pc-env-local.enabled=false`).
 
-In local development, the backend also writes the same key into mugsun-pc's `.env.local`:
-
-- The variable written is `VITE_CRYPTO_API_KEY`. Only that line is changed; the other lines are kept as they are.
-- It runs only when `spring.profiles.active` is non-empty, includes `dev`, `test` or `local`, and does not include `prod`.
-- If pc's `.gitignore` does not ignore `.env.local`, nothing is written.
-- Point to the pc directory with `MUGSUN_PC_DIR`. When it is unset, `../mugsun-pc` and `../../mugsun-pc` are tried.
-- `mugsun.crypto.pc-env-local.enabled=false` turns this off.
-
-When the build-time `VITE_CRYPTO_API_KEY` differs from the value the backend hands out, the frontend reports an error and disables encryption. It never silently uses the wrong key.
-
-::: danger Transport obfuscation only, not a replacement for HTTPS
-The symmetric key has to be sent to the browser, so it is not secret from the client. Production must use HTTPS.
-
-There is no replay protection and no binding to an endpoint: ciphertext can be resent as is, or moved to another encrypted endpoint.
+::: danger Obfuscation only — does not replace HTTPS
+Because the symmetric key is sent to browsers, it is not secret from clients and does not stop replay attacks. Always serve production over HTTPS and never reuse this key for database encryption.
 :::
 
-Use this key only for transport obfuscation. Don't use it to encrypt stored data or to derive signatures, and don't share it with the signing key.
+## SM2 transport keypair
 
-## SM2 transport key pair
+`MUGSUN_SM2_PRIVATE_KEY` (64-char hex) and `MUGSUN_SM2_PUBLIC_KEY` (130-char hex starting with `04`) encrypt passwords on login, registration, and password changes.
 
-`MUGSUN_SM2_PRIVATE_KEY` and `MUGSUN_SM2_PUBLIC_KEY` encrypt passwords at sign-in, password change and registration.
+When empty, an ephemeral pair is generated per boot with a warning; `strict-keys=true` refuses startup. See [When SM-series crypto is off](/en/boot/configuration#when-sm-series-crypto-is-off).
 
-- The private key is 64 hex characters. The public key is an uncompressed point starting with `04`, 130 hex characters in total.
-- When they are empty, a temporary pair is generated on every start with a warning. The keys change after a restart, and sign-in can fail because of it.
-- With `strict-keys` on (the default under `prod`), a missing pair stops startup.
-- Set a fixed pair in production.
-- With SM-series crypto off, passwords are no longer SM2-encrypted; see [When SM-series crypto is off](/en/boot/configuration#when-sm-series-crypto-is-off).
+## Audit signing key pair
 
-## Audit-signing key pair
+`MUGSUN_SIGN_PRIVATE_KEY` and `MUGSUN_SIGN_PUBLIC_KEY` sign the tamper-evident operation audit hash chain and are never served over any endpoint.
 
-`MUGSUN_SIGN_PRIVATE_KEY` and `MUGSUN_SIGN_PUBLIC_KEY` sign audit logs. They are stored separately from the transport keys.
-
-- When they are missing, a pair is generated and saved to `~/.mugsun/audit-sign-sm2.key`, then reused across restarts.
-- No endpoint ever returns this key.
-- On Docker without a volume for the key directory, every restart gets a new key, and earlier signatures no longer verify.
-  - For such deployments, set these two environment variables or mount a persistent volume for the directory.
-  - When a container environment is detected and they are not set, the startup log shows a WARN.
+When omitted, a pair is persisted to `~/.mugsun/audit-sign-sm2.key`. Containers without persistent volumes and multi-instance clusters must inject these env vars so historical audit signatures remain verifiable.
 
 ## Local development
 
-- Start with `dev`. `mvn spring-boot:run` does so by default.
-  - With `java -jar`, add `--spring.profiles.active=dev`.
-- When the API transport key and the audit-signing key are missing, they are generated into `~/.mugsun` and reused across restarts.
-- When the field encryption key is missing, the local key file that `mugsun.crypto.sm4-local-key-file` points to is used:
-  - the default is `${user.home}/.mugsun/dev-sm4.key`; change it with `MUGSUN_SM4_LOCAL_KEY_FILE`;
-  - the first start writes a random key into it and every later start reuses it, so local data still decrypts after a restart;
-  - the file is created with mode 600 and the directory with 700; wider permissions log a WARN;
-  - once the file is deleted, local data encrypted with it can no longer be decrypted.
-- The local key file is set only in the `dev` config. It has no effect when `MUGSUN_STRICT_KEYS=true`.
-- When the SM2 transport key pair is empty, a temporary pair is generated on every start. Set a fixed local pair instead.
+Start with the `dev` profile (`mvn spring-boot:run` activates it automatically; `java -jar` requires `--spring.profiles.active=dev`):
 
-## Upgrading from older versions
+- When `MUGSUN_SM4_KEY` is omitted, a local key is generated and reused at `${user.home}/.mugsun/dev-sm4.key` (override via `MUGSUN_SM4_LOCAL_KEY_FILE`; deleting it makes existing local ciphertexts unreadable).
+- The local key file is ignored when `MUGSUN_STRICT_KEYS=true`.
+- API transport and audit signing keys persist under `~/.mugsun`; configuring a fixed local SM2 pair avoids stale browser public keys across restarts.
 
-When no key was set, early versions fell back to built-in values that are public in the repository. All built-in values are gone now, and the behavior changed as follows:
+## Rotate keys or migrate legacy data {#migrate}
 
-- Outside `dev`, a missing `MUGSUN_SM4_KEY` stops startup.
-- A missing `MUGSUN_API_KEY` or audit-signing key is generated and saved. It no longer stops startup.
-- Endpoint encryption moved from SM4-CBC to SM4-GCM. Old ciphertext is not compatible, so the admin console must be upgraded together.
-- `strict-keys` no longer affects the API transport key or the audit-signing key.
-- The setting `mugsun.crypto.allow-ephemeral-keys` was removed.
-- Keys are no longer zero-padded or truncated by character.
-  - Older versions treated every key by character: short keys were zero-padded and long ones were cut to 16 characters.
-  - So a 32-character hex key or a 24-character base64 key set in an older version now decodes to a different key, and it needs migration too.
+To rotate `MUGSUN_SM4_KEY` or re-encrypt legacy plaintext / SM4-ECB rows into SM4-GCM under a new key, stop the app and run `com.mugsun.boot.common.crypto.Sm4KeyMigrationTool`.
 
-### Upgrade steps
+The tool covers 19 encrypted columns across 15 tables (re-bind or verify `sys_user_mfa.secret` separately). All credentials are read exclusively from environment variables:
 
-1. Deal with `MUGSUN_API_KEY`:
-   - Single-instance deployments whose key directory persists can remove it and let the system generate one.
-   - For Docker without a volume, or several instances, generate a new value with `openssl rand -hex 16` and set it.
-   - If the legacy 16-character form is still set, replace it with the new format or remove it first. Otherwise startup is refused.
-2. Have the frontend fetch the key from `GET /crypto/bootstrap` after sign-in.
-   - If `VITE_CRYPTO_API_KEY` is still set at build time, it must be the same value as the backend's, and the two must be released together.
-3. Make sure `MUGSUN_SM4_KEY` is set and well-formed.
-4. Use the table below to decide whether old data must be migrated first. Where migration is needed, setting the old value as it was still won't decrypt the old data.
-
-| Previous `MUGSUN_SM4_KEY` | What to do |
+| Environment variable | Description |
 | --- | --- |
-| Always the 16-character form | The key bytes are unchanged; upgrade directly |
-| Never set; the old fallback value was used | Migrate first |
-| Shorter than 16 characters | Migrate first |
-| 32 hex characters or 24 base64 characters | Migrate first. Give the old key its original value and set `MUGSUN_SM4_OLD_KEY_LEGACY_PADDED=true` |
+| `MUGSUN_SM4_OLD_KEY` | Previous column encryption key |
+| `MUGSUN_SM4_OLD_KEY_LEGACY_PADDED` | Set `true` only if migrating from legacy zero-padded/truncated keys |
+| `MUGSUN_SM4_NEW_KEY` | New column encryption key (recommended `openssl rand -hex 16`) |
+| `MUGSUN_MIGRATE_JDBC_URL`, `MUGSUN_MIGRATE_DB_USER`, `MUGSUN_MIGRATE_DB_PASSWORD` | Target database connection |
 
-### Migrating old data {#migrate}
+<div class="ms-steps">
 
-Setting a new key directly leaves all old data undecryptable. Putting the old value back means you keep using a publicly known key.
+### Back up the database and stop the service
 
-The application holds only one key at a time, so re-encryption needs an offline migration tool that takes both the old key and the new one.
+Stop all backend instances and take a verified backup of the main database and any dedicated tenant databases.
 
-The tool's main class is `com.mugsun.boot.common.crypto.Sm4KeyMigrationTool`. All input comes from environment variables, never from the command line:
+### Run dry-run first
 
-| Environment variable | Purpose |
-| --- | --- |
-| `MUGSUN_SM4_OLD_KEY` | The old key. The old fallback value is in the git history; use it for migration only |
-| `MUGSUN_SM4_OLD_KEY_LEGACY_PADDED` | Set to `true` when the old key is a short key, the old fallback value, or a 32-character hex or 24-character base64 key set in an older version. The key is then restored the old way, with zero-padding and truncation |
-| `MUGSUN_SM4_NEW_KEY` | The new key, in the same format as `MUGSUN_SM4_KEY` |
-| `MUGSUN_MIGRATE_JDBC_URL`, `MUGSUN_MIGRATE_DB_USER`, `MUGSUN_MIGRATE_DB_PASSWORD` | Connection to the target database |
+Dry-run writes nothing and reports total rows, rows to re-encrypt, rows already on the new key, legacy plaintext, and unreadable IDs:
 
-Migration steps:
+```bash
+java -cp mugsun-boot.jar \
+  -Dloader.main=com.mugsun.boot.common.crypto.Sm4KeyMigrationTool \
+  org.springframework.boot.loader.launch.PropertiesLauncher --dry-run
+```
 
-1. Back up the database and stop the application.
-2. Run a dry run first. It is the default and writes nothing:
+### Apply in a single transaction
 
-   ```bash
-   java -cp mugsun-boot.jar \
-     -Dloader.main=com.mugsun.boot.common.crypto.Sm4KeyMigrationTool \
-     org.springframework.boot.loader.launch.PropertiesLauncher
-   ```
+Once unreadable count is `0` across all columns and the backup is verified, re-run with `--apply` (any failure rolls back the entire transaction):
 
-   For each table and column it prints the total and four counts: rows to re-encrypt, rows already on the new key, legacy plaintext rows, and rows that can't be decrypted.
+```bash
+java -cp mugsun-boot.jar \
+  -Dloader.main=com.mugsun.boot.common.crypto.Sm4KeyMigrationTool \
+  org.springframework.boot.loader.launch.PropertiesLauncher --apply
+```
 
-   With the Docker image, replace the entrypoint and run java directly:
+### Switch key and verify
 
-   ```bash
-   docker run --rm --env-file migrate.env --entrypoint java <image> \
-     -cp /app/app.jar \
-     -Dloader.main=com.mugsun.boot.common.crypto.Sm4KeyMigrationTool \
-     org.springframework.boot.loader.launch.PropertiesLauncher --dry-run
-   ```
+Start the service with the new `MUGSUN_SM4_KEY`, verify startup self-check passes with zero decryption errors, then rotate stored third-party credentials.
 
-   Delete `migrate.env` after use, and never commit it.
-3. Once the "can't be decrypted" count is 0 everywhere, **confirm the backup from step 1 is usable**, then run once more with `--apply`.
+</div>
 
-   It writes in a single transaction and rolls everything back if any row can't be decrypted.
-4. Start the application with `MUGSUN_SM4_KEY` set to the new key. The check: the error log contains no line with the text below.
+::: details Container command and multi-tenant notes
+In Docker, pass a temporary `--env-file` and delete it immediately afterwards:
 
-   ```text
-   SM4 解密失败
-   ```
+```bash
+docker run --rm --env-file migrate.env --entrypoint java <image> \
+  -cp /app/app.jar \
+  -Dloader.main=com.mugsun.boot.common.crypto.Sm4KeyMigrationTool \
+  org.springframework.boot.loader.launch.PropertiesLauncher --dry-run
+```
 
-5. Rotate every third-party credential stored in those fields.
-
-Notes:
-
-- Identical old and new keys are refused, including the hex and base64 forms of the same key.
-- Keys are read only from environment variables. The command line accepts only `--dry-run` and `--apply`.
-- The output contains only table names, columns, row counts and the primary keys of rows that can't be decrypted. It never contains keys, plaintext or ciphertext.
-- Databases of tenants with their own data source (`sys_tenant_datasource`) each need a separate run.
-- With `mugsun.db.default-schema` set, the JDBC URL must carry that schema.
-  - On PostgreSQL use `currentSchema=`. With several schemas, run once per schema.
-- Don't save undecryptable records in the admin console before migrating.
-- Endpoint encryption affects transport only and stores nothing. Changing the key is enough, and no migration is needed.
-- Local data encrypted with the old fallback value can't be decrypted after the upgrade. Rebuild the local database or migrate as above.
+Run the tool once per dedicated tenant database (`sys_tenant_datasource`) or dedicated schema (with `currentSchema` set in the JDBC URL).
+:::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Configuration](/en/boot/configuration) Look up settings and environment variables by topic.
-- [Security checklist](/en/boot/security-checklist) Check keys and switches item by item before going live.
-- [Upgrade guide](/en/boot/upgrade) Other upgrade items that need manual work.
+- [Configuration](/en/boot/configuration) Full environment variable reference and startup guards.
+- [Security checklist](/en/boot/security-checklist) Read-only pre-launch checks and live compliance report.
+- [Security & quality](/en/guide/security) Four-layer defense-in-depth, mutation testing, and supply-chain gates.
 
 </div>

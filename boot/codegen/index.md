@@ -1,33 +1,46 @@
 # 代码生成
 
-代码生成把一张表的结构变成后端实体、Mapper、控制器，以及管理后台列表页、接口文件和菜单 SQL。
+代码生成按表元数据一键产出 Spring Boot 4 后端代码，以及 Vue 3 + Element Plus 前端页面与菜单 SQL。
+
+产物原生兼容 JDK 21、Jackson 3 与 MyBatis-Flex。
 
 ![代码生成页：上面是数据源和导入表单，下面是已导入的表](/screenshots/codegen/gen-list.png)
 
-用管理员登录管理后台，打开「系统管理 → 代码生成」，能看到库表选择框和已导入的表配置列表。
+用平台超管登录管理后台，打开「系统管理 → 代码生成」即可选择数据源、导入库表并预览或下载全栈产物。
 
 ## 选一个入口
 
 <div class="ms-cards">
 
-- [AI 辅助建模](./ai-modeling) 还没有表时用：写一段描述，得到表结构候选，确认后建表。
-- [导入已有表](./import) 数据库里已有业务表时用：导入表，再调整字段配置。
-- [预览和下载产物](./output) 表配置调好之后：预览代码，下载 zip。
+- [AI 辅助建模](./ai-modeling) 还没有业务表时：输入描述生成候选表结构，人工确认后执行跨库 DDL 建表。
+- [导入已有表](./import) 数据库已有业务表时：内省库表导入元数据，调整模板、字段控件与字典映射。
+- [预览和下载产物](./output) 配置完成后：在线分页预览 MyBatis-Flex 与 Element Plus 代码，下载 zip。
 
 </div>
 
-AI 辅助建模在「系统管理 → 动态建表」，另外两项在「系统管理 → 代码生成」。
+AI 辅助建模位于「系统管理 → 动态建表」，其余两项位于「系统管理 → 代码生成」。
 
-两条路最后都落到同一份表配置上。在动态建表里确认过的表，会直接出现在代码生成的列表里。
+两条路径最终都落到同一份 `gen_table` 与 `gen_column` 元数据上。
 
-## 权限码
+## 模板与多库支持
 
-| 权限码 | 用途 |
+渲染引擎基于 `GenRenderService` 与 `SqlDialect`，覆盖主流业务形态与国产数据库方言：
+
+| 维度 | 支持范围 |
 | --- | --- |
-| `sys:gen:list` | 查看库表、表配置，生成建模候选 |
-| `sys:gen:import` | 导入已有表 |
-| `sys:gen:edit` | 保存字段配置、同步表结构、删除表配置 |
-| `sys:gen:preview` | 预览代码、预览 DDL、下载 zip |
-| `sys:gen:ddl` | 确认建模、建表、同步物理表 |
+| 后端技术栈 | Spring Boot 4、MyBatis-Flex `BaseEntity`、`@SaCheckPermission`、`@RepeatSubmit` 与 `@OperationLog` |
+| 前端技术栈 | Vue 3、TypeScript、Element Plus 表单与表格组件，自动接入 `useDict` 字典 |
+| 模板形态 | 单表（`crud`）、懒加载树表（`tree` + `INode`）、主子表（`master` 一对多级联） |
+| 建表方言 | PostgreSQL 兼容族（含 openGauss 与金仓）、Oracle 兼容族（含达梦）、MySQL、SQL Server |
 
-管理员持有全部权限码。其他角色要在菜单管理里勾选「代码生成」下的按钮。
+## 权限码与门控
+
+全部 `/system/gen*` 接口均须通过平台超管（`000000` + `admin`）与以下权限码校验：
+
+| 权限码 | 作用 |
+| --- | --- |
+| `sys:gen:list` | 查看数据源、库表列表与表配置，调用规则或 AI 建模候选 |
+| `sys:gen:import` | 导入已有业务表为代码生成元数据 |
+| `sys:gen:edit` | 保存字段配置、增量同步元数据、删除表配置 |
+| `sys:gen:preview` | 在线预览代码、预览 DDL 语句、下载产物 zip |
+| `sys:gen:ddl` | 确认建模、执行建表、增量同步与强制重建物理表 |

@@ -18,16 +18,17 @@ demo: pages/demo/form/radio
     <ms-radio value="b" label="选项二" content="附带补充说明文案" block />
     <ms-radio value="c" label="选项三" block />
   </ms-radio-group>
-  <!-- 横向与可取消 -->
+  <!-- 横向、快捷数据与可取消 -->
   <ms-radio-group v-model="horizVal" horizontal allow-uncheck>
     <ms-radio value="1" label="微信" />
     <ms-radio value="2" label="支付宝" />
     <ms-radio value="3" label="银行卡" />
   </ms-radio-group>
+  <ms-radio-group v-model="quickOptVal" direction="horizontal" :options="quickOptions" />
   <!-- 图标样式与右侧勾选 -->
   <ms-radio-group v-model="styleVal">
-    <ms-radio value="circle" label="圆形勾选（默认）" icon="circle" placement="right" block />
-    <ms-radio value="dot" label="圆点样式" icon="dot" placement="right" block />
+    <ms-radio value="circle" label="实心圆点（默认）" icon="circle" placement="right" block />
+    <ms-radio value="dot" label="环心圆点" icon="dot" placement="right" block />
     <ms-radio value="line" label="线条勾选" icon="line" placement="right" block />
   </ms-radio-group>
   <!-- 禁用态 -->
@@ -38,13 +39,19 @@ demo: pages/demo/form/radio
 </template>
 
 <script setup lang="ts">
-const basicVal = ref('a')
+type RadioValue = string | number | null
 
-const horizVal = ref('1')
+const basicVal = ref<RadioValue>('a')
 
-const styleVal = ref('circle')
+const horizVal = ref<RadioValue>('1')
 
-function onChange(val: string) : void {
+const quickOptVal = ref<RadioValue>('工作日送达')
+
+const quickOptions = ['工作日送达', '周末送达', '放智能快递柜']
+
+const styleVal = ref<RadioValue>('circle')
+
+function onChange(val: RadioValue) : void {
   console.log('onChange')
 }
 </script>

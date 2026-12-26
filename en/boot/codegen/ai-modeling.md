@@ -1,95 +1,95 @@
 # AI-assisted modeling
 
-Enter a description in System Settings → Dynamic Tables and the system proposes an editable table structure. Nothing is saved or created until you confirm the candidate.
+Under **System Management -> Dynamic Tables**, enter a description and `AiModelService` produces an editable table draft. Nothing is written to metadata or the database until a human confirms it.
 
-## Write the description
+## Writing a description
 
-The first segment holds the English table name and a Chinese label. Each following segment describes one column: English column name, Chinese meaning and a type word. Separate segments with semicolons, commas, enumeration commas or line breaks.
+In rule mode, put the English table name and label in the first segment, followed by one segment per column (English name, label, and type keyword), separated by commas, semicolons, or newlines:
 
 ```text
-product_comment 商品评论；content 评论内容 文本，score 评分 整数，author 作者 文本，comment_time 评论时间 日期
+product_comment Product Comment; content Comment Text textarea, score Score int, author Author string, comment_time Comment Time datetime
 ```
 
-Paste this description into Rule Modeling and click Generate Draft. You get a candidate you can edit item by item:
+Paste the description under **Rule Modeling** and click **Generate Draft** to inspect and edit every column:
 
-![The Rule Modeling tab: the description on top, the candidate columns generated from it below](/screenshots/codegen/gen-modeling-draft.png)
+![Rule modeling tab showing the description input above and generated draft columns below](/screenshots/codegen/gen-modeling-draft.png)
 
-The type word sets the Java type and the form control:
+Type keywords determine the default Java type and Element Plus form control:
 
-| Type word | Java type | Control |
+| Type keywords | Java type | Element Plus control |
 | --- | --- | --- |
-| 文本, 内容, 备注, 描述 (text) | `String` | Multi-line text |
-| 金额, 价格, 小数 (decimal) | `BigDecimal` | Number |
-| 长整数, 编号 (long) | `Long` | Number |
-| 整数, 数量, 评分 (int) | `Integer` | Number |
-| 时间, 日期时间 (datetime) | `LocalDateTime` | Date and time |
-| 日期 (date) | `LocalDate` | Date and time |
-| 开关, 是否 (switch) | `Integer` | Switch |
-| 状态, 类型, 下拉 (select) | `String` | Select |
+| `textarea`, `text`, description/notes | `String` | `ElInput` (multiline) |
+| `decimal`, `money`, price/amount | `BigDecimal` | `ElInputNumber` |
+| `long`, `bigint`, serial ID | `Long` | `ElInputNumber` |
+| `int`, `integer`, count/score | `Integer` | `ElInputNumber` |
+| `datetime`, `timestamp` | `LocalDateTime` | `ElDatePicker` |
+| `date` | `LocalDate` | `ElDatePicker` |
+| `boolean`, `switch`, flag | `Integer` | `ElSwitch` |
+| `select`, status/type | `String` | `ElSelect` |
 
-A column without a type word becomes a `String` with a text input. The `id`, `create_time`, `update_time` and `is_deleted` columns are added automatically.
+Columns without a type keyword default to `String` and a single-line input. The draft appends `id` and audit columns automatically, and `DdlService` also adds `tenant_id` when creating the physical table.
 
-## Use a large language model
+## Connecting an LLM
 
-When the backend includes the AI module (the default `full` build does), the AI module is enabled and a chat model is configured, the description goes to the model first. You can then write a plain sentence such as "track daily visitors and sales for each store".
+When `mugsun-boot-ai` is enabled and a chat model is configured, `AiModelService` delegates first to `GenAiDraftEnhancer` to produce structured drafts from plain natural language.
 
-The model used is the chat model marked as default in the AI center. Without a default, the most recently added active chat model is used.
+You can describe the table in plain prose (for example, "track daily store foot traffic and revenue"); the enhancer uses the default chat model configured in AI Center.
 
-If the model returns an invalid table or column name, the call fails, or no model is configured, the system falls back to the rule parser above. The rule parser needs English identifiers. A description with Chinese only returns "describe at least a table name and one column".
+If the AI module is off, the LLM call fails, or returned identifiers fail validation, modeling falls back to the rule parser automatically.
 
-::: tip Tip
-The hint on the page only describes the rule parser. With a model connected, a plain sentence also produces a candidate.
+::: tip Natural language with LLM enabled
+The placeholder text on the page describes rule-parser syntax; once an LLM is configured, plain sentences work just as well.
 :::
 
 ## Confirm and create the table
 
-Once the candidate appears, you can edit the table name, the label, and each column's name, type, list, required and query settings. You can also add or remove columns.
+After reviewing the draft, choose one of two actions:
 
-- Confirm & Create saves the table configuration and creates the physical table immediately. If table creation fails, the configuration is rolled back as well.
-- Save Config Only saves the configuration. Create the table later from the Dynamic Tables tab.
+| Action | Behavior |
+| --- | --- |
+| Confirm and create (`build = true`) | Saves metadata and runs dialect-specific DDL in one transaction; DDL failure rolls back metadata too |
+| Save metadata only (`build = false`) | Stores the draft so you can preview DDL and create the table later under **Dynamic Table Management** |
 
-Table and column names must start with a lowercase letter and contain only lowercase letters, digits and underscores. The following tables are protected and cannot be created or rebuilt:
+Table and column names must start with a lowercase letter and contain only lowercase letters, digits, and underscores. `DdlService` blocks creating or rebuilding protected tables:
 
-- tables starting with `sys_`, `flyway_`, `flow_`, `qrtz_`, `act_`, `biz_`, `help_`, `viz_` or `ai_`;
-- `gen_table` and `gen_column`.
+| Protection type | Protected table names |
+| --- | --- |
+| Prefixes | `sys_`, `flyway_`, `flow_`, `qrtz_`, `act_`, `biz_`, `help_`, `viz_`, `ai_`, `gis_`, `track_` |
+| Exact names | `gen_table`, `gen_column`, `gen_config`, `spatial_ref_sys` |
 
 ## Manage created tables
 
-The Dynamic Tables tab lists every saved table with five actions:
+**Dynamic Table Management** lists all saved modeling tables with five actions:
 
-- Field Config: edit columns. A renamed column becomes RENAME and a new column becomes ADD, so data is kept.
-- Preview DDL: shows the statements that would run, without running them.
-- Create Table: creates the physical table when it does not exist.
-- Incremental Sync: runs ADD and RENAME from the column settings, so data is kept.
-- Force Rebuild: drops and recreates the table, and all its data is lost.
+| Action | Behavior |
+| --- | --- |
+| Column config | Edit columns; renaming generates `RENAME COLUMN`, adding generates `ADD COLUMN` |
+| Preview DDL | Returns dialect-specific SQL without modifying the database |
+| Create table | Runs `CREATE TABLE` when the physical table does not yet exist |
+| Incremental sync | Executes `ADD` and `RENAME` statements while preserving existing rows |
+| Force rebuild | Runs `DROP` + `CREATE` and wipes all rows (platform superadmin only) |
 
 ## Verify
 
-Open System Settings → Dynamic Tables, paste the sample description from the top of this page into Rule Modeling and click Generate Draft. The candidate matches the screenshot above.
+Paste the sample description under **Rule Modeling** and click **Generate Draft**; adjust any inferred type or label directly in the table.
 
-The `comment_time` segment contains both the word for time and the word for date. The system matches time first, so the type is `LocalDateTime` and the label loses both words.
+Click **Confirm and Create**, then switch to **Dynamic Table Management** to confirm `product_comment` is listed:
 
-Change the type and label in the table as needed.
+![Dynamic table management tab listing tables with column config, DDL preview, and create actions](/screenshots/codegen/gen-modeling-manage.png)
 
-Click Confirm & Create, then switch to the Dynamic Tables tab. `product_comment` appears in the list.
-
-![The Dynamic Tables tab: one row per table, with column settings, DDL preview, table creation and other actions on the right](/screenshots/codegen/gen-modeling-manage.png)
-
-You can also call the API directly. `/system/gen/ai/draft` only returns a candidate and writes nothing:
+You can also test via API: `/system/gen/ai/draft` returns a draft without writing to the database, and passing `table`, `columns`, and `"build": true` to `/system/gen/ai/confirm` persists and creates the table:
 
 ```bash
 curl -s -X POST http://localhost:8080/system/gen/ai/draft \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"description":"product_comment 商品评论；score 评分 整数"}'
+  -d '{"description":"product_comment Product Comment; score Score int"}'
 ```
-
-The response `data` holds `table` and `columns`. Put them unchanged into the request body of `/system/gen/ai/confirm` and add `"build": true` to save the configuration and create the table.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Import an existing table](./import) Adjust the template and column settings once the table exists.
-- [Preview and download](./output) Preview the generated code, download it and add it to the project.
+- [Import an existing table](./import) Fine-tune templates, dictionary bindings, and query options.
+- [Preview and download](./output) Inspect generated full-stack code and unpack the zip into your repos.
 
 </div>

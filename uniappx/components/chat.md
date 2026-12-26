@@ -21,12 +21,13 @@ demo: pages/demo/media/chat
   <!-- 状态与气泡样式 -->
   <ms-chat :messages="statusMsgs" @retry="onRetry" />
   <ms-chat :messages="outlineMsgs" variant="outline" layout="left" />
+  <ms-chat />
 </template>
 
 <script setup lang="ts">
 const mdAssistant = rich(
   'assistant',
-  '## 能力\n- **Markdown** 正文\n- *思考* 折叠\n- 操作栏 `copy/retry`',
+  '## 能力\n- **Markdown** 正文排版\n- *思考过程* 折叠展开\n- 快捷复制、重试与点赞反馈',
   '助手',
   '10:29',
   '',
@@ -97,7 +98,7 @@ function onRetry(_payload: Record<string, any>) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| messages | `UTSJSONObject[]` | `[]` | 消息列表，每项支持 role / text / format / name / avatar / datetime / status / thinking / id |
+| messages | `Record<string, any>[]` | `[]` | 消息列表，每项支持 role / text / format / name / avatar / datetime / status / thinking / id |
 | layout | `string` | `'both'` | 气泡布局：both / left |
 | variant | `string` | `'base'` | 气泡样式：base / outline / text |
 | reverse | `boolean` | `false` | 是否倒序渲染（最新在下时常用） |
@@ -112,10 +113,10 @@ function onRetry(_payload: Record<string, any>) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| message-click | `payload: UTSJSONObject` | 点击消息气泡时触发，`payload` 含 `index`、`role` 和 `text` |
-| retry | `payload: UTSJSONObject` | 点击出错的消息或操作栏里的重试时触发，`payload.index` 是消息下标 |
-| action | `payload: UTSJSONObject` | 点击操作栏按钮时触发，`payload` 含 `index`、`name`、`text` 和 `id` |
-| thinking-toggle | `payload: UTSJSONObject` | 展开或收起思考过程时触发，`payload` 含 `index` 和 `collapsed` |
+| message-click | `payload: Record<string, any>` | 点击消息气泡时触发，`payload` 含 `index`、`role` 和 `text` |
+| retry | `payload: Record<string, any>` | 点击出错的消息或操作栏里的重试时触发，`payload.index` 是消息下标 |
+| action | `payload: Record<string, any>` | 点击操作栏按钮时触发，`payload` 含 `index`、`name`、`text` 和 `id` |
+| thinking-toggle | `payload: Record<string, any>` | 展开或收起思考过程时触发，`payload` 含 `index` 和 `collapsed` |
 
 ## 方法
 

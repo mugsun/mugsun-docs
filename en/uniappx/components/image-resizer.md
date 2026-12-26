@@ -18,19 +18,41 @@ Confirming exports the result: the `confirm` event returns the image as a data U
   <ms-image-resizer
     ref="squareRef"
     :src="src"
-    :crop-width="cropW"
-    :crop-height="cropH"
-    :height="280"
+    @confirm="onConfirm"
+    @cancel="onCancel"
+    @error="onError"
+    @change="onChangeMain"
+  />
+  <!-- 头像圆框与锁比模式 -->
+  <ms-image-resizer
+    :src="src"
+    :crop-width="180"
+    :crop-height="180"
+    :height="240"
+    circle-guide
+    clip-circle
     @confirm="onConfirm"
     @cancel="onCancel"
     @error="onError"
   />
-  <!-- 隐藏翻转栏 -->
   <ms-image-resizer
     :src="src"
-    :crop-width="200"
-    :crop-height="160"
-    :height="240"
+    :crop-width="240"
+    :crop-height="135"
+    :height="220"
+    :aspect-ratio="16 / 9"
+    hide-flip
+    hide-rotate
+    @confirm="onConfirm"
+    @cancel="onCancel"
+    @error="onError"
+  />
+  <ms-image-resizer
+    :src="src"
+    :crop-width="180"
+    :crop-height="140"
+    :height="210"
+    :resizable="false"
     hide-flip
     @confirm="onConfirm"
     @cancel="onCancel"
@@ -39,11 +61,7 @@ Confirming exports the result: the `confirm` event returns the image as a data U
 </template>
 
 <script setup lang="ts">
-const cropH = ref(200)
-
-const cropW = ref(200)
-
-const src = ref('/static/demo-crop.png')
+const src = ref('/static/demo-cover-arch.jpg')
 
 function onConfirm(payload: Record<string, any>) : void {
   console.log('onConfirm')
@@ -55,6 +73,10 @@ function onCancel() : void {
 
 function onError(msg: string) : void {
   console.log('onError')
+}
+
+function onChangeMain(payload: Record<string, any>) : void {
+  console.log('onChangeMain')
 }
 </script>
 ```
@@ -75,10 +97,10 @@ function onError(msg: string) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| confirm | `payload: UTSJSONObject` | Fires when the export succeeds; `payload` has `src` (a data URL), `width` and `height` |
+| confirm | `payload: Record<string, any>` | Fires when the export succeeds; `payload` has `src` (a data URL), `width` and `height` |
 | cancel | — | Fires when the cancel button is tapped |
 | error | `message: string` | Fires when loading or exporting the image fails; `message` describes the error |
-| change | `payload: UTSJSONObject` | Fires after a drag, zoom or flip; `payload` has `scale`, `flipX` and `flipY` |
+| change | `payload: Record<string, any>` | Fires after a drag, zoom or flip; `payload` has `scale`, `flipX` and `flipY` |
 
 ## Methods
 

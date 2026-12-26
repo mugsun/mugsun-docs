@@ -21,23 +21,38 @@ demo: pages/demo/basic/overlay
     v-model:visible="showCustom"
     :dim="customDim"
     :closable="customClosable"
+    :blur="customBlur"
+    :show-close="customShowClose"
+    :close-position="customClosePos"
+    :full-screen="customFullScreen"
     @close="onOverlayClose"
   >
-    <ms-sheet margin="page" radius="lg" shadow>
-      <ms-text>{{ customText }}</ms-text>
-      <view>
-        <ms-button size="sm" theme="primary" @click="closeCustom">关闭</ms-button>
+    <view>
+      <text>{{ customTitle }}</text>
+      <text>{{ customText }}</text>
+      <view v-if="!customShowClose">
+        <ms-button size="sm" theme="primary" block @click="closeCustom">知道了</ms-button>
       </view>
-    </ms-sheet>
+    </view>
   </ms-overlay>
 </template>
 
 <script setup lang="ts">
+type ClosePos = 'bottom' | 'top-right'
+
 type Dim = 'light' | 'normal' | 'heavy'
+
+const customBlur = ref(false)
 
 const customClosable = ref(true)
 
+const customClosePos = ref('bottom' as ClosePos)
+
 const customDim = ref('normal' as Dim)
+
+const customFullScreen = ref(false)
+
+const customShowClose = ref(false)
 
 const showBase = ref(false)
 
@@ -51,8 +66,8 @@ function onOverlayClose() : void {
   console.log('onOverlayClose')
 }
 
-function closeCustom(): void {
-  showCustom.value = false
+function closeCustom() : void {
+  console.log('closeCustom')
 }
 </script>
 ```

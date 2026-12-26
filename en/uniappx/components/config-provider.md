@@ -5,9 +5,9 @@ demo: pages/demo/basic/config-provider
 
 # Config Provider
 
-`ms-config-provider` is a scoped theme container that only affects the content it wraps. Use `themeVars` to override CSS variables inside it, or switch that section to dark mode.
+Scoped theme and runtime context container supporting dark/light inversion, shorthand brand colors, large-font scaling, locale, haptics, reduced motion, and performance tier isolation.
 
-The container adds no border radius and does not clip its content, so shadows, badges and negative margins still render outside. Wrap a dark block in a `view` with `border-radius` and `overflow: hidden` when you want rounded corners.
+The container adds no border radius and does not clip overflow, so shadows and badges render freely. Wrap an explicit dark block in a rounded `view` with `overflow: hidden` when rounded corners are needed.
 
 ## Basic usage
 
@@ -15,6 +15,9 @@ The container adds no border radius and does not clip its content, so shadows, b
 ```vue
 <template>
   <!-- 换品牌色 -->
+  <ms-config-provider>
+    <ms-text variant="secondary" size="sm">默认透传容器，继承当前页面主题</ms-text>
+  </ms-config-provider>
   <ms-config-provider :theme-vars="brandVars" @change="onChange">
     <ms-button block>主要按钮</ms-button>
     <view>
@@ -39,7 +42,9 @@ The container adds no border radius and does not clip its content, so shadows, b
         <ms-tag theme="primary" variant="outline">描边标签</ms-tag>
       </view>
     </view>
-    <ms-alert :closable="false">提示条与按钮同步响应局部品牌色</ms-alert>
+    <view>
+      <ms-alert :closable="false">提示条与按钮同步响应局部品牌色</ms-alert>
+    </view>
   </ms-config-provider>
   <!-- 覆盖单个变量与嵌套 -->
   <ms-config-provider :theme-vars="heroVars">
@@ -54,8 +59,8 @@ The container adds no border radius and does not clip its content, so shadows, b
       <ms-button block>内层覆盖外层</ms-button>
     </ms-config-provider>
   </ms-config-provider>
-  <ms-config-provider :theme-vars="innerVars" :block="false">
-    <ms-tag theme="primary">block="false"</ms-tag>
+  <ms-config-provider primary="#0f766e" :block="false">
+    <ms-tag theme="primary" variant="solid">青绿主色</ms-tag>
   </ms-config-provider>
 </template>
 
@@ -73,10 +78,10 @@ function brandOf(light: string, dark: string): Record<string, any> {
 }
 
 const brands: BrandOption[] = [
-  { label: '默认蓝', light: '#0088ff', dark: '#0091ff' },
-  { label: '靛蓝', light: '#5856d6', dark: '#5e5ce6' },
-  { label: '粉红', light: '#ff2d55', dark: '#ff375f' },
-  { label: '青绿', light: '#0d9488', dark: '#14b8a6' },
+  { label: '默认蓝', light: '#006ee6', dark: '#3b9eff' },
+  { label: '靛蓝', light: '#5856d6', dark: '#7c7aff' },
+  { label: '粉红', light: '#d61f45', dark: '#fb4d6e' },
+  { label: '青绿', light: '#0f766e', dark: '#2dd4bf' },
 ]
 
 const brandVars = computed((): Record<string, any> => {
@@ -86,7 +91,7 @@ const brandVars = computed((): Record<string, any> => {
 
 const heroVars: Record<string, any> = { 'color-text': '#ffffff', 'color-text-secondary': '#ffffff' }
 
-const innerVars = computed((): Record<string, any> => brandOf('#ff2d55', '#ff375f'))
+const innerVars = computed((): Record<string, any> => brandOf('#d61f45', '#d61f45'))
 
 const outerVars = computed((): Record<string, any> => brandOf('#5856d6', '#5e5ce6'))
 
@@ -99,44 +104,66 @@ function onChange(payload: Record<string, any>) : void {
 
 ## Brand colors {#brand}
 
-Use `msBrandVars()` from `common/brand.ts` to derive light surface, disabled and foreground text colors from a base color, then pass the result to `themeVars`:
+The quickest approach is passing `primary`, `danger`, `success`, or `warning` directly—the provider derives soft surface, disabled, and WCAG-contrast foreground colors automatically for the active light or dark context.
+
+You can also pre-compute variables with `msBrandVars()` and pass them via `:theme-vars` or bind them to the page root `:style`:
 
 ```vue
 <template>
-  <ms-config-provider :theme-vars="brandVars">
+  <!-- Shorthand props: auto-derives full scale for light or dark context -->
+  <ms-config-provider primary="#5856d6">
     <ms-button block>Primary button</ms-button>
     <ms-tag theme="primary">Light tag</ms-tag>
   </ms-config-provider>
+
+  <!-- Scoped overrides: dark card in light page + locale + low perf tier -->
+  <ms-config-provider theme="dark" locale="en-US" scale="lg" perf-tier="low">
+    <ms-button block>Dark Card Preview</ms-button>
+  </ms-config-provider>
 </template>
-
-<script setup lang="ts">
-import { msBrandVars } from '@/uni_modules/ms-ui/common/brand'
-
-const brandVars: Record<string, any> = msBrandVars({ primary: '#5856d6' })
-</script>
 ```
 
-- Supports `primary`, `danger`, `success` and `warning`; pass only the colors you want to replace.
-- Foreground text color picks black or white based on contrast; override `--ms-color-on-primary` to force white.
-- Pass `true` as the second argument in dark mode, for example `msBrandVars(colors, msThemeDark.value)`.
-- On App, text color does not inherit from `view` to native `<text>`. Use `ms-text` or read `var(--ms-color-text)` directly.
+::: details Cross-platform tips and gotchas
+- `theme="inherit"` (default) follows parent providers and host dark mode; explicit `theme="light"` or `"dark"` enables light cards inside dark pages and vice versa.
+- App Vapor forbids nested CSS variable references (`--a: var(--b)`); `ms-config-provider` filters out any `themeVars` entry containing `var(` or `null` at runtime.
+- On App, text color does not cascade from `view` to native `<text>`. Use `ms-text` or reference `var(--ms-color-text)` directly inside themed blocks.
+- Pass `transparent` alongside explicit `theme="light" | "dark"` when overlaying tokens on gradients or photos without filling a solid background.
+:::
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| themeVars | `Record<string, any> \| null` | `null` | CSS variables to override; keys starting with `--` are used as is, others get `--ms-`, and `null` values are ignored |
-| theme | `string` | `'light'` | Theme: `dark` applies dark variables and background; `light` inherits from outside |
-| block | `boolean` | `true` | Whether to take the full width; set `false` inside a horizontal row |
+| themeVars | `Record<string, any> \| null` | `null` | CSS variables to override; prefixes `--ms-` automatically and skips `null` or `var(` values |
+| primary / danger / success / warning | `string` | `''` | Shorthand hex colors (`#rgb` / `#rrggbb`) that auto-derive surface, disabled, and foreground tokens |
+| theme | `'inherit' \| 'light' \| 'dark'` | `'inherit'` | Appearance mode: inherit host or inject full light/dark token set |
+| transparent | `boolean` | `false` | Keeps background transparent when `theme` is explicitly `light` or `dark` |
+| block | `boolean` | `true` | Stretches to full width; set `false` inside horizontal flex rows |
+| scale | `'' \| 'default' \| 'lg'` | `''` | Scoped typography scale (`'lg'` enables large-text mode) |
+| size | `string` | `''` | Default child component size propagated via context |
+| haptic | `boolean \| null` | `null` | Scoped haptic feedback override (`null` inherits parent) |
+| locale | `string` | `''` | Scoped locale override (e.g. `'zh-CN'` / `'en-US'`) |
+| zIndexBase | `number \| null` | `null` | Scoped starting z-index for nested overlays |
+| reducedMotion | `boolean \| null` | `null` | Scoped reduced-motion override (`null` inherits global) |
+| perfTier | `'inherit' \| 'auto' \| 'high' \| 'balanced' \| 'low'` | `'inherit'` | Scoped performance tier (e.g. force `'low'` to strip blur/shadows in a subtree) |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| change | `payload: Record<string, any>` | Fires on mount and whenever `theme`, variable keys or values change; `payload` has `count` and `theme` |
+| change | `payload: { count, theme, isDark, locale, scale, reducedMotion, perfTier }` | Fires when effective theme, variables, or context values change |
+
+## Methods
+
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
+| Method | Description |
+| --- | --- |
+| `getConfig(): MsConfigContext` | Returns the resolved configuration context for this subtree |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Content the theme applies to |
+| default | Subtree receiving the scoped theme and config context |

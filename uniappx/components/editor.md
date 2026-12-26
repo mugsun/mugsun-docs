@@ -15,16 +15,31 @@ demo: pages/demo/media/editor
 ```vue
 <template>
   <!-- 编辑与预览 -->
-  <ms-editor ref="richEditor" v-model="draft" show-count :maxlength="800" @command="onCommand" @change="onChange" @clear="onClear" />
+  <ms-editor ref="richEditor" v-model="draft" show-count :maxlength="800" @command="onCommand" @change="onChange" @clear="onClear" @copy="onCopy" />
   <!-- 只读与自定义工具条 -->
+  <ms-editor v-model="notes" />
   <ms-editor v-model="notes" :toolbar="slimToolbar" :show-preview="false" :height="110" />
-  <ms-editor :model-value="draft" read-only :height="110" />
+  <ms-editor :model-value="draft" read-only :height="140" />
+  <!-- 键盘避让与高度监听 -->
+  <ms-editor
+    v-model="kbDraft"
+    :toolbar="slimToolbar"
+    :show-preview="false"
+    :height="120"
+    :adjust-position="adjustPosOn"
+    :cursor-spacing="24"
+    @keyboardheightchange="onKeyboardHeightChange"
+  />
 </template>
 
 <script setup lang="ts">
+const adjustPosOn = ref(true)
+
 const draft = ref(
   '## 发布说明\n\n本次新增 **图表** 与 *Markdown* 渲染。\n\n- 支持折线与柱状\n- 支持饼图与环形\n',
 )
+
+const kbDraft = ref('输入长篇内容时，移动端键盘弹起将自动避让当前焦点。\n')
 
 const notes = ref('- 待办一\n- 待办二\n')
 
@@ -38,6 +53,14 @@ function onChange(_payload: Record<string, any>): void {}
 
 function onClear() : void {
   console.log('onClear')
+}
+
+function onCopy(payload: Record<string, any>) : void {
+  console.log('onCopy')
+}
+
+function onKeyboardHeightChange(evt: any) : void {
+  console.log('onKeyboardHeightChange')
 }
 </script>
 ```
@@ -61,8 +84,8 @@ function onClear() : void {
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | update:modelValue | `value: string` | 源码变化时触发，用于 `v-model` |
-| command | `payload: UTSJSONObject` | 点击工具栏按钮时触发，`payload.name` 是按钮名 |
-| change | `payload: UTSJSONObject` | 源码变化时触发，`payload.length` 是当前字数 |
+| command | `payload: Record<string, any>` | 点击工具栏按钮时触发，`payload.name` 是按钮名 |
+| change | `payload: Record<string, any>` | 源码变化时触发，`payload.length` 是当前字数 |
 | clear | — | 内容被清空时触发，来自工具栏的清空按钮或 `clear()` 方法 |
 
 ## 方法

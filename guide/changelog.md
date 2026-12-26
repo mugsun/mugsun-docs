@@ -1,24 +1,26 @@
 ---
 pageClass: ms-first-col-nowrap
+title: 更新日志
+description: mugsun 1.0.0 全栈正式版发布摘要与各仓库完整变更记录入口。
 ---
 
 # 更新日志
 
-本页记录各仓库正式发布的重要变更。各仓库根目录的 `CHANGELOG.md` 记得更细，见[各仓库的完整记录](#repos)。
+本页汇总各公开仓库正式发布的重要变更。各仓库详细记录请查阅根目录的 `CHANGELOG.md`，见[各仓库完整记录](#repos)。
 
 ## 1.0.0（2026-12-26）
 
-mugsun 首个全栈正式版本 `1.0.0` 发布，所有公开仓库统一以 MIT 许可对齐版本号。
+mugsun 首个全栈正式版本 `1.0.0` 发布，所有公开仓库统一以 MIT 许可交付。
 
-| 范围 | 变更 |
+| 仓库 | 关键变更 |
 | --- | --- |
-| mugsun-core | 发布 `1.0.0` 至 Maven Central，基于 JDK 21、Spring Boot 4.1 与 Jackson 3，内置 BOM、基础工具及多套常用 Starter，见 [Core 概述](/core/) |
-| mugsun-boot | 发布 `1.0.0`，包含系统权限、多租户、工作流、代码生成、开放平台、动态限流、节假日日历与行为验证码，以及 GIS、埋点、AI 三个可选模块，见[后端概述](/boot/) |
-| mugsun-boot | 提供六套方言单基线迁移 `V1__baseline.sql` 与埋点库 `T1__baseline.sql`，支持 PostgreSQL、MySQL、openGauss、达梦与金仓 |
-| mugsun-pc | 发布 `1.0.0`，基于 Vue 3、Vite 7 与 Element Plus，覆盖工作台、系统管理、设计器、GIS 地图、AI 中心与埋点分析看板，见[管理后台](/pc/) |
-| 埋点 SDK | 发布 `@mugsun/track-web@1.0.0` 至 npm，支持事件采集、接口监控、性能与错误监控、会话回放、圈选与精确位置插件，见[埋点概述](/track/) |
-| ms-ui | 开源 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.0.0`，包含 111 个核心组件、8 个可选插件与 8 套场景模板，见 [ms-ui](/uniappx/) |
-| 文档站 | 上线五库三档全 103 页[性能压测基准](/guide/benchmark)、在线 H5 演示与标准 `llms.txt` 构建产物 |
+| mugsun-core | 发布 `1.0.0` 至 Maven Central，基于 JDK 21、Spring Boot 4.1 与 Jackson 3，提供 BOM、核心工具与 16 套 Starter，见 [Core 概述](/core/) |
+| mugsun-boot | 发布 `1.0.0`，集成权限、三模式多租户、工作流、代码生成、8 类对象存储、Spring AI、MCP Server、SM4-GCM 全量字段加密、Argon2id、TOTP MFA 与审计哈希链，见[后端概述](/boot/) |
+| mugsun-boot | 提供六套方言单基线 `V1__baseline.sql` 与埋点 `T1__baseline.sql`，完成五大数据库千万级压测及 Oracle、SQL Server 方言适配，见[信创与多数据库](/guide/xinchuang) |
+| mugsun-pc | 发布 `1.0.0`，基于 Vue 3、Vite 7 与 Element Plus，103 页零绕过真 UI E2E 全通过，非 root Nginx 与 CSP 加固，见[管理后台](/pc/) |
+| `@mugsun/track-web` | 发布 `1.0.0` 至 npm，提供 4 个入口（核心 <=8 KB），会话回放默认开启 `maskAllInputs: true` 遮罩全部输入框，见[埋点概述](/track/) |
+| ms-ui | 开源 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.1` / `ms-ui 2.1.0`），含 151 组件与 9 套场景模板，文档站提供 120 篇交互文档与实时 H5，见 [ms-ui](/uniappx/) |
+| 文档站 | 上线全新 1.0.0 交互式[性能压测基准](/guide/benchmark)、[安全与工程质量](/guide/security)、[信创与多数据库](/guide/xinchuang)、即时[报错速查](/guide/errors)与按域分类的 `llms.txt` |
 
 ## 升级与接入注意点 {#breaking}
 
@@ -27,12 +29,12 @@ mugsun 首个全栈正式版本 `1.0.0` 发布，所有公开仓库统一以 MIT
 | 项目 | 说明 | 参考 |
 | --- | --- | --- |
 | 数据库单基线 | 主库为 `V1__baseline.sql`，埋点库为 `T1__baseline.sql`；早期开发库请重建后迁移 | [后端升级指南](/boot/upgrade#baseline) |
-| Spring Boot 4 与 Jackson 3 | 业务序列化统一采用 Jackson 3（`tools.jackson.*`），禁止混入 Jackson 2 自动装配 | [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4) |
-| 行为验证码 | 登录、注册与发码统一走行为验证码 `captchaToken`，不再提供旧图形验证码接口 | [行为验证码](/boot/captcha) |
-| 会话与传输安全 | 管理后台令牌默认存 `sessionStorage`；生产环境须显式注入初始口令与加密密钥 | [安全清单](/boot/security-checklist) |
-| 埋点隐私默认值 | 回放默认显示原文、响应体默认不脱敏，含个人信息页面请显式开启遮罩 | [隐私与合规](/track/privacy#开启遮罩与过滤) |
+| Spring Boot 4 与 Jackson 3 | 业务 JSON 统一走 Jackson 3（`tools.jackson.*`），构建期禁止混入 Jackson 2 自动配置 | [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4) |
+| SM4-GCM 与 Argon2id | 所有加密列写入 SM4-GCM 并配 HMAC-SM3 盲索引，口令主哈希切为并发受控 Argon2id（登录自动升级旧 BCrypt） | [密钥与加密](/boot/crypto-keys) |
+| 行为验证码与安全守卫 | 登录、注册与发码须携带行为验证码 `captchaToken`；`prod` 缺口令或密钥拒绝启动 | [安全清单](/boot/security-checklist) |
+| 埋点隐私默认值 | `1.0.0` 回放默认开启 `maskAllInputs: true` 遮罩全部输入框；页面文本与响应体按需开启遮罩 | [隐私与合规](/track/privacy#开启遮罩与过滤) |
 
-## 各仓库的完整记录 {#repos}
+## 各仓库完整记录 {#repos}
 
 | 仓库 | 链接 |
 | --- | --- |

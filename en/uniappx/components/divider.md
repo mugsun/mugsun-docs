@@ -17,16 +17,15 @@ It can carry text placed left, center or right, or custom content through the de
   <!-- 基础与文案对齐 -->
   <ms-divider />
   <ms-divider text="左对齐" align="left" />
-  <ms-divider text="居中" align="center" />
-  <!-- 虚线与插槽 -->
-  <ms-divider dashed />
-  <ms-divider dashed text="虚线文案" />
-  <ms-divider>
-    <ms-tag size="sm" theme="primary">自定义插槽</ms-tag>
-  </ms-divider>
+  <ms-divider text="我是有底线的" align="center" />
+  <!-- 线型、极细线与实时切换 -->
+  <ms-divider hairline text="极细实线" />
+  <ms-divider dashed text="虚线分割" />
+  <ms-divider line-style="dotted" text="点线分割" />
   <!-- 垂直分割线 -->
   <ms-divider layout="vertical" />
   <ms-divider layout="vertical" dashed />
+  <ms-divider layout="vertical" line-style="dotted" />
 </template>
 ```
 <!-- demo-snippets:end -->

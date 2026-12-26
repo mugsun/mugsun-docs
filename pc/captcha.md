@@ -188,5 +188,6 @@ VITE_CAPTCHA_MOCK=true pnpm dev
 - [租户与套餐](/boot/tenant/manage) 新建租户，设置账号上限和过期时间。
 - [本地开发](/pc/development#e2e) 验证码开着和关着各跑一套端到端测试。
 - [安全清单](/boot/security-checklist) 上线前逐项核对。
+- [安全与工程质量](/guide/security) 查看行为验证、Argon2id、TOTP 与等保体系。
 
 </div>

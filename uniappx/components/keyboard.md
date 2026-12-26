@@ -14,12 +14,16 @@ demo: pages/demo/form/keyboard
 <!-- demo-snippets:start -->
 ```vue
 <template>
+  <ms-keyboard v-model="defaultValue" v-model:visible="defaultVisible" @confirm="onDefaultConfirm" />
   <ms-keyboard v-model="numberValue" v-model:visible="numberVisible" type="number" :max="100" :max-len="6" @confirm="onNumberConfirm" />
   <ms-keyboard v-model="intValue" v-model:visible="intVisible" type="number" :digit="false" :max-len="8" @confirm="onIntConfirm" />
-  <ms-keyboard v-model="passwordValue" v-model:visible="passwordVisible" type="password" :max-len="12" @confirm="onPasswordConfirm" />
 </template>
 
 <script setup lang="ts">
+const defaultValue = ref('')
+
+const defaultVisible = ref(false)
+
 const intValue = ref('')
 
 const intVisible = ref(false)
@@ -28,9 +32,9 @@ const numberValue = ref('')
 
 const numberVisible = ref(false)
 
-const passwordValue = ref('')
-
-const passwordVisible = ref(false)
+function onDefaultConfirm(value: string) : void {
+  console.log('onDefaultConfirm')
+}
 
 function onNumberConfirm(value: string) : void {
   console.log('onNumberConfirm')
@@ -38,10 +42,6 @@ function onNumberConfirm(value: string) : void {
 
 function onIntConfirm(value: string) : void {
   console.log('onIntConfirm')
-}
-
-function onPasswordConfirm(value: string) : void {
-  console.log('onPasswordConfirm')
 }
 </script>
 ```

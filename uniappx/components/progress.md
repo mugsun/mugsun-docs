@@ -13,17 +13,17 @@ demo: pages/demo/display/progress
 ```vue
 <template>
   <!-- 线性与状态 -->
-  <ms-progress variant="line" :percentage="72" />
+  <ms-progress />
+  <ms-progress :percentage="72" />
   <ms-progress variant="line" :percentage="88" status="warning" />
-  <ms-progress variant="line" :percentage="60" status="error" />
   <!-- 百分比内显 -->
   <ms-progress variant="plump" :percentage="80" />
   <ms-progress variant="plump" :percentage="65" status="warning" />
   <ms-progress variant="plump" :percentage="100" status="success" />
-  <!-- 环形与动态调节 -->
-  <ms-progress variant="circle" :percentage="stepPercent" />
-  <ms-progress variant="circle" :percentage="60" status="warning" />
-  <ms-progress variant="circle" :percentage="100" status="success" />
+  <!-- 连续环形与动态调节 -->
+  <ms-progress variant="circle" size="sm" :percentage="stepPercent" />
+  <ms-progress variant="circle" size="sm" :percentage="60" status="warning" />
+  <ms-progress variant="circle" size="sm" :percentage="100" status="success" />
 </template>
 
 <script setup lang="ts">

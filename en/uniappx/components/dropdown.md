@@ -14,11 +14,9 @@ A single-select menu closes as soon as an option is picked and updates the bar t
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 单选与多选 -->
+  <!-- 商品筛选（单选与多选） -->
   <ms-dropdown
-    :menus="singleMenus"
     :options="singleOptions"
-    :height="280"
     @change="onSingleChange"
   />
   <ms-dropdown
@@ -27,88 +25,91 @@ A single-select menu closes as soon as an option is picked and updates the bar t
     :height="300"
     @change="onMultiChange"
   />
-  <!-- 多列分栏 -->
+  <!-- 多列分栏与自定义面板 -->
   <ms-dropdown
     :menus="columnMenus"
     :options="columnOptions"
     :height="300"
     @change="onColumnChange"
   />
-  <!-- 禁用与无遮罩 -->
   <ms-dropdown
-    :menus="disabledMenus"
-    :options="disabledOptions"
+    :menus="customMenus"
+    :options="emptyOptions"
     :height="240"
-  />
-  <ms-dropdown
-    :menus="singleMenus"
-    :options="singleOptions"
-    :height="220"
-    :show-overlay="false"
-  />
-  <!-- 方法调用 -->
-  <ms-dropdown
-    ref="ctrlDropdown"
-    :menus="singleMenus"
-    :options="singleOptions"
-    :height="240"
-  />
+  >
+    <template #panel="{ menu, close }">
+      <view>
+        <text>{{ menu != null ? menu.label : '价格区间' }}（元）</text>
+        <view>
+          <view
+            v-for="tier in priceTiers"
+            :key="tier"
+          >
+            <ms-button
+              size="sm"
+              :theme="selectedPrice == tier ? 'primary' : 'default'"
+              :variant="selectedPrice == tier ? 'solid' : 'outline'"
+              @click="pickPrice(tier, close)"
+            >
+              {{ tier }}
+            </ms-button>
+          </view>
+        </view>
+      </view>
+    </template>
+  </ms-dropdown>
 </template>
 
 <script setup lang="ts">
 const columnMenus = [
-  { label: '三列多选', multiple: true, columns: 3 } as Record<string, any>,
-  { label: '双列单选', columns: 2 } as Record<string, any>,
+  { label: '热门品牌', multiple: true, columns: 3 } as Record<string, any>,
+  { label: '发货地', columns: 2 } as Record<string, any>,
 ] as Record<string, any>[]
 
 const columnOptions = [
-  { menu: 0, label: '一', value: 'c1', checked: true } as Record<string, any>,
-  { menu: 0, label: '二', value: 'c2' } as Record<string, any>,
-  { menu: 0, label: '三', value: 'c3' } as Record<string, any>,
-  { menu: 0, label: '四', value: 'c4' } as Record<string, any>,
-  { menu: 0, label: '五', value: 'c5' } as Record<string, any>,
-  { menu: 0, label: '六', value: 'c6' } as Record<string, any>,
-  { menu: 1, label: '左列', value: 'l1', checked: true } as Record<string, any>,
-  { menu: 1, label: '右列', value: 'r1' } as Record<string, any>,
+  { menu: 0, label: '山野咖啡', value: 'b1' } as Record<string, any>,
+  { menu: 0, label: '晨光烘焙', value: 'b2' } as Record<string, any>,
+  { menu: 0, label: '素年器物', value: 'b3' } as Record<string, any>,
+  { menu: 0, label: '晴空茶研', value: 'b4' } as Record<string, any>,
+  { menu: 0, label: '云舍家居', value: 'b5' } as Record<string, any>,
+  { menu: 0, label: '极简工坊', value: 'b6' } as Record<string, any>,
+  { menu: 1, label: '杭州直发', value: 'hz' } as Record<string, any>,
+  { menu: 1, label: '上海保税', value: 'sh' } as Record<string, any>,
 ] as Record<string, any>[]
 
-const disabledMenus = [
-  { label: '可选菜单' } as Record<string, any>,
-  { label: '停用菜单', disabled: true } as Record<string, any>,
-] as Record<string, any>[]
+const customMenus = computed((): Record<string, any>[] => {
+  const lbl = selectedPrice.value == '不限' ? '价格区间' : '价格 · ' + selectedPrice.value
+  return [{ label: lbl } as Record<string, any>] as Record<string, any>[]
+})
 
-const disabledOptions = [
-  { menu: 0, label: '可选项', value: 'ok', checked: true } as Record<string, any>,
-  { menu: 0, label: '禁用选项', value: 'no', disabled: true } as Record<string, any>,
-  { menu: 1, label: '不会展开', value: 'x' } as Record<string, any>,
-] as Record<string, any>[]
+const emptyOptions = [] as Record<string, any>[]
 
 const multiMenus = [
-  { label: '单列多选', multiple: true } as Record<string, any>,
-  { label: '双列多选', multiple: true, columns: 2 } as Record<string, any>,
+  { label: '服务保障', multiple: true } as Record<string, any>,
+  { label: '配送时效', multiple: true, columns: 2 } as Record<string, any>,
 ] as Record<string, any>[]
 
 const multiOptions = [
-  { menu: 0, label: '选项一', value: 'm1', checked: true } as Record<string, any>,
-  { menu: 0, label: '选项二', value: 'm2' } as Record<string, any>,
-  { menu: 0, label: '选项三', value: 'm3' } as Record<string, any>,
-  { menu: 1, label: '双列一', value: 'd1', checked: true } as Record<string, any>,
-  { menu: 1, label: '双列二', value: 'd2' } as Record<string, any>,
-  { menu: 1, label: '双列三', value: 'd3' } as Record<string, any>,
-  { menu: 1, label: '双列四', value: 'd4' } as Record<string, any>,
+  { menu: 0, label: '七天无理由退换', value: 'return7', checked: true } as Record<string, any>,
+  { menu: 0, label: '正品险承保', value: 'authentic' } as Record<string, any>,
+  { menu: 0, label: '极速退款', value: 'fast-refund' } as Record<string, any>,
+  { menu: 1, label: '次日达', value: 'next-day', checked: true } as Record<string, any>,
+  { menu: 1, label: '当日达', value: 'same-day' } as Record<string, any>,
+  { menu: 1, label: '门店自提', value: 'pickup' } as Record<string, any>,
+  { menu: 1, label: '包邮免运', value: 'free-ship' } as Record<string, any>,
 ] as Record<string, any>[]
 
-const singleMenus = [
-  { label: '全部产品' } as Record<string, any>,
-  { label: '默认排序' } as Record<string, any>,
-] as Record<string, any>[]
+const priceTiers = ['不限', '0-99', '100-299', '300-599', '600 以上']
+
+const selectedPrice = ref('不限')
 
 const singleOptions = [
-  { menu: 0, label: '全部产品', value: 'all', checked: true } as Record<string, any>,
-  { menu: 0, label: '最新产品', value: 'new' } as Record<string, any>,
-  { menu: 0, label: '最火产品', value: 'hot' } as Record<string, any>,
-  { menu: 1, label: '默认排序', value: 'default', checked: true } as Record<string, any>,
-  { menu: 1, label: '价格从高到低', value: 'price' } as Record<string, any>,
+  { menu: 0, label: '全部商品', value: 'all' } as Record<string, any>,
+  { menu: 0, label: '应季新品', value: 'new' } as Record<string, any>,
+  { menu: 0, label: '热销榜单', value: 'hot' } as Record<string, any>,
+  { menu: 1, label: '综合排序', value: 'default', checked: true } as Record<string, any>,
+  { menu: 1, label: '价格从低到高', value: 'price-asc' } as Record<string, any>,
+  { menu: 1, label: '销量优先', value: 'sales' } as Record<string, any>,
 ] as Record<string, any>[]
 
 function onSingleChange(index: number, values: string[]) : void {
@@ -122,6 +123,10 @@ function onMultiChange(index: number, values: string[]) : void {
 function onColumnChange(index: number, values: string[]) : void {
   console.log('onColumnChange')
 }
+
+function pickPrice(arg: any) : void {
+  console.log('pickPrice')
+}
 </script>
 ```
 <!-- demo-snippets:end -->
@@ -130,8 +135,8 @@ function onColumnChange(index: number, values: string[]) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| menus | `UTSJSONObject[]` | `[]` | Menus: label / multiple / columns(1-3) / disabled |
-| options | `UTSJSONObject[]` | `[]` | Flat options: menu(index) / label / value / disabled / checked |
+| menus | `Record<string, any>[]` | `[]` | Menus: label / multiple / columns(1-3) / disabled |
+| options | `Record<string, any>[]` | `[]` | Flat options: menu(index) / label / value / disabled / checked |
 | height | `number` | `320` | Total height the component occupies (px); the panel and overlay are drawn within it |
 | showOverlay | `boolean` | `true` | Whether to show the overlay |
 | closeOnClickOverlay | `boolean` | `true` | Whether tapping the overlay closes the panel |

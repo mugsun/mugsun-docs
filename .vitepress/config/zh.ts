@@ -2,23 +2,42 @@ import type { DefaultTheme, LocaleSpecificConfig } from 'vitepress'
 
 export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
   description:
-    'mugsun 是一套开源的中后台系统，后端和管理后台配套提供，自带埋点分析、GIS 和 AI 三个可选模块。',
+    'mugsun 1.0.0 开源全栈企业级中后台平台：后端与管理后台配套，含埋点、GIS 与 AI 可选模块，千万级压测、等保安全与信创多库实证。',
   themeConfig: {
     nav: [
       { text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
       { text: '后端', link: '/boot/', activeMatch: '/boot/' },
       { text: '管理后台', link: '/pc/', activeMatch: '/pc/' },
-      { text: '埋点', link: '/track/', activeMatch: '/track/' },
       { text: '移动端', link: '/uniappx/', activeMatch: '/uniappx/' },
+      { text: '性能基准', link: '/guide/benchmark', activeMatch: '/guide/benchmark' },
       {
         text: '更多',
         items: [
-          { text: 'Core 公共库', link: '/core/', activeMatch: '/core/' },
-          { text: '项目生成器', link: '/start/', activeMatch: '/start/' },
-          { text: '在线演示', link: '/demo' },
-          { text: '性能基准', link: '/guide/benchmark' },
-          { text: '升级指南', link: '/guide/upgrade/' },
-          { text: '更新日志', link: '/guide/changelog' },
+          {
+            text: '生态模块',
+            items: [
+              { text: '埋点 SDK', link: '/track/', activeMatch: '/track/' },
+              { text: 'Core 公共库', link: '/core/', activeMatch: '/core/' },
+              { text: '项目生成器', link: '/start/', activeMatch: '/start/' },
+            ],
+          },
+          {
+            text: '实证与体验',
+            items: [
+              { text: '安全与工程质量', link: '/guide/security' },
+              { text: '信创与多数据库', link: '/guide/xinchuang' },
+              { text: '在线演示', link: '/demo' },
+            ],
+          },
+          {
+            text: '排查与版本',
+            items: [
+              { text: '报错速查', link: '/guide/errors' },
+              { text: '常见问题', link: '/guide/faq' },
+              { text: '升级指南', link: '/guide/upgrade/' },
+              { text: '更新日志', link: '/guide/changelog' },
+            ],
+          },
         ],
       },
     ],
@@ -30,7 +49,15 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
             { text: '介绍', link: '/guide/introduction' },
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '架构', link: '/guide/architecture' },
-            { text: '性能基准', link: '/guide/benchmark' },
+            { text: '在线演示', link: '/demo' },
+          ],
+        },
+        {
+          text: '工程实证',
+          items: [
+            { text: '性能压测基准', link: '/guide/benchmark' },
+            { text: '安全与工程质量', link: '/guide/security' },
+            { text: '信创与多数据库', link: '/guide/xinchuang' },
           ],
         },
         {

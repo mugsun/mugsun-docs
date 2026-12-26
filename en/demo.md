@@ -1,18 +1,34 @@
+---
+title: Live demo
+description: Interact with the live ms-ui H5 demo in your browser, or run the full admin console locally with Docker.
+---
+
 # Live demo
 
-ms-ui, the mobile component library, has a live demo you can open right away. The admin console and the tracking dashboards have no public demo site yet, so you run them on your machine with Docker.
+You can interact with the `ms-ui` mobile component library right below in your browser, and run the full admin console locally with three Docker commands.
 
 <div class="ms-cards">
 
-- [Run it on your machine](#local) Three commands start the backend and the admin console. The database and Redis run in containers too.
-- [Mobile component demo](#ms-ui) Try the ms-ui components in your browser without installing anything.
-- [Deploy a read-only demo site](#readonly) Open your own deployment to visitors who cannot change any data.
+- [Interactive mobile component demo](#ms-ui) Tap live `ms-ui` screens and switch dark/light themes with zero setup.
+- [Run the admin console locally](#local) Three Docker commands start the backend, console, PostgreSQL, and Redis.
+- [Deploy a read-only demo site](#readonly) Open your own deployment to visitors while rejecting all write requests.
 
 </div>
 
-## Run it on your machine {#local}
+## Interactive mobile component demo {#ms-ui}
 
-All you need is Docker (Compose v2.17+). The first run builds the images, so it takes a while.
+Below is the live H5 build of `ms-ui` (`mugsun-uniappx-ui`), complete with preset page tabs, dark/light theme sync, and mobile QR preview.
+
+<InlinePhoneDemo />
+
+More ways to explore:
+
+- Open any [component page](/en/uniappx/components/button); wide viewports dock a live phone preview synced to that component.
+- Launch the <a href="/demo/index.html" target="_blank">full H5 demo project</a> in a new tab to browse every component and scene template.
+
+## Run the admin console locally {#local}
+
+There is no public hosted admin console yet. With Docker (Compose v2.17+), you can launch all 103 pages locally:
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
@@ -20,57 +36,43 @@ docker compose -f docker-compose.full.yml up -d --build
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
-The last command shows the initial password of `admin`. Open <http://127.0.0.1:8088> and sign in. The first sign-in asks you to change the password.
+Open <http://127.0.0.1:8088> and sign in with `admin` and the password printed by the last command.
 
-![The workbench you see after signing in](/screenshots/pc-workbench.png)
+![Workbench shown after signing in](/screenshots/pc-workbench.png)
 
-After signing in, these are good places to start:
+Recommended tour after signing in:
 
-| What you want to see | Menu |
-| --- | --- |
-| Users, roles and menu permissions | System settings |
-| Flow design and approvals | Workflow |
-| Maps, layers and 3D scenes | GIS |
-| Traffic, performance and session replay | Tracking |
+| Area | Menu | Highlights |
+| --- | --- | --- |
+| RBAC & audit | System settings | Menu/button grants, data scopes, and operation log hash-chain verify |
+| Workflow & codegen | Workflow / Low-code | Visual approval designer, live preview of backend/frontend/SQL output |
+| GIS & 3D scenes | GIS | 2D OpenLayers and 3D Cesium switching, layers, and spatial queries |
+| Self-hosted analytics | Tracking | The console ships with the SDK enabled — browse a few pages to see live visits |
+| Models & RAG | AI center | Model providers, knowledge base retrieval, app canvas, and MCP tools |
 
-The admin console uses the analytics SDK itself. After you open a few pages, the Tracking menu shows the visits you just made.
-
-To change the port or the time zone, or to start from source, see [Getting started](/en/guide/getting-started).
-
-## Mobile component demo {#ms-ui}
-
-The ms-ui demo project is compiled to H5 and hosted on this site.
-
-![Four pages of the demo project](/readme/uniappx-demo.png)
-
-There are two ways to look at it:
-
-- Try the demos on the component pages, starting with [Button](/en/uniappx/components/button). On wide screens the demo runs in the phone frame on the right of the page.
-- Open the <a href="/demo/index.html" target="_blank">full demo project</a> in a new tab. Its home page lists every demo page by group.
-
-On narrow screens the component pages have no phone frame. Tap the H5 demo bar at the bottom instead.
+See [Getting started](/en/guide/getting-started) to customize ports, timezones, or run from source.
 
 ## Deploy a read-only demo site {#readonly}
 
-To open your own deployment to other people, use the backend's read-only demo mode. Visitors can sign in and open every page, but every change is rejected.
+To share a public preview without exposing mutations, enable the backend read-only demo mode so every write request returns `DEMO_READONLY`.
 
 <div class="ms-flow ms-flow--3">
 
-1. Prepare the visitor account and the data you want to show in normal mode.
-2. Generate the passwords of three low-privilege database accounts.
-3. Start again with `docker-compose.demo.yml` on top.
+1. Prepare the visitor account and demo data in normal mode.
+2. Generate passwords for the three low-privilege database accounts.
+3. Restart with `docker-compose.demo.yml` layered on top.
 
 </div>
 
-For the commands of each step, the requests that get through and what to watch in operation, see [Read-only demo mode](/en/boot/demo-mode).
+See [Read-only demo mode](/en/boot/demo-mode) for commands, allow-listed routes, and operational guardrails.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Change the port and the time zone, or start the backend and the admin console from source.
-- [Your first event](/en/track/first-event) Add the analytics SDK to your own page and see the first record on the dashboard.
-- [ms-ui](/en/uniappx/) How to use the component library, with a page for every component.
-- [Read-only demo mode](/en/boot/demo-mode) Deploy a demo site where visitors cannot change any data.
+- [Getting started](/en/guide/getting-started) Run from source or customize ports and timezones.
+- [ms-ui overview](/en/uniappx/) Browse 120 interactive component pages and 8 scene guides.
+- [Performance benchmarks](/en/guide/benchmark) Inspect 10M-row benchmark results across all 103 routes.
+- [Read-only demo mode](/en/boot/demo-mode) Configure a safe public demo environment.
 
 </div>

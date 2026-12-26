@@ -12,25 +12,31 @@ demo: pages/demo/display/avatar
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 内容类型 -->
+  <!-- 内容类型与语义色调 -->
   <ms-avatar :src="demoSrc" />
-  <ms-avatar text="Mug" />
-  <ms-avatar />
+  <ms-avatar text="mug" tone="primary" />
+  <ms-avatar text="林" tone="success" />
   <!-- 形状与尺寸 -->
-  <ms-avatar :src="demoSrc" shape="circle" />
-  <ms-avatar :src="demoSrc" shape="round" />
-  <ms-avatar :src="demoSrc" shape="square" />
+  <ms-avatar :src="coverSrc" shape="circle" />
+  <ms-avatar :src="coverSrc" shape="round" />
+  <ms-avatar :src="coverSrc" shape="square" />
   <!-- 点击与坏图回退 -->
-  <ms-avatar text="点" @click="onAvatarClick" />
-  <ms-avatar src="/static/not-exist.png" text="退" @error="onAvatarError" />
-  <ms-avatar src="/static/not-exist.png" @error="onAvatarError" />
+  <ms-avatar text="点" tone="primary" clickable @click="onAvatarClick" />
+  <ms-avatar :src="coverSrc" preview @click="onPreviewClick" />
+  <ms-avatar src="/static/not-exist.png" text="退" tone="danger" @error="onAvatarError" />
 </template>
 
 <script setup lang="ts">
-const demoSrc = '/static/logo.png'
+const coverSrc = '/static/demo-avatar-2.jpg'
+
+const demoSrc = '/static/demo-avatar-1.jpg'
 
 function onAvatarClick() : void {
   console.log('onAvatarClick')
+}
+
+function onPreviewClick() : void {
+  console.log('onPreviewClick')
 }
 
 function onAvatarError() : void {

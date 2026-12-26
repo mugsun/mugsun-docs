@@ -19,7 +19,6 @@ Bind the current index with `v-model:current`.
     ref="jumpBar"
     v-model:current="currentIndex"
     :items="cityItems"
-    :height="280"
     @change="onBaseChange"
     @select="onBaseSelect"
     @click="onBaseClick"
@@ -103,9 +102,9 @@ function onDisabledClick(payload: Record<string, any>) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| items | `UTSJSONObject[]` | `[]` | Rows; each item has `index` (its group), `label` and an optional `disabled`. Items with the same `index` form one group |
+| items | `Record<string, any>[]` | `[]` | Rows; each item has `index` (its group), `label` and an optional `disabled`. Items with the same `index` form one group |
 | current | `string` | `''` | Current index character; empty selects the first group. Works with `v-model:current` |
-| indexList | `UTSJSONObject[]` | `[]` | Side index entries, each with `key` and `label`; derived from `items` when empty |
+| indexList | `Record<string, any>[]` | `[]` | Side index entries, each with `key` and `label`; derived from `items` when empty |
 | height | `number` | `360` | Container height (px) |
 | showTip | `boolean` | `true` | Whether to show the large hint bubble while dragging the side index |
 | showAnchor | `boolean` | `true` | Whether to show group headers |
@@ -116,7 +115,7 @@ function onDisabledClick(payload: Record<string, any>) : void {
 | --- | --- | --- |
 | change | `index: string` | Fires when the current index switches, whether by scrolling the list, using the side index or calling `scrollToIndex` |
 | select | `index: string` | Fires when the side index is tapped or dragged; `index` is the selected index character |
-| click | `payload: UTSJSONObject` | Fires when a row is tapped; `payload` has `index`, `label` and `rowIndex`. Disabled rows do not fire |
+| click | `payload: Record<string, any>` | Fires when a row is tapped; `payload` has `index`, `label` and `rowIndex`. Disabled rows do not fire |
 | update:current | `value: string` | Fires when the current index switches; used by `v-model:current` |
 
 ## Methods

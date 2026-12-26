@@ -1,16 +1,16 @@
 # Core overview
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) holds the shared libraries of the mugsun backend: a BOM, a utility module and Spring Boot 4 starters.
+[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared backend library for mugsun, comprising 1 BOM, 1 framework-free tool module, and 16 Spring Boot Starters (18 modules total).
 
-Once you add it, your endpoints get a unified response format, global exception handling and Sa-Token annotation-based authorization.
+Adding it gives your service a unified response envelope, global exception handling, Sa-Token annotation auth, and ready-to-use infrastructure starters.
 
-It is a library and cannot run on its own. The backend that runs is [mugsun-boot](/en/boot/).
+It is a library rather than a standalone server. For the runnable backend, see [Backend overview](/en/boot/).
 
-## Install
+## Installation
 
-The current GA release is `1.0.0` on Spring Boot 4.1 and Jackson 3, published to Maven Central. You need JDK 21 and Maven 3.9+.
+The `1.0.0` GA release is published on Maven Central for Spring Boot 4.1 and Jackson 3, requiring JDK 21 and Maven 3.9+.
 
-Import the BOM in your own project and declare the starters you need:
+Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
 
 ```xml
 <dependencyManagement>
@@ -37,12 +37,14 @@ Import the BOM in your own project and declare the starters you need:
 </dependencies>
 ```
 
-To test local changes before a release, install `mugsun-core` into your local repository and align the root `pom.xml` version:
+::: details Testing unreleased main changes
+Clone the repo, install it to your local Maven repository, and match the version in the root `pom.xml`:
 
 ```bash
 git clone https://github.com/mugsun/mugsun-core.git && cd mugsun-core
 mvn -B clean install -DskipTests
 ```
+:::
 
 ## Write an endpoint
 
@@ -62,57 +64,81 @@ public class BookController {
     public R<BookVO> detail(@PathVariable Long id) {
         BookVO book = bookService.detail(id);
         if (book == null) {
-            throw new ServiceException("Book not found");
+            throw new ServiceException("图书不存在");
         }
         return R.data(book);
     }
 }
 ```
 
-When the book is found, the response looks like this. `msg` is the library's built-in success message:
+A successful response uses the unified `R<T>` envelope:
 
 ```json
 {
   "code": 200,
   "success": true,
-  "data": { "id": "277980892367867904", "title": "The Three-Body Problem" },
+  "data": { "id": "277980892367867904", "title": "三体" },
   "msg": "操作成功",
   "dataType": null
 }
 ```
 
-`id` is a string. A `Long` or `BigInteger` beyond ±2^53 is serialized as a string, so long primary keys keep their precision in the browser.
+`Long` and `BigInteger` values outside JavaScript's safe integer range (±2^53) serialize as strings so IDs never lose precision in the browser.
 
-You do not handle the other cases yourself. The starter turns them into the same format:
+Common failures are handled globally without boilerplate in controllers:
 
 | Case | HTTP status | `code` |
 | --- | --- | --- |
-| `ServiceException` is thrown | 200 | 400, or another `ResultCode` you pass in |
-| Parameter validation fails | 400 | 400 |
+| `ServiceException` thrown | 200 | 400 (or custom `ResultCode`) |
+| Validation failure | 400 | 400 |
 | Not signed in | 401 | 401 |
-| Missing permission or role, or `ForbiddenException` is thrown | 403 | 403 |
-| URL not found | 404 | 404 |
-| Wrong request method | 405 | 400 |
-| Unique constraint conflict (needs `mugsun-starter-mybatis`) | 400 | 400 |
+| Missing permission/role, or `ForbiddenException` | 403 | 403 |
+| Path not found | 404 | 404 |
+| Method not allowed | 405 | 400 |
+| Unique constraint violation (requires `mugsun-starter-mybatis`) | 400 | 400 |
 | Any other uncaught exception | 500 | 500 |
 
-Uncaught exceptions are also passed to `ErrorLogListener`. Implement this interface and register it as a bean to write errors to your own log table.
+Uncaught exceptions also notify `ErrorLogListener`. Register a bean implementing this interface to persist error logs in your own store.
 
-## What modules it has
+## All 18 modules
 
-| Module | Contents |
+The repository ships 1 BOM, 1 Spring-free tool library, and 16 Starters. Every default bean can be overridden by declaring a bean of the same type.
+
+| Module | Role |
 | --- | --- |
-| `mugsun-bom` | Pins the versions of this repository's artifacts and of third-party dependencies such as MyBatis-Flex, Sa-Token and JetCache |
-| `mugsun-core-tool` | The unified response `R`, business exceptions and tree utilities. No Spring dependency |
-| `mugsun-starter-web` | Global exception handling, annotation-based authorization and API encryption, plus big-integer serialization and Excel utilities |
-| `mugsun-starter-mybatis` | MyBatis-Flex and the entity base class `BaseEntity`, plus unique constraint conflict handling |
-| `mugsun-starter-lock` | [Distributed lock](#lock) via annotation or template; uses Redis when present and falls back to a local lock otherwise |
-| `mugsun-starter-i18n` | [Internationalization](#i18n); translates response messages based on the request language without rewriting existing Chinese text |
-| Additional starters | Optional `cache`, `doc`, `excel`, `http`, `mq`, `tx`, `trace`, `observability`, `xss`, `holidays`, `cloud` and `test` starters |
+| `mugsun-bom` | Pins versions for all 18 artifacts and core third-party dependencies |
+| `mugsun-core-tool` | `R` response wrapper, business exceptions, tree helpers, and cross-module context SPI (zero Spring deps) |
+| `mugsun-starter-web` | Global exception handler, Jackson 3 safe integer serialization, `@MugsunView`, auth annotations, and SM4-GCM API crypto |
+| `mugsun-starter-mybatis` | MyBatis-Flex setup, `BaseEntity`, and cross-dialect unique-constraint handling |
+| `mugsun-starter-lock` | [Distributed locks](#lock) via annotation or `LockTemplate`, falling back to local locks without Redis |
+| `mugsun-starter-i18n` | [Internationalization](#i18n) translating response messages by `Accept-Language` without rewriting Chinese strings |
+| `mugsun-starter-cache` | JetCache Redis URI assembly, dev fallback without Redis, and `RedisScanSupport` |
+| `mugsun-starter-excel` | FastExcel import/export with streaming output and `ExcelRowHook` |
+| `mugsun-starter-doc` | Zero-boilerplate SpringDoc OpenAPI grouping, disabled by default in production |
+| `mugsun-starter-observability` | Fail-closed Actuator endpoint gating and `LogSecretsMasking` log redaction |
+| `mugsun-starter-trace` | W3C `traceparent` and `X-Trace-Id` propagation across Servlet, WebFlux, and `RestClient` |
+| `mugsun-starter-http` | Declarative HTTP client on `HttpServiceProxyFactory` with retries and bulkheads |
+| `mugsun-starter-mq` | Unified messaging facade (off by default) for local dispatch, Redis Stream groups, and cluster broadcast |
+| `mugsun-starter-tx` | Distributed transaction facade (off by default): local bridge, Transactional Outbox, and Seata XID propagation |
+| `mugsun-starter-xss` | Jsoup-based form and JSON inbound XSS filter (off by default) with `@XssIgnore` |
+| `mugsun-starter-holidays` | Statutory holiday and workday calendar with YAML defaults and dynamic overrides |
+| `mugsun-starter-cloud` | Spring Cloud, Nacos, OpenFeign, and Sentinel integration module |
+| `mugsun-starter-test` | Singleton PostgreSQL 16 and Redis 7 Testcontainers base classes for integration tests |
 
-Every bean a starter registers can be overridden. Declare a bean of the same type and the starter's bean no longer applies.
+### Core versions managed by the BOM
 
-## Extend the entity base class
+`mugsun-bom` `1.0.0` pins the platform dependency baseline and enforces build-time Maven Enforcer rules blocking Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
+
+| Category | Components and pinned versions |
+| --- | --- |
+| Platform | Spring Boot `4.1.3`, JDK `21`, Tomcat `11.0.29` |
+| Serialization | Jackson 3 `3.1.8` (primary pipeline), Jackson 2 `2.21.8` (middleware compatibility only) |
+| Data & cache | MyBatis-Flex `1.11.8`, JetCache `2.7.9` |
+| Auth & security | Sa-Token `1.46.0`, BouncyCastle `1.85.2` (`jdk18on`), Jsoup `1.23.2` |
+| Business engines | Warm-Flow `1.8.9`, PowerJob `5.1.7`, LiteFlow `2.16.3`, FastExcel `1.3.0` |
+| Resilience & test | Resilience4j `2.4.0`, SpringDoc `3.1.1`, jqwik `1.9.3` |
+
+## Base entity and common utilities
 
 ```java
 @Table("book")
@@ -121,21 +147,30 @@ public class Book extends BaseEntity {
 }
 ```
 
-An entity that extends `BaseEntity` gets an auto-generated long primary key `id`. The base class also maintains the creation time, the update time and the logical delete flag.
+Extending `BaseEntity` adds an auto-generated `Long` primary key `id`, timestamps, and a logical-delete flag.
 
-Call `sanitizeForInsert()` before saving to clear any timestamps and delete flag that came in with the request body.
+Call `sanitizeForInsert()` before inserts and `sanitizeForUpdate()` before updates so request bodies cannot spoof timestamps or delete flags.
 
-On a unique constraint conflict, the endpoint returns a fixed message that says the data already exists. The response contains no SQL, constraint name or field value.
+Database unique-constraint conflicts return a clean duplicate-data message without exposing SQL, constraint names, or values.
 
-::: details If you use a Dameng database
-The Dameng error codes -6602, -6612 and -6625 are already included.
+```java
+// Tree building: nodes implement INode<T>; second argument is root parentId
+List<Menu> tree = TreeUtil.build(menus, 0L);
 
-If your application puts its own `sql-error-codes.xml` in the classpath root, it hides the one from this module, and you need to copy the Dameng entries into yours.
+// Excel read/write: map columns with @ExcelProperty (requires mugsun-starter-excel)
+List<BookRow> rows = ExcelUtil.read(file, BookRow.class);
+ExcelUtil.export(response, "Books", "Sheet1", rows, BookRow.class);
+```
+
+::: details Handling unique-constraint errors on Dameng DM8
+Dameng error codes `-6602`, `-6612`, and `-6625` are built into the starter.
+
+If your app puts a custom `sql-error-codes.xml` at the classpath root, it shadows the starter copy—copy those Dameng codes into yours.
 :::
 
 ## Encrypt an endpoint's request and response
 
-`@ApiDecrypt` on an endpoint decrypts the request body. `@ApiEncrypt` encrypts `data` in the response. The algorithm is SM4-GCM.
+Annotate an endpoint with `@ApiDecrypt` to decrypt request bodies and `@ApiEncrypt` to encrypt response `data` using SM4-GCM.
 
 ```java
 @ApiDecrypt
@@ -146,26 +181,30 @@ public R<LoginVO> login(@RequestBody LoginDTO dto) {
 }
 ```
 
-The request body must be `{"encryptData": "<ciphertext>"}`. In the response, `data` is ciphertext and `dataType` is `ENCRYPT`.
+Encrypted requests wrap the payload as `{"encryptData": "<ciphertext>"}`; encrypted responses put the ciphertext in `data` and set `dataType` to `ENCRYPT`.
 
-::: warning Not a replacement for HTTPS
-This is transport obfuscation only. The key is sent to the browser, so it is not secret from the client, and the ciphertext is not protected against replay.
+The ciphertext format is `base64(12-byte IV || ciphertext || 16-byte auth tag)`, so tampered payloads fail decryption.
+
+::: warning Does not replace HTTPS
+This is transport obfuscation only. The symmetric key is delivered to browsers and does not prevent replay attacks—always run HTTPS in production.
 :::
 
-The application starts without a configured key and generates one on first start. With Docker or more than one instance you must configure the key yourself. See [Keys and encryption](/en/boot/crypto-keys#api-transport-key).
+When left unconfigured, first startup generates a 16-byte key under `~/.mugsun/api-transport.key` and reuses it across restarts.
 
-## Distributed lock {#lock}
+Containers without a mounted volume and multi-instance deployments must configure `mugsun.crypto.api-key`; see [API transport key](/en/boot/crypto-keys#api-transport-key).
 
-With `mugsun-starter-lock`, only one instance performs a given operation at a time. No extra configuration is required.
+## Distributed locks {#lock}
+
+Add `mugsun-starter-lock` with zero extra config: it uses Redis when present and falls back to an in-process lock with a startup warning otherwise.
 
 ```java
-// Only one request pays the same order at once; others wait up to 3s before failing
+// Only one concurrent payment per order; other callers wait up to 3 seconds
 @DistributedLock(key = "#orderId", waitTime = 3)
 public void pay(Long orderId) {
     // ...
 }
 
-// Scheduled task: only one instance runs it while others skip this cycle
+// Scheduled job: only one instance runs, others skip cleanly
 @Scheduled(cron = "0 0 3 * * *")
 @DistributedLock(name = "job:log-clean", onFail = LockFailAction.SKIP)
 public void clean() {
@@ -173,67 +212,65 @@ public void clean() {
 }
 ```
 
-When Redis is available, locks are stored in Redis; otherwise the starter falls back to a local lock with a startup warning.
+Self-invocation inside the same class bypasses Spring proxies; inject `LockTemplate` for those paths:
 
-::: warning Redis is required for multiple instances
-Local locks only coordinate within a single instance. Add `spring-boot-starter-data-redis` when deploying multiple instances.
+```java
+lockTemplate.run("order:pay:" + orderId, Duration.ofSeconds(3), () -> pay(orderId));
+boolean ran = lockTemplate.tryRun("job:log-clean", this::clean);
+```
 
-In production, set `mugsun.lock.type=redis` so startup fails instead of silently falling back to a local lock.
+| Property | Default | Description |
+| --- | --- | --- |
+| `mugsun.lock.type` | `auto` | `auto` detects Redis; `redis` fails startup if Redis is missing; `local` forces in-JVM locks |
+| `mugsun.lock.key-prefix` | `lock:` | Redis key prefix (`mugsun-boot` overrides this to `mugsun:`) |
+| `mugsun.lock.lease-time` | `30s` | Auto-renewed lease duration when `leaseTime` is omitted |
+| `mugsun.lock.retry-interval` | `100ms` | Polling interval while waiting for a lock |
+
+::: warning Lock to Redis mode in multi-instance production
+In-process locks only protect a single JVM. Set `mugsun.lock.type=redis` in production so a missing Redis setup fails fast instead of falling back silently.
 :::
-
-The annotation works through Spring proxies, so self-invocation inside the same class does not acquire the lock. Inject `LockTemplate` for that case.
-
-For lease time, renewal and all settings, see the repository [README](https://github.com/mugsun/mugsun-core/blob/main/README_EN.md).
 
 ## Internationalization {#i18n}
 
-With `mugsun-starter-i18n`, response messages follow the `Accept-Language` request header with no extra configuration.
+Add `mugsun-starter-i18n` to translate response messages according to `Accept-Language` without changing existing Chinese messages in code.
 
-Existing Chinese messages in your code stay unchanged; add a translation file to support another language.
-
-Create `src/main/resources/i18n/messages_en.properties` mapping the original Chinese message to its translation:
+Create `src/main/resources/i18n/messages_en.properties` mapping source phrases to translations:
 
 ```properties
 用户不存在=User not found
 用户 {0} 不存在=User {0} does not exist
 ```
 
-Keep writing code as before:
+Controllers and validation annotations stay readable, and parameterized messages use `I18n.get`:
 
 ```java
-// Fixed messages need no code change; English requests get "User not found"
 throw new ServiceException("用户不存在");
-
-// Messages with variables use I18n.get with {0}, {1} placeholders
 throw new ServiceException(I18n.get("用户 {0} 不存在", username));
 ```
 
-A few conventions:
+| Rule | Behavior |
+| --- | --- |
+| Locale matching | Defaults to `zh-CN`; any locale with a bundle file is active; missing keys fall back verbatim |
+| Scope | Translates `R.msg` only and leaves `R.data` untouched; built-in framework messages include English |
+| Database bundles | Register a `MessageProvider` bean to load copy from cache/DB with file fallback on errors |
+| Background & WebFlux | Scheduled jobs and non-Servlet apps call `I18n.negotiate` and `I18n.translate` explicitly |
 
-- Requests without `Accept-Language`, or with unsupported languages, fall back to the default language (Simplified Chinese).
-- Supported languages need no registration; adding a translation file enables that language.
-- Missing translations never throw; the original text is returned as is.
-- Only `msg` in the unified `R` response is translated; `data` is untouched.
-- Built-in framework messages ship with English translations, such as success and permission errors.
+Clients send `Accept-Language`; the admin console updates this header automatically when switching languages.
 
-Frontends should send `Accept-Language` on requests. The admin console already sends it and updates automatically when the UI language changes.
+## Current limitations
 
-For validation annotations, database-backed messages and all settings, see the repository [README](https://github.com/mugsun/mugsun-core/blob/main/README_EN.md).
-
-## Current limits
-
-- Requires Spring Boot 4.1 and JDK 21 with Jackson 3 (`tools.jackson.*`) for business JSON serialization. See [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4).
-- `mugsun-starter-web` supports Spring MVC only, not WebFlux.
-- Distributed lock waiting retries on a schedule and does not guarantee strict FIFO order.
-- Internationalization matches whole messages. Strings built with `+` will not match and should use `I18n.get`.
+- Requires Spring Boot 4.1 and JDK 21 with Jackson 3 (`tools.jackson`) as the business JSON pipeline; see [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4).
+- `mugsun-starter-web` targets Spring MVC, whereas `mugsun-starter-trace` and `mugsun-starter-i18n` also support WebFlux.
+- Distributed locks poll on a retry interval rather than strict FIFO; back critical writes with unique constraints or optimistic locking.
+- Translation matches complete phrases; concatenated strings must be converted to `I18n.get` placeholders.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Backend overview](/en/boot/) mugsun-boot is the main user of this library.
+- [Backend overview](/en/boot/) See `mugsun-boot`, the primary consumer of `mugsun-core`.
 - [Architecture](/en/guide/architecture) How the repositories fit together.
-- [Versions](/en/guide/upgrade/) Released `1.0.0` versions and upgrade notes.
-- [Keys and encryption](/en/boot/crypto-keys) How to set the API transport key and how the frontend gets it.
+- [Versions](/en/guide/upgrade/) Full `1.0.0` release matrix and upgrade notes.
+- [Keys and encryption](/en/boot/crypto-keys) Configure API transport keys and client bootstrap.
 
 </div>

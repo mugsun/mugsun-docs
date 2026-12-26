@@ -32,8 +32,23 @@ demo: pages/demo/form/slide-verify
     @success="onTargetSuccess"
     @fail="onTargetFail"
   />
-  <!-- 禁用态 -->
-  <ms-slide-verify disabled tips="已禁用拖动" />
+  <!-- 失败态反馈与自动/手动复位 -->
+  <ms-slide-verify
+    ref="autoFailRef"
+    fail-tips="未滑到终点，请重试"
+    :reset-auto="true"
+    :reset-delay="1200"
+    @fail="onAutoFail"
+    @reset="onAutoReset"
+    @success="onAutoSuccess"
+  />
+  <ms-slide-verify
+    ref="holdFailRef"
+    fail-tips="校验未通过，点击下方复位"
+    :reset-auto="false"
+    @fail="onHoldFail"
+    @success="onHoldSuccess"
+  />
 </template>
 
 <script setup lang="ts">
@@ -57,6 +72,26 @@ function onTargetSuccess() : void {
 
 function onTargetFail() : void {
   console.log('onTargetFail')
+}
+
+function onAutoFail() : void {
+  console.log('onAutoFail')
+}
+
+function onAutoReset() : void {
+  console.log('onAutoReset')
+}
+
+function onAutoSuccess() : void {
+  console.log('onAutoSuccess')
+}
+
+function onHoldFail() : void {
+  console.log('onHoldFail')
+}
+
+function onHoldSuccess() : void {
+  console.log('onHoldSuccess')
 }
 </script>
 ```

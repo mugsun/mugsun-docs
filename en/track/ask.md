@@ -114,7 +114,7 @@ The entry permission is `sys:track-ask:list`. Once the intent is known, the back
 | Entry permission, but no permission for that kind of data | This question returns a no-permission error |
 | No `sys:track-replay:list` | The result is shown as usual, and Related replays says there is no replay permission |
 
-On upgrade, roles that already have the Overview permission get the entry permission automatically.
+The entry permission is included in the main database baseline `V1__baseline.sql`; grant "Tracking → Ask data" per role as needed.
 
 ## API
 

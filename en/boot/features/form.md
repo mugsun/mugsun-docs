@@ -1,48 +1,53 @@
 # Forms
 
-mugsun has two kinds of forms. Form Designer builds forms by drag and drop and stores the submitted data separately. Online Forms read and write a business table directly without generating code.
+The backend provides two form modes: drag-and-drop Form Designer stores submissions in `sys_form_data`, while Online Forms run zero-code CRUD directly against imported business tables.
 
-![Form Designer page: design each form, fill it in and view its records](/screenshots/pc/lowcode-forms.png)
+![Form Designer page: design, fill, and view submission records for each form](/screenshots/pc/lowcode-forms.png)
 
 ## What it does
 
-- Form Designer is based on the form-create designer. Drag in fields, set validation, and save the result as a form definition.
-- A form definition can be filled in on its own or bound to a [workflow](./workflow) node.
-- Online Forms read the table settings imported in code generation and render the list, filters and edit form from them. Inserts, updates and deletes go straight to the business table.
+| Mode | API prefix | Data storage | Best for |
+| --- | --- | --- | --- |
+| Form Designer | `/system/form/*` | JSON in `sys_form_data` | Ad-hoc data capture and [workflow](./workflow) node forms |
+| Online Forms | `/system/online-form/*` | Imported physical tables | Zero-code lists, filters, and CRUD |
+
+- Form Designer integrates FormCreate for visual drag-and-drop fields, validation rules, and enable/disable controls.
+- Online Forms reuse `gen_table` and `gen_column` metadata from [code generation](/en/boot/codegen/import), applying column edits immediately without restarts.
+- `OnlineService.isRuntimeProtectedTable` automatically hides protected system tables from online form editing.
 
 ## Enable it
 
-Both kinds of forms start with the backend. For Online Forms, first import the business table in [code generation](/en/boot/codegen/import).
+Both modes start automatically with the backend. To use Online Forms, first import your target business table in Code Generation.
 
 ## Use it
 
-Form Designer:
+### Form Designer (FormCreate)
 
-1. Open System Settings → Form Designer, create a form, and fill in its name and form key (`formKey`).
-2. Drag in fields and save.
-3. The frontend loads the form with `GET /system/form/by-key/{formKey}`.
-4. When the user submits, call `POST /system/form/submit-data/{formKey}`.
+1. Open System Settings → Form Designer, create a form with a name and unique `formKey` (starts with a letter, immutable after creation).
+2. Drag fields and validation rules onto the canvas and save (100 KB schema cap, 50 KB options cap).
+3. Render the form via `GET /system/form/by-key/{formKey}` and submit data to `POST /system/form/submit-data/{formKey}`.
 
-Online Forms:
+### Online Forms (zero-code CRUD)
 
-1. Import a table in code generation, and in its settings choose which fields appear in the list, the form and the filters.
-2. Open System Settings → Online Forms and pick the table to list, add, edit and delete rows.
+1. Import a business table under Code Generation and choose which columns appear in lists, filters, and edit forms.
+2. Open System Settings → Online Forms, pick the table, and perform paginated queries, inserts, updates, and deletes immediately.
 
 ## Notes
 
-- The permission codes of Online Forms are `sys:online:list` (read) and `sys:online:edit` (insert, update and delete).
-- After you change the column settings in code generation, Online Forms render with the new settings immediately, without a restart.
-- Regular users see only their own submissions in the submission list.
+- Form Designer permissions are `sys:form:list`, `sys:form:save`, and `sys:form:remove`; Online Forms use `sys:online:list` and `sys:online:edit`.
+- On `GET /system/form/data/{formKey}`, users without `sys:form:list` only see their own submissions.
+- Deleting a form definition also removes its historical submission records within that tenant.
+- Disabled forms reject new submissions; individual submission JSON payloads are capped at 20 KB.
 
 ## Verify
 
-After saving a form, look at the form definitions:
+Inspect saved form definitions:
 
 ```sql
 SELECT name, form_key, status FROM sys_form WHERE is_deleted = 0;
 ```
 
-The tables listed in Online Forms are the tables imported in code generation:
+Inspect imported business tables available to Online Forms:
 
 ```sql
 SELECT table_name, table_comment FROM gen_table WHERE is_deleted = 0;
@@ -52,7 +57,7 @@ SELECT table_name, table_comment FROM gen_table WHERE is_deleted = 0;
 
 <div class="ms-cards">
 
-- [Workflow](./workflow) Bind a form to an approval node and control field access per node.
-- [Import an existing table](/en/boot/codegen/import) Import and adjust the table settings that online forms read.
+- [Workflow](./workflow) Bind custom forms to approval nodes with per-node field permissions.
+- [Import existing tables](/en/boot/codegen/import) Import and configure table metadata for Online Forms.
 
 </div>

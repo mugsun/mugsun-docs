@@ -5,9 +5,11 @@ demo: pages/demo/basic/button
 
 # Button
 
-Triggers an immediate action.
+Triggers actions, native form submit/reset, declarative route navigation, and verification countdowns with zero-jitter loading and tap throttling.
 
-## Themes
+## Themes and variants
+
+Supports six semantic themes and five visual variants including `variant="soft"` for subtle tinted surfaces.
 
 ```vue
 <template>
@@ -17,21 +19,18 @@ Triggers an immediate action.
   <ms-button theme="danger">Danger</ms-button>
   <ms-button theme="default">Default</ms-button>
   <ms-button theme="light">Light</ms-button>
-</template>
-```
 
-## Variants
-
-```vue
-<template>
   <ms-button variant="solid">Solid</ms-button>
+  <ms-button variant="soft">Soft</ms-button>
   <ms-button variant="outline">Outline</ms-button>
   <ms-button variant="dashed">Dashed</ms-button>
   <ms-button variant="text">Text</ms-button>
 </template>
 ```
 
-## Size and shape
+## Size, shape, and icon placement
+
+Choose from four sizes (`xs`–`lg`) and four shapes, placing icons on either side via `icon-position`.
 
 ```vue
 <template>
@@ -43,73 +42,109 @@ Triggers an immediate action.
   <ms-button shape="round">Pill</ms-button>
   <ms-button shape="rectangle">Rounded</ms-button>
   <ms-button shape="square">Square</ms-button>
-  <ms-button shape="circle" icon="add-circle" icon-only />
+  <ms-button shape="circle" icon="add-circle-line" icon-only />
+  <ms-button icon="arrow-right-line" icon-position="right">Next</ms-button>
 </template>
 ```
 
-## Icons, disabled and loading
+## Loading, throttling, and countdown
+
+Omitting `loading-text` centers the spinner while preserving the button's resting width to eliminate layout shift. Built-in `throttle` and `countdown` handle submit guards and SMS timers.
 
 ```vue
 <template>
-  <ms-button icon="add-circle">New</ms-button>
-  <ms-button variant="outline" icon="search">Search</ms-button>
-  <ms-button disabled>Disabled</ms-button>
-  <ms-button :loading="loading" loading-text="Submitting..." @click="onSubmit">Submit</ms-button>
+  <ms-button :loading="loading" :throttle="600" @click="onSubmit">Submit Order</ms-button>
+  <ms-button
+    ref="codeBtn"
+    variant="outline"
+    size="sm"
+    :countdown="60"
+    countdown-text="Resend in {s}s"
+    @click="onSendCode"
+  >
+    Send Code
+  </ms-button>
+  <ms-button block url="/pages/detail/index" navigate-mode="navigateTo">Open Detail</ms-button>
+  <ms-button ghost theme="default">Ghost Button</ms-button>
 </template>
 
 <script setup lang="ts">
 const loading = ref(false)
+const codeBtn = ref<MsButtonComponentPublicInstance | null>(null)
 
 function onSubmit(): void {
   loading.value = true
   setTimeout(() => {
     loading.value = false
-  }, 1200)
+  }, 1000)
+}
+
+function onSendCode(): void {
+  uni.showToast({ title: 'Code sent', icon: 'none' })
 }
 </script>
 ```
 
-## Block and ghost
-
-```vue
-<template>
-  <ms-button block>Submit</ms-button>
-  <ms-button ghost theme="default">Ghost</ms-button>
-</template>
-```
+::: details Cross-platform tips and gotchas
+- Leaving `loading-text` empty locks the button's resting width while spinning; on HarmonyOS ArkUI, resting width is measured automatically so slot labels never vanish after loading finishes.
+- `open-type` is WeChat Mini Program only and overlays a transparent native `<button>` to trigger WeChat open APIs without losing custom styling.
+- Buttons automatically disable during `countdown`; if the SMS request fails, call `codeBtn.value?.resetCountdown()` to unlock immediately.
+- `haptic` fires light vibration on App and WeChat Mini Program and silently no-ops on Web.
+:::
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| theme | `'default' \| 'primary' \| 'danger' \| 'success' \| 'warning' \| 'light'` | `'primary'` | Theme color |
-| variant | `'solid' \| 'outline' \| 'dashed' \| 'text'` | `'solid'` | Variant: solid / outline / dashed / text |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Size: xs / sm / md / lg |
-| shape | `'round' \| 'rectangle' \| 'square' \| 'circle'` | `'round'` | Shape: round / rectangle / square / circle |
-| block | `boolean` | `false` | Full width |
-| ghost | `boolean` | `false` | Transparent fill with border |
-| disabled | `boolean` | `false` | Disabled state |
-| loading | `boolean` | `false` | Loading state |
-| loadingText | `string` | `'Loading...'` | Loading label; empty string shows a centered spinner only |
-| icon | `string` | `''` | Leading icon name |
-| iconOnly | `boolean` | `false` | Icon-only square button |
-| formType | `'' \| 'submit' \| 'reset'` | `''` | Native form type: submit / reset |
-| openType | `string` | `''` | WeChat mini program open capability (share, contact, getPhoneNumber, chooseAvatar, openSetting, etc.) |
-| haptic | `boolean` | `true` | Short vibration on tap (App and mini program) |
+| theme | `'default' \| 'primary' \| 'brand' \| 'danger' \| 'error' \| 'success' \| 'warning' \| 'light'` | `'primary'` | Semantic color (`brand`/`error` normalized automatically) |
+| variant | `'solid' \| 'soft' \| 'outline' \| 'dashed' \| 'text'` | `'solid'` | Visual variant |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Size (inherits from `ms-config-provider` when omitted) |
+| shape | `'round' \| 'rectangle' \| 'square' \| 'circle'` | `'round'` | Corner shape: pill, rounded, square, or circle |
+| block | `boolean` | `false` | Full container width |
+| ghost | `boolean` | `false` | Transparent surface with border for dark/image backdrops |
+| disabled | `boolean` | `false` | Disables interaction |
+| loading | `boolean` | `false` | Shows loading spinner and blocks taps |
+| loadingText | `string` | `''` | Optional label next to spinner; empty locks width and centers spinner |
+| icon | `string` | `''` | Icon name from the 388 built-in Remix icons |
+| iconPosition | `'left' \| 'right'` | `'left'` | Icon placement relative to label |
+| iconOnly | `boolean` | `false` | Square icon-only tap target |
+| url | `string` | `''` | Target page URL navigated automatically on click |
+| navigateMode | `'navigateTo' \| 'redirectTo' \| 'switchTab' \| 'reLaunch' \| 'navigateBack'` | `'navigateTo'` | Navigation API used with `url` |
+| throttle | `number` | `0` | Tap throttle interval in ms (`0` disables) |
+| countdown | `number` | `0` | Countdown duration in seconds started on tap (`0` disables) |
+| countdownText | `string` | `'{s}s 后重发'` | Countdown template; `{s}` is replaced with remaining seconds |
+| formType | `'' \| 'submit' \| 'reset'` | `''` | Native `<form>` submit or reset action |
+| openType | `string` | `''` | WeChat Mini Program open API (`share`, `contact`, `getPhoneNumber`, `getRealtimePhoneNumber`, `chooseAvatar`, `openSetting`, `feedback`, `launchApp`, `agreePrivacyAuthorization`) |
+| haptic | `boolean` | `true` | Light haptic tap feedback (App and Mini Program) |
+| ariaLabel | `string` | `''` | Accessibility label (recommended for `icon-only` buttons) |
+| customClass | `string` | `''` | Extra CSS class appended to root |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| click | `e: UniPointerEvent` | Fires on tap; ignored when disabled |
-| getphonenumber | `e: any` | WeChat mini program `open-type="getPhoneNumber"` callback |
-| chooseavatar | `e: any` | WeChat mini program `open-type="chooseAvatar"` callback |
-| contact | `e: any` | WeChat mini program `open-type="contact"` callback |
-| opensetting | `e: any` | WeChat mini program `open-type="openSetting"` callback |
-| error | `e: any` | WeChat open capability error callback |
+| click | `e: UniPointerEvent` | Fires on tap unless disabled, loading, or counting down |
+| countdown-end | — | Fires when countdown reaches zero |
+| getphonenumber | `e: any` | WeChat Mini Program `open-type="getPhoneNumber"` callback |
+| getrealtimephonenumber | `e: any` | WeChat Mini Program realtime phone verification callback |
+| chooseavatar | `e: any` | WeChat Mini Program `open-type="chooseAvatar"` callback |
+| contact | `e: any` | WeChat Mini Program customer service callback |
+| opensetting | `e: any` | WeChat Mini Program authorization settings callback |
+| launchapp | `e: any` | WeChat Mini Program launch native app callback |
+| agreeprivacyauthorization | `e: any` | WeChat Mini Program privacy agreement callback |
+| error | `e: any` | Fires when a WeChat open API fails |
+
+## Methods
+
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
+
+| Method | Description |
+| --- | --- |
+| `startCountdown(seconds?: number)` | Starts countdown manually (defaults to `countdown` prop) |
+| `resetCountdown()` | Cancels countdown immediately and re-enables the button |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Button label |
+| default | Button text content |

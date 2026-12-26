@@ -98,7 +98,7 @@ function onChange3(next: Record<string, any>[]) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| list | `UTSJSONObject[]` | `[]` | Data list; the reordered list is returned through `change` |
+| list | `Record<string, any>[]` | `[]` | Data list; the reordered list is returned through `change` |
 | col | `number` | `1` | Number of columns: `1` for a list, more for a grid |
 | scrollDiff | `number` | `25` | Distance (px) requested through `move` each time the drag reaches the screen edge |
 | disabled | `boolean` | `false` | Whether disabled |
@@ -107,7 +107,7 @@ function onChange3(next: Record<string, any>[]) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| change | `list: UTSJSONObject[]` | Fires on release; `list` is the reordered list |
+| change | `list: Record<string, any>[]` | Fires on release; `list` is the reordered list |
 | start | — | Fires when a drag starts |
 | end | — | Fires when a drag ends |
 | move | `delta: number` | Fires when the drag reaches the top or bottom edge of the screen; `delta` is the suggested scroll distance in px, negative for upward |

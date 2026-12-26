@@ -14,31 +14,46 @@ Use it inside a `scroll-view` and pass `detail.scrollTop` from the scroll event 
 <!-- demo-snippets:start -->
 ```vue
 <template>
+  <!-- 整页自动吸顶与浮层质感 -->
+  <ms-sticky auto elevated :offset-top="0" :scroll-top="pageScrollTop" @change="onAutoStuck">
+    <view :class="autoStuck ? 'demo-sticky-auto-bar demo-sticky-auto-bar--stuck' : 'demo-sticky-auto-bar'">
+      <text>整页自动吸顶 · {{ autoStuck ? '已吸顶浮起' : '随页滚动' }}</text>
+      <view>
+        <text>{{ autoStuck ? '固定中' : '自动监听' }}</text>
+      </view>
+    </view>
+  </ms-sticky>
   <!-- 容器内吸顶 -->
-  <ms-sticky :scroll-top="baseScrollTop" :anchor-top="80" @change="onBaseStuck">
+  <ms-sticky>
+    <view>
+      <text>默认流内吸顶条</text>
+    </view>
+  </ms-sticky>
+  <ms-sticky :scroll-top="baseScrollTop" :anchor-top="88" :height="44" @change="onBaseStuck">
     <view>
       <text>吸顶栏 · {{ baseStuck ? '已吸顶' : '流内' }}</text>
     </view>
   </ms-sticky>
   <!-- 偏移与双条叠放 -->
-  <ms-sticky :scroll-top="stackScrollTop" :anchor-top="80" :height="40" :z-index="20">
+  <ms-sticky :scroll-top="stackScrollTop" :anchor-top="88" :height="44" :z-index="20" @change="onStackTopStuck">
     <view>
       <text>上层吸顶条</text>
     </view>
   </ms-sticky>
   <ms-sticky
     :scroll-top="stackScrollTop"
-    :anchor-top="160"
-    :offset-top="40"
-    :height="40"
+    :anchor-top="176"
+    :offset-top="44"
+    :height="44"
     :z-index="19"
+    @change="onStackBottomStuck"
   >
     <view>
-      <text>下层吸顶条（距顶 40px）</text>
+      <text>下层吸顶条（距顶 44px）</text>
     </view>
   </ms-sticky>
   <!-- 禁用状态 -->
-  <ms-sticky :scroll-top="disabledScrollTop" :anchor-top="80" disabled>
+  <ms-sticky :scroll-top="disabledScrollTop" :anchor-top="88" :height="44" disabled>
     <view>
       <text>禁用吸顶条</text>
     </view>
@@ -46,14 +61,30 @@ Use it inside a `scroll-view` and pass `detail.scrollTop` from the scroll event 
 </template>
 
 <script setup lang="ts">
+const autoStuck = ref(false)
+
 const baseScrollTop = ref(0)
 
 const disabledScrollTop = ref(0)
 
+const pageScrollTop = ref(0)
+
 const stackScrollTop = ref(0)
+
+function onAutoStuck(next: boolean) : void {
+  console.log('onAutoStuck')
+}
 
 function onBaseStuck(next: boolean) : void {
   console.log('onBaseStuck')
+}
+
+function onStackTopStuck(next: boolean) : void {
+  console.log('onStackTopStuck')
+}
+
+function onStackBottomStuck(next: boolean) : void {
+  console.log('onStackBottomStuck')
 }
 </script>
 ```
@@ -75,7 +106,7 @@ function onBaseStuck(next: boolean) : void {
 | Event | Arguments | Description |
 | --- | --- | --- |
 | change | `stuck: boolean` | Fires when the stuck state changes; `stuck` tells whether it is stuck |
-| scroll | `payload: UTSJSONObject` | Fires when `scrollTop` changes; `payload` has `scrollTop` and `stuck` |
+| scroll | `payload: Record<string, any>` | Fires when `scrollTop` changes; `payload` has `scrollTop` and `stuck` |
 
 ## Slots
 

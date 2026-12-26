@@ -19,10 +19,27 @@ demo: pages/demo/form/mention
     ref="mentionRef"
     v-model="basicText"
     :options="members"
+    clearable
     placeholder="输入 @ 筛选成员（支持忽略大小写）"
     @select="onSelect"
     @removemention="onRemove"
     @mention="onMention"
+  />
+  <ms-mention
+    v-model="guestText"
+    :options="members"
+    placeholder="在末尾退格体验整词删除"
+    @removemention="onRemove"
+  />
+  <!-- 多行动态与评论 -->
+  <ms-mention
+    v-model="multilineText"
+    :options="richMembers"
+    multiline
+    clearable
+    :min-height="96"
+    placeholder="写下评论并输入 @ 提及协作者"
+    @select="onSelect"
   />
   <!-- 自定义触发符与不过滤 -->
   <ms-mention
@@ -37,11 +54,10 @@ demo: pages/demo/form/mention
     v-model="unfilteredText"
     :options="members"
     :filterable="false"
-    placeholder="输入 @ 展示全部成员"
     @select="onSelect"
   />
   <!-- 禁用态 -->
-  <ms-mention v-model="disabledText" :options="members" disabled />
+  <ms-mention ref="disabledMentionRef" v-model="disabledText" :options="members" disabled />
 </template>
 
 <script setup lang="ts">
@@ -49,7 +65,18 @@ const basicText = ref('@Mugsun 看一下今日进度 ')
 
 const disabledText = ref('@Mugsun 已禁用输入')
 
+const guestText = ref('请协助确认 @访客用户')
+
 const members = ['Mugsun', '设计组', '前端组', '测试组', '产品组']
+
+const multilineText = ref('本轮版本改动已整理完毕，请 @设计组 复核细节。')
+
+const richMembers = [
+  { name: 'Mugsun', desc: '设计系统负责人' } as Record<string, any>,
+  { name: '设计组', desc: '视觉与交互规范' } as Record<string, any>,
+  { name: '前端组', desc: '蒸汽组件与多端适配' } as Record<string, any>,
+  { name: '测试组', desc: '真机回归与体验验收' } as Record<string, any>,
+] as Record<string, any>[]
 
 const topicText = ref('')
 

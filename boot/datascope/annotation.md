@@ -1,10 +1,10 @@
 # 在接口上启用
 
-数据权限只在标了 `@DataScope` 的方法里生效，而且只过滤已登记的受控表。
+数据权限只在标了 `@DataScope` 的查询方法内激活，且只过滤已在 `DataScopeTables` 登记的受控表。
 
-## 标注方法
+## 标注查询方法
 
-在控制器或服务的查询方法上加 `@DataScope`：
+在控制器或服务的查询方法上标注 `@DataScope`：
 
 ```java
 @GetMapping("/page")
@@ -16,28 +16,57 @@ public R<Page<Note>> page(@RequestParam(defaultValue = "1") long pageNum,
 }
 ```
 
-方法开始时，`DataScopeAspect` 读出当前用户全部角色的数据范围。方法里对受控表的查询，由数据权限方言在生成 SQL 时加上过滤条件，不需要手写。
+方法执行时按三步自动注入过滤条件，业务 SQL 无需手写拼接：
 
-数据权限只作用于查询。
+<div class="ms-flow ms-flow--3">
 
-新增、修改和删除前，要先用带 `@DataScope` 的查询确认目标行在范围内。
+1. `DataScopeAspect` 旁路预解析当前用户全部角色范围、部门子树和自定义 SQL，写入 `DataScopeContext`。
+2. `MugsunDataScopeDialect` 覆写 `prepareAuth`，拦截 `SELECT` 与分页 count。
+3. `DataScopeEngine` 核对受控表与表级收紧规则，向 `QueryWrapper` 注入 `OR` 并集条件。
 
-按 id 读取时用 `QueryWrapper` 查询，`selectOneById` 不经过数据权限。
+</div>
+
+`MugsunDataScopeDialect.create` 按 `SqlDialect` 自动适配四大数据库方言族的引号与分页语法。
+
+::: warning 按主键查询与写接口边界
+`prepareAuth` 只拦截走 `QueryWrapper` 的 `SELECT` 查询。
+
+`selectOneById` 不经过方言钩子，按 ID 查详情请改用 `QueryWrapper`。
+:::
 
 ## 登记受控表
 
-内置的受控表只有 `sys_user`，部门列是 `dept_id`，本人列是 `id`。
+框架默认内置的受控表只有 `sys_user`（部门列 `dept_id`，本人列 `id`）。
 
-业务表要参与过滤，表里需要有部门列和本人列，例如 `dept_id` 和 `create_by`。登记有两种方式：
+业务表需具备部门列与本人列（例如 `dept_id` 与 `create_by`），并经以下任一方式登记：
 
-- 在管理后台的「数据权限」页新增一条规则，见[数据权限规则](./rules)；
-- 在启动时调用 `DataScopeTables.register("demo_note", "dept_id", "create_by")`。
+| 登记方式 | 适用场景 |
+| --- | --- |
+| 在管理后台「数据权限」新增启用规则 | 运行时动态生效，可同时设置表级收紧上限，见[数据权限规则](./rules) |
+| 启动期调用 `DataScopeTables.register("demo_note", "dept_id", "create_by")` | 随业务模块代码固化登记，重复调用幂等覆盖 |
 
-没有登记的表，即使在 `@DataScope` 方法里查询，也不会被过滤。
+未登记的表即便在 `@DataScope` 方法里查询也不会注入过滤条件。
 
-## 内部查询不受限
+## 写操作守卫：`UserDataScopeGuard`
 
-`DataScopeContext.without` 在一段代码里跳过数据权限，用于统计、校验等内部查询：
+由于数据权限只覆盖 `SELECT`，修改、删除、停用等写操作须显式复核目标行是否仍在范围内。
+
+系统用户管理内置 `UserDataScopeGuard`，在事务内执行写前与写后双校验（平台超管免检）：
+
+```java
+DataScopeContext.Ctx scope = userDataScopeGuard.operatorScope();
+userDataScopeGuard.assertCovers(scope, targetUserId);
+// 执行更新，随后用同一份操作前快照复核
+userDataScopeGuard.assertStillCovers(scope, targetUserId);
+```
+
+- `operatorScope()` 带 `@DataScope` 切面，必须通过其他 Spring Bean 调用，不可在类内部自调。
+- 写后复核沿用操作前的范围快照，防止操作者在同一次保存里改了自己的部门或角色来绕过校验。
+- 若保存后目标用户落到原范围之外，`assertStillCovers` 抛异常触发事务回滚。
+
+## 跳过数据权限
+
+在统计、唯一性校验等内部查询中，用 `DataScopeContext.without` 临时旁路（支持嵌套重入）：
 
 ```java
 long total = DataScopeContext.without(
@@ -46,11 +75,9 @@ long total = DataScopeContext.without(
 
 ## 验证
 
-假设 `demo_note` 加了 `dept_id` 和 `create_by` 两列，并已登记为受控表。
+假设 `demo_note` 已包含 `dept_id` 和 `create_by` 列并完成受控表登记。
 
-数据范围为「仅本人数据」的用户调用分页接口，只返回自己创建的笔记。
-
-返回的条数与下面的语句相同，把 `1001` 换成这个用户的 id：
+数据范围为「仅本人数据」的用户调用分页接口时，返回条数与下面查询一致（替换 `1001` 为用户 ID）：
 
 ```sql
 SELECT count(*)
@@ -58,7 +85,7 @@ FROM demo_note
 WHERE is_deleted = 0 AND create_by = 1001;
 ```
 
-数据范围为「本部门数据」时，返回的条数与下面的语句相同，把 `2001` 换成用户所在部门的 id：
+数据范围为「本部门数据」时，返回条数与下面查询一致（替换 `2001` 为部门 ID）：
 
 ```sql
 SELECT count(*)
@@ -66,13 +93,13 @@ FROM demo_note
 WHERE is_deleted = 0 AND dept_id = 2001;
 ```
 
-内置的用户列表接口已经标了 `@DataScope`，可以直接按上一节的方法验证。
+内置的用户分页接口已标注 `@DataScope`，可直接按上一页的步骤完成实测。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [数据权限规则](./rules) 在管理后台里登记受控表，并给它设范围上限。
-- [数据权限](./) 回看六种数据范围各自的过滤条件。
+- [数据权限与接口规则](./rules) 在管理后台动态登记受控表，或配置 `sys_api_scope` 接口路径权限。
+- [数据权限](./) 回看六种数据范围对应的规则类与过滤条件。
 
 </div>

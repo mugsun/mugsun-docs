@@ -22,19 +22,24 @@ This is an optional plugin. Install `uni_modules/ms-webview` separately; it depe
     :src="src"
     :allow-hosts="allowedHosts"
     :height="190"
+    show-copy
     @load="onLoad"
     @error="onError"
     @navigate="onNavigate"
+    @copy="onCopyUrl"
+    @blocked="onBlocked"
   />
   <!-- 无工具条与空态 -->
-  <ms-webview :src="src" :allow-hosts="allowedHosts" :height="140" :show-toolbar="false" :show-status="false" />
-  <ms-webview src="" :height="88" :show-toolbar="false" />
+  <ms-webview :src="staticSrc" :allow-hosts="allowedHosts" :height="140" :show-toolbar="false" :show-status="false" />
+  <ms-webview />
 </template>
 
 <script setup lang="ts">
-const allowedHosts = ref(['example.com', 'example.org'] as string[])
+const allowedHosts = ref(['doc.dcloud.net.cn', 'uniapp.dcloud.net.cn'] as string[])
 
-const src = ref('https://example.com/')
+const src = ref('https://doc.dcloud.net.cn/uni-app-x/')
+
+const staticSrc = ref('https://doc.dcloud.net.cn/uni-app-x/')
 
 function onLoad(payload: Record<string, any>) : void {
   console.log('onLoad')
@@ -46,6 +51,14 @@ function onError(_payload: Record<string, any>) : void {
 
 function onNavigate(payload: Record<string, any>) : void {
   console.log('onNavigate')
+}
+
+function onCopyUrl(url: string) : void {
+  console.log('onCopyUrl')
+}
+
+function onBlocked(payload: Record<string, any>) : void {
+  console.log('onBlocked')
 }
 </script>
 ```
@@ -67,11 +80,11 @@ function onNavigate(payload: Record<string, any>) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| load | `payload: UTSJSONObject` | Fires when the page has loaded; `payload.url` is the current address |
-| error | `payload: UTSJSONObject` | Fires when loading fails; `payload.errMsg` is the error message. Also fires when the address is blocked by the allowlist, then with `url` and `reason` |
-| message | `payload: UTSJSONObject` | Fires when the page posts messages to the app; `payload.count` is the number of messages. Not fired on Web |
-| navigate | `payload: UTSJSONObject` | Fires on back, forward or reload; `payload.action` is back / forward / reload |
-| blocked | `payload: UTSJSONObject` | Fires when the address is blocked by the allowlist; `payload` has `url` and `reason` |
+| load | `payload: Record<string, any>` | Fires when the page has loaded; `payload.url` is the current address |
+| error | `payload: Record<string, any>` | Fires when loading fails; `payload.errMsg` is the error message. Also fires when the address is blocked by the allowlist, then with `url` and `reason` |
+| message | `payload: Record<string, any>` | Fires when the page posts messages to the app; `payload.count` is the number of messages. Not fired on Web |
+| navigate | `payload: Record<string, any>` | Fires on back, forward or reload; `payload.action` is back / forward / reload |
+| blocked | `payload: Record<string, any>` | Fires when the address is blocked by the allowlist; `payload` has `url` and `reason` |
 
 ## Methods
 

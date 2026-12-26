@@ -14,11 +14,25 @@ Encoding and drawing are done by the component itself, with no canvas and no thi
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础与带 Logo -->
+  <!-- 默认样式 -->
   <ms-qrcode :value="demoValue" />
-  <ms-qrcode :value="demoValue" logo="/static/logo.png" level="H" />
-  <!-- 状态遮罩 -->
-  <ms-qrcode :value="demoValue" status="expired" size="sm" />
+  <!-- 带 Logo 与操作 -->
+  <ms-qrcode
+    ref="qrRef"
+    :value="demoValue"
+    logo="/static/logo.png"
+    level="H"
+    copyable
+    @copy="onCopyQr"
+    @save="onSaveQr"
+  />
+  <!-- 状态遮罩与点击刷新 -->
+  <ms-qrcode
+    :value="liveValue"
+    :status="liveStatus"
+    size="sm"
+    @refresh="onRefreshQr"
+  />
   <ms-qrcode :value="demoValue" status="loading" size="sm" />
   <ms-qrcode :value="demoValue" status="scanned" size="sm" />
   <!-- 尺寸与无静区 -->
@@ -28,6 +42,22 @@ Encoding and drawing are done by the component itself, with no canvas and no thi
 
 <script setup lang="ts">
 const demoValue = 'https://mugsun.example/qr'
+
+const liveStatus = ref('expired')
+
+const liveValue = ref('https://mugsun.example/qr?v=1')
+
+function onCopyQr(val: string) : void {
+  console.log('onCopyQr')
+}
+
+function onSaveQr(payload: Record<string, any>) : void {
+  console.log('onSaveQr')
+}
+
+function onRefreshQr() : void {
+  console.log('onRefreshQr')
+}
 </script>
 ```
 <!-- demo-snippets:end -->

@@ -1,45 +1,36 @@
 # Open API
 
-The open platform lets other systems call the backend with their own credentials, without an admin console session.
+The Open Platform lets external services, AI clients, and integrations call backend endpoints with dedicated credentials instead of an admin console session.
 
-The backend has three kinds of external credentials. Each one guards its own endpoints and is issued in a different place:
+Four integration channels are available, each with its own credentials and routes:
 
-| Credential | Where to get it | What it is for |
+| Credential / channel | Where to create | Endpoints & purpose |
 | --- | --- | --- |
-| OAuth client | Open Platform → OAuth Clients | Get access tokens and call the `/open/**` endpoints |
-| API key (AK/SK) | Open Platform → API Keys | A key pair you hand to a partner and check with the verify endpoint |
-| AI key (starts with `sk-`) | AI Center → API keys | Call the OpenAI-compatible `/v1/**` endpoints |
+| OAuth2 client | Open Platform -> OAuth Clients | Exchange for Bearer tokens on `/open/**`, or `/api/mcp` with `ai:mcp:invoke` |
+| API key (AK/SK) | Open Platform -> API Keys | Verify via `/system/api-key/verify`, or authenticate directly on `/api/mcp` |
+| MCP Server | AI Center -> MCP Tools + API Key / OAuth | Expose enabled tenant MCP tools over `POST /api/mcp` (JSON-RPC) |
+| AI key (`sk-` prefix) | AI Center -> Super Keys | Call OpenAI-compatible `/v1/models` and `/v1/chat/completions` |
 
-![The OAuth Clients page: one row per client with its grant types, scopes and token lifetime](/screenshots/pc/open-platform-oauth-clients.png)
+![OAuth clients page listing each client with its grant types, scopes, and token TTL](/screenshots/pc/open-platform-oauth-clients.png)
 
-Use the first one to integrate a third-party system. The steps below go from creating a client to a working call.
+## Make your first open API call
 
-## Make your first Open API call
-
-The commands use `http://localhost:8080`, the local backend address. Replace it with your own.
+Replace `http://localhost:8080` with your backend URL if different.
 
 <div class="ms-steps">
 
 ### Create a client
 
-Sign in to the admin console as an administrator, open Open Platform → OAuth Clients and click New Client:
+Sign in as an admin, open **Open Platform -> OAuth Clients**, click **New Client**, check **Client Credentials**, and add scope `user:read`.
 
-- Name: say who the client is for.
-- Grant Types: check Client Credentials.
-- Scopes: pick `user:read`.
-
-After you save, the Client Secret window opens. The ClientSecret is shown only this once, so copy it before you click I Have Saved It.
-
-Store the ClientId and ClientSecret in shell variables:
+After saving, the client secret dialog appears once. Copy `ClientSecret` right away and store both values in your shell:
 
 ```bash
-CLIENT_ID='<the ClientId from the list>'
+CLIENT_ID='<ClientId from the list>'
 read -rs CLIENT_SECRET
 ```
 
-The second line waits for you to paste the ClientSecret and press Enter. What you paste is not echoed.
-
-### Get an access token
+### Request an access token
 
 ```bash
 curl -s -X POST http://localhost:8080/oauth2/token \
@@ -48,83 +39,50 @@ curl -s -X POST http://localhost:8080/oauth2/token \
   -d scope=user:read
 ```
 
-Expected response:
-
-```json
-{
-  "access_token": "mo_…",
-  "token_type": "Bearer",
-  "expires_in": 7200,
-  "scope": "user:read"
-}
-```
-
-Store the value of `access_token` in `TOKEN`:
+Store the returned `mo_`-prefixed `access_token` in `TOKEN`:
 
 ```bash
-TOKEN='<the access_token value>'
+TOKEN='<access_token from response>'
 ```
 
-### Call an endpoint with a signature
+### Call a signed endpoint
 
-Open API endpoints check a signature by default. Compute it with the ClientSecret first:
+Open endpoints require HMAC-SHA256 signing and nonce replay protection by default:
 
 ```bash
 TS=$(($(date +%s) * 1000))
 NONCE=$(openssl rand -hex 16)
 SIGN=$(printf 'GET\n/open/user/list\n\n%s\n%s\n' "$TS" "$NONCE" \
   | openssl dgst -sha256 -hmac "$CLIENT_SECRET" | awk '{print $NF}')
-```
 
-Then send the request with the token and the three signature headers:
-
-```bash
 curl -s http://localhost:8080/open/user/list \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-Timestamp: $TS" -H "X-Nonce: $NONCE" -H "X-Sign: $SIGN"
 ```
 
-`data` in the response lists up to 20 users of the client's tenant, each with only `username` and `nickname`.
+`data` contains up to 20 users belonging to the client's tenant, exposing only `username` and `nickname`.
 
 </div>
 
-Send the last `curl` again unchanged and you get a 401 saying the request is a replay (the nonce was already used).
+Replaying the last request returns HTTP 401 (nonce already used). Generate a fresh `TS` and `NONCE` for every call.
 
-Every request needs a fresh `TS` and `NONCE`, and a signature computed from them.
-
-::: tip Prefer clicking
-Open Open Platform → API Debugging, fill in the ClientId and ClientSecret, click Get Token, then Call API.
+::: tip Test directly in the browser
+Open **Open Platform -> API Debugger** in the admin console, paste `ClientId` and `ClientSecret`, fetch a token, and invoke endpoints with automatic signing.
 :::
 
-## Signature check
+## Request signing
 
-Every `/open/**` request carries three headers:
+`OpenApiSignService` validates three headers on every `/open/**` request using constant-time digest comparison:
 
-| Header | Value |
+| Header | Description |
 | --- | --- |
-| `X-Timestamp` | Current time in milliseconds. It may differ from the server clock by at most 300 seconds |
-| `X-Nonce` | A random string. One client cannot reuse it within 600 seconds |
-| `X-Sign` | The signature as a hex string |
+| `X-Timestamp` | Current Unix time in milliseconds, within 300 seconds of server time |
+| `X-Nonce` | Random string deduplicated in Redis (`SETNX`) for 600 seconds |
+| `X-Sign` | Hex HMAC-SHA256 of the six-line signing string using `ClientSecret` |
 
-The signature is HMAC-SHA256 with the ClientSecret as the key. The message is the six parts below joined with newline characters:
+Join six lines with `\n`: HTTP method, backend request path (excluding stripped proxy prefixes such as `/api`), raw query string, `X-Timestamp`, `X-Nonce`, and lowercase hex SHA-256 of the body (empty string if no body).
 
-```text
-HTTP method, e.g. GET
-Request path, e.g. /open/user/list
-Query string, e.g. pageNum=1&pageSize=10
-The X-Timestamp value
-The X-Nonce value
-SHA-256 of the request body, lower-case hex
-```
-
-Where it usually goes wrong:
-
-- The request path is the path the backend receives. A prefix that your reverse proxy strips (such as `/api`) is not part of it.
-- The query string is signed exactly as sent: not decoded, not sorted. Without a query string this part is empty.
-- Without a request body the last part is empty, so the message ends with a newline.
-- The body hash covers the bytes you actually send. Fix the body first, then sign.
-
-For a request with a body, hash the body first:
+Example with a JSON body (`/open/echo` requires scope `user:write`):
 
 ```bash
 BODY='{"demo":"hello"}'
@@ -140,77 +98,42 @@ curl -s -X POST http://localhost:8080/open/echo \
   -d "$BODY"
 ```
 
-`/open/echo` requires the `user:write` scope. A token without that scope gets a 403.
+### Disabling signing
 
-API Debugging in the admin console uses the same algorithm. See `src/utils/open-api-sign.ts` in `mugsun-pc` for reference.
+`mugsun.open-api.sign-required` defaults to `true`. Setting it to `false` in production causes `OpenApiSignProdGuard` to abort startup.
 
-### Turn off signature checks
-
-`mugsun.open-api.sign-required` defaults to `true`. When it is `false`, only the access token is checked: signatures are not verified and replays are not blocked.
-
-In production, `false` stops startup unless you also set this exemption switch:
+If you must disable signing outside `dev`, add the explicit exemption switch, which logs a startup `WARN` (see [Startup guards and exemption switches](/en/boot/configuration#startup-guards-and-exemption-switches)):
 
 ```properties
 mugsun.open-api.i-understand-unsigned-requests-are-insecure=true
 ```
 
-With the exemption on, every start logs a WARN. Keep the setting `true` in production.
-
-No profile at all also counts as production; see [Startup guards and exemption switches](/en/boot/configuration#startup-guards-and-exemption-switches).
-
 ## When a request is rejected
 
-Open API endpoints run these checks in order and return at the first one that fails:
+`OpenApiInterceptor` evaluates checks in strict order and records every allowed or rejected call under **Open Platform -> Call Logs**:
 
-| Check | Status | Reason returned |
+| Stage | Status | Typical reason |
 | --- | --- | --- |
-| Access token | 401 | The token is invalid or has expired |
-| Signature | 401 | Missing signature headers, invalid timestamp, expired request or clock skew, replayed request, or signature mismatch |
-| Scope | 403 | A scope is missing, followed by the scope the endpoint requires |
-| Tenant status | 401 or 403 | The token's tenant was deleted, disabled or has expired |
+| Token | 401 | Token invalid or expired |
+| Signature | 401 | Missing headers, clock skew > 300s, replayed nonce, or invalid HMAC |
+| Scope | 403 | Token lacks the scope required by `@OpenScope` |
+| Tenant | 401 / 403 | Token's tenant deleted (401), disabled, or expired (403) |
 
-The reason text itself is in Chinese.
+## Grant types and authorization code flow
 
-An expired-request error usually means the timestamp is in seconds rather than milliseconds, or the caller's clock is off.
-
-Every call, allowed or denied, is recorded under Open Platform → Call Logs with the client, the path and the reason.
-
-## Grant types
-
-| Grant type | `grant_type` | When to use it |
+| Grant | `grant_type` | When to use |
 | --- | --- | --- |
-| Client Credentials | `client_credentials` | Two systems talk directly and no user is involved |
-| Authorization Code | `authorization_code` | A third-party app needs an admin console user's consent first |
-| Refresh token | `refresh_token` | Replace an expired access token without asking the user again |
+| Client credentials | `client_credentials` | Server-to-server integration; issues no refresh token |
+| Authorization code | `authorization_code` | Third-party app acting after user consent; supports PKCE `S256` |
+| Refresh token | `refresh_token` | Rotates access and refresh tokens (30-day TTL, old refresh invalidated) |
 
-Lifetimes of tokens and codes:
-
-- Access tokens start with `mo_`. The lifetime is set on the client, from 60 seconds to 30 days, 7200 seconds by default.
-- Refresh tokens start with `mr_` and last 30 days. Each use issues a new one and invalidates the old one.
-- Authorization codes last 300 seconds and work once.
-- The client credentials grant issues no refresh token. Request a new token when the old one expires.
-
-At the token endpoint the client can identify itself with HTTP Basic (the `-u` above) or with `client_id` and `client_secret` form fields.
-
-The requested `scope` must be within the client's scopes. Without `scope`, the token gets all of the client's scopes.
-
-Errors use the standard OAuth format, such as `{"error":"invalid_client","error_description":"…"}`.
-
-A wrong client identity returns 401; other errors return 400.
-
-## Use the authorization code flow
+Access tokens start with `mo_` (60s–30d, default 7200s), refresh tokens start with `mr_`, and authorization codes last 300 seconds for one-time use.
 
 <div class="ms-steps">
 
-### Register a redirect URI
+### Register callback URI and redirect user
 
-When you create or edit the client, check Authorization Code and put the address where the third-party app receives the code in Redirect URI.
-
-The redirect URI must start with `http://` or `https://`. The `redirect_uri` sent during authorization must match it exactly.
-
-### Send the user to the authorize URL
-
-The third-party app first generates a PKCE pair. It keeps `VERIFIER` and puts `CHALLENGE` in the authorize URL:
+Enable **Authorization Code** on the client, register the exact `redirect_uri`, generate a PKCE pair, and send the browser to `/oauth2/authorize`:
 
 ```bash
 VERIFIER=$(openssl rand -hex 32)
@@ -218,95 +141,43 @@ CHALLENGE=$(printf '%s' "$VERIFIER" | openssl dgst -sha256 -binary \
   | openssl base64 -A | tr '+/' '-_' | tr -d '=')
 ```
 
-The authorize URL looks like this. It is wrapped here for reading; the real URL is one line:
+The consent screen URL comes from `MUGSUN_FRONT_URL`. After approval, the browser returns to `redirect_uri` with `code` and `state`.
 
-```text
-http://localhost:8080/oauth2/authorize
-  ?response_type=code
-  &client_id=<ClientId>
-  &redirect_uri=<redirect URI>
-  &scope=user:read
-  &state=<random string>
-  &code_challenge=<the CHALLENGE value>
-  &code_challenge_method=S256
-```
-
-The browser is sent to the Authorization Confirmation page of the admin console. After signing in, the user clicks Approve and the browser returns to the redirect URI with `code` and `state`.
-
-If the user clicks Deny, the redirect URI receives `error=access_denied`.
-
-### Exchange the code for tokens
+### Exchange and refresh tokens
 
 ```bash
 curl -s -X POST http://localhost:8080/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
-  -d grant_type=authorization_code \
-  -d code="$CODE" \
-  --data-urlencode redirect_uri="$REDIRECT_URI" \
-  -d code_verifier="$VERIFIER"
-```
+  -d grant_type=authorization_code -d code="$CODE" \
+  --data-urlencode redirect_uri="$REDIRECT_URI" -d code_verifier="$VERIFIER"
 
-Besides `access_token`, the response contains a `refresh_token`.
-
-### Renew with the refresh token
-
-```bash
 curl -s -X POST http://localhost:8080/oauth2/token \
   -u "$CLIENT_ID:$CLIENT_SECRET" \
-  -d grant_type=refresh_token \
-  -d refresh_token="$REFRESH_TOKEN"
+  -d grant_type=refresh_token -d refresh_token="$REFRESH_TOKEN"
 ```
 
-The response holds a new access token and a new refresh token. The old refresh token stops working at once.
+### Introspect and revoke tokens
+
+```bash
+curl -s -X POST http://localhost:8080/oauth2/introspect -u "$CLIENT_ID:$CLIENT_SECRET" -d token="$TOKEN"
+curl -s -X POST http://localhost:8080/oauth2/revoke -u "$CLIENT_ID:$CLIENT_SECRET" -d token="$TOKEN"
+```
 
 </div>
 
-Notes:
-
-- The address of the Authorization Confirmation page comes from `MUGSUN_FRONT_URL`. Set it to the real admin console address when you deploy.
-- If authorization carried a `code_challenge`, the token request must carry `code_verifier`, or it fails with `invalid_grant`.
-- Renewal needs `refresh_token` among the client's grant types. The next section shows how to enable it.
-
 ### Enable refresh tokens for a client {#enable-refresh}
 
-The client form in the admin console only offers Client Credentials and Authorization Code. To use refresh tokens, create the client through the API instead:
+The admin console form exposes Client Credentials and Authorization Code by default. To include `refresh_token`, save the client via API (see [Get a token](/en/boot/tutorial/first-api#get-a-token)):
 
 ```bash
 curl -s -X POST http://localhost:8080/system/oauth-client/save \
   -H "Authorization: $ADMIN_TOKEN" -H 'Content-Type: application/json' \
-  -d '{
-    "name": "Sample third-party app",
-    "grantTypes": "authorization_code,refresh_token",
-    "scopes": "user:read",
-    "redirectUri": "https://app.example.com/callback"
-  }'
+  -d '{"name":"Sample App","grantTypes":"authorization_code,refresh_token","scopes":"user:read","redirectUri":"https://app.example.com/callback"}'
 ```
 
-`ADMIN_TOKEN` is the request header of a signed-in administrator; see [Get a token](/en/boot/tutorial/first-api#get-a-token).
+## Adding an open endpoint
 
-The `clientSecret` in the response is also returned only this once, so save it right away.
-
-## Check and revoke tokens
-
-Both endpoints need the client identity, sent the same way as at the token endpoint:
-
-```bash
-# Check: returns active (valid or not) plus the token's scope, client_id and more
-curl -s -X POST http://localhost:8080/oauth2/introspect \
-  -u "$CLIENT_ID:$CLIENT_SECRET" -d token="$TOKEN"
-
-# Revoke: the token stops working at once; revoking again still returns 200
-curl -s -X POST http://localhost:8080/oauth2/revoke \
-  -u "$CLIENT_ID:$CLIENT_SECRET" -d token="$TOKEN"
-```
-
-In the client list you can disable or delete a client, or click Reset Secret under More.
-
-After a reset, getting tokens and signing with the old secret both fail, so hand the new secret to your partner.
-
-## Add an Open API endpoint
-
-Write a backend endpoint whose path starts with `/open/` and mark the scope it requires with `@OpenScope`:
+Map a controller under `/open/` and declare the required scope with `@OpenScope`:
 
 ```java
 @RestController
@@ -327,24 +198,15 @@ public class OpenOrderController {
 }
 ```
 
-- Under `/open/`, the token, signature and scope checks and the call log apply automatically. You don't write a login check.
-- A method without `@OpenScope` can be called with any valid token, like the built-in `GET /open/ping`.
-- Queries in the endpoint are filtered by the token's tenant, the same as for signed-in endpoints; see [Multi-tenancy](/en/boot/tenant/).
-- The caller's ClientId is available in the request attribute `oauthClientId`.
-- Add a new scope name (such as `order:read`) to the client's scopes. You can type it straight into the form.
+Endpoints under `/open/` automatically gain token, signature, scope, audit-log, and token-tenant isolation checks. Read the caller's client ID from request attribute `oauthClientId`.
 
 ## API keys (AK/SK)
 
-An API key is an AccessKey and SecretKey pair. Click Generate Key under Open Platform → API Keys to get one.
+Under **Open Platform -> API Keys**, click **Generate Key** to create an `AK`-prefixed AccessKey and 32-character SecretKey (shown once at creation).
 
-![The API Keys page: one row per key with its scope, allowed paths and expiry](/screenshots/pc/open-platform-api-keys.png)
+![API keys page listing each key with its scopes, allowed paths, and expiry](/screenshots/pc/open-platform-api-keys.png)
 
-- The AccessKey starts with `AK`. The SecretKey is shown once when generated; the list shows a masked value.
-- Scope: names that start with a letter, separated by commas, such as `read,write`.
-- Allowed paths: start with `/`, may use `*` and `**` wildcards, separated by commas. Empty means no restriction.
-- Expires: empty means the key never expires.
-
-API keys take no part in `/open/**` authentication. What the backend offers is a verify endpoint, for your own service to check a key pair it receives:
+API keys serve two purposes: validating credentials via `/system/api-key/verify` from your own services, or authenticating directly against `/api/mcp`.
 
 ```bash
 curl -s -X POST http://localhost:8080/system/api-key/verify \
@@ -352,20 +214,52 @@ curl -s -X POST http://localhost:8080/system/api-key/verify \
   -d "{\"accessKey\":\"$AK\",\"secretKey\":\"$SK\",\"path\":\"/open/order/count\"}"
 ```
 
-In `data`, `valid` says whether the pair passed, `scope` is the key's scope and `message` is the reason when it did not.
+Verification checks enabled status, expiry, path allowlist, tenant status, and constant-time secret comparison, recording every check in the key's call log.
 
-- The verify endpoint requires a signed-in session and only checks keys of the signed-in account's tenant.
-- It checks, in order, that the key is enabled, not expired, allowed for the path, in a usable tenant, and that the SecretKey matches.
-- Every check writes a call record. See it under Call log on the right of the list.
+## MCP Server (`/api/mcp`)
 
-## AI keys
+When the AI module is active, `McpServerController` exposes a live Streamable-HTTP JSON-RPC 2.0 MCP Server at `POST /api/mcp` (protocol version `2025-03-26`).
 
-AI keys start with `sk-`. Create them under AI Center → API keys and use them to call the OpenAI-compatible endpoints:
-
-| Endpoint | What it does |
+| JSON-RPC method | Behavior |
 | --- | --- |
-| `GET /v1/models` | Lists the enabled chat models |
-| `POST /v1/chat/completions` | Chat completion, returned in one response |
+| `initialize` | Handshake returning protocol version, `mugsun-boot-mcp` server info, and tool capabilities |
+| `ping` | Health ping returning an empty object |
+| `tools/list` | Lists only enabled (`status = 1`) `AiMcpTool` entries belonging to the caller's tenant |
+| `tools/call` | Verifies tenant ownership and status, invokes `AiMcpBizService.invoke`, and logs to the audit chain |
+
+Every `/api/mcp` call passes through `McpAuthFilter` with five layers of protection:
+
+| Guard | Rules & status codes |
+| --- | --- |
+| Dual auth | Accepts `X-API-Key` + `X-API-Secret`, `Authorization: ApiKey <ak>:<sk>`, or OAuth2 `Authorization: Bearer <token>`; invalid returns 401 (`-32001`) |
+| Scope check | Credential must carry `ai:mcp:invoke` (or `*`); missing returns 403 (`-32003`) |
+| Tenant & plan | Binds `TenantContext` per request (cleared in `finally`), blocks spoofed `X-Tenant-Id`, and checks tenant health + AI/MCP plan via `TenantValidator.validateForPath` |
+| Bucket4j rate limit | Per-principal token bucket (`mugsun.ai.mcp.rate-limit-per-minute`, default 60/min); excess returns 429 (`-32029`) + `Retry-After: 60` |
+| SSRF & audit chain | Remote tool calls pass `AiOutboundProperties` SSRF validation (see [AI outbound allowlist](/en/boot/configuration#ai-outbound-allowlist)); every `tools/call` writes an async entry via `OperLogSink` into the hash-chained audit log |
+
+Example requests (using an API key or OAuth2 token granted `ai:mcp:invoke`):
+
+```bash
+# 1. List enabled MCP tools for the caller's tenant
+curl -s -X POST http://localhost:8080/api/mcp \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $AK" -H "X-API-Secret: $SK" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# 2. Invoke a tool by name
+curl -s -X POST http://localhost:8080/api/mcp \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"demo-tool","arguments":{"q":"ping"}}}'
+```
+
+::: details Legacy /sse and /mcp endpoints
+Spring AI's default MCP auto-configuration is banned by Maven Enforcer so unauthenticated `/sse` and `/mcp` paths stay 404. External MCP clients should connect exclusively to `POST /api/mcp`. When the AI module is disabled, `/api/mcp` returns 404 (`-32004`).
+:::
+
+## AI keys (OpenAI-compatible endpoints)
+
+AI keys start with `sk-` and are created under **AI Center -> Super Keys** for calling `GET /v1/models` and `POST /v1/chat/completions` (synchronous completion only; `stream: true` is rejected).
 
 ```bash
 read -rs AI_KEY
@@ -374,74 +268,42 @@ curl -s http://localhost:8080/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-- Set `model` to an `id` returned by `GET /v1/models`. If it is missing or doesn't match, the default chat model is used.
-- `"stream": true` is not supported and returns an error.
-- Every call counts against the tenant's quota and leaves a record under AI Center → Billing.
-- An invalid, disabled or expired key, or a source address outside the allowlist, all return the same invalid-key error.
+Every call deducts from the tenant quota and writes a row under **AI Center -> Billing**. These endpoints are unavailable when the AI module is disabled (see [Two layers of module switches](/en/guide/architecture#two-layers-of-module-switches)).
 
-These endpoints belong to the AI module and are unavailable when the module is off; see [Choose the modules you need](/en/guide/architecture#two-layers-of-module-switches).
+Each AI key supports its own IP allowlist and per-minute rate limit (in-memory per instance; 0 or blank means unlimited):
 
-### IP allowlist
-
-Each AI key can restrict where calls come from in Allowed IPs. Separate multiple entries with commas, semicolons or whitespace:
-
-| Entry | Meaning |
+| Allowlist pattern | Matching behavior |
 | --- | --- |
-| empty | No restriction |
-| `*` | No restriction |
-| `203.0.113.10` | A single IPv4 address |
-| `10.0.0.0/8` | An IPv4 CIDR range |
-| `2001:db8::/32` | An IPv6 CIDR range |
-| `0.0.0.0/0` | Any **IPv4** address (not IPv6; use `::/0` for IPv6, or `*` for both) |
-| `10.1.2.*` / `10.1.*` / `10.*` | Legacy wildcard entries, treated as `/24`, `/16` and `/8` |
-
-- Matching uses CIDR ranges, for both IPv4 and IPv6.
-- Only literal IPs are accepted; hostnames are not resolved.
-- Invalid entries (such as `10.*.1.1`) are ignored and logged as a warning.
-
-### Rate limit
-
-Each AI key can set Rate limit / min: the most calls allowed in one calendar minute. Empty or 0 means no limit.
-
-Calls over the limit get a too-many-requests error until the next minute starts.
-
-The counter lives in the memory of the backend process. With several backend instances, each one counts on its own.
+| Blank or `*` | Allows any IPv4 or IPv6 address |
+| `203.0.113.10`, `10.0.0.0/8`, `2001:db8::/32` | Single literal IP or IPv4/IPv6 CIDR (no DNS lookups) |
+| `0.0.0.0/0` or `::/0` | Allows all IPv4 only, or all IPv6 only |
+| `10.1.2.*`, `10.1.*`, `10.*` | Legacy wildcard notation converted to `/24`, `/16`, `/8` |
 
 ## Client IP and trusted proxies
 
-By default the backend only uses the TCP peer address (`remoteAddr`) and ignores `X-Forwarded-For`, so callers can't spoof their origin to get past the allowlist.
+`ClientIpResolver` uses the TCP peer address (`remoteAddr`) by default and ignores `X-Forwarded-For` and `X-Real-IP` so callers cannot spoof allowlists.
 
-If the backend sits behind a reverse proxy or load balancer, you must add the proxy addresses to the trusted list as comma-separated CIDRs.
-
-Otherwise every request appears to come from the proxy, and allowlists either reject everything or no longer mean anything.
+Behind a reverse proxy or load balancer, declare the proxy CIDRs via `MUGSUN_OPENAPI_TRUSTED_PROXIES` (`mugsun.openapi.trusted-proxies`):
 
 ```bash
-# Only your reverse proxy's own address (/32 for a single proxy); don't trust a whole private range
+# List only your reverse proxy addresses or CIDRs, comma-separated
 MUGSUN_OPENAPI_TRUSTED_PROXIES=172.30.88.10/32,::1/128
 ```
 
-The matching key is `mugsun.openapi.trusted-proxies`. The rules:
+When `remoteAddr` matches a trusted CIDR, the resolver scans `X-Forwarded-For` from right to left and returns the first valid IP outside the trusted list; any malformed hop falls back to `remoteAddr`.
 
-- `remoteAddr` in the trusted list: walk `X-Forwarded-For` from the right and take the first address that is not in the list.
-- `remoteAddr` not in the trusted list: `remoteAddr` is used and forwarding headers are ignored.
-- Empty `X-Forwarded-For`: `remoteAddr` is used.
-- An invalid value during the walk: the walk stops and `remoteAddr` is used.
-- `X-Real-IP` is never trusted.
-
-::: warning Note
-Don't add broad ranges such as `0.0.0.0/0` as trusted proxies. That is the same as trusting any `X-Forwarded-For` header again.
+::: warning Never trust broad CIDRs
+Never place `0.0.0.0/0` in `MUGSUN_OPENAPI_TRUSTED_PROXIES`, or callers can spoof `X-Forwarded-For` freely.
 :::
 
-AI key allowlists and billing records, and API key call records, all use these rules.
-
-Open Platform → Call Logs does not: it records the address that connects to the backend directly.
+Open API call logs, MCP audit logs, API key verification logs, and AI key allowlist/billing records all resolve client IPs through `ClientIpResolver`.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Security checklist](/en/boot/security-checklist) Go through it before launch, including trusted proxies and the signature switch.
-- [Configuration](/en/boot/configuration) The settings and environment variables mentioned on this page.
-- [Permissions & attachments](/en/boot/permissions) How the admin console's own endpoints are protected.
+- [Security checklist](/en/boot/security-checklist) Verify trusted proxies, signing guards, and outbound allowlists before launch.
+- [Configuration](/en/boot/configuration) Reference all environment variables and property keys from this page.
+- [Permissions & attachments](/en/boot/permissions) Review internal admin-console permissions and upload rules.
 
 </div>

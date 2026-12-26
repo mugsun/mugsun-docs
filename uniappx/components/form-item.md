@@ -26,19 +26,19 @@ demo: pages/demo/form/form
         <ms-input v-model="phone" type="number" placeholder="请输入 11 位手机号" clearable />
       </ms-form-item>
       <ms-form-item label="邮箱" name="email" :value="email" rule="email">
-        <ms-input v-model="email" placeholder="选填，自动校验格式" clearable />
+        <ms-input v-model="email" placeholder="选填，自动校验" clearable />
       </ms-form-item>
-      <ms-form-item label="接收通知" content-align="right">
+      <ms-form-item label="接收通知" content-align="right" :bordered="false">
         <ms-switch v-model="notify" />
       </ms-form-item>
     </ms-cell-group>
   </ms-form>
   <!-- 顶部标签 -->
-  <ms-form label-align="top">
-    <ms-form-item label="项目名称" required>
+  <ms-form ref="topFormRef" label-align="top">
+    <ms-form-item label="项目名称" name="projectName" :value="projectName" required>
       <ms-input v-model="projectName" placeholder="请输入项目名称" />
     </ms-form-item>
-    <ms-form-item label="项目说明" :bordered="false">
+    <ms-form-item label="项目说明" name="projectDesc" :value="projectDesc" :bordered="false">
       <ms-textarea v-model="projectDesc" placeholder="请输入简介" />
     </ms-form-item>
   </ms-form>
@@ -48,34 +48,37 @@ demo: pages/demo/form/form
       <ms-form-item label="验证码" action="获取验证码" @action="onSendCode">
         <ms-input v-model="code" type="number" placeholder="请输入 6 位验证码" />
       </ms-form-item>
-      <ms-form-item label="所在城市" :text="city" placeholder="请选择城市" arrow @click="onPickCity" />
+      <ms-form-item label="所在城市" :text="city" placeholder="请选择城市" arrow :bordered="false" @click="onPickCity" />
     </ms-cell-group>
   </ms-form>
   <ms-form disabled>
     <ms-cell-group theme="card">
       <ms-form-item label="只读账号">
-        <ms-input model-value="mugsun@example.com" disabled />
+        <ms-input model-value="mugsun@example.com" />
+      </ms-form-item>
+      <ms-form-item label="禁用备注" :bordered="false">
+        <ms-textarea model-value="表单整体禁用时自动锁定输入框与文本域" height="sm" />
       </ms-form-item>
     </ms-cell-group>
   </ms-form>
 </template>
 
 <script setup lang="ts">
-const city = ref('')
+const city = ref<string>('')
 
-const code = ref('')
+const code = ref<string>('')
 
-const email = ref('')
+const email = ref<string>('')
 
-const name = ref('')
+const name = ref<string>('')
 
-const notify = ref(true)
+const notify = ref<boolean>(true)
 
-const phone = ref('')
+const phone = ref<string>('')
 
-const projectDesc = ref('')
+const projectDesc = ref<string>('')
 
-const projectName = ref('')
+const projectName = ref<string>('')
 
 function onSendCode() : void {
   console.log('onSendCode')

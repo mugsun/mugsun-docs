@@ -27,6 +27,7 @@ When `opened` is omitted, the component manages its own state; use `v-model:open
   </ms-more>
   <ms-more
     v-model:opened="customOpened"
+    :collapsed-height="96"
     :show-icon="false"
     @change="onCustomChange"
   >
@@ -38,7 +39,7 @@ When `opened` is omitted, the component manages its own state; use `v-model:open
     </template>
   </ms-more>
   <!-- 禁用状态 -->
-  <ms-more :opened="false" disabled expand-text="暂不可展开">
+  <ms-more :opened="false" disabled expand-text="暂不可展开" @click="onDisabledLeak" @change="onDisabledLeak">
     <ms-paragraph :content="longText" />
   </ms-more>
 </template>
@@ -64,6 +65,10 @@ function onSmChange(opened: boolean) : void {
 
 function onCustomChange(opened: boolean) : void {
   console.log('onCustomChange')
+}
+
+function onDisabledLeak() : void {
+  console.log('onDisabledLeak')
 }
 </script>
 ```

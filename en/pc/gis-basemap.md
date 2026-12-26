@@ -17,7 +17,7 @@ The browser only asks the backend for tiles, and the backend fetches them from t
 - A new deployment uses the OpenStreetMap preset under Custom tiles, so the map works with no setup.
 - Each tenant has its own settings. The Map, Examples and Layers pages, and the maps in tracking, share the same basemaps.
 - APIs and storage use WGS84. With Amap or Baidu, the offset is converted for display and for place search.
-- Keys are encrypted with SM4 before they are stored.
+- Keys are encrypted with SM4-GCM before storage.
 
 ## Set up a vendor basemap
 

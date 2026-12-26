@@ -28,7 +28,7 @@ demo: pages/demo/nav/footer
     :links="multiLinks"
     @link="onLink"
   />
-  <ms-footer>
+  <ms-footer :safe-area="safeOn">
     <text>自定义插槽 · 服务支持 09:00–18:00</text>
   </ms-footer>
 </template>
@@ -37,7 +37,10 @@ demo: pages/demo/nav/footer
 const multiLinks = [
   { name: '用户协议' } as Record<string, any>,
   { name: '隐私政策' } as Record<string, any>,
+  { name: '帮助中心' } as Record<string, any>,
 ] as Record<string, any>[]
+
+const safeOn = ref(true)
 
 function onLink(index: number) : void {
   console.log('onLink')
@@ -51,7 +54,7 @@ function onLink(index: number) : void {
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | text | `string` | `''` | 版权文字 |
-| links | `UTSJSONObject[]` | `[]` | 链接列表，每项含 `name` |
+| links | `Record<string, any>[]` | `[]` | 链接列表，每项含 `name` |
 | logoTitle | `string` | `''` | Logo 旁标题 |
 | logoIcon | `string` | `''` | Logo 图标名 |
 | logoWithInfo | `boolean` | `false` | logo 模式下是否仍显示链接与版权 |

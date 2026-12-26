@@ -110,5 +110,6 @@ When a tile fetch fails, the backend returns the matching status code and puts t
 - [Basemaps and allow-list](/en/pc/gis-basemap) How to set up basemaps, how to change the allow-list, and what to check when the map does not show.
 - [GIS and maps](/en/pc/gis) How to use the map pages, and how accurate meters are.
 - [Content Security Policy (CSP)](/en/pc/csp) Which sources the page may load resources from.
+- [Security & engineering quality](/en/guide/security) Review outbound SSRF guards and defense-in-depth controls.
 
 </div>

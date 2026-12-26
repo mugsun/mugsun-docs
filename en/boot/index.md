@@ -1,94 +1,124 @@
 # Backend overview
 
-[mugsun-boot](https://github.com/mugsun/mugsun-boot) is the mugsun backend. It is packaged as one executable JAR and needs PostgreSQL and Redis at runtime.
+[mugsun-boot](https://github.com/mugsun/mugsun-boot) is the mugsun `1.0.0` backend, packaged as a single executable JAR on Spring Boot 4.1, JDK 21, Jackson 3, and Java 21 virtual threads.
 
-Common features such as accounts and permissions, multi-tenancy and workflow are already built. GIS, analytics and AI are three optional modules that you can leave out of the package.
+It includes RBAC, three multi-tenant isolation modes, workflows, code generation, GM/T cryptography, and an open platform; GIS, analytics, and AI ship as optional modules.
 
-![The menu management page under System Settings](/readme/system-menu.png)
+![Menu management page in the admin console](/readme/system-menu.png)
 
 ## Where to start
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Run the whole system with Docker, or start the backend from source.
-- [Your first API](/en/boot/tutorial/first-api) The first part of the tutorial: add a `GET /hello` endpoint.
-- [Code generation](/en/boot/codegen/) Turn a table into backend code, admin console pages and menu SQL.
-- [Feature overview](/en/boot/features/) How to use workflow, forms, scheduled tasks and the other features.
+- [Getting started](/en/guide/getting-started) Launch the full stack with Docker Compose or run from source.
+- [Your first API](/en/boot/tutorial/first-api) Add a `GET /hello` endpoint and call it with a token.
+- [Code generation](/en/boot/codegen/) Turn a table or AI data model into backend code, admin console pages, and menu SQL.
+- [Features overview](/en/boot/features/) Explore 16 built-in features including workflow, storage, audit chains, and rate limiting.
 
 </div>
 
-## Start it
+## Quick launch
 
-You need JDK 21, Maven 3.9+ and Docker. `mugsun-core` `1.0.0` is downloaded automatically from Maven Central during the build.
+Requires JDK 21, Maven 3.9+, and Docker. `mugsun-core` `1.0.0` is downloaded automatically from Maven Central during build.
 
-```bash
-docker compose up -d    # PostgreSQL 5432, Redis 6379
+::: code-group
+
+```bash [Run from source (dev)]
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose up -d    # Local PostgreSQL and Redis
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<initial password for admin>'
+export MUGSUN_INIT_PASSWORD='<initial admin password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-The backend is up when `curl http://localhost:8080/ping` gets a response. The API docs are at <http://localhost:8080/swagger-ui/index.html>.
+```bash [Full Docker Compose stack]
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml run --rm init show
+```
 
-Run the build and the JAR from the repository root, and build with `-am`.
+:::
 
-## Built-in features
+A response from `curl http://localhost:8080/ping` confirms startup; dev API docs are available at <http://localhost:8080/swagger-ui/index.html>.
 
-| Feature | Description |
-| --- | --- |
-| [Accounts and permissions](/en/boot/permissions) | Users, roles and departments. Menu and button permissions are configured in the admin console |
-| [Data permissions](/en/boot/datascope/) | Limit which rows a role can see |
-| [Multi-tenancy](/en/boot/tenant/) | One database and one set of tables serve many tenants. Business tables are isolated by `tenant_id` automatically |
-| [Workflow](/en/boot/features/workflow) | Built on Warm-Flow. Draw processes in the admin console, with conditions, parallel branches and countersigning |
-| [Code generation](/en/boot/codegen/) | Turn a table into backend code, admin console pages and menu SQL |
-| [Open API](/en/boot/open-api) | Two ways to connect: OAuth2 (with PKCE) and API keys |
-| [Object storage](/en/boot/features/storage) | Store attachments locally, in MinIO or in Alibaba Cloud OSS |
-| [Scheduled tasks](/en/boot/features/job) | Built on PowerJob. You deploy the PowerJob Server separately |
-| [SM cryptography](/en/boot/configuration#security-and-keys) | `MUGSUN_GM_ENABLED` switches SM2 and SM3. `MUGSUN_SM4_KEY` sets the SM4 key |
+Always build and run from the repository root with `-am`. Launching the JAR without an active profile triggers production startup guards.
 
-For the rest, see the [feature overview](/en/boot/features/).
+## Five modules and optional trimming
 
-## Optional modules
-
-| Module | Contents | Variable that turns it off |
+| Module | Role | Disable env var |
 | --- | --- | --- |
-| Analytics | Receives data from the SDK and provides dashboards, error monitoring and session replay | `MUGSUN_TRACK_ENABLED` |
-| GIS | Layers, scenes and spatial queries, with vector tile output | `MUGSUN_GIS_ENABLED` |
-| AI | Model access, chat and knowledge bases, with retrieval on pgvector | `MUGSUN_AI_ENABLED` |
+| `mugsun-boot-core` | Always-on core: users, RBAC, tenancy, security, workflows, forms, reports, storage, audit | Always on |
+| `mugsun-boot-gis` | Optional GIS: layers, scenes, spatial analysis, vector tiles, and basemap proxy | `MUGSUN_GIS_ENABLED` |
+| `mugsun-boot-track` | Optional analytics: event ingestion, funnels, retention, journeys, error issues, replay | `MUGSUN_TRACK_ENABLED` |
+| `mugsun-boot-ai` | Optional AI: Spring AI `2.0.3`, models, knowledge bases, orchestration, authenticated MCP Server | `MUGSUN_AI_ENABLED` |
+| `mugsun-boot-server` | Executable launcher packaging all four modules by default | Entry point |
 
-All three modules go into the JAR by default. To package only the core features, pick a Maven profile:
+To package only the core module, switch Maven profiles (see [Architecture](/en/guide/architecture#two-layers-of-module-switches) for single-module profiles such as `-Pgis-only,'!full'`):
 
 ```bash
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
 
-For the other profiles and the switch rules, see [Architecture](/en/guide/architecture#two-layers-of-module-switches).
+## Built-in capabilities
 
-## Database and stack
-
-The default database is PostgreSQL 16 with the PostGIS and pgvector extensions. Flyway manages the schema and upgrades it at startup.
-
-To use a Kingbase or Dameng database, add `-Pkingbase` or `-Pdameng` when you package.
-
-| Item | Description |
+| Area | What ships in 1.0.0 |
 | --- | --- |
-| Frameworks | Spring Boot 4, MyBatis-Flex and Sa-Token |
-| Cache | JetCache, with Redis 7 as the remote cache |
-| AI module | Implements model calls and vector retrieval itself, without Spring AI |
-| License | MIT |
+| [Permissions & attachments](/en/boot/permissions) | Sa-Token RBAC, menu/button codes, private attachments, and direct upload allowlist |
+| [Data permissions](/en/boot/datascope/) | Six `@DataScope` row rules plus `sys_api_scope` interface scoping |
+| [Multi-tenancy](/en/boot/tenant/) | Three isolation modes: row `tenant_id`, dedicated schema, and dedicated database |
+| [Workflow](/en/boot/features/workflow) | Built on Warm-Flow with gateways, parallel approvals, countersign, and AI pre-review |
+| [Code generation](/en/boot/codegen/) | Import existing tables or model with AI to generate backend, admin console pages, and menu SQL |
+| [Open platform & MCP](/en/boot/open-api) | OAuth2 (including PKCE), API keys, and authenticated `/api/mcp` server with audit logging |
+| [Object storage](/en/boot/features/storage) | Eight providers: `local`, `minio`, `rustfs`, `aliyun`, `tencent`, `huawei`, `qiniu`, `s3` |
+| [Crypto & security](/en/boot/crypto-keys) | SM4-GCM storage/transport, HMAC-SM3 blind index, Argon2id, TOTP MFA, SM3+SM2 audit chain |
+| [Scheduled jobs](/en/boot/features/job) | PowerJob integration alongside lightweight `@Scheduled` tasks |
 
-## Current limits
+See [Features overview](/en/boot/features/) for dynamic rate limiting, rule chains, forms, reports, messaging, and holidays.
 
-- The built-in MCP Server is offline for now and will return once it has authentication.
-- Scheduled tasks need a separately deployed PowerJob Server and `POWERJOB_ENABLED=true`.
+## Spring AI and live MCP Server
 
-## Before you go live
+`mugsun-boot-ai` integrates Spring AI `2.0.3` model abstractions and `ChatClient` (`MugsunChatModel`, `MugsunEmbeddingModel`, `ChatClient.Builder`).
+
+Application code can inject `ChatClient.Builder` directly using standard Spring AI idioms while still resolving per-tenant models from the console and enforcing `OutboundUrlValidator` SSRF checks.
+
+It also runs a live authenticated MCP Server (`POST /api/mcp` via `McpServerController` and `McpAuthFilter`):
+
+- Enforces API Key or OAuth2 bearer auth (`ai:mcp:invoke` permission), tenant isolation, and Bucket4j rate limiting.
+- Exposes only enabled tools in the caller's tenant and records every `tools/call` in the tamper-evident audit chain with outbound SSRF validation.
+
+Maven Enforcer still blocks unauthenticated Spring AI MCP auto-configuration and vendor HTTP starters so no outbound call bypasses security checks.
+
+## Seven-database support matrix
+
+The main database ships single-baseline migrations (`V1__baseline.sql`) across six dialect directories (and `T1__baseline.sql` for tracking), clearly split between live-benchmarked and dialect-supported tiers:
+
+| Tier | Database | Maven profile / bootstrap | Verification status |
+| --- | --- | --- | --- |
+| Tier 1 (Live-verified) | PostgreSQL 16 (PostGIS + pgvector) | Built-in default, Flyway auto | 10.07M rows, 103 pages benchmarked |
+| Tier 1 (Live-verified) | MySQL 8.4 (8.0+) | `-Pmysql`, Flyway auto | 10.07M rows, 91 pages & permanent CI |
+| Tier 1 (Live-verified) | openGauss 6.0 (ARM64) | `gsql` import baseline; prepend `opengauss-jdbc:6.0.0`, disable Flyway | 10.07M rows, 91 pages verified |
+| Tier 1 (Live-verified) | Dameng DM8 (ARM64) | `-Pdameng`, Flyway auto | 10.07M rows, 91 pages verified |
+| Tier 1 (Live-verified) | KingbaseES V9 (ARM64) | `-Pkingbase`, shares PG baseline | 10.07M rows, 91 pages verified |
+| Tier 2 (Dialect-supported) | Oracle 23c (19c+) | `-Poracle`, `migration-oracle/V1__baseline.sql` | Full baseline DDL, dialect & static guards |
+| Tier 2 (Dialect-supported) | SQL Server 2022 | `-Psqlserver`, `migration-sqlserver/V1__baseline.sql` | Full baseline DDL, dialect & static guards |
+
+Outside PostgreSQL, GIS falls back to in-app JTS and GeographicLib calculations, and AI knowledge bases fall back to keyword search or external Milvus.
+
+See [Xinchuang & multi-database](/en/guide/xinchuang), [Security & quality](/en/guide/security), and [Benchmarks](/en/guide/benchmark) for full details.
+
+## Current limitations
+
+- PostGIS and pgvector extensions are PostgreSQL-only; PostgreSQL or MySQL 8 is recommended for the tracking database.
+- PowerJob distributed tasks require a separate PowerJob Server with `POWERJOB_ENABLED=true`.
+- Production requires Redis; in dev mode without Redis, `RedisDevFallbackEnvironmentPostProcessor` degrades automatically with a warning.
+
+## Before going live
 
 <div class="ms-cards">
 
-- [Configuration](/en/boot/configuration) Environment variables and settings for production.
-- [Security checklist](/en/boot/security-checklist) What to verify before you go live.
-- [Upgrade guide](/en/boot/upgrade) What to do when you move to a newer build of the main branch.
-- [Error reference](/en/guide/errors) Look up the cause and the fix by error message.
+- [Configuration](/en/boot/configuration) Environment variables and startup guards grouped by topic.
+- [Keys and encryption](/en/boot/crypto-keys) SM4-GCM, blind indexes, SM2 keys, and Argon2id password storage.
+- [Security checklist](/en/boot/security-checklist) Read-only verification commands and live MLPS 2.0 Level 3 report.
+- [Upgrade guide](/en/boot/upgrade) Single-baseline migration and breaking security defaults.
 
 </div>

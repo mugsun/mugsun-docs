@@ -1,18 +1,18 @@
 # Content Security Policy (CSP)
 
-The admin console image adds CSP response headers to its pages. By default it only reports violations; switch to blocking once you have confirmed there are none.
+The admin console Nginx image emits CSP headers out of the box: start in report-only mode to audit your pages, then switch to blocking mode for production.
 
 ## Turn on blocking
 
 <div class="ms-steps">
 
-### Run in the default mode first
+### Run in report-only mode first
 
-The default mode is `report-only`: the browser reports violations and blocks nothing. To start the image, see [Docker deployment](/en/pc/deploy-docker).
+The default `MUGSUN_CSP_MODE=report-only` logs violations without blocking. See [Docker deployment](/en/pc/deploy-docker) to start the container.
 
-Open the pages you use and look for CSP violations in the browser console.
+Browse your active pages and verify the browser console reports no unexpected CSP violations.
 
-### Switch to blocking
+### Switch to `enforce`
 
 ```bash
 docker run -d -p 8088:8080 \
@@ -21,50 +21,47 @@ docker run -d -p 8088:8080 \
   mugsun/pc:local
 ```
 
-### Check the response headers
+### Verify response headers
 
 ```bash
 curl -sI http://localhost:8088/ | grep -i '^content-security-policy'
 ```
 
-You should see two lines, `Content-Security-Policy` and `Content-Security-Policy-Report-Only`.
+Expect two headers: `Content-Security-Policy` and `Content-Security-Policy-Report-Only`.
 
 </div>
 
-::: warning Use enforce on anything public
-`report-only` reports and blocks nothing, so it gives no protection. Use it only for a trial run on an internal network.
+::: warning Always use enforce on public deployments
+`report-only` observes without blocking and provides no active defense; public deployments must run in `enforce` mode.
 :::
 
 ## The four variables
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `MUGSUN_CSP_MODE` | `report-only` | `report-only` reports, `enforce` blocks |
-| `MUGSUN_CSP_REPORT_URI` | empty | Where violation reports are sent |
-| `MUGSUN_CSP_TILE_HOSTS` | empty | Extra map tile hosts to allow, separated by spaces |
-| `MUGSUN_CSP_TRACK_HOSTS` | empty | Extra analytics hosts to allow, separated by spaces |
+| `MUGSUN_CSP_MODE` | `report-only` | `report-only` logs only; `enforce` blocks violations |
+| `MUGSUN_CSP_REPORT_URI` | empty | Violation collector endpoint; omitted headers when empty |
+| `MUGSUN_CSP_TILE_HOSTS` | empty | Extra map tile origins allowed, space-separated |
+| `MUGSUN_CSP_TRACK_HOSTS` | empty | Extra analytics origins allowed, space-separated |
 
-- Map tiles go through the same-origin `/api/system/gis/tile` by default, so you rarely need to list tile hosts.
-- With an empty report address, responses carry no `report-uri`, `report-to` or `Reporting-Endpoints`.
+Map tiles route through same-origin `/api/system/gis/tile` by default, so `MUGSUN_CSP_TILE_HOSTS` is usually left empty.
 
-### Accepted values
+### Startup allowlist validation
 
-The container checks these four variables at startup and refuses to start if one of them fails. The log line that starts with `15-mugsun-gateway.sh:` gives the reason.
+`15-mugsun-gateway.sh` validates all four variables on startup and aborts with a clear message on invalid entries:
 
 | Variable | Accepted | Rejected |
 | --- | --- | --- |
 | `MUGSUN_CSP_MODE` | `report-only`, `enforce` | Anything else |
-| The two host variables | `https://tile.example.com`<br>`https://*.example.com`<br>`wss://ws.example.com:8443` | `*`<br>`https://*`<br>`http://tile.example.com` |
+| Host variables | `https://tile.example.com`<br>`https://*.example.com`<br>`wss://ws.example.com:8443` | `*`<br>`https://*`<br>`http://tile.example.com` |
 | `MUGSUN_CSP_REPORT_URI` | `/api/csp-report`<br>`https://csp.example.com/report` | `http://csp.example.com`<br>`//csp.example.com` |
 
-- Each entry of a host variable is `https://` or `wss://` plus a concrete host, optionally with a port and a path.
-- `*.` may only appear at the start of the host and stands for all subdomains.
-- The report address must start with `https://`, or be a same-origin path that starts with `/`.
-- Reports contain page URLs, so sending them over plain `http://` is not allowed.
+- Host entries must begin with `https://` or `wss://` plus an explicit hostname; `*.` is valid only as a leading subdomain wildcard.
+- Reports carry page URLs, so `MUGSUN_CSP_REPORT_URI` accepts only `https://` URLs or same-origin `/` paths, never plain `http://`.
 
-## The policy that is sent
+## Policy directives and dual headers
 
-In `enforce` mode the policy looks like this. This is what you get with no extra hosts and no report address.
+Base policy emitted in `enforce` mode with no extra hosts or report endpoint:
 
 ```text
 default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
@@ -73,94 +70,76 @@ worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self'; media-src 'se
 manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 ```
 
-| Directive | Notes |
+| Directive | Purpose |
 | --- | --- |
-| `script-src 'self'` | No `eval`, no inline scripts, and no wildcard such as `https:` |
-| `style-src 'unsafe-inline'` | Element Plus writes inline styles at runtime |
-| `worker-src blob:` | Needed by Cesium, which draws the 3D map |
-| `media-src blob:` | Needed by the video player |
-| `img-src` and `connect-src` | No map vendor hosts; tiles all go through the same-origin endpoint |
+| `script-src 'self'` | Blocks `eval`, inline scripts and `https:` wildcards |
+| `style-src 'unsafe-inline'` | Supports Element Plus runtime inline styles |
+| `worker-src blob:` | Required by Cesium 3D web workers |
+| `media-src blob:` | Required by MSE video playback |
+| `img-src` / `connect-src` | Keeps map vendor origins out by proxying tiles same-origin |
 
-The two modes send different headers:
-
-| Mode | Header | Content |
+| Mode | Header | Policy |
 | --- | --- | --- |
-| `report-only` | `Content-Security-Policy-Report-Only` | The policy above |
-| `enforce` | `Content-Security-Policy` | The policy above |
-| `enforce` | `Content-Security-Policy-Report-Only` | The policy above without `'unsafe-inline'` in `style-src` |
+| `report-only` | `Content-Security-Policy-Report-Only` | Base policy above |
+| `enforce` | `Content-Security-Policy` | Base policy above |
+| `enforce` | `Content-Security-Policy-Report-Only` | Base policy minus `'unsafe-inline'` in `style-src` to preview tighter hardening |
 
-The extra Report-Only header in `enforce` mode reports and blocks nothing. It shows what tightening `style-src` next would affect.
+### Collecting violation reports
 
-### Collect violation reports
+When `MUGSUN_CSP_REPORT_URI` is set, browsers POST violation JSON without authentication (rate-limit your collector).
 
-With `MUGSUN_CSP_REPORT_URI` set, the browser sends violation reports to that address with POST.
+The backend ships `/api/csp-report` only in [read-only demo mode](/en/boot/demo-mode); supply your own collector elsewhere.
 
-- The collector must accept POST requests that carry no sign-in state, and must rate-limit them.
-- The backend ships a collector only in [read-only demo mode](/en/boot/demo-mode), at `/api/csp-report`.
-- In any other deployment that address returns 404. To collect reports, bring your own collector.
+## Limits in blocking mode
 
-## Limits once blocking is on
-
-| Feature | What happens | What to do |
+| Feature | Behavior | Mitigation |
 | --- | --- | --- |
-| Form designer | Functions, conditions and formulas written in rules do not run | Use component events or backend rules instead |
-| Menu icons | Icons outside the offline icon set show up blank | Regenerate the offline icon set, see the next section |
-| External iframe menus | Pages from other domains are blocked by `frame-src 'self'` | Open them in a new window |
-| Session replay | Images and fonts from other domains on the recorded page do not load | Only affects how the replay looks; left as is |
+| Form designer | Inline rule functions and formulas do not run (logs 1 eval violation) | Use component events or backend rules |
+| Menu icons | Icons missing from the offline bundle render blank | Regenerate the offline icon set below |
+| External iframe menus | Blocked by `frame-src 'self'` | Open external links in a new tab |
+| Session replay | External images and fonts from recorded pages fail to load | Visual fidelity only; leave policy strict |
 
-Opening the form designer page logs one `script-src` eval violation in the console. The page itself works normally.
+## Frontend rules {#frontend}
 
-## When you change frontend code {#frontend}
+- Never use `eval` or `new Function`; production builds enforce zero `eval` via `pnpm check:dist-eval`.
+- Keep inline scripts out of `index.html`; theme bootstrap runs from `/theme-init.js`.
+- Icons load exclusively from the offline bundle with zero calls to `api.iconify.design`.
 
-- Do not use `eval` or `new Function`. They do not run in blocking mode.
-- Do not write inline scripts in `index.html`. The theme init script lives in its own file, `/theme-init.js`.
-- Icons are read from the offline icon set. Nothing is requested from `api.iconify.design` at runtime.
+::: details Regenerating the offline icon bundle
+Icons referenced in frontend code are scanned automatically. Icons defined only in backend menu rows go into `scripts/offline-icons.extra.txt`.
 
-After you use a new icon, regenerate the offline icon set and commit it:
-
-- Icons used in the frontend source are picked up by the scan.
-- Icons that only appear in the backend's menu data must be added to `scripts/offline-icons.extra.txt` first.
-- The command is described at the top of `scripts/gen-offline-icons.mjs`.
+Follow the command at the top of `scripts/gen-offline-icons.mjs` to rebuild and commit the offline icon bundle.
+:::
 
 ## Check blocking mode {#check}
 
-The admin console repository ships a set of Playwright checks. One command runs them:
+Run the automated CSP end-to-end suite locally (also executed by CI on every push):
 
 ```bash
 scripts/ci/run-csp-e2e.sh
 ```
 
-- It needs Docker and OpenSSL, and mugsun-core, mugsun-boot and mugsun-pc in the same directory.
-- The script generates one-off keys, starts the whole stack in `enforce` mode, and removes it when it is done.
-- To keep the stack afterwards for debugging, put `KEEP=1` in front of the command.
-- Results and screenshots are written to `test-results/csp/`.
+- Requires Docker, OpenSSL and sibling `mugsun-core`, `mugsun-boot` and `mugsun-pc` directories.
+- Generates ephemeral keys, boots the stack in `enforce` mode and tears down afterward; prefix `KEEP=1` to keep containers for inspection (`test-results/csp/`).
 
-The checks cover:
-
-| Check | Requirement |
+| Verification | Assertion |
 | --- | --- |
-| Response headers | The blocking policy is present, with no `unsafe-eval`, `*` or `https:` in it |
-| Opening every menu | Zero blocked violations |
-| Switching languages | Translations are shown |
-| Icons | Sidebar icons render, and no icon request goes to another domain |
-| Maps | Both the 2D and the 3D map load |
-| WebSocket | Same-origin connections work, a forged origin is refused |
-| Injection test | An inline event handler is blocked and produces a violation report |
-| Analytics and session replay | Neither event upload nor replay playback is blocked by the policy |
-| Report collection | Reports arrive, URL parameters are stripped, and going over the rate limit returns 429 |
+| Response headers | Blocking policy active with zero `unsafe-eval`, `*` or `https:` |
+| All menus & locales | Zero blocked violations across routes; ZH/EN switching intact |
+| Offline icons & maps | Zero external icon requests; 2D and 3D maps load cleanly |
+| WebSocket & injection | Same-origin WS succeeds, forged origin rejected; inline handler blocked and reported |
+| Analytics, replay & collector | Uploads and playback unblocked; reports stripped of query params and rate-limited (429) |
 
-::: tip Run it against the image only
-Neither the dev server nor `pnpm serve` sends CSP headers, so running these checks against them tells you nothing.
+::: tip Run against the Nginx image only
+Neither `pnpm dev` nor `pnpm serve` emits CSP headers, so always validate blocking mode against the container image.
 :::
-
-The repository's CI runs the same script on every push.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Docker deployment](/en/pc/deploy-docker) Build the image, set the backend address and the front gateway.
-- [Tile proxy security](/en/pc/gis-tile-security) Why map tiles go through a same-origin endpoint.
-- [Security checklist](/en/boot/security-checklist) The other settings to verify before launch.
+- [Docker deployment](/en/pc/deploy-docker) Build the non-root image and configure front gateways.
+- [Tile proxy security](/en/pc/gis-tile-security) See how same-origin tile proxying and SSRF blocks work.
+- [Security & engineering quality](/en/guide/security) Review full-stack hardening and supply-chain gates.
 
 </div>

@@ -18,19 +18,41 @@ demo: pages/demo/display/image-resizer
   <ms-image-resizer
     ref="squareRef"
     :src="src"
-    :crop-width="cropW"
-    :crop-height="cropH"
-    :height="280"
+    @confirm="onConfirm"
+    @cancel="onCancel"
+    @error="onError"
+    @change="onChangeMain"
+  />
+  <!-- 头像圆框与锁比模式 -->
+  <ms-image-resizer
+    :src="src"
+    :crop-width="180"
+    :crop-height="180"
+    :height="240"
+    circle-guide
+    clip-circle
     @confirm="onConfirm"
     @cancel="onCancel"
     @error="onError"
   />
-  <!-- 隐藏翻转栏 -->
   <ms-image-resizer
     :src="src"
-    :crop-width="200"
-    :crop-height="160"
-    :height="240"
+    :crop-width="240"
+    :crop-height="135"
+    :height="220"
+    :aspect-ratio="16 / 9"
+    hide-flip
+    hide-rotate
+    @confirm="onConfirm"
+    @cancel="onCancel"
+    @error="onError"
+  />
+  <ms-image-resizer
+    :src="src"
+    :crop-width="180"
+    :crop-height="140"
+    :height="210"
+    :resizable="false"
     hide-flip
     @confirm="onConfirm"
     @cancel="onCancel"
@@ -39,11 +61,7 @@ demo: pages/demo/display/image-resizer
 </template>
 
 <script setup lang="ts">
-const cropH = ref(200)
-
-const cropW = ref(200)
-
-const src = ref('/static/demo-crop.png')
+const src = ref('/static/demo-cover-arch.jpg')
 
 function onConfirm(payload: Record<string, any>) : void {
   console.log('onConfirm')
@@ -55,6 +73,10 @@ function onCancel() : void {
 
 function onError(msg: string) : void {
   console.log('onError')
+}
+
+function onChangeMain(payload: Record<string, any>) : void {
+  console.log('onChangeMain')
 }
 </script>
 ```
@@ -75,10 +97,10 @@ function onError(msg: string) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| confirm | `payload: UTSJSONObject` | 导出成功时触发，`payload` 含 `src`（data URL）、`width` 和 `height` |
+| confirm | `payload: Record<string, any>` | 导出成功时触发，`payload` 含 `src`（data URL）、`width` 和 `height` |
 | cancel | — | 点击取消按钮时触发 |
 | error | `message: string` | 图片加载或导出失败时触发，`message` 是错误说明 |
-| change | `payload: UTSJSONObject` | 拖动、缩放或翻转后触发，`payload` 含 `scale`、`flipX` 和 `flipY` |
+| change | `payload: Record<string, any>` | 拖动、缩放或翻转后触发，`payload` 含 `scale`、`flipX` 和 `flipY` |
 
 ## 方法
 

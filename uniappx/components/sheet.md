@@ -14,59 +14,16 @@ demo: pages/demo/basic/sheet
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <ms-sheet radius="lg" padding="md">
-    <ms-sheet bordered radius="md">
-      <ms-text>描边中圆角容器</ms-text>
-    </ms-sheet>
-    <view>
-      <ms-sheet variant="muted" radius="lg">
-        <ms-text>浅灰底面容器</ms-text>
-      </ms-sheet>
-    </view>
-    <view>
-      <ms-sheet variant="primary" radius="lg" shadow>
-        <text>主色高亮容器</text>
-      </ms-sheet>
-    </view>
+  <ms-sheet>
+    <ms-text>默认卡片容器</ms-text>
   </ms-sheet>
-  <ms-sheet radius="lg" padding="md">
-    <ms-sheet radius="lg" bordered :loading="loading">
-      <ms-text>加载中状态下自动覆盖半透明遮罩</ms-text>
-    </ms-sheet>
-    <view>
-      <ms-button size="sm" variant="outline" @click="toggleLoading">
-        {{ loading ? '结束加载' : '开始加载' }}
-      </ms-button>
-    </view>
-    <view>
-      <ms-sheet radius="lg" bordered pressable @click="onSheetClick">
-        <ms-text>可点击容器（带按压态）</ms-text>
-      </ms-sheet>
-    </view>
+  <ms-sheet variant="subtle" bordered radius="md" padding="sm">
+    <ms-text>浅底描边紧凑容器</ms-text>
   </ms-sheet>
-  <ms-sheet shadow radius="lg" padding="none">
-    <ms-cell-group>
-      <ms-cell title="账号与安全" arrow />
-      <ms-cell title="消息通知" note="已开启" arrow />
-      <ms-cell title="隐私设置" arrow :bordered="false" />
-    </ms-cell-group>
-    <view>
-      <ms-button theme="primary" block>保存设置</ms-button>
-    </view>
+  <ms-sheet variant="muted" radius="lg">
+    <ms-text>浅灰底面容器</ms-text>
   </ms-sheet>
 </template>
-
-<script setup lang="ts">
-const loading = ref(true)
-
-function toggleLoading(): void {
-  loading.value = !loading.value
-}
-
-function onSheetClick() : void {
-  console.log('onSheetClick')
-}
-</script>
 ```
 <!-- demo-snippets:end -->
 

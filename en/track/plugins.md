@@ -1,25 +1,25 @@
 # Plugins
 
-The SDK core only handles the queue, sessions, identity and sending. Collection is left to plugins. Six default plugins work as soon as the SDK is installed, and four more are registered when you need them.
+The SDK core handles queuing, sessions, identity, and transport while plugins handle collection. Six default plugins work out of the box and four optional plugins are registered on demand.
 
 ## At a glance
 
-| Plugin | Registered by default | Event | What it collects |
+| Plugin | Default | Event | What it collects |
 | --- | --- | --- | --- |
-| `pageviewPlugin()` | Yes | `$pageview` | The first load and every route change |
-| `pageleavePlugin()` | Yes | `$pageleave` | Time spent on a page when leaving it |
-| `autocapturePlugin()` | Yes | `$click` `form_submit` | Clicks and form submissions, never what was typed |
-| `exposurePlugin()` | Yes | `$exposure` | An element half visible for 1 second |
-| `webVitalsPlugin()` | Yes | `$web_vitals` | Five core performance metrics |
-| `errorPlugin()` | Yes | `$error` | Script errors, failed resource loads and unhandled Promise rejections |
-| `apiMonitorPlugin()` | No | `api_request` | Status code and duration of every API request |
-| `replayPlugin()` | No | Replay data | How the page changes, played back in the admin console |
-| `visualTrack()` | No | The event name set in the rule | Clicks on elements picked in the admin console |
-| `geoPlugin()` | No | No event of its own | Precise location, attached to every later event |
+| `pageviewPlugin()` | Yes | `$pageview` | First page load and every route change |
+| `pageleavePlugin()` | Yes | `$pageleave` | Visible time spent on a page when leaving |
+| `autocapturePlugin()` | Yes | `$click` `form_submit` | Clicks and form submissions, never input values |
+| `exposurePlugin()` | Yes | `$exposure` | Element >= 50% visible for 1 second |
+| `webVitalsPlugin()` | Yes | `$web_vitals` | Five core Web Vitals plus long task stats |
+| `errorPlugin()` | Yes | `$error` | Script errors, failed resource loads, and unhandled Promise rejections |
+| `apiMonitorPlugin()` | No | `api_request` | API method, URL, status, duration, and optional response body |
+| `replayPlugin()` | No | Replay chunks | DOM changes played back in the admin console |
+| `visualTrack()` | No | Rule event name | Clicks matching visual rules from the admin console |
+| `geoPlugin()` | No | None (super-props) | Precise coordinates attached to every subsequent event |
 
 ## Registering plugins
 
-Once `plugins` is set it replaces the default set entirely. To add plugins on top of the defaults, spread `defaultPlugins()` first:
+Providing `plugins` replaces the default plugin list entirely. Spread `defaultPlugins()` first when adding optional plugins:
 
 ```ts
 import {
@@ -44,232 +44,238 @@ const tracker = createTracker({
 })
 ```
 
-Registering only installs a plugin. Replay, API monitoring and precise location each have a switch as well, in the application form under "Integration". With the switch off, the plugin does nothing.
+Registering only installs the plugin. Replay, API monitoring, and precise location also depend on their application switches under "Integration"; with the switch off, the plugin stays idle.
 
-With the Vue plugin and `router` passed in, a custom `plugins` list has to use `pageviewPlugin({ manual: true })` so that the router drives page views.
+In Vue apps that pass `router` and also provide a custom `plugins` array, configure `pageviewPlugin({ manual: true })` so the router drives page views.
 
 ## Default plugins
 
 ### Page views and time on page
 
-The first load sends a `$pageview`. On every later page change, a `$pageleave` is sent for the previous page first, then the `$pageview` of the new page.
+The first load sends `$pageview`. On each route transition, `$pageleave` is sent for the previous page followed by `$pageview` for the new page.
 
-A page change means the path or the hash changed; changing only the query string does not count. A `$pageleave` is also sent when the page goes to the background or closes, and `duration_ms` counts only the time the page was visible.
+A transition requires the pathname or hash to change; query-only changes do not count. Going to the background or closing the page also emits `$pageleave`, with `duration_ms` counting visible time only.
 
 ### Clicks and forms
 
-Clicking a link, a button or an element with `data-track-click` sends `$click`, and submitting a form sends `form_submit`.
+Clicking a link, button, or element with `data-track-click` emits `$click`; submitting a form emits `form_submit`.
 
 | Event | Properties | Notes |
 | --- | --- | --- |
-| `$click` | `tag` `element_id` `element_class` `element_text` `href` | At most 64 characters of text; sensitive parameters in the link are masked |
-| `form_submit` | `form_id` `form_name` `form_action` `form_method` | Only the path of the submit address is recorded |
+| `$click` | `tag` `element_id` `element_class` `element_text` `href` | Text capped at 64 chars; sensitive URL parameters are redacted |
+| `form_submit` | `form_id` `form_name` `form_action` `form_method` | Only the pathname of the form action is recorded |
 
-What is typed into inputs and text areas is never collected. For password fields, elements with `data-track-mask` and areas matched by `maskSelectors`, not even clicks are recorded.
+Values typed into inputs and textareas are never collected. Password fields, `data-track-mask` elements, and `maskSelectors` areas suppress even click capture.
 
 ### Exposure
 
-An element counts as exposed once more than half of it has been in the viewport for a full second. The same element is reported once per session, so scrolling a list back and forth does not count again.
+An element counts as exposed once at least 50% of it stays in the viewport for 1 full second. The same element and payload report at most once per session, preventing double counts while scrolling lists.
 
-In Vue use the `v-track:exposure` directive; elsewhere call `trackExposure()`. Without an event name, `$exposure` is used.
+Use `v-track:exposure` in Vue or call `trackExposure()` elsewhere. If no event name is specified, `$exposure` is used.
 
 ### Performance metrics
 
-The collected metrics are sent when the page first goes to the background or closes. Each metric is one `$web_vitals` event with the properties `metric` and `value`.
+Collected metrics are emitted once when the page first hides or closes, sending one `$web_vitals` event per metric with `metric` and `value`.
 
-| `metric` | Metric |
-| --- | --- |
-| `lcp` | Largest Contentful Paint |
-| `inp` | Interaction to Next Paint, approximated by the slowest interaction |
-| `cls` | Cumulative Layout Shift |
-| `fcp` | First Contentful Paint |
-| `ttfb` | Time to First Byte |
+| `metric` | Metric | Unit and scale |
+| --- | --- | --- |
+| `lcp` | Largest Contentful Paint | Milliseconds, rounded |
+| `inp` | Interaction to Next Paint | Milliseconds, approximated by the slowest interaction |
+| `cls` | Cumulative Layout Shift | Thousandths integer (`0.25` -> `250`), matching server histograms |
+| `fcp` | First Contentful Paint | Milliseconds, rounded |
+| `ttfb` | Time to First Byte | Milliseconds, rounded |
 
-The count and total duration of long tasks ride on the first event, as `longtask_count` and `longtask_total_ms`.
+In `1.0.0`, CLS is multiplied by 1000 and rounded (`0.25` is reported as `250`), matching the backend histogram buckets and [Performance analysis](/en/track/perf-errors).
+
+Long task stats ride on the first metric event as `longtask_count` and `longtask_total_ms`.
 
 ### Errors
 
-Every `$error` carries `error_type`, which says where the error came from:
+Every `$error` includes `error_type` to indicate its source:
 
 | `error_type` | Source |
 | --- | --- |
-| `js` | An uncaught script error |
-| `resource` | An image, script, stylesheet or other resource that failed to load |
-| `promise` | An unhandled Promise rejection |
-| `vue` | An error inside a Vue component, reported by the Vue plugin |
+| `js` | Uncaught runtime script error |
+| `resource` | Failed image, script, stylesheet, or other resource load |
+| `promise` | Unhandled Promise rejection |
+| `vue` | Vue component error captured by the Vue plugin |
 
-At most 4096 characters of the stack are kept. The query string and hash of script addresses in the stack are removed, because they often carry tokens or signatures.
+Stacks are truncated to 4096 characters, and query strings and hashes are stripped from script URLs in stack frames to avoid leaking tokens or signatures.
 
-The fingerprint `error_fingerprint` is computed from the error message and the script address of the first stack frame without line and column numbers. [Error issues](/en/track/error-issues) are grouped by it.
+`error_fingerprint` hashes the error message and the first stack frame URL (without line/column numbers) and drives grouping in [Error issues](/en/track/error-issues).
 
-Query strings are stripped from script URLs first so dynamic parameters do not split the same error into separate groups.
+Because query strings are stripped before hashing, dynamic URL parameters do not split one error into multiple issues.
 
 ## Session replay
 
-Replay is built on rrweb. It records how the page changes and plays it back under "Tracking → Session Replay". rrweb loads only once replay is on, so it stays out of the initial bundle.
+Replay records DOM mutations with `rrweb` and plays them back under "Tracking → Session Replay". `rrweb` is dynamically imported only after replay is enabled, keeping it out of the initial bundle.
 
-Recording happens only when all three conditions hold:
+Recording starts only when all three conditions hold:
 
-- `replayPlugin()` is registered.
-- "Session replay" is on for the application under "Integration".
-- The visitor is in the sample and has not called `optOut()`.
+- `replayPlugin()` is imported from `@mugsun/track-web/replay` and registered.
+- "Session replay" is enabled for the app under "Integration".
+- The visitor is sampled in and has not called `optOut()`.
 
-::: warning Text is not masked by default
-By default, replay shows page text and input values as they are. If your pages show personal data, turn on masking first as described in [Privacy](/en/track/privacy#turning-on-masking-and-filtering).
+::: warning Page text is not masked by default
+In `1.0.0`, all input values are masked by default (`maskAllInputs: true`), while visible page text is still recorded verbatim.
+
+For pages displaying personal data, configure `maskTextSelector` or `data-track-mask`; see [Privacy](/en/track/privacy#turning-on-masking-and-filtering).
 :::
 
 ### Recorded does not mean uploaded
 
-Recording always goes into a ring buffer in memory, which by default keeps the last 5 minutes and at most 10 MB. Whether it is uploaded depends on the application's "Replay sample rate":
+Recording streams into an in-memory ring buffer (default: last 5 minutes, max 10 MB). Upload is controlled by the app's "Replay sample rate":
 
 | Case | Result |
 | --- | --- |
-| The session is in the replay sample | A chunk is uploaded every 5 seconds or every 50 recorded events |
-| Not in the sample, but an error occurs in the session | Upload starts at the moment of the error, including what the buffer holds from before it |
-| Not in the sample and no error | Nothing is uploaded, and the buffer is discarded when the session ends |
+| Session hits the replay sample rate | Uploads a chunk every 5 seconds or every 50 recorded events |
+| Not sampled, but `$error` occurs | Forces upload immediately, including buffered history before the error |
+| Not sampled and no error occurs | Nothing is uploaded; buffer is discarded when the session ends |
 
-With the replay sample rate set to 0, only sessions that had an error are uploaded.
+Setting the replay sample rate to 0 uploads only sessions where an error occurred.
 
 ### When the page closes
 
-When the page goes to the background, what is left in the buffer is compressed and sent with `sendBeacon` or `fetch keepalive`. Switching tabs, locking the screen and switching apps on a phone all count.
+When the page moves to the background (tab switch, screen lock, mobile app switch), remaining buffer data is gzipped and sent via `sendBeacon` or `fetch keepalive`.
 
-When the page really closes there is no time to compress. The remaining tail is sent as plain chunks of at most 32 KB each and 44 KB in total, and whatever does not fit is dropped.
+On true page unload (`pagehide`), there is no time to gzip: the remaining tail is sent as plain chunks up to 32 KB each and 44 KB total, dropping any overflow.
 
-Browsers leave about 64 KB in total for requests made while a page closes, and the final flush of ordinary events needs part of it, so replay takes only 44 KB.
+Browsers budget roughly 64 KB total for unload requests and ordinary event flushing shares that quota, so replay caps its tail at 44 KB.
 
-A replay with lost chunks still plays. Recording takes a full snapshot every 3 minutes by default, and the player skips to the next snapshot when a chunk is missing, losing about 3 minutes at most.
+Replays stay playable even when chunks are dropped: a full snapshot is taken every 3 minutes by default, and the player skips to the next snapshot after a gap (losing at most ~3 minutes).
 
-The top of the player says how many chunks are missing. When the first chunks are missing it reports that the replay has no full snapshot, and when no snapshot follows a gap it reports that the later recording is incomplete.
+The player header displays how many blocks are missing; missing opening chunks warn that the initial snapshot is absent, and gaps with no later snapshot warn that the tail is incomplete.
 
 ### Options and masking
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `maskTextSelector` | none | Text of matched elements is shown as `*`. Pass `'*'` to mask all text |
-| `maskAllInputs` | `false` | When `true`, every input value is masked |
-| `checkoutEveryNms` | `180000` | Interval between full snapshots, in milliseconds. Pass `false` to turn them off |
-| `chunkIntervalMs` | `5000` | Interval between chunk uploads, in milliseconds |
-| `eventsPerChunk` | `50` | Upload a chunk once this many recorded events are collected |
-| `bufferMaxAge` | 5 minutes | How long the buffer keeps data, in milliseconds |
-| `bufferMaxBytes` | 10 MB | The largest size of the buffer, in bytes |
-| `maxRetries` | `3` | How many times a failed chunk upload is retried |
+| `maskAllInputs` | `true` | Masks all input values as `***` by default; pass `false` explicitly only if raw values are needed |
+| `maskTextSelector` | none | Masks matched element text as `*`; pass `'*'` for all page text (`false` equals omitted) |
+| `checkoutEveryNms` | `180000` | Full snapshot interval in ms (default 3 min); pass `false` to disable |
+| `chunkIntervalMs` | `5000` | Timed chunk upload interval in milliseconds |
+| `eventsPerChunk` | `50` | Upload a chunk once this many recorded events accumulate |
+| `bufferMaxAge` | 5 minutes | Ring buffer retention window in milliseconds |
+| `bufferMaxBytes` | 10 MB | Ring buffer maximum size in bytes |
+| `maxRetries` | `3` | Exponential backoff retry limit per failed chunk |
 
-The following is never recorded, and no switch changes that:
+Regardless of `maskAllInputs`, the following are always blocked from recording:
 
-- Password fields.
-- Elements with the `data-track-mask` attribute, and areas matched by `maskSelectors`.
-- Bank card fields, meaning inputs whose `autocomplete` starts with `cc-`.
-- One-time code fields, meaning inputs with `autocomplete="one-time-code"`.
-- What is drawn on a canvas.
+- Password fields (`input[type="password"]`).
+- Elements with `data-track-mask` and areas matching merged local/remote `maskSelectors`.
+- Bank card inputs (`autocomplete` starting with `cc-`).
+- One-time code inputs (`autocomplete="one-time-code"`).
+- `canvas` drawings (`recordCanvas` is always `false`).
 
-The screenshot below is a session recorded with text masking on. Text inside elements shows as asterisks, while the page structure and the trail of actions remain.
+Below is a session recorded with text masking enabled: page text becomes asterisks while layout and user interactions stay clear.
 
 ![Session replay recorded with text masking on: text shows as asterisks, the search box placeholder is still readable](/screenshots/track/track-replay-masked.png)
 
-Text masking only covers the text inside elements. Text in attributes such as `placeholder` and `title` is recorded as is, which is why the search box placeholder in the screenshot is still readable.
+`maskTextSelector` masks text nodes only; attributes such as `placeholder` and `title` are recorded as is, which is why the search placeholder stays visible above.
 
-When an attribute holds something that must not be recorded, add `data-track-mask` to the element, and the whole element is left out.
+If an attribute holds sensitive text, add `data-track-mask` to the element so the entire subtree is omitted.
 
 ## API monitoring
 
-`apiMonitorPlugin()` wraps `fetch` and XHR and sends one `api_request` event per request. The SDK's own `/track/` endpoints are not recorded, to avoid a loop.
+`apiMonitorPlugin()` wraps `fetch` and XHR to emit one `api_request` per request, automatically skipping the SDK's own `/track/*` endpoints.
 
 | Property | Meaning |
 | --- | --- |
-| `url` | The full address. Values of sensitive parameters become `***`, see [Privacy](/en/track/privacy#url-redaction) for the rules |
-| `method` | The request method |
-| `status` | The status code. It is 0 on a network failure, with the reason in `error_message` |
-| `duration_ms` | Duration in milliseconds |
-| `success` | `true` when the status code is between 200 and 399 |
-| `response_size` | Size of the response body |
-| `body_ref` | Reference of the captured response body |
-| `body_skipped` | Why the response body was not captured |
+| `url` | Full URL with sensitive query/hash/userinfo parameters redacted to `***`; see [Privacy](/en/track/privacy#url-redaction) |
+| `method` | Uppercase HTTP method |
+| `status` | HTTP status code, or 0 on network failure with details in `error_message` |
+| `duration_ms` | Request duration in milliseconds |
+| `success` | `true` when status is between 200 and 399 |
+| `response_size` | Response body size in bytes |
+| `body_ref` | Captured response body ID (same as `event_id`) |
+| `body_skipped` | Reason the response body was not captured |
 
 ### Switches
 
 | Switch | Default | Effect |
 | --- | --- | --- |
-| `apiMonitorEnabled` | off | The main switch. When off, the plugin does not wrap `fetch` and XHR |
-| `apiBodyEnabled` | off | Captures JSON response bodies, uploaded separately through `/track/api-body` and never put in the event queue |
-| `apiBodyMaskEnabled` | off | Replaces the values of personal data fields in response bodies with `***`. Credential fields are replaced whether it is on or not |
-| `apiBodyMaxBytes` | 1 MB | Response bodies larger than this are not captured |
+| `apiMonitorEnabled` | off | Master switch; when off, `fetch` and XHR are not wrapped |
+| `apiBodyEnabled` | off | Captures JSON response bodies over the separate `/track/api-body` channel |
+| `apiBodyMaskEnabled` | off | Masks personal data fields as `***`; credential keys are always masked |
+| `apiBodyMaxBytes` | 1 MB | Skips response bodies larger than this byte limit |
 
-The first three switches are "API monitoring", "Response body capture" and "Response body masking" in the application form. A value written in code wins.
+The first three switches map to "API monitoring", "Response body capture", and "Response body masking" in the app form. Explicit code settings take precedence.
 
 ### Response bodies that are not captured
 
-With response body capture on, the bodies below are still not captured. The event is sent as usual, with the reason in `body_skipped`:
+Even with response body capture enabled, the cases below skip the body while still reporting metadata with `body_skipped`:
 
 | `body_skipped` | Case |
 | --- | --- |
-| `size` | The response body exceeds `apiBodyMaxBytes` |
-| `credential` | It is a credential endpoint, such as login, token issuing or sending a verification code |
-| `unparsable` | The body cannot be parsed as JSON, so it cannot be masked |
+| `size` | Response body exceeds `apiBodyMaxBytes` |
+| `credential` | Matched the hard-blocked credential endpoint rules (login, token, OTP, etc.) |
+| `unparsable` | Declared as JSON but failed to parse, so redaction cannot run safely |
 
-Responses whose type is not JSON are not captured either.
+Responses whose `Content-Type` does not contain `json` (HTML, SSE, binary downloads) are skipped silently without cloning the body.
 
 ### How credential endpoints are detected
 
-The path is URL-decoded and lower-cased first. It is a credential endpoint if any rule below matches. These rules are built into the SDK and cannot be turned off.
+The pathname is URL-decoded and lower-cased first; matching any rule below hard-blocks body capture and cannot be disabled:
 
-| Rule | Keywords | Matching examples |
+| Rule | Keywords | Examples |
 | --- | --- | --- |
-| The path contains one of these fragments | `/auth/login` `/auth/refresh` `/oauth/token` `/auth/social` `/register` `/signup` `/sign-up` `/password` `/forgot` `/reset-password` `/change-password` `/captcha` `/mfa` `/2fa` `/totp` `/verify-code` `/verification-code` | `/api/auth/login` |
-| A whole path segment is one of these words | `login` `signin` `sign-in` `logout` `token` `sso` `cas` | `/api/login` `/login.do` |
-| The path contains one of these strings | `captcha` `verifycode` `verificationcode` | `/getCaptcha` `/user/verifyCode` |
-| Split on non-letters, one of the words is | `sms` `otp` `sendcode` `getcode` `checkcode` | `/api/sms/send` `/user/getCode` |
-| A verb directly followed by a code word | Verbs `send` `get` `resend` `check` `verify` `validate`, followed by `sms` `otp` `smscode` `mobilecode` `phonecode` `emailcode` `msgcode` | `/sendSms` `/getSmsCode` |
-| Getting or refreshing a token | `get` `refresh` `renew` `issue` `exchange` plus `token`, optionally with `access` `auth` `id` `session` `csrf` `user` in between; `token` followed by `exchange` or `refresh` also counts | `/getToken` `/refresh-token` `/tokenExchange` |
+| Path fragments | `/auth/login` `/auth/refresh` `/oauth/token` `/auth/social` `/register` `/signup` `/sign-up` `/password` `/forgot` `/reset-password` `/change-password` `/captcha` `/mfa` `/2fa` `/totp` `/verify-code` `/verification-code` | `/api/auth/login` |
+| Whole path segments | `login` `signin` `sign-in` `logout` `token` `sso` `cas` | `/api/login` `/login.do` |
+| Path substrings | `captcha` `verifycode` `verificationcode` | `/getCaptcha` `/user/verifyCode` |
+| Non-letter word tokens | `sms` `otp` `sendcode` `getcode` `checkcode` | `/api/sms/send` `/user/getCode` |
+| Verb + code combo | `send` `get` `resend` `check` `verify` `validate` + `sms` `otp` `smscode` `mobilecode` `phonecode` `emailcode` `msgcode` | `/sendSms` `/getSmsCode` |
+| Token issue/refresh | `get` `refresh` `renew` `issue` `exchange` + optional qualifier + `token`; or `token` + `exchange`/`refresh` | `/getToken` `/refresh-token` `/tokenExchange` |
 
-Paths such as `/monitor/loginLog/list`, `/tokens/stats` and `/smsTemplate/list` do not match.
+Ordinary paths like `/monitor/loginLog/list`, `/tokens/stats`, and `/smsTemplate/list` do not match.
 
-The rules err on the side of blocking. Ordinary endpoints such as `/getTokenList` and `/passwordPolicy/list` are caught too, and the only cost is one response body not captured.
+The rules err on the safe side: endpoints like `/getTokenList` or `/passwordPolicy/list` are also skipped at the minor cost of omitting one body.
 
-The other way round, when an endpoint returns a token or a verification code and its name is not recognized, the only option is to turn `apiBodyEnabled` off.
+Conversely, if a custom endpoint returns tokens or codes under an unrecognized path, disable `apiBodyEnabled`.
 
 ## Visual tagging
 
-Visual tagging adds tracking without code changes. Pick an element on the page and give it an event name, and later clicks on that element are reported. The page has to register `visualTrack()` first.
+Visual tagging adds click tracking without code changes: select an element on the page, name the event, and confirm the rule in the admin console. Register `visualTrack()` first.
 
 <div class="ms-steps">
 
 ### Start visual selection
 
-Under "Integration → Visual rules", select the application, click "Start visual selection" and enter the address of the page to tag.
+Under "Integration → Visual rules", pick the app, click "Start visual selection", and enter the target URL.
 
-The backend issues a token valid for 30 minutes and opens the page in a new window. Reloading the page invalidates the token, and you have to start again.
+The backend issues a 30-minute token and opens the page in a new window; reloading invalidates the token.
 
 ### Pick an element
 
-The page enters selection mode and highlights whatever the mouse is over. Click an element, enter an event name and submit it as a draft. Press Esc to leave.
+Selection mode highlights elements on hover. Click a target element, enter an event name, and submit a draft. Press Esc to exit.
 
 ### Confirm the rule
 
-The draft goes back to the draft bar in the admin console. Once confirmed it becomes a visual rule and is sent out with `/track/config`; a discarded draft has no effect.
+Drafts appear in the admin console draft bar. Confirming turns a draft into an active rule delivered via `/track/config`; discarding drops it.
 
 </div>
 
 ![Picking an element on the page, with the selected button highlighted](/screenshots/track/track-visual-inspect.png)
 
-Once a rule is active, matching clicks are reported under the event name set in the rule, with the two properties `vs_selector` and `element_text`.
+Active rules emit the configured event name with `vs_selector` and `element_text`.
 
-Without rules the plugin installs no listener. Clicks inside masked areas do not trigger rules.
+When no rules are active, the plugin attaches no listeners. Clicks inside masked areas never trigger visual rules.
 
 ## Precise location
 
-With "Precise location" on for the application, `geoPlugin()` asks the browser for the location at most once per session, and the browser shows its permission prompt.
+When "Precise location" is enabled and `geoPlugin()` is registered, the SDK requests browser geolocation at most once per session.
 
-After the user agrees, later events carry `geo_lon`, `geo_lat` and `geo_acc`. Longitude and latitude keep 4 decimal places, about 11 meters.
+After consent, `geo_lon`, `geo_lat`, and `geo_acc` are saved as super-properties, rounded to 4 decimal places (~11 m accuracy).
 
-If the user refuses or locating fails, nothing happens and the SDK does not ask again in that session. The [Spatial behavior](/en/track/spatial) page uses these coordinates.
+If geolocation is denied or fails, any stale geo super-properties are cleared and the SDK does not prompt again in that session. Calling `reset()` on logout clears them too.
+
+The [Spatial behavior](/en/track/spatial) page visualizes these coordinates.
 
 ## Next
 
 <div class="ms-cards">
 
-- [Privacy](/en/track/privacy) What gets masked, and how to turn on stricter masking.
-- [Options](/en/track/install#options) Every option and its default.
-- [Error issues](/en/track/error-issues) Group errors by fingerprint and assign them to people.
+- [Privacy](/en/track/privacy) Default redaction rules and strict masking preset.
+- [Options](/en/track/install#options) Every SDK option and its default.
+- [Error issues](/en/track/error-issues) Group frontend errors by fingerprint and track them to resolution.
 
 </div>

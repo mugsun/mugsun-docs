@@ -15,16 +15,18 @@ demo: pages/demo/media/devtool
   <!-- 请求记录 -->
   <ms-devtool
     v-model:open="mainOpen"
-    title="请求记录"
+    :title="demoLocale == 'en-US' ? 'Request Log' : '请求记录'"
     host="https://api.example.com"
     :entries="entries"
     :show-env="false"
     @clear="onClear"
+    @copy="onCopy"
     @entry-click="onEntry"
   />
   <!-- 环境信息与折叠态 -->
-  <ms-devtool v-model:open="envOpen" title="环境信息" :entries="entries" :max-height="120" />
-  <ms-devtool v-model:open="foldOpen" title="默认折叠" :entries="entries" :show-env="false" />
+  <ms-devtool />
+  <ms-devtool v-model:open="envOpen" title="环境信息" host="https://api.example.com" :entries="envEntries" :max-height="120" @clear="onClearEnv" />
+  <ms-devtool v-model:open="foldOpen" title="默认折叠" :entries="foldEntries" :show-env="false" @clear="onClearFold" />
 </template>
 
 <script setup lang="ts">
@@ -37,13 +39,24 @@ function entry(api: string, status: string, time: string, result: string): Recor
   return row
 }
 
+const demoLocale = ref<'zh-CN' | 'en-US'>('zh-CN')
+
 const entries = ref([
   entry('/app/home', '200', '128 ms', 'ok'),
   entry('/app/todos', '200', '96 ms', 'ok'),
   entry('/app/inbox', '401', '42 ms', 'unauthorized'),
 ] as Record<string, any>[])
 
+const envEntries = ref([
+  entry('/app/config', '200', '64 ms', 'ok'),
+  entry('/app/version', '200', '28 ms', 'ok'),
+] as Record<string, any>[])
+
 const envOpen = ref(true)
+
+const foldEntries = ref([
+  entry('/app/sync', '200', '82 ms', 'ok'),
+] as Record<string, any>[])
 
 const foldOpen = ref(false)
 
@@ -53,8 +66,20 @@ function onClear(_payload: Record<string, any>) : void {
   console.log('onClear')
 }
 
+function onCopy(payload: Record<string, any>) : void {
+  console.log('onCopy')
+}
+
 function onEntry(payload: Record<string, any>) : void {
   console.log('onEntry')
+}
+
+function onClearEnv(_payload: Record<string, any>) : void {
+  console.log('onClearEnv')
+}
+
+function onClearFold(_payload: Record<string, any>) : void {
+  console.log('onClearFold')
 }
 </script>
 ```
@@ -66,7 +91,7 @@ function onEntry(payload: Record<string, any>) : void {
 | --- | --- | --- | --- |
 | title | `string` | `'调试面板'` | 标题 |
 | host | `string` | `''` | 请求域名，留空不显示 |
-| entries | `UTSJSONObject[]` | `[]` | 记录列表，每项支持 api / status / time / result |
+| entries | `Record<string, any>[]` | `[]` | 记录列表，每项支持 api / status / time / result |
 | open | `boolean` | `false` | 是否展开，可用 `v-model:open` |
 | showEnv | `boolean` | `true` | 是否显示环境信息 |
 | maxHeight | `number` | `220` | 记录区的最大高度（px） |
@@ -76,5 +101,5 @@ function onEntry(payload: Record<string, any>) : void {
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | update:open | `value: boolean` | 点击标题栏切换展开状态时触发，用于 `v-model:open` |
-| clear | `payload: UTSJSONObject` | 点击清空按钮时触发，`payload.count` 是当前记录数；记录需要由页面自行清空 |
-| entry-click | `payload: UTSJSONObject` | 点击某条记录时触发，`payload` 含 `index`、`api` 和 `status` |
+| clear | `payload: Record<string, any>` | 点击清空按钮时触发，`payload.count` 是当前记录数；记录需要由页面自行清空 |
+| entry-click | `payload: Record<string, any>` | 点击某条记录时触发，`payload` 含 `index`、`api` 和 `status` |

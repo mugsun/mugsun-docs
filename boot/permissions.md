@@ -1,209 +1,186 @@
 # 权限与附件
 
-这一页说明接口怎样鉴权，以及附件、头像、导入导出这几类接口要哪些权限码。上传的限制和部署要求也在这里。
+这一页说明接口鉴权、附件上传与头像接口的权限及部署规则。
 
-权限码在「系统管理 → 角色管理」里授予：点某个角色的「授权」，勾选菜单和按钮。
+权限码在管理后台「系统管理 → 角色管理」中授予：点击对应角色的「授权」，按需勾选菜单与按钮。
 
 ![角色管理页：每个角色右侧是授权按钮](/screenshots/pc/system-roles.png)
 
 ## 权限模型
 
-- 菜单、按钮权限码和用户信息由后端下发。管理后台据此渲染侧边栏和按钮，不另存一份权限。
-- 接口用 Sa-Token 注解声明权限：`@SaCheckLogin` 只要求登录，`@SaCheckPermission` 要求持有权限码。
-- 多租户隔离在查询层生效。跨租户或无权访问的数据统一按「不存在」返回，错误信息里看不出数据是否存在。
-- 用户的新增、修改、删除和角色同步在同一个事务里完成。
-- 删除用户会清理用户和角色的关联，事务提交后强制其会话下线。
+接口鉴权由 Sa-Token 驱动，菜单树、按钮权限码与用户信息均由后端统一下发，前端不另存权限副本。
 
-### 没有声明权限的写接口 {#derived-code}
+| 机制 | 说明 |
+| --- | --- |
+| 注解鉴权 | `@SaCheckLogin` 要求登录，`@SaCheckPermission` 校验权限码，`@SaCheckRole` 校验角色，`@SaIgnore` 放行公开接口 |
+| 租户优先 | 业务查询先过租户过滤；跨租户或无权访问统一按「不存在」返回，不泄漏数据是否存在 |
+| 事务与踢下线 | 用户增删改与角色同步在同一事务完成；删除用户清理关联并在事务提交后强制会话下线 |
 
-`/system/` 下的 POST、PUT、DELETE 接口如果没有声明权限，后端会按路径推出一个权限码并校验。
+### 未声明权限的写接口 {#derived-code}
 
-「没有声明」指方法和类上都没有 `@SaCheckPermission`、`@SaCheckRole` 和 `@SaIgnore`。
+`/system/` 下未声明权限的写接口由 `PermissionGuardInterceptor` 自动派生权限码校验。
 
-权限码的格式是 `sys:<域>:<动作>`。域是 `/system/` 后的第一段，动作是第二段，按下表换算：
+「未声明」指类和方法均无 `@SaCheckPermission`、`@SaCheckRole` 或 `@SaIgnore`。
 
-| 路径里的动作 | 权限码里的动作 |
+派生规则为 `sys:<域>:<动作>`，域取 `/system/` 后第一段，动作按 `PermissionModules` 映射：
+
+| 路径动作段 | 派生权限动作 |
 | --- | --- |
 | `submit`、`save`、`create`、`update`、`add` | `save` |
 | `remove`、`delete` | `remove` |
 | `status`、`enable`、`disable` | `edit` |
 | `import` | `import` |
 | `grant` | `grant` |
-| 其他 | 原样使用 |
+| 其他动词 | 原样保留 |
 
-例如 `POST /system/demo/submit` 要求 `sys:demo:save`。
+例如 `POST /system/demo/submit` 需 `sys:demo:save`。缺码返 403，通配 `*` 管理员通过。
 
-没有这个权限码的用户得到 403，持有通配 `*` 的管理员照常通过。
+只有两段的路径（如 `POST /system/demo`）无法派生，只要求登录。
 
-- `POST /system/demo` 这样只有两段的路径推不出权限码，只要求登录。
-- 工作台、站内信、流程的发起和办理等个人或公共接口不受这条规则约束。
-- 完整的豁免列表在后端的 `PermissionModules.EXEMPT_PREFIXES` 里。
+工作台、站内信与流程办理等接口在 `PermissionModules.EXEMPT_PREFIXES` 中豁免。
 
 ## 附件权限码
 
+附件由 `FileController` 管理，配套五个独立权限码：
+
 | 权限码 | 名称 | 作用 |
 | --- | --- | --- |
-| `sys:file:list` | 附件列表 | 查看附件列表 |
-| `sys:file:upload` | 上传附件 | 调用 `/system/file/upload`、`presigned-put`、`create` 上传附件 |
-| `sys:file:manage` | 管理全部附件 | 下载或删除他人的私有附件；没有上传者记录的私有附件只有它能操作 |
-| `sys:file:public` | 上传公开附件 | 上传时可设为公开；没有它的上传一律强制为私有 |
-| `sys:file:remove` | 删除附件 | 删除附件，同时要是上传者本人或持有 `sys:file:manage` |
+| `sys:file:list` | 附件列表 | 查看附件分页列表 |
+| `sys:file:upload` | 上传附件 | 调用 `/system/file/upload`、`presigned-put` 与 `create` |
+| `sys:file:manage` | 管理全部附件 | 下载或删除他人私有附件，及无上传者记录的历史私有附件 |
+| `sys:file:public` | 上传公开附件 | 允许设为公开；无此权限时上传一律强制私有 |
+| `sys:file:remove` | 删除附件 | 删除附件，且须为上传者本人或持有 `sys:file:manage` |
 
-`manage`、`public`、`remove` 三项由数据库迁移预置给管理员角色，其他角色在「角色管理」里按需授予。
-
-新建的角色要勾选「上传附件」，否则上传返回 403。
+`manage`、`public`、`remove` 三项由基线迁移预置给管理员角色，新建业务角色如需上传须勾选「上传附件」。
 
 ### 谁能下载和删除
 
-所有判断都先按租户过滤：
+所有访问先按当前租户过滤，跨租户、不存在或无权访问统一返回 404：
 
-| 操作 | 允许 |
+| 操作 | 允许条件 |
 | --- | --- |
-| 下载 | 上传者本人；持有 `sys:file:manage`；附件已公开时，本租户任意登录用户 |
-| 删除 | 上传者本人或持有 `sys:file:manage`，并且持有 `sys:file:remove` |
-| 上传为公开 | 持有 `sys:file:public`；其他用户选择公开会被自动降为私有 |
+| 下载 | 上传者本人、持有 `sys:file:manage`，或本租户内任意登录用户（仅限公开附件） |
+| 删除 | 上传者本人或持有 `sys:file:manage`，同时持有 `sys:file:remove` |
+| 设为公开 | 持有 `sys:file:public`；否则自动降级为私有 |
 
-跨租户、不存在或无权访问一律返回 404，不暴露附件是否存在。
+授权下载提供两个端点：
 
-历史附件没有记录上传者，其中的私有附件只有持有 `sys:file:manage` 的用户能下载或删除。
+| 下载端点 | 行为 |
+| --- | --- |
+| `GET /system/file/download/{id}` | 返回云存储限时预签名地址或 `LocalFileUrlSigner` 短时 HMAC 签名地址 |
+| `GET /system/file/download-stream/{id}` | 经后端流式透传文件字节，适合本地存储未开直出时使用 |
 
 ## 上传限制
 
 ### 文件类型和大小
 
-- 接受图片（png、jpg、gif、webp、bmp）、PDF 和 Office 文档。
-- 另外接受 txt、csv、md、zip、mp4、mp3。html、svg、js、xml 等一律拒绝。
-- 服务端核对扩展名和文件头，改了扩展名的文件会被拒绝。
-- 文件头校验只防改扩展名，不检查文件是否完整。
-- 单个文件不超过 20MB。超出时在接收阶段就被截断，返回 400「文件超过 20MB」。
-- 存储文件名和 Content-Type 由服务端按扩展名决定。
-- 用户上传的文件名只作展示，客户端上报的类型不采用。
+通用上传由 `UploadPolicy` 统一拦截，后端支持 8 种对象存储与本地存储：
 
-下载时，本地直出和授权下载都带两个响应头：
-
-- `Content-Disposition: attachment`
-- `X-Content-Type-Options: nosniff`
-
-公开文件也一样。云存储对象在上传时就写入 `Content-Disposition: attachment`。
+| 校验维度 | 规则 |
+| --- | --- |
+| 允许类型 | 图片（png/jpg/jpeg/gif/webp/bmp）、PDF、Office 文档、txt/csv/md、zip、mp4、mp3 |
+| 拒绝类型 | `html`、`svg`、`js`、`xml` 等可执行或脚本化文件一律拒绝 |
+| 文件头校验 | 校验扩展名与魔数，文本类禁止以 `<` 标签开头；只防改扩展名，不做完整性检测 |
+| 大小上限 | 单文件不超过 20MB，超限在接收阶段截断并返回 400 |
+| 存储与下载头 | 服务端生成随机 UUID 存储名并按白名单定 MIME，下载固定带 `Content-Disposition: attachment` 与 `X-Content-Type-Options: nosniff` |
 
 ### 超限请求怎样被拒绝
 
-后端配置了 `server.tomcat.max-swallow-size: 32MB`，超限上传能稳定收到 400。
+后端设置 `server.tomcat.max-swallow-size: 32MB`，大于 21MB 的请求上限。
 
-- Tomcat 默认只多读 2MB 被拒的请求体，之后直接断开，客户端可能收不到 400。
-- 这个值必须大于请求上限（`max-request-size` 21MB）。
-- 超过 32MB 的请求仍会在请求体没读完时被断开，这是有意的带宽保护。
-- `server.tomcat.connection-timeout` 保持默认或更短，不要调大。
+这样直连 Tomcat 的超限上传也能稳定收到 400 响应，不会被提前断连。
 
-生产环境在反向代理上把 `client_max_body_size` 设为约 21MB（或等效上限），作为第一道闸门。
+超过 32MB 的请求会提前断开作为带宽保护，`server.tomcat.connection-timeout` 请保持默认或更短。
 
-32MB 只在客户端直连 Tomcat 时起作用。
+生产环境务必在反向代理配置 `client_max_body_size 21m`（或等效上限）作为第一道闸门。
 
 ## 前端直传
 
-浏览器可以把文件直接传到对象存储，不经过后端转发。分三步：
+对象存储支持预签名时，浏览器可直接上传至云存储，不经后端中转字节流：
 
 <div class="ms-steps">
 
 ### 申请直传地址
 
-调 `POST /system/file/presigned-put`，请求体带 `filename` 和 `size`（字节）。超过 20MB 直接拒绝。
+调 `POST /system/file/presigned-put`，传 `filename`、`fileSize` 及 `accessLevel`。
 
-返回 `uploadUrl`、`headers` 和一次性凭证 `ticket`，有效期 15 分钟。
+校验通过后返回 `uploadUrl`、`headers` 和 15 分钟一次性 Redis 凭证 `ticket`。
 
-当前存储不支持直传（比如本地存储）时返回 `supported: false`，这时改用 `/system/file/upload`。
+本地存储等不支持直传的平台返回 `supported: false`，前端改用 `/system/file/upload`。
 
 ### 上传文件
 
-用 PUT 把文件传到 `uploadUrl`，原样带上返回的 `headers`。
+使用 `PUT` 向 `uploadUrl` 上传文件，并原样附带返回的 `headers`。
 
-签名绑定了 `Content-Length`、`Content-Type` 和 `Content-Disposition: attachment`。
-
-这三项改了任何一项，签名就失效。
+签名绑定大小、类型与 `Content-Disposition: attachment`，改任一项即失效。
 
 ### 登记附件
 
-调 `POST /system/file/create`，请求体带上第一步拿到的 `ticket`。校验通过后返回附件信息。
-
-凭证只能用一次。过期或用过之后，要从第一步重新来。
+调 `POST /system/file/create` 提交 `ticket`，服务端经 `GETDEL` 消费并回验登记。
 
 </div>
 
-### 服务端怎样校验
+### 服务端回验与暂存清理
 
-- 直传地址只签到私有暂存前缀 `tmp/`，不会直接写进 `public/` 或 `private/`。
-- 登记时，服务端先把暂存对象复制到一个客户端不知道的新 key。
-- 新 key 在 `public/` 或 `private/` 下，然后对**新 key** 回查。
-- 大小、类型和申请时不一致，或文件头对不上，新旧两个对象都删掉并拒绝。
-- 校验的就是最终登记的那份字节，不存在「校验完又被覆盖」的竞态。
-- 返回的附件 `filename` 和直传地址里的文件名不同。
+直传 URL 只签发到私有暂存前缀 `tmp/`，不会直写 `public/` 或 `private/`。
 
-### 暂存对象的清理
+登记时服务端先将暂存对象服务端复制到随机新 key，再对新 key 执行 HEAD 大小/类型核对与文件头魔数回验，彻底消除「先检后改」竞态。
 
-- 复制后立即删掉暂存对象，签名过期后（15 分钟加 1 分钟）再删一次。
-- 再删一次是为了防止有效期内被再次 PUT 后遗留。
-- 删不掉的对象进入待清理队列，定时任务每 10 分钟重删一次。
-- 连续失败 20 次后写 error 日志，需要人工处理。
-- 登记时抛异常的新 key 立即入队，60 秒后才处理。处理时先查登记表，已登记就不删。
-- 登记表查询失败时原样放回，不计失败次数，下一轮重试。
-- 连续查不了超过 144 轮（约 1 天）时，写一条汇总 error 日志，条目仍然不删。
-- 汇总日志带当轮越线的条数和前 5 个 key。
-- 删除前再校验：只删 `tmp/` 下的对象，或本次新生成、还没登记的随机 key。
-- 已登记的对象一律不删，打告警并丢弃该项。
-- 本地存储不签直传，但定时任务也会清掉本地 `tmp/` 下超过 1 天的文件。
+::: details 查看 PendingObjectCleaner 清理队列与护栏细节
+- 复制完成后立即删除暂存对象，并排入一条签名过期后（16 分钟）的延迟删除任务，清理有效期内重复 PUT 的残留。
+- 删除失败的对象入 Redis 队列，由 `PendingObjectCleaner` 每 10 分钟加锁重试。
+- 连续失败 20 次后输出 error 日志，交由运维人工清理。
+- 登记落库抛异常时，新 key 延迟 60 秒入队复查 `sys_attach`，已登记绝不删除。
+- 查表连续失败满 144 轮（约 1 天）输出汇总 error 告警，条目仍保留不删。
+- 本地存储虽不签直传，定时任务仍会兜底清理本地 `tmp/` 下超过 1 天的文件。
+:::
 
 ### 部署：暂存前缀 `tmp/`
 
-`tmp/` 只是直传的中转区。部署时必须做到两点：
+`tmp/` 仅为直传中转区，部署对象存储时须关闭 `tmp/` 公开读与 CDN 回源（只放开 `public/`）。
 
-- **不能公开读，不能走 CDN。** 公开读策略和 CDN 回源只配 `public/`。
-- **配生命周期规则，`tmp/` 下的对象 1 天后自动删除。** 这是部署侧的兜底。
+同时配置 1 天自动过期生命周期作为宕机兜底：
 
-服务端已经会删暂存对象，生命周期规则防的是进程宕机或队列丢失。各家存储的写法：
-
-| 存储 | 规则 |
+| 存储平台 | 1 天自动清理规则 |
 | --- | --- |
-| S3 | Lifecycle 规则，Filter 前缀 `tmp/`，Expiration Days=1 |
-| 阿里云 OSS | 生命周期规则，按前缀 `tmp/`，文件过期天数 1 天 |
-| 腾讯云 COS | 生命周期，指定前缀 `tmp/`，「删除文件」1 天 |
+| S3 / RustFS | Lifecycle 规则，Prefix 填 `tmp/`，Expiration Days = 1 |
+| 阿里云 OSS | 生命周期规则，按前缀 `tmp/` 设置 1 天后过期删除 |
+| 腾讯云 COS | 生命周期规则，指定前缀 `tmp/`，1 天后删除文件 |
 | MinIO | `mc ilm rule add --prefix "tmp/" --expire-days 1 <alias>/<bucket>` |
 
-配了 basePath 时，前缀写成 `<basePath>tmp/`。
+若配置了存储 `basePath`，前缀应写为 `<basePath>tmp/`。
 
 ## multipart 请求白名单 {#未登录的-multipart-请求}
 
-后端在所有过滤器之前检查 multipart 请求，只按请求行和请求头判断。
+`MultipartAuthFilter` 排在最高优先级，在解析表单前仅按请求行与请求头拦截上传。
 
-只有下面 7 个路径接受 multipart，其他路径收到 multipart 一律返回 415：
+默认仅 `MultipartGuardProperties` 中 7 条精确路径接受 `multipart/*`，其余返 415：
 
-- `/system/file/upload`
-- `/auth/avatar/upload`
-- `/system/richtext/image/upload`
-- `/system/user/import`
-- `/system/region/import`
-- `/system/track/sourcemap/upload`
-- `/system/ai/knowledge/asset/upload-file`
+| 允许路径 | 用途 |
+| --- | --- |
+| `/system/file/upload` | 通用附件上传 |
+| `/auth/avatar/upload` | 个人头像上传 |
+| `/system/richtext/image/upload` | 富文本图片上传 |
+| `/system/user/import` | 用户批量导入 |
+| `/system/region/import` | 行政区划导入 |
+| `/system/track/sourcemap/upload` | 埋点 SourceMap 上传 |
+| `/system/ai/knowledge/asset/upload-file` | AI 知识库文档上传 |
 
-这 7 个路径要求已登录，否则返回 401。被踢下线、被顶下线或已过期的令牌也是 401。
+命中白名单但未携带有效登录令牌返回 401（含过期或被踢会话）。判定严格遵守以下规则：
 
-具体权限仍按接口原有的权限码校验。判断规则：
+- 覆盖所有 `multipart/*`（大小写不敏感）；路径精确比对原始 URI，末尾斜杠、分号参数、编码变体与双斜杠均返 415。
+- 令牌仅从 `Authorization` 请求头或同名 Cookie 读取，URL 参数传令牌一律返回 401。
+- 被拒请求不读流、不写临时盘文件，并附带 `Connection: close` 响应头。
 
-- 所有 `multipart/*` 都算，Content-Type 不区分大小写。
-- 路径精确比对。末尾斜杠、`;参数`、编码字符、双斜杠、大小写不同，都按不在白名单返回 415。
-- 令牌只认请求头 `Authorization` 和同名 Cookie。用 URL 参数传令牌的 multipart 请求返回 401。
-- 被拒的 multipart 不会被解析，也不会写磁盘，响应带 `Connection: close`。
+::: warning 反向代理与客户端须知
+在 `max-swallow-size` 以内，容器仍可能读完请求体再丢弃，务必在反代设 21MB 上限。
 
-::: warning 部署和客户端要注意
-在 `server.tomcat.max-swallow-size` 以内，容器仍可能读完请求体再丢弃。部署时务必在反向代理上设置请求体上限（约 21MB）。
-
-客户端上传前要先确认已登录。未登录时可能收不到 401，而是看到连接被关闭。
+客户端上传前应确认已登录，否则未登录时可能直接看到连接关闭而非 401。
 :::
 
 ### 新增上传接口
 
-新增上传接口时，把路径加进 `mugsun.security.multipart.allowed-paths`。
-
-这个列表在 yml 里整体替换，要连默认 7 条一起写：
+扩展自定义上传端点时，须在 `mugsun.security.multipart.allowed-paths` 中连同默认 7 条整体配置：
 
 ```yaml
 mugsun:
@@ -217,65 +194,52 @@ mugsun:
         - /system/region/import
         - /system/track/sourcemap/upload
         - /system/ai/knowledge/asset/upload-file
-        - /system/demo/upload   # 新增的接口
+        - /system/demo/upload
 ```
 
-- 路径写 servletPath，不带 context-path，不支持通配。
-- 条目为空、不以 `/` 开头、含 `*` 或 `**`、含 `..`、`;`、`{` 或 `}` 时，后端拒绝启动。
-- 上传接口不能带路径变量。
-- 启动时后端对照接收文件的接口，不在列表里的打 WARN。
-- 能识别的写法：文件参数、`@RequestPart`、`consumes=multipart/*`。
-- 在方法里直接调 `getParts()` 的接口识别不了，要手工加进列表。
+条目只接受精确 `servletPath`（不含 `context-path`），含空白、通配符或路径变量将阻断启动。
 
-## 表单、流程、平台写接口
+启动时 `MultipartEndpointAudit` 会扫描文件接口，并对漏配路径输出 WARN 日志。
 
-| 接口 | 权限码 | 说明 |
+## 表单、流程与平台写接口
+
+部分核心写接口在路径拦截之外叠加独立权限码或平台超管（`000000` + `admin`）门控：
+
+| 接口 | 权限要求 | 说明 |
 | --- | --- | --- |
-| `POST /system/form/submit`、`/remove` | `sys:form:save`、`sys:form:remove` | 表单设计 |
+| `POST /system/form/submit`、`/remove` | `sys:form:save`、`sys:form:remove` | 表单设计保存与删除 |
 | `POST /system/flow/deploy` | `sys:flow:deploy` | 部署示例流程 |
-| `POST /system/flow/design`、`/design-graph` | `sys:flow:design`、`sys:flow:design-graph` | 流程设计 |
-| `POST /system/flow/definition/publish/{id}`、`unpublish/{id}` | `sys:flow:definition` | 发布、下线 |
-| `POST /system/rule/tenant-init` | `sys:rule:tenant-init` + 平台超管 | 演示用编排链，只记录三个步骤名 |
-| 租户、套餐、租户数据源的写接口 | `sys:tenant:*`、`sys:tenant-package:*`、`sys:tenant-datasource:*` + 平台超管 | 路径拦截之外再加一层 |
-
-平台超管指平台租户 `000000` 下持 `admin` 角色的账号。
+| `POST /system/flow/design`、`/design-graph` | `sys:flow:design`、`sys:flow:design-graph` | 流程定义设计 |
+| `POST /system/flow/definition/publish/{id}`、`unpublish/{id}` | `sys:flow:definition` | 发布与下线流程 |
+| `POST /system/rule/tenant-init` | `sys:rule:tenant-init` + 平台超管 | 规则引擎演示编排 |
+| 租户、套餐、租户数据源写接口 | `sys:tenant:*`、`sys:tenant-package:*`、`sys:tenant-datasource:*` + 平台超管 | 平台级资源双层门控 |
 
 ## 导出与导入权限码
 
-导出、导入和下载导入模板都用独立的权限码，按「模块:资源:export|import」命名。
-
-只有列表读权（`*:list`）的角色不能整表导出。
+导出、导入与模板下载使用独立权限码（`模块:资源:export|import`），仅持 `*:list` 列表权不能整表导出：
 
 | 接口 | 权限码 | 数据范围 |
 | --- | --- | --- |
-| `GET /system/user/export` | `sys:user:export` | 与用户列表相同：租户隔离 + 角色数据权限 |
-| `GET /system/user/import-template` | `sys:user:import` | 只含表头和一行示例 |
+| `GET /system/user/export` | `sys:user:export` | 租户隔离 + 角色数据权限，手机号按脱敏权限输出，不含身份证号 |
+| `GET /system/user/import-template` | `sys:user:import` | 仅表头与一行示例 |
 | `POST /system/user/import` | `sys:user:import` | 写入当前租户 |
-| `GET /system/region/export` | `sys:region:export` | 行政区划是全局数据 |
+| `GET /system/region/export` | `sys:region:export` | 全局行政区划数据（仅超级管理员） |
 | `GET /system/region/template`、`POST /system/region/import` | `sys:region:import` | 全局数据 |
-| `GET /system/ai/*/export`、`POST /system/ai/app/import` | AI 模块各自的导出、导入码 | 见 AI 文档 |
+| `GET /system/ai/*/export`、`POST /system/ai/app/import` | AI 模块导出与导入码 | 见 AI 模块文档 |
 
-- 「用户管理」下有「导出用户」`sys:user:export` 和「导入用户」`sys:user:import` 两个按钮权限。
-- 行政区划没有菜单节点，`sys:region:*` 只有超级管理员（通配 `*`）可用。
-- 没有权限时接口返回 HTTP 403，响应体 `code` 为 403。
-- 导出、导入都会写操作日志。用户导出与列表一样受数据权限约束。
-- 手机号按字段权限输出：没有查看权为空，没有明文权为脱敏。身份证号不在导出列里。
-
-从旧版本升级时，这些权限码会按原有权限自动补授，见[升级指南](/boot/upgrade#perm-codes)。
+所有导出与导入操作均自动写入操作审计日志；旧版本升级补授规则见[升级指南](/boot/upgrade#perm-codes)。
 
 ## 头像
 
-头像不需要 `sys:file:public`，使用专用端点：
+头像上传不要求 `sys:file:public`，由 `AvatarUploadController` 提供独立端点：
 
 | 端点 | 鉴权 | 说明 |
 | --- | --- | --- |
-| `POST /auth/avatar/upload` | 登录 | `multipart/form-data`，字段 `file`；上传后即设为本人头像，返回附件信息（`data.url` 为头像地址） |
-| `GET /auth/avatar/raw/{id}` | 匿名 | 输出头像图片，可直接作 `<img src>`；仅限头像公开区，与存储平台（本地 / MinIO / OSS）无关 |
-| `POST /auth/update-avatar` | 登录 | 绑定已有附件为头像；只接受本人上传、本租户、公开的附件，外链一律拒绝 |
+| `POST /auth/avatar/upload` | 登录 | `multipart/form-data` 字段 `file`，上传后同事务更新本人头像并返回 `data.url` |
+| `GET /auth/avatar/raw/{id}` | 匿名（`@SaIgnore`） | 仅输出 `public/avatar/` 公开头像，带 `Cache-Control: public, max-age=86400`，与底层存储无关 |
+| `POST /auth/update-avatar` | 登录 | 绑定本人本租户已上传公开附件为头像，外链一律拒绝 |
 
-- 只接受 png、jpg / jpeg、gif、webp，校验扩展名、MIME 与文件头，拒绝 svg。
-- 单张不超过 2MB。
-- 经网关访问时，与其他 `/auth` 接口一样加 `/api` 前缀。
+头像仅接受 2MB 以内的常见位图（`png`/`jpg`/`gif`/`webp`），核验文件头并拒绝 `svg`。
 
 ```bash
 curl -X POST http://localhost:8080/auth/avatar/upload \
@@ -283,14 +247,14 @@ curl -X POST http://localhost:8080/auth/avatar/upload \
   -F "file=@avatar.png"
 ```
 
-管理后台「个人中心」的头像上传用的就是 `/auth/avatar/upload`。
+管理后台「个人中心」的头像上传直接调用 `/auth/avatar/upload`；经反向代理访问时按需加 `/api` 前缀。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [数据权限](/boot/datascope/) 权限码之外，再按部门和本人过滤数据。
-- [开放平台](/boot/open-api) 让外部系统用密钥或 OAuth 调用接口。
-- [安全清单](/boot/security-checklist) 上线前逐项核对。
+- [数据权限](/boot/datascope/) 在功能权限之外，按部门与本人过滤行级数据。
+- [开放平台](/boot/open-api) 使用 OAuth2、API 密钥与 MCP Server 对外开放接口。
+- [安全清单](/boot/security-checklist) 上线前逐项核对权限、上传与代理安全项。
 
 </div>

@@ -14,10 +14,13 @@ Bind the selected date with `v-model`, in `YYYY-MM-DD` format.
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础与回到今天 -->
+  <!-- 默认与回到今天 -->
+  <ms-weekbar v-model="defaultDate" @change="onBasicChange" />
   <ms-weekbar
     ref="jumpRef"
     v-model="basicDate"
+    show-month
+    show-today-btn
     @change="onBasicChange"
     @weekchange="onWeekChange"
   />
@@ -42,6 +45,8 @@ const banned = ['2026-09-02', '2026-09-03']
 const basicDate = ref('2026-08-31')
 
 const circleDate = ref('2026-09-02')
+
+const defaultDate = ref('2026-08-31')
 
 const marked = ['2026-09-01', '2026-09-04']
 

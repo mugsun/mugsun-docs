@@ -188,5 +188,6 @@ Set this variable on the command line only, not in a `.env` file. It only works 
 - [Tenants and plans](/en/boot/tenant/manage) Create a tenant and set its account limit and expiry time.
 - [Local development](/en/pc/development#e2e) Two end-to-end suites, one with the captcha on and one with it off.
 - [Security checklist](/en/boot/security-checklist) Go through it item by item before going live.
+- [Security & engineering quality](/en/guide/security) Review behavioral captcha, Argon2id, TOTP and defense layers.
 
 </div>

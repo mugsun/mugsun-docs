@@ -1,28 +1,23 @@
 # Workflow
 
-Workflow is built on the Warm-Flow engine and handles multi-level approvals such as leave requests and expense claims.
+Workflow runs on the Warm-Flow engine for visual multi-level approvals. You can insert AI pre-check nodes so an AI app evaluates a submission before a human reviews it.
 
-A flow can include an AI pre-check node: an AI app reviews the request first, then a person approves it.
-
-![Flow Definitions page: one row per flow, with a Start button on the right](/screenshots/pc/workflow-definitions.png)
+![Flow Definitions page: each workflow listed with a Start button on the right](/screenshots/pc/workflow-definitions.png)
 
 ## What it does
 
-- Draw flows in Flow Designer, with approval nodes, condition branches, parallel branches and AI nodes.
-- Suspend, activate and delete flows in Flow Designer, or copy one as a new version.
-- Browse flows in Flow Definitions and click Start to submit a request.
-- Handle to-dos in Approval Center, and see the flows you started, handled or were copied on.
-- A task can be approved or returned, and also transferred, delegated, or given extra or fewer signers. A flow can also be withdrawn, voided or copied to others.
-- A flow node can be bound to a [form](./form), with each field set to read-only, writable or hidden on that node.
+- Design approval nodes, conditional branches, parallel branches, and AI nodes visually in Flow Designer.
+- Publish, suspend, activate, copy new versions, and delete flow definitions.
+- Process tasks in Approval Center, including My Todos, Initiated, Done, and CC views.
+- Support approve, reject, transfer, delegate, add/reduce signers, withdraw, terminate, and CC.
+- Bind [forms](./form) to nodes with per-node field rules (read-only, writable, or hidden).
 
 ## Enable it
 
-Workflow starts with the backend and needs no extra configuration. Its tables are created by Flyway migrations.
+Workflow starts with the backend automatically; tables are created by the single-baseline Flyway migration. Using AI pre-check nodes requires two prerequisites:
 
-The AI pre-check node has two more requirements:
-
-- The AI module is enabled.
-- The tenant has an enabled AI app of type `workflow` or `chatflow`.
+- The `mugsun-boot-ai` module is active (`LocalAiFlowApprovalPort` available).
+- The current tenant has an enabled AI app of type `workflow` or `chatflow`.
 
 ## Use it
 
@@ -30,303 +25,218 @@ The AI pre-check node has two more requirements:
 
 ### Design and publish a flow
 
-The platform super admin opens System Settings → Flow Designer, creates a flow, sets its code, name and the candidates of each node, then publishes it.
+As platform super admin, open System Settings → Flow Designer, set the flow code, nodes, and candidate approvers, then publish.
 
 ### Start a flow
 
-A user opens Flow Definitions and clicks Start on the row of the flow to use.
+Open Flow Definitions and click **Start** on the target workflow row to submit a request.
 
 ### Handle the task
 
-The approver sees the task in the to-do tab of Approval Center, opens it and handles it. Todo Workbench works too.
+Approvers open the pending task in Approval Center or Todo Workbench and submit their decision.
 
-![To-do list in Approval Center, with a Handle button on each task](/screenshots/pc/workflow-approval-center.png)
+![Approval Center todo list with a Handle button on each task row](/screenshots/pc/workflow-approval-center.png)
 
-### Watch running flows
+### Manage running flows
 
-Running Flows lists the flows that have not finished. Users with `sys:flow:running:terminate` can terminate one.
+Inspect active instances under Running Flows; users with `sys:flow:running:terminate` can terminate a running instance.
 
 </div>
 
-To start a flow from backend code, call `POST /system/flow/start-by/{flowCode}/{businessId}`.
+From backend code, start a flow via `POST /system/flow/start-by/{flowCode}/{businessId}`.
 
-Who approves each node is decided by the flow design alone. The request cannot name approvers.
-
-A second start is rejected while a flow with the same flow code and business ID is still in progress. Once that flow finishes, is terminated or is withdrawn, the ID can be used again.
+Approvers are determined solely by the flow definition and cannot be overridden by request payloads. Starting a duplicate active instance for the same flow code and business ID is rejected until the prior instance completes, is terminated, or is withdrawn.
 
 ## AI pre-check node {#ai-approval}
 
-When a flow reaches an AI pre-check node, it runs the AI app bound to the node and writes the verdict into flow variables.
+When a flow enters an AI pre-check node, `AiApprovalNodeListener` runs the bound AI app via `AiFlowApprovalPort` and writes results back into flow variables.
 
-- On success, the node passes by itself and the flow moves to the next node.
-- On failure, the node follows its [failure strategy](#ai-approval-failure).
+| Outcome | Transition |
+| --- | --- |
+| Run succeeds and `ai_pass` is not `false` | Auto-passes (`PASS`) to the next node |
+| Run succeeds and `ai_pass` is `false` | Records `AI_NOT_PASSED`, keeps output variables, and runs the [failure strategy](#ai-approval-failure) |
+| Run fails or times out | Records the error code and runs the [failure strategy](#ai-approval-failure) |
 
-The next approver opens the task and sees the AI summary, whether it suggests approval, and the reason.
+A negative business verdict (`ai_pass=false`) never passes silently, so downstream nodes do not need extra guard conditions. Subsequent approvers see the AI summary, recommendation, and reasoning.
 
 ### Bind an app
 
-The node names one AI app with `aiFlowId`. The app must meet every condition below, or the node fails.
+Set `aiFlowId` on the node to bind an AI app. `AiApprovalAppGate` verifies five conditions before execution:
 
-| Condition | Failure code when not met |
+| Check | Error code if violated |
 | --- | --- |
-| The app exists | `AI_APP_MISSING` |
-| The app and the flow belong to the same tenant | `AI_TENANT_DENIED` |
-| The app is enabled | `AI_APP_DISABLED` |
-| The app type is `workflow` or `chatflow` | `AI_APP_TYPE_DENIED` |
-| The app contains no [forbidden node](#ai-approval-forbidden) | `AI_CAPABILITY_DENIED` |
+| App exists | `AI_APP_MISSING` |
+| App and flow share the same tenant | `AI_TENANT_DENIED` |
+| App status is enabled | `AI_APP_DISABLED` |
+| App type is `workflow` or `chatflow` | `AI_APP_TYPE_DENIED` |
+| App contains no [forbidden nodes](#ai-approval-forbidden) | `AI_CAPABILITY_DENIED` |
 
-An app or a flow instance without tenant information also fails with `AI_TENANT_DENIED`.
-
-The dropdown in the designer lists only enabled apps of these two types in the current tenant.
-
-When you develop the admin console locally, set `VITE_FLOW_AI_MOCK` to `true` to fill the dropdown with local sample data. The switch works in development mode only.
+Missing tenant information on either the app or the flow instance fails closed with `AI_TENANT_DENIED`. In local frontend development, set `VITE_FLOW_AI_MOCK=true` to populate mock app options.
 
 ### Input: `inputMap`
 
-`inputMap` decides which flow variables are passed to the AI. The designer requires it.
+`inputMap` explicitly maps flow variable names to AI input keys (leaving the target blank keeps the same name):
 
-Each entry maps a flow variable name to an AI input name. A blank input name means the same name as the flow variable.
-
-- Only keys that are listed in the map and present in the flow variables are passed.
-- An empty object `{}` passes nothing.
-- Without a map, the flow variables are not passed to the AI as a whole.
-
-The approval history keeps a summary of the input. Values of keys whose names contain words like `password`, `token` or `secret` are shown as `***`.
+- Only keys listed in `inputMap` and present in flow variables are forwarded; `{}` passes no inputs.
+- Omitting `inputMap` never dumps all flow variables to the AI app.
+- Approval history stores a masked input summary where keys matching `password`, `token`, or `secret` appear as `***`.
 
 ### Output: `outputMap`
 
-`outputMap` decides which AI outputs are written back to flow variables. Each entry maps an AI output name to a flow variable name.
-
-Only these flow variable names are allowed:
+`outputMap` maps AI output keys back to flow variables. Target keys are strictly allowlisted:
 
 | Flow variable | Meaning |
 | --- | --- |
-| `ai_summary` | Summary |
-| `ai_pass` | Whether the AI suggests approval, a boolean |
-| `ai_reason` | Reason |
-| `ai_run_id` | The id of this run. The system writes it on success |
-| Keys starting with `ai_ext_` | Custom extensions. Only letters, digits and underscores may follow the prefix |
+| `ai_summary` | Summary text; falls back to app variable `output` when absent |
+| `ai_pass` | Pass recommendation; coerces booleans and `true`/`false`/`1`/`0` |
+| `ai_reason` | Reasoning or rejection explanation |
+| `ai_run_id` | AI run ID written automatically on success |
+| `ai_ext_*` | Custom extension keys using letters, digits, and underscores only |
 
-A name outside the list is rejected when you publish the flow, and is not written back at runtime either. This keeps AI output from changing other variables in the flow.
-
-Without `outputMap`, `ai_summary`, `ai_pass` and `ai_reason` in the AI output are written back under the same names.
-
-If there is still no `ai_summary` after that, the value of the app variable `output` is used as the summary.
+Disallowed target keys fail on publish and are dropped at runtime so AI output cannot overwrite approval variables. Leaving `outputMap` empty writes back `ai_summary`, `ai_pass`, and `ai_reason` by matching names.
 
 ### Timeout and failure strategy {#ai-approval-failure}
 
-| Setting | Default | Notes |
+| Option | Default | Description |
 | --- | --- | --- |
-| `timeoutMs` | `120000` | Timeout of the AI run in milliseconds, at most `300000` |
-| `onFailure` | `rejectLast` | What to do on failure. Values are listed below |
+| `timeoutMs` | `120000` | AI execution timeout in milliseconds (hard cap `300000`) |
+| `onFailure` | `rejectLast` | Action taken on execution failure or `ai_pass=false` |
 
 | `onFailure` value | Effect |
 | --- | --- |
-| `rejectLast` | Return to the previous node |
-| `stay` | Keep the task at the AI node. The initiator handles it by hand from the to-do list |
-| `transfer:role:<role code>` | Transfer to the people in that role. If the role has nobody, return to the previous node |
+| `rejectLast` | Rejects back to the previous node |
+| `stay` | Keeps the task at the AI node for manual handling by the initiator |
+| `transfer:role:<roleCode>` | Transfers to users with that role in the same tenant; falls back to `rejectLast` if empty |
 
-On failure, the system writes the failure code to the flow variable `ai_error_code` and the reason to `ai_error_msg`.
+On failure or rejection, the backend writes `ai_error_code` and `ai_error_msg` to flow variables:
 
-| Failure code | Cause |
+| Error code | Cause |
 | --- | --- |
-| `AI_APP_MISSING` | The node has no app bound, or the app does not exist |
-| `AI_APP_DISABLED` | The app is not enabled |
-| `AI_APP_TYPE_DENIED` | The app type is not `workflow` or `chatflow` |
-| `AI_TENANT_DENIED` | The app belongs to another tenant, or tenant information is missing |
-| `AI_CAPABILITY_DENIED` | The app contains a forbidden node |
-| `AI_TIMEOUT` | The run timed out |
-| `AI_EXECUTE_ERROR` | The run failed, or writing the result back to the flow failed |
+| `AI_APP_MISSING` | No app bound, app missing, or AI module unavailable |
+| `AI_APP_DISABLED` | Bound AI app is disabled |
+| `AI_APP_TYPE_DENIED` | App type is neither `workflow` nor `chatflow` |
+| `AI_TENANT_DENIED` | Cross-tenant binding or missing tenant metadata |
+| `AI_CAPABILITY_DENIED` | App DSL contains a forbidden side-effect node |
+| `AI_NOT_PASSED` | App succeeded but returned `ai_pass=false` |
+| `AI_TIMEOUT` | Execution exceeded `timeoutMs` |
+| `AI_EXECUTE_ERROR` | Invalid node config, runtime error, or write-back failure |
 
 ### Forbidden nodes {#ai-approval-forbidden}
 
-An AI app bound to an approval flow must not contain nodes of the types below. If it contains any of them, the node fails with `AI_CAPABILITY_DENIED`.
+AI apps embedded in approval flows cannot contain side-effect nodes; any match fails with `AI_CAPABILITY_DENIED`:
 
 | Category | Node types |
 | --- | --- |
-| Database | `db`, `sql`, `jdbc` |
+| Database access | `db`, `sql`, `jdbc` |
 | Outbound HTTP | `http`, `https`, `rest`, `fetch`, `webhook` |
-| Tools | `mcp`, `tool` |
-| Scripts | `code`, `js`, `javascript`, `groovy`, `script` |
+| External tools | `mcp`, `tool` |
+| Scripting | `code`, `js`, `javascript`, `groovy`, `script` |
 | Notifications | `notice`, `notify`, `notification`, `channel`, `webhook_notice` |
 
-In other words, an AI app inside an approval flow cannot reach the database or external APIs, and cannot call tools, run scripts or send notifications.
-
-Nodes such as LLM (`llm`), knowledge base retrieval (`rag`) and variable assignment (`updateVar`) are not affected.
+LLM (`llm`), knowledge-base retrieval (`rag`), and variable assignment (`updateVar`) nodes are allowed.
 
 ### Run record: `aiTrace`
 
-Whenever the AI node passes, returns or transfers the task by itself, it leaves an `aiTrace` in the approval history. Open the history of the flow in Approval Center to see it.
+Whenever an AI node passes, rejects, or transfers, it stores an `aiTrace` JSON payload in the approval history viewable in Approval Center:
 
-| Field | Meaning |
+| Field | Description |
 | --- | --- |
-| `aiFlowId` | Id of the bound app |
-| `runId` | Id of this run |
-| `inputSummary` | Input summary, with sensitive values hidden |
-| `output` | The `ai_summary`, `ai_pass` and `ai_reason` written back |
-| `errorCode`, `errorMsg` | Failure code and cause, empty on success |
-| `durationMs` | Duration in milliseconds |
+| `aiFlowId` / `runId` | Bound AI app ID and execution run ID |
+| `inputSummary` | Redacted summary of forwarded inputs |
+| `output` | Written `ai_summary`, `ai_pass`, and `ai_reason` values |
+| `errorCode` / `errorMsg` | Failure code and message (`null` on pass) |
+| `durationMs` | Elapsed execution time in milliseconds |
 
-With the `stay` strategy the task is not finished yet, so read the flow variables `ai_error_code` and `ai_error_msg` instead.
+When `onFailure` is `stay`, the task remains open; inspect `ai_error_code` and `ai_error_msg` in flow variables.
 
-### Demo data for the pre-check
-
-Start the backend with `mugsun.lab.seed-fronttest` set to `true` and it writes a set of demo data. The switch is for local trials only. Keep it off in production.
-
-- A demo AI app for the pre-check, of type `workflow`.
-- The flow `ai-preaudit`: start → AI pre-check → human review → end.
-
-The demo app calls no LLM. It only uses variable assignment to produce the summary, the verdict and the reason.
-
-After startup, start `ai-preaudit` in Flow Definitions to walk through the whole process.
-
-### Limits of the pre-check node
-
-- An AI app cannot start an approval flow the other way round.
-- AI apps have no publishing or versioning yet. After an app changes, the next pre-check runs the new content.
+::: details Local pre-check demo data and limits
+- Enabling `mugsun.lab.seed-fronttest=true` locally seeds the demo workflow app and approval flow `ai-preaudit` without requiring a live LLM. Never enable this in production.
+- AI apps cannot trigger approval flows in reverse, and edits to an AI app take effect immediately on the next pre-check run.
+:::
 
 ## For each and Parallel nodes {#ai-flow-control}
 
-AI app orchestration has two control nodes: `foreach` handles the elements of an array one by one, and `parallel` runs several branches at the same time.
+AI app orchestration provides `foreach` and `parallel` control nodes (`AiFlowControlConstants`) executed by the AI flow engine independently of Warm-Flow. For canvas editing, see [Designers](/en/pc/designer#ai-flow-control).
 
-They are scheduled by the AI app's own execution engine and are unrelated to the parallel node of approval flows. For how to use them in the designer, see [Designers](/en/pc/designer#ai-flow-control).
-
-| Node type | Name in the designer | What it does |
+| Node type | Designer label | Purpose |
 | --- | --- | --- |
-| `foreach` | For each | Runs the loop body once for each element of an array, in order |
-| `parallel` | Parallel | Runs several branches at the same time and continues after all of them end |
-
-All fields below go in the node's `data`.
+| `foreach` | Loop | Run a body sequence once per element in an array |
+| `parallel` | Parallel | Run multiple branches concurrently and join when all finish |
 
 ### For each: `foreach`
 
-| Field | Default | Notes |
+| Field | Default | Description |
 | --- | --- | --- |
-| `inputPath` | None, required | Variable name or dotted path of the array. The value must be an array |
-| `bodyNodeIds` | None, required | The loop body: ids of the nodes to run in each round, in order |
-| `itemVar` | `item` | The current element is written to this variable |
-| `indexVar` | `index` | The current index is written to this variable, starting from 0 |
-| `maxIterations` | `20` | Maximum number of rounds, capped at `100` |
-| `timeoutMs` | `120000` | Timeout of the whole node in milliseconds, capped at `300000` |
-| `aggregate` | `array` | How results are aggregated. Values are listed below |
-| `outputVar` | `foreachResults` | The aggregated result is written to this variable |
-| `onItemFailure` | `continue` | What to do when a round fails. Values are listed below |
+| `inputPath` | Required | Variable name or dot path resolving to an array |
+| `bodyNodeIds` | Required | Ordered body node IDs executed each iteration (max 50) |
+| `itemVar` / `indexVar` | `item` / `index` | Current element and zero-based index variable names |
+| `maxIterations` | `20` | Max iterations (hard cap `100`); excess items set `truncated: true` |
+| `timeoutMs` | `120000` | Node timeout in milliseconds (hard cap `300000`) |
+| `aggregate` | `array` | Aggregation mode: `array` (successful outputs), `last`, or `none` |
+| `outputVar` | `foreachResults` | Variable receiving aggregated results |
+| `onItemFailure` | `continue` | Per-item error handling: `continue` or `abort` |
 
-Values of `aggregate`:
-
-- `array`: collect the output of every round into an array. Failed rounds are left out.
-- `last`: keep only the output of the last round.
-- `none`: write no aggregated result.
-
-Values of `onItemFailure`:
-
-- `continue`: record the error of this round and go on with the next one.
-- `abort`: fail the whole node with `AI_FOREACH_ITEM_ERROR`.
-
-How it runs:
-
-- Rounds run one after another. The next round starts after the previous one ends.
-- When the array is longer than `maxIterations`, only the leading elements are handled. The node still succeeds, with `truncated` set to `true` in the result.
-- All rounds share one set of variables. `item` and `index` are overwritten every round, and changes to other variables carry over to the next round.
-- The loop body holds at most 50 nodes and cannot contain another `foreach` or `parallel`.
-- Body nodes are attached through `bodyNodeIds` and need no edges on the canvas.
-- The whole node counts as one step in the app's total step count.
-
-The designer also saves `bodyMode: nodeIds`. This is the only value for now.
+Iterations run sequentially and share variable state; body nodes are linked via `bodyNodeIds` without canvas edges and cannot nest control nodes.
 
 ### Parallel: `parallel`
 
-| Field | Default | Notes |
+| Field | Default | Description |
 | --- | --- | --- |
-| `branches` | None, required | The list of branches: at least 2, at most `maxBranches` |
-| `branches[].id` | None, required | Branch id, unique within the node |
-| `branches[].bodyNodeIds` | None, required | Ids of the nodes this branch runs, in order |
-| `branches[].outputVar` | `branch_<branch id>` | When the branch succeeds, its output is written to this variable |
-| `maxBranches` | `8` | Upper limit of branches, at most `16` |
-| `timeoutMs` | `120000` | Timeout of the whole node in milliseconds, capped at `300000` |
+| `branches` | Required | Branch definitions (at least 2, up to `maxBranches`) |
+| `branches[].id` | Required | Unique branch ID within the node |
+| `branches[].bodyNodeIds` | Required | Ordered node IDs executed within the branch |
+| `branches[].outputVar` | `branch_<branchId>` | Output variable written on branch success |
+| `maxBranches` | `8` | Branch limit (hard cap `16`) |
+| `timeoutMs` | `120000` | Whole-node timeout in milliseconds (hard cap `300000`) |
 
-How it runs:
+Branches run concurrently under the run's tenant context with isolated variable copies. A failed branch does not cancel siblings; combined results write to `parallelResults` with `partial: true`.
 
-- Branches run at the same time. The node ends after all of them end.
-- Each branch gets a copy of the variables as they were on entering the node, so branches do not affect each other.
-- A failed branch does not cancel the others. The node still succeeds, with `partial` set to `true` in the result.
-- The status and output of every branch are collected in the variable `parallelResults`, keyed by branch id.
-- If a branch is still running when the timeout is reached, the node fails with `AI_PARALLEL_TIMEOUT`.
-- A branch cannot contain another `foreach` or `parallel`.
-- Every branch runs under the tenant of the current run.
+### Error codes and demo data
 
-The designer also saves `waitAll: true` and `onBranchFailure: continue`. These are the only values for now, and the panel locks them.
+In run details, `foreach` exposes `iterations` and `truncated`, while `parallel` exposes `branches` and `partial`.
 
-### Read the result in the run detail
-
-In the run detail of an app, these two nodes carry a few more items:
-
-- A `foreach` node: the record of every round in `iterations`, and whether the array was cut short in `truncated`.
-- A `parallel` node: the record of every branch in `branches`, and whether only some branches succeeded in `partial`.
-
-### Error codes
-
-| Error code | When it appears |
+| Error code | When it occurs |
 | --- | --- |
-| `AI_FOREACH_INPUT_NOT_ARRAY` | `inputPath` is missing, or the value is not an array |
-| `AI_FOREACH_MAX_ITERATIONS` | `maxIterations` is set above 100 in the designer |
-| `AI_FOREACH_TIMEOUT` | The `foreach` node timed out |
-| `AI_FOREACH_BODY_INVALID` | The loop body is empty, names a missing node, is nested, or holds more than 50 nodes |
-| `AI_FOREACH_ITEM_ERROR` | A round failed |
-| `AI_PARALLEL_BRANCH_INVALID` | The branch count, a branch id or a branch body is invalid |
-| `AI_PARALLEL_TIMEOUT` | The `parallel` node or one of its branches timed out |
-| `AI_PARALLEL_BRANCH_FAILED` | A branch failed. Recorded only in the result of that branch |
-| `EXECUTE_ERROR` | Any other unclassified run error |
+| `AI_FOREACH_INPUT_NOT_ARRAY` | `inputPath` is blank or does not resolve to an array |
+| `AI_FOREACH_MAX_ITERATIONS` | Configured `maxIterations` exceeds 100 |
+| `AI_FOREACH_TIMEOUT` | `foreach` node timed out |
+| `AI_FOREACH_BODY_INVALID` | Body is empty, missing nodes, nested, or exceeds 50 nodes |
+| `AI_FOREACH_ITEM_ERROR` | An iteration failed under `onItemFailure: abort` |
+| `AI_PARALLEL_BRANCH_INVALID` | Invalid branch count, duplicate ID, or invalid body |
+| `AI_PARALLEL_TIMEOUT` | `parallel` node or a branch timed out |
+| `AI_PARALLEL_BRANCH_FAILED` | A branch failed (recorded inside that branch's result) |
+| `EXECUTE_ERROR` | Unclassified execution error |
 
-### Use them with the AI pre-check
+Apps bound to an [AI pre-check node](#ai-approval) may use `foreach` and `parallel`; [forbidden node](#ai-approval-forbidden) checks scan loop bodies and branches as well.
 
-The app bound to an [AI pre-check node](#ai-approval) can use `foreach` and `parallel`.
-
-- The list of [forbidden nodes](#ai-approval-forbidden) still applies, and the nodes in loop bodies and branches are checked too.
-- The approver still sees the `ai_pass`, `ai_summary` and `ai_reason` written back.
-
-### Demo data for control nodes
-
-With `mugsun.lab.seed-fronttest` on (keep it off in production), three more demo apps are written:
-
-| App | Content |
-| --- | --- |
-| Array iteration demo | Runs directly: `foreach` plus a text node |
-| Two-way parallel demo | Runs directly: `parallel` with two branches |
-| Iteration pre-check demo | Works with the approval flow `ai-foreach-preaudit`: iterate first, then produce the summary, the verdict and the reason |
-
-### Limits of control nodes
-
-- A loop body or a branch can only be a chain of nodes that run in order. Nesting is not supported.
-- The rounds of `foreach` only run one after another. Handling several elements at the same time is not supported.
-- `parallel` cannot end as soon as one branch fails (`failFast`).
-- There is no per-tenant limit on how many run at the same time.
-- The node types are only `foreach` and `parallel`. There is no `loop` alias.
-- The canvas does not draw frames around loop bodies and branches. Configure them with the node list in the property panel.
+::: details Control-node demo data and limits
+- Local `mugsun.lab.seed-fronttest=true` also seeds three demo apps (array loop, two-way parallel, and loop pre-check) plus approval flow `ai-foreach-preaudit`.
+- Nesting control nodes, concurrent `foreach` execution, `parallel` `failFast`, and the `loop` alias are not supported.
+:::
 
 ## Notes
 
-- Only the platform super admin can design, publish and manage flow definitions.
-- Starting a flow needs no permission code. Only the assigned approvers can handle a task.
-- A published flow cannot be edited directly. To change it, draw it again with the same code and publish; the previous version becomes unpublished.
-- The handler of an AI pre-check node defaults to the initiator of the flow. With the `stay` strategy, the task shows up in the initiator's to-do list.
+- Flow design, publishing, and definition management are platform super admin only.
+- Starting a flow requires no extra permission code; handling a task is restricted to assigned approvers.
+- Published flows are immutable; redesign and publish under the same code to supersede the previous version.
+- The default handler for an AI pre-check node is the flow initiator, who receives the task when `onFailure` is `stay`.
 
 ## Verify
 
-After starting a flow, look at its instance and pending tasks:
+After starting a flow, inspect the instance and pending task tables:
 
 ```sql
 SELECT id, flow_status, node_name, create_time FROM flow_instance ORDER BY create_time DESC LIMIT 5;
 SELECT id, instance_id, node_name, create_time FROM flow_task ORDER BY create_time DESC LIMIT 5;
 ```
 
-The tasks an approver sees in Todo Workbench match the rows in `flow_task` one to one.
+Tasks shown in the approver's Todo Workbench correspond directly to rows in `flow_task`.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Forms](./form) Bind a form to a flow node and control field access per node.
-- [Designers](/en/pc/designer) How to use the flow designer and AI app orchestration.
+- [Forms](./form) Bind custom forms to workflow nodes with per-node field permissions.
+- [Designers](/en/pc/designer) Use the flow designer and AI app orchestration canvas.
 
 </div>

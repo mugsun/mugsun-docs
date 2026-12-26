@@ -5,34 +5,52 @@ demo: pages/scene/feed-list
 
 # 消息信息流
 
-完整消息列表页模板，集成搜索过滤、分段筛选、下拉刷新、左滑操作与骨架空态。
+面向通知中心与会话收件箱的消息列表模板，串联关键词搜索、未读筛选、下拉刷新、单行互斥左滑与撤销反馈。
 
-## 用到的组件
+## 组件组合
 
-- 顶部导航：[Navbar 导航栏](../components/navbar) · [Search 搜索](../components/search) · [Segmented 分段选择](../components/segmented)
-- 列表交互：[Pull Refresh 下拉刷新](../components/pull-refresh) · [Swipe Cell 滑动单元格](../components/swipe-cell) · [Badge 徽标](../components/badge)
-- 反馈与状态：[Action Sheet 动作面板](../components/action-sheet) · [Snackbar 消息条](../components/snackbar) · [Skeleton 骨架屏](../components/skeleton) · [Empty 空状态](../components/empty) · [Loading 加载](../components/loading)
+| 组件 | 标签 | 在本页的职责 |
+| --- | --- | --- |
+| [Navbar 顶栏](../components/navbar) | `ms-navbar` | 展示页面标题与一键全部已读入口 |
+| [Search 搜索](../components/search) | `ms-search` | 实时按标题或摘要过滤会话 |
+| [Segmented 分段](../components/segmented) | `ms-segmented` | 在「全部」与「未读」消息之间快速切换 |
+| [Pull Refresh 下拉刷新](../components/pull-refresh) | `ms-pull-refresh` | 承载列表下拉同步与触底加载 |
+| [Swipe Cell 滑动单元格](../components/swipe-cell) | `ms-swipe-cell` | 单行左滑露出归档或删除操作，支持同行互斥 |
+| [Badge 徽标](../components/badge) | `ms-badge` | 在行尾展示当前会话未读条数 |
+| [Snackbar 消息条](../components/snackbar) | `ms-snackbar` | 删除或归档后在底部提供限时撤销按钮 |
+| [Skeleton 骨架屏](../components/skeleton) | `ms-skeleton` | 首次拉取列表时的加载占位 |
+| [Empty 空状态](../components/empty) | `ms-empty` | 搜索无命中或未读清空后的空态提示 |
 
-## 核心要点
+## 交互要点
 
-- 顶部组合 `ms-navbar` + `ms-search` + `ms-segmented`，支持实时关键词过滤与「全部 / 未读」切换。
-- 列表行包裹 `ms-swipe-cell` 实现左滑已读/删除，删除后通过 `ms-snackbar` 提供撤销操作。
-- 首次加载展示 `ms-skeleton`，筛选无结果时平滑切换为 `ms-empty`。
+- 用 `openedId` 绑定每行 `ms-swipe-cell` 的 `:opened`，打开新行时自动合拢上一行，避免多行同时展开。
+- 删除消息前保留被删条目快照与原下标，配合 `ms-snackbar` 的撤销动作可无损恢复。
+- 开始滚动列表时清空 `openedId`，收起已滑开的菜单行以保持列表整洁。
 
 ## 页面骨架
 
 ```vue
 <template>
   <view :class="pageClass">
-    <ms-navbar title="消息列表" />
+    <ms-navbar title="消息列表" :fixed="false" />
     <ms-search v-model="keyword" placeholder="搜索消息" />
-    <ms-segmented v-model="filter" :options="filters" />
+    <ms-segmented v-model:value="filterIndex" :options="filters" block />
 
-    <ms-pull-refresh v-model="refreshing" @refresh="onRefresh">
+    <ms-pull-refresh
+      v-model="refreshing"
+      fill
+      @refresh="onRefresh"
+      @scroll="openedId = ''"
+    >
       <ms-skeleton v-if="loading" :rows="4" />
       <ms-empty v-else-if="filtered.length == 0" description="暂无匹配消息" />
       <view v-else>
-        <ms-swipe-cell v-for="item in filtered" :key="item['id']">
+        <ms-swipe-cell
+          v-for="item in filtered"
+          :key="item['id']"
+          :opened="openedId == item['id']"
+          @open="openedId = item['id'] as string"
+        >
           <ms-cell :title="item['title']" :description="item['desc']">
             <template #note>
               <ms-badge v-if="(item['unread'] as number) > 0" :count="item['unread']" />
@@ -45,31 +63,37 @@ demo: pages/scene/feed-list
       </view>
     </ms-pull-refresh>
 
-    <ms-snackbar v-model:visible="showUndo" content="已删除消息" action-text="撤销" @action="onUndo" />
+    <ms-snackbar
+      v-model:visible="showUndo"
+      content="已删除消息"
+      placement="bottom"
+      action-text="撤销"
+      @action="onUndo"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
-import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui/common/theme'
+import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('feed-page'))
 const keyword = ref('')
-const filter = ref('all')
-const filters: Record<string, any>[] = [
-  { label: '全部', value: 'all' },
-  { label: '未读', value: 'unread' },
-]
+const filterIndex = ref(0)
+const filters = ['全部', '未读']
 const loading = ref(false)
 const refreshing = ref(false)
+const openedId = ref('')
 const showUndo = ref(false)
+const lastRemoved = ref<Record<string, any> | null>(null)
+
 const list = ref<Record<string, any>[]>([
-  { id: '1', title: '系统通知', desc: '版本发布完成', unread: 2 },
-  { id: '2', title: '审批提醒', desc: '有一条待处理申请', unread: 0 },
+  { id: '1', title: '系统通知', desc: '1.0.0 版本发布完成', unread: 2 },
+  { id: '2', title: '审批提醒', desc: '有一条待处理的报销单', unread: 0 },
 ])
 
 const filtered = computed((): Record<string, any>[] => {
   return list.value.filter((item) => {
-    if (filter.value == 'unread' && (item['unread'] as number) == 0) return false
+    if (filterIndex.value == 1 && (item['unread'] as number) == 0) return false
     return keyword.value.length == 0 || (item['title'] as string).includes(keyword.value)
   })
 })
@@ -81,11 +105,18 @@ function onRefresh(): void {
 }
 
 function onRemove(id: string): void {
+  const found = list.value.find((it) => it['id'] == id) ?? null
+  lastRemoved.value = found
+  openedId.value = ''
   list.value = list.value.filter((it) => it['id'] != id)
   showUndo.value = true
 }
 
 function onUndo(): void {
+  if (lastRemoved.value != null) {
+    list.value = [lastRemoved.value].concat(list.value)
+    lastRemoved.value = null
+  }
   showUndo.value = false
 }
 
@@ -94,3 +125,8 @@ onPageShow(() => {
 })
 </script>
 ```
+
+::: details 跨端与定制建议
+- 长按单行需要展开「置顶 / 标为已读 / 删除」等多项操作时，可搭配 [Action Sheet 动作面板](../components/action-sheet)。
+- 列表超过 200 条会话时，建议改为分页拉取或结合 [Virtual List 虚拟列表](../components/virtual-list) 控制节点数。
+:::

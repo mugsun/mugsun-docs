@@ -2,14 +2,23 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import landUrl from '../home/land-mask.webp'
+import HomeBenchBand from './HomeBenchBand.vue'
+import InlinePhoneDemo from './InlinePhoneDemo.vue'
 
 // All copy comes from the `landing` block in the page frontmatter (index.md and en/index.md).
 // This component only renders it; what moves is in ../home/hero.js, sections.js and features.js,
 // loaded once the page is in the browser.
-const { frontmatter, isDark, theme } = useData()
+const { frontmatter, isDark, lang, theme } = useData()
+const isEn = computed(() => (lang.value || '').toLowerCase().startsWith('en'))
 const d = computed<any>(() => frontmatter.value.landing ?? {})
 const g = computed<any>(() => d.value.hero?.globe ?? {})
 const root = ref<HTMLElement | null>(null)
+
+const activeShotIdx = ref(0)
+const windowTone = ref<'dark' | 'light'>(isDark.value ? 'dark' : 'light')
+const liveMounted = ref(false)
+const liveActive = ref(false)
+let sectionsHandle: { setTheme(dark: boolean): void; destroy(): void; setLivePaused?(on: boolean): void } | null = null
 
 const MODES = ['track', 'gis', 'ai'] as const
 
@@ -34,15 +43,25 @@ const gap = (line: string, i: number) => {
   return i < d.value.hero.title.length - 1 && /[\x21-\x7e]$/.test(text) ? ' ' : ''
 }
 
-// "119 个组件" -> the number that counts up, and the rest
+// "19.99 ms" / "151 个组件" / "100%" -> the number that counts up (int or decimal), and the rest
 const facts = computed(() =>
   ((d.value.facts ?? []) as { value: string; unit?: string; label: string }[]).map((f) => {
-    const m = /^(\d+)\s*(.*)$/.exec(f.value)
-    return m ? { num: m[1], unit: m[2], label: f.label } : { word: f.value, unit: f.unit ?? '', label: f.label }
+    const m = /^(\d+(?:\.\d+)?)\s*(.*)$/.exec(String(f.value ?? ''))
+    return m
+      ? { num: m[1], unit: m[2] || f.unit || '', label: f.label }
+      : { word: f.value, unit: f.unit ?? '', label: f.label }
   }),
 )
 
 const shots = computed<any[]>(() => d.value.showcase?.items ?? [])
+const currentShot = computed(() => shots.value[activeShotIdx.value])
+const isLiveCapable = computed(() => Boolean(currentShot.value?.liveDemo))
+
+function launchLiveDemo() {
+  liveMounted.value = true
+  liveActive.value = true
+  sectionsHandle?.setLivePaused?.(true)
+}
 
 // What the small diagrams in the "built in" section show. The identifiers are the ones the docs
 // use: permission codes from boot/permissions, the platform tenant and the sample tenant from
@@ -103,7 +122,21 @@ onMounted(async () => {
         alt: s.alt,
         contain: s.fit === 'contain',
         link: href(s.link),
+        liveDemo: Boolean(s.liveDemo),
       })),
+      onShotChange(index: number, tone: 'dark' | 'light', byUser: boolean) {
+        activeShotIdx.value = index
+        windowTone.value = tone
+        const shot = shots.value[index]
+        if (shot?.liveDemo && byUser) {
+          liveMounted.value = true
+          liveActive.value = true
+          sectionsHandle?.setLivePaused?.(true)
+        } else if (!shot?.liveDemo) {
+          liveActive.value = false
+          sectionsHandle?.setLivePaused?.(false)
+        }
+      },
       mods: {
         names: Object.fromEntries(data.modules.items.map((m: any) => [m.key, m.short])),
         cmd: data.modules.cmd,
@@ -119,6 +152,7 @@ onMounted(async () => {
         { c: `# ${data.start.open}`, step: data.start.steps.length - 1 },
       ],
     })
+    sectionsHandle = sections
     mounted = [hero, sections, mountFeatures(el)]
     // a handle for screenshots and checks while developing
     if (import.meta.env.DEV) (window as any).__msHome = { hero, sections }
@@ -329,7 +363,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <!-- four facts -->
+    <!-- four facts + 10M-row benchmark proof band (unified Section 2) -->
     <section v-if="facts.length" class="facts" :aria-label="d.ui.facts">
       <div class="sec-in">
         <ul id="facts" class="facts-row">
@@ -344,6 +378,7 @@ onBeforeUnmount(() => {
             <p class="fact-l">{{ f.label }}</p>
           </li>
         </ul>
+        <HomeBenchBand v-if="d.benchBand !== false" />
       </div>
     </section>
 
@@ -391,6 +426,22 @@ onBeforeUnmount(() => {
             <div id="win-view" class="win-view">
               <img alt="" width="2880" height="1800" decoding="async" />
               <img alt="" width="2880" height="1800" decoding="async" />
+              <button
+                v-if="isLiveCapable && !liveActive"
+                type="button"
+                class="win-live-launch"
+                @click="launchLiveDemo"
+              >
+                <span>{{ isEn ? 'Launch live ms-ui H5 preview' : '点击进入 ms-ui H5 实时交互' }}</span>
+                <em aria-hidden="true">→</em>
+              </button>
+              <div v-if="liveMounted" v-show="liveActive && isLiveCapable" class="win-live-stage">
+                <InlinePhoneDemo
+                  compact
+                  :dark-override="windowTone === 'dark'"
+                  :initial-route="typeof currentShot?.liveDemo === 'string' ? currentShot.liveDemo : 'pages/index/index'"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -674,7 +725,7 @@ onBeforeUnmount(() => {
             :hidden="i !== 0"
           >
             <p class="route-text">{{ p.text }}</p>
-            <ol class="route-line">
+            <ol class="route-line" :style="{ '--stops': Math.max(2, Math.min(4, p.links.length)) }">
               <li v-for="(l, k) in p.links" :key="l.link" :style="{ '--i': k }">
                 <a class="stop" :href="href(l.link)">
                   <span class="no">{{ pad(k + 1) }}</span>

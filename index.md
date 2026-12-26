@@ -2,8 +2,8 @@
 layout: home
 markdownStyles: false
 pageClass: ms-landing
-title: 自带埋点、GIS 和 AI 的开源中后台系统
-description: mugsun 是一套开源的中后台系统，后端和管理后台配套提供，自带埋点分析、GIS 和 AI 三个可选模块。
+title: mugsun 1.0.0 · 开源企业级全栈中后台平台
+description: mugsun 1.0.0 是一套 MIT 许可的开源中后台平台，后端与管理后台配套，含埋点、GIS 与 AI 可选模块，经五库千万级压测与国密等保实证。
 landing:
   ui:
     copy: 复制
@@ -11,31 +11,31 @@ landing:
     copyFailed: 没复制成
     replay: 重播
     demo: 演示数据
-    facts: 几个数字
+    facts: 实测指标
   hero:
     badge:
-      text: MIT 许可，源码在 GitHub
-      link: https://github.com/mugsun
+      text: v1.0.0 正式发布 · MIT 开源
+      link: /guide/upgrade/
     # {track}、{gis} 和 {ai} 是标题里可以点的三个词，字写在 words 里
     title:
       - 自带{track}、{gis} 和 {ai} 的
-      - 开源中后台系统
+      - 开源全栈中后台平台
     words:
       track: 埋点
       gis: GIS
       ai: AI
-    lead: 后端和管理后台配套提供，多租户、工作流和代码生成已经做好。埋点分析、GIS 和 AI 是三个可选模块，用不到的可以不带。
+    lead: 后端与管理后台配套交付，千万级五库压测、国密等保与 103 页真 UI E2E 实证。埋点、GIS 与 AI 按需打包，用不到的可以不带。
     actions:
-      - text: 快速开始
+      - text: 5 分钟快速开始
         link: /guide/getting-started
         theme: brand
-      - text: 它包含什么
-        link: /guide/introduction
-        theme: alt
-      - text: 性能基准
+      - text: 性能压测基准
         link: /guide/benchmark
         theme: alt
-    note: 试用只需要 Docker，三条命令就能在本机打开管理后台。
+      - text: 在线体验 ms-ui
+        link: /demo#ms-ui
+        theme: alt
+    note: 试用只需 Docker，三条命令即可在本机打开完整管理后台。
     # 首屏右侧的地球和它下面的面板。数字取自本地演示环境。
     globe:
       hint: 拖动可以转动地球
@@ -111,105 +111,105 @@ landing:
             q: 热门页面
             a: "{/} 1,178 次，{/item} 678 次，{/cart} 251 次"
   facts:
-    - value: 1 个 JAR
-      label: 后端打成一个可执行 JAR，运行时只需要 PostgreSQL 和 Redis
-    - value: 3 个可选模块
-      label: GIS、埋点和 AI 按需打包，用不到的可以不带
-    - value: 119 个组件
-      label: uni-app x 组件库 ms-ui，App、小程序和 H5 通用
-    - value: MIT
-      unit: 许可
-      label: 后端、管理后台、埋点 SDK 和 ms-ui 的源码都在 GitHub 上
+    - value: 19.99 ms
+      label: PG 16 在 1,007 万行全 103 页下实测 P50 延迟，业务码 100% 通过
+    - value: 5 大数据库
+      label: PG、MySQL、openGauss、达梦与金仓千万级压测零报错，另含 Oracle 与 SQL Server 方言
+    - value: 151 个组件
+      label: ms-ui 跨端组件库含 9 套场景模板，文档站内置 120 篇实时 H5 交互页
+    - value: 100%
+      label: 13 个核心安全类 PITest 变异测试通过率，0 严重 CVE 与 103 页真 UI E2E
   showcase:
-    title: 先看看它长什么样
-    lead: 这些都是本地运行时的真实截图，数据是演示数据。
+    title: 先看看真实界面，再点开 H5 试试
+    lead: 界面截图均取自 1.0.0 本地运行环境；切到「移动端组件」可直接在窗口里交互操作 ms-ui。
     more: 查看文档
-    list: 截图
+    list: 界面预览
     theme:
-      label: 截图的主题
+      label: 截图主题
       dark: 深色
       light: 浅色
     items:
+      - title: 工作台
+        text: 统计指标、待办审批、通知公告、版本记录与 AI 助手统一聚合在首屏。
+        src: /screenshots/pc-workbench.png
+        dark: /screenshots/pc-workbench-dark.png
+        alt: mugsun 1.0.0 管理后台工作台
+        label: 系统工作台
+        link: /pc/workbench
       - title: 数据概览
-        text: 访问趋势、流量来源和热门页面放在同一个页面里。
+        text: 访问趋势、流量来源与热门页面集中展示，管理后台自身已接入埋点 SDK。
         src: /readme/track-overview.png
         dark: /screenshots/track/track-overview-dark.png
         alt: 埋点分析的数据概览页
         label: 埋点分析 / 数据概览
         link: /track/
       - title: 地图工作台
-        text: 在地图上画点、线、面，保存为场景，叠加图层做空间分析。
+        text: 在地图上绘制点、线、面，保存场景并叠加业务图层，支持二维与三维切换。
         src: /screenshots/gis/gis-workspace.png
         dark: /screenshots/gis/gis-workspace-dark.png
         alt: GIS 地图工作台
         label: 地理信息 / 地图
         link: /pc/gis
       - title: AI 应用编排
-        text: 在画布上把大模型和知识库连成一个 AI 应用。
+        text: 在画布上串联大模型、知识库与 MCP 工具，支持配额预警与账单追踪。
         src: /screenshots/pc/ai-app-orchestration.png
         dark: /screenshots/pc/ai-app-orchestration-dark.png
-        alt: 应用编排的画布和右侧的节点属性
+        alt: AI 应用编排画布与节点属性面板
         label: AI 中心 / 应用编排
         link: /pc/designer#ai-应用编排
-      - title: 会话回放
-        text: 按会话回看用户的操作过程，密码框始终不录。
-        src: /readme/track-replay.png
-        dark: /screenshots/track/track-replay-dark.png
-        alt: 会话回放播放器
-        label: 埋点分析 / 会话回放
-        link: /track/plugins
       - title: 菜单与权限
-        text: 菜单和按钮权限在这里维护，前端按后端返回的结果渲染。
+        text: 菜单路由、按钮与接口权限均在后台配置，前端完全按后端下发结果渲染。
         src: /readme/system-menu.png
         dark: /screenshots/pc/system-menu-dark.png
         alt: 系统管理的菜单管理页
         label: 系统管理 / 菜单管理
         link: /boot/permissions
       - title: 代码生成
-        text: 生成前先预览每个文件，确认后再下载。
+        text: 支持表导入与 AI 建模，生成前逐个文件预览后端、前端与菜单 SQL。
         src: /screenshots/codegen/gen-preview.png
         dark: /screenshots/codegen/gen-preview-dark.png
         alt: 代码生成的预览窗口
-        label: 系统管理 / 代码生成
+        label: 低代码 / 代码生成
         link: /boot/codegen/
-      - title: 移动端组件
-        text: ms-ui 的组件演示，在文档页里可以直接操作。
+      - title: 移动端组件（实时 H5）
+        text: 点击立即在窗口内交互体验 ms-ui 实时 H5 演示，支持亮暗主题切换。
         src: /readme/uniappx-demo.png
-        alt: ms-ui 组件演示
-        label: ms-ui 演示
+        alt: ms-ui 移动端组件库实时演示
+        label: ms-ui 实时 H5 演示
         link: /uniappx/
         fit: contain
+        liveDemo: true
   # 三个可选模块的开关。打包命令由页面按开关拼出来，这里只写说明文字。
   modules:
     title:
       - 三个可选模块，
       - 用不到的可以不带
-    lead: 打包时决定哪些模块进 JAR，启动时还可以把已经打进去的模块关掉。点下面的开关，看右边怎么变。
+    lead: 打包时用 Maven Profile 决定哪些模块进 JAR，启动时还可按环境变量热关闭。点击开关查看命令变化。
     fixed: 必带
     core:
       name: 核心
       code: mugsun-boot-core
-      text: 账号权限、租户和工作流等核心功能
+      text: 账号权限、三模式多租户、工作流与国密安全
     # short 是写进命令注释里的叫法
     items:
       - key: track
         name: 埋点分析
         short: 埋点分析
         code: mugsun-boot-track
-        text: 埋点数据的接收、聚合和回放
+        text: 埋点接收、趋势漏斗、性能错误与会话回放
       - key: gis
         name: GIS 与地图
         short: GIS
         code: mugsun-boot-gis
-        text: 图层、空间查询和矢量瓦片
+        text: 图层管理、空间查询、矢量瓦片与三维场景
       - key: ai
         name: AI 中心
         short: AI
         code: mugsun-boot-ai
-        text: 模型、对话和知识库
+        text: Spring AI 接入、知识库、编排画布与 MCP 服务
     jar: 打出来的 JAR
     menu: 管理后台的菜单
-    menuHint: 关掉的模块，菜单里不再显示
+    menuHint: 关掉的模块，接口返回 404 且菜单自动隐藏
     menuItems:
       - text: 工作台
       - text: 埋点分析
@@ -236,139 +236,138 @@ landing:
       two: 只带两个模块时，先打完整的包
       off: 启动时把{name}关掉
   # 六项内置功能。kind 决定卡片上画哪一张小图，demo 是图里的字。
-  # 埋点、GIS 和 AI 在首屏和「可选模块」里已经讲过，这里不再列。
   features:
     title:
-      - 中后台常用的功能，
-      - 已经做好了
-    lead: 这些功能都在同一套代码里，登录管理后台就能用。每一项都有单独的文档。
+      - 企业级中后台刚需，
+      - 全部开箱即用
+    lead: 权限、隔离、流程、信创与安全防线都内置在同一套 1.0.0 代码库中，每一项均有实测验证。
     items:
       - kind: perm
-        title: 用户与权限
-        text: 用户、角色和菜单都在后台维护，按钮权限和数据范围由后端统一判断。
+        title: 权限与六级数据范围
+        text: 菜单、按钮、接口路径与六级 `@DataScope` 行级权限全部在后端强制拦截。
         link: /boot/permissions
         demo:
           roles: [部门主管, 普通员工]
           scope: 数据范围
           scopes: [本部门及子部门, 仅本人数据]
       - kind: tenant
-        title: 多租户
-        text: 一个库、一套表服务多个租户，查询和修改时自动带上当前租户的条件。
+        title: 三模式多租户
+        text: 支持共享表 `tenant_id`、独立 Schema 与独立数据库三档隔离，缺失上下文自动拒绝。
         link: /boot/tenant/
         demo:
           auto: 自动加上
       - kind: flow
-        title: 工作流
-        text: 在线画流程，支持条件、并行和会签；审批节点可以先交给 AI 预审。
+        title: 工作流与 AI 预审
+        text: 基于 Warm-Flow 在线画流程，支持条件、并行与会签，审批节点可接入 AI 预审。
         link: /boot/features/workflow
         demo:
           nodes: [发起, AI 预审, 条件, 审批, 结束]
           parallel: 并行
       - kind: gen
-        title: 代码生成
-        text: 从表结构生成前后端代码，生成前可以逐个文件预览。
+        title: AI 建模与代码生成
+        text: 导入表或自然语言建模，一键预览并下载后端代码、Vue 3 页面与菜单 SQL。
         link: /boot/codegen/
       - kind: gm
-        title: 国密与国产数据库
-        text: 传输用 SM2 加密，字段用 SM4 加密；可以换成人大金仓或达梦数据库。
-        link: /boot/configuration
+        title: 国密全链路与信创多库
+        text: SM2 传输、SM4-GCM 全量字段加密与 HMAC-SM3 盲索引，五库千万级实测通过。
+        link: /guide/xinchuang
         demo:
           rows:
             - algo: SM2
-              use: 传输
+              use: 传输签名
             - algo: SM3
-              use: 摘要
-            - algo: SM4
-              use: 字段
-          db: [PostgreSQL, 人大金仓, 达梦]
+              use: 摘要盲索引
+            - algo: SM4-GCM
+              use: 字段加密
+          db: [PostgreSQL, MySQL, openGauss, 达梦, 金仓]
       - kind: open
-        title: 开放平台
-        text: 用 API Key 或 OAuth2 把接口开放给第三方系统，带签名校验、限流和 IP 白名单。
-        link: /boot/open-api
+        title: 安全防线、开放平台与 MCP
+        text: Argon2id、TOTP 多因素认证、SM3 审计哈希链与 OAuth2 / API Key / MCP 鉴权。
+        link: /guide/security
         demo:
           again: 原样再发一次
           replay: 重放请求
   # 技术栈只写在这里的 tags 里
   products:
     title:
-      - 整套使用，
-      - 或者只用其中一部分
-    lead: mugsun 由几个独立的仓库组成，每个仓库在这里都有自己的文档。
+      - 整套落地，
+      - 或按需选用单个仓库
+    lead: mugsun 1.0.0 由多个独立 MIT 仓库协同组成，每个仓库均可独立构建与查阅文档。
     docs: 阅读文档
     items:
       - name: mugsun-boot
-        role: 后端
-        text: 账号权限、租户和工作流都在这个 JAR 里，GIS、埋点和 AI 是可选模块。
+        role: 后端 · 1.0.0
+        text: 单体模块化 JAR，内置权限、多租户、工作流、8 类对象存储与三大可选模块。
         tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /boot/
         repo: https://github.com/mugsun/mugsun-boot
       - name: mugsun-pc
-        role: 管理后台
-        text: 自带系统管理、工作流和租户运营的页面，菜单和按钮权限由后端返回。
+        role: 管理后台 · 1.0.0
+        text: 覆盖 103 个实测页面，含工作台、系统管理、设计器、GIS、AI 与埋点分析看板。
         tags: [Vue 3, Vite 7, Element Plus, Pinia]
         link: /pc/
         repo: https://github.com/mugsun/mugsun-pc
       - name: "@mugsun/track-web"
-        role: 埋点 SDK
-        text: 在浏览器里采集页面浏览、点击和错误，上报到 mugsun 的后端。
+        role: 埋点 SDK · 1.0.0
+        text: 轻量浏览器采集 SDK（核心 <=8 KB），默认遮罩全部输入框，支持回放与性能监控。
         tags: [TypeScript, npm, rrweb]
         link: /track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: 移动端组件库
-        text: 面向 uni-app x 的组件库，每个组件页列出属性、事件和插槽，带演示的可以直接操作。
-        tags: [uni-app x, uvue, uts]
+        role: 移动端组件库 · v1.0.1
+        text: uni-app x 蒸汽模式组件库，含 151 组件与 9 套场景模板，文档站支持实时 H5 体验。
+        tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
       - name: mugsun-core
-        role: 公共库
-        text: 统一响应体、全局异常处理和接口加解密，后端依赖它，也可以单独引入。
-        tags: [BOM, Spring Boot Starter]
+        role: 公共库 · 1.0.0
+        text: 已发布 Maven Central，提供统一响应、异常、缓存与分布式锁等 16 套 Starter。
+        tags: [BOM, Spring Boot 4 Starter]
         link: /core/
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
-        role: 项目生成器
-        text: 选择工程类型和可选模块后生成工程压缩包，目前还没有接入 mugsun 模板。
+        role: 项目生成器 · 开发中
+        text: 基于 Spring Initializr 的在线工程向导，目前仍输出通用骨架，暂未部署公网。
         tags: [Spring Initializr, 开发中]
         link: /start/
         repo: https://github.com/mugsun/mugsun-start
   start:
     title:
       - 三条命令，
-      - 在本机跑起来
-    lead: 只需要安装 Docker。整套系统都在容器里启动，包括数据库和 Redis。
+      - 5 分钟在本机跑起来
+    lead: 无需装 JDK 或 Node，只需安装 Docker。数据库、Redis、后端与管理后台全在容器里启动。
     steps:
-      - title: 克隆并启动
-        text: 第一次启动要构建镜像，花的时间取决于网络。
-      - title: 查看管理员口令
-        text: 第三条命令会打印 admin 的口令。
-      - title: 登录
-        text: 打开 http://127.0.0.1:8088，用 admin 登录。第一次登录要先修改口令。
+      - title: 克隆并一键启动
+        text: 首次运行会自动构建前后端镜像并完成数据库基线初始化。
+      - title: 打印管理员口令
+        text: 随机初始口令保存在隔离卷里，执行第三条命令即可查看。
+      - title: 登录并体验
+        text: 打开 http://127.0.0.1:8088，用 admin 登录并完成首次改密。
     action:
-      text: 查看完整步骤
+      text: 查看源码启动与排障
       link: /guide/getting-started
     # step 是这条命令对应上面第几步，从 0 数
     lines:
       - comment: 克隆后端仓库
         cmd: git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
         step: 0
-      - comment: 构建镜像并启动整套系统
+      - comment: 构建镜像并启动整套 1.0.0 环境
         cmd: docker compose -f docker-compose.full.yml up -d --build
         step: 0
-      - comment: 查看管理员口令
+      - comment: 查看自动生成的管理员口令
         cmd: docker compose -f docker-compose.full.yml run --rm init show
         step: 1
     open: 打开 http://127.0.0.1:8088，用 admin 登录
-  # 六条阅读路线，每条三篇，按顺序读
+  # 六条阅读路线，按角色与任务直达
   paths:
     label: 阅读路线
     title:
       - 按你要做的事
-      - 开始读
-    lead: 不用从头读到尾。选一条路线，按顺序读三篇。
+      - 直接进入
+    lead: 不用从头翻目录。按当前目标选一条路线，几分钟拿到结果。
     items:
-      - title: 第一次了解 mugsun
-        text: 先弄清它包含什么，再在本机跑起来。
+      - title: 第一次上手 mugsun
+        text: 看清组成，5 分钟跑起环境并理解架构。
         links:
           - text: 介绍
             link: /guide/introduction
@@ -376,10 +375,19 @@ landing:
             link: /guide/getting-started
           - text: 架构
             link: /guide/architecture
-          - text: 性能基准
+          - text: 在线演示
+            link: /demo
+      - title: 评估性能、安全与信创
+        text: 选型评审必看的压测、等保与多库实证。
+        links:
+          - text: 性能压测基准
             link: /guide/benchmark
+          - text: 安全与工程质量
+            link: /guide/security
+          - text: 信创与多数据库
+            link: /guide/xinchuang
       - title: 开发后端接口
-        text: 从一个接口写到一整套增删改查。
+        text: 从第一个接口写到权限、多租户与代码生成。
         links:
           - text: 第一个接口
             link: /boot/tutorial/first-api
@@ -387,17 +395,17 @@ landing:
             link: /boot/tutorial/first-crud
           - text: 代码生成
             link: /boot/codegen/
-      - title: 开发管理后台页面
-        text: 启动前端，按约定写页面和表单。
+      - title: 开发管理后台与移动端
+        text: 跑起前端开发服务，或在文档里直接挑组件。
         links:
           - text: 本地开发
             link: /pc/development
           - text: UI 自检
             link: /pc/ui-check
-          - text: 表单校验
-            link: /pc/form-validation
-      - title: 给自己的产品接入埋点
-        text: 装上 SDK，发出第一个事件。
+          - text: ms-ui 组件库
+            link: /uniappx/
+      - title: 接入自托管埋点
+        text: 装上 SDK，5 分钟发出首条事件并核对隐私。
         links:
           - text: 安装与初始化
             link: /track/install
@@ -405,72 +413,72 @@ landing:
             link: /track/first-event
           - text: 隐私与合规
             link: /track/privacy
-      - title: 部署到服务器
-        text: 上线前要改的配置和要查的清单。
-        links:
-          - text: Docker 部署
-            link: /pc/deploy-docker
-          - text: 配置参考
-            link: /boot/configuration
-          - text: 安全清单
-            link: /boot/security-checklist
-          - text: 性能压测基准
-            link: /guide/benchmark
-      - title: 遇到问题
-        text: 先按报错信息查，再看常见问题。
+      - title: 遇到报错或准备上线
+        text: 按错误码 2 秒检索，上线前核对生产安全清单。
         links:
           - text: 报错速查
             link: /guide/errors
           - text: 常见问题
             link: /guide/faq
-          - text: 升级指南
-            link: /guide/upgrade/
+          - text: 配置参考
+            link: /boot/configuration
+          - text: 安全清单
+            link: /boot/security-checklist
   cta:
-    title: 先在本机跑起来看看
-    text: 试用只需要 Docker。想改代码时，再分别启动后端和管理后台。
+    title: 现在就在本机跑起来看看
+    text: 三条 Docker 命令即可体验全套 1.0.0 平台，也可以先在浏览器点开 ms-ui 实时演示。
     actions:
-      - text: 快速开始
+      - text: 5 分钟快速开始
         link: /guide/getting-started
         theme: brand
+      - text: 在线体验 ms-ui
+        link: /demo#ms-ui
+        theme: alt
       - text: 在 GitHub 上查看
         link: https://github.com/mugsun
         theme: alt
   footer:
-    tagline: 自带埋点、GIS 和 AI 的开源中后台系统
+    tagline: 开源企业级全栈中后台平台 · 1.0.0 MIT
     columns:
       - title: 仓库
         links:
           - text: mugsun-boot
-            note: 后端
+            note: 后端 1.0.0
             link: /boot/
           - text: mugsun-pc
-            note: 管理后台
+            note: 管理后台 1.0.0
             link: /pc/
           - text: "@mugsun/track-web"
-            note: 埋点 SDK
+            note: 埋点 SDK 1.0.0
             link: /track/
           - text: ms-ui
-            note: 移动端组件库
+            note: 移动端 v1.0.1
             link: /uniappx/
           - text: mugsun-core
-            note: 公共库
+            note: 公共库 1.0.0
             link: /core/
-      - title: 文档
+      - title: 文档与实证
         links:
-          - text: 介绍
-            link: /guide/introduction
           - text: 快速开始
             link: /guide/getting-started
-          - text: 架构
-            link: /guide/architecture
-          - text: 性能基准
+          - text: 性能压测基准
             link: /guide/benchmark
+          - text: 安全与工程质量
+            link: /guide/security
+          - text: 信创与多数据库
+            link: /guide/xinchuang
+          - text: 报错速查
+            link: /guide/errors
           - text: 常见问题
             link: /guide/faq
+      - title: 更多
+        links:
+          - text: 在线演示
+            link: /demo
+          - text: 升级指南
+            link: /guide/upgrade/
           - text: 更新日志
             link: /guide/changelog
-      - title: 其他
-        links:
           - text: GitHub
             link: https://github.com/mugsun
           - text: English

@@ -30,7 +30,7 @@ const tracker = createTracker({
 
 ### The user allows locating
 
-The browser shows its location prompt, at most once per session. After the user allows it, all later events carry coordinates. If the user refuses or locating fails, events carry none and no error is raised.
+The browser prompts for location at most once per session. After consent, later events carry coordinates; denial, failure, or calling `reset()` on logout clears stale coordinates.
 
 </div>
 
@@ -110,7 +110,7 @@ When calling the API you can set the precision directly with `gridPrecision`, wh
 | `sys:track-spatial:list` | Opening the page and querying |
 | `sys:track-replay:view` | Jumping from the selected point to the session replay |
 
-On upgrade, roles that already have the Overview permission get `sys:track-spatial:list` automatically.
+This permission is included in the main database baseline `V1__baseline.sql`; grant "Tracking → Spatial behavior" per role as needed.
 
 ## API
 

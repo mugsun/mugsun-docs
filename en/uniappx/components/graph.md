@@ -16,10 +16,9 @@ This is an optional plugin. Install `uni_modules/ms-graph` separately; it depend
 <template>
   <!-- 树布局 -->
   <ms-graph
-    layout="tree"
+    ref="orgGraph"
     :nodes="orgNodes"
     :edges="orgEdges"
-    :height="320"
     @node-click="onNode"
     @ready="onGraphReady"
   />
@@ -30,6 +29,33 @@ This is an optional plugin. Install `uni_modules/ms-graph` separately; it depend
 </template>
 
 <script setup lang="ts">
+function buildOrgEdgesV1(): Record<string, any>[] {
+  return [
+    e('ceo', 'product'),
+    e('ceo', 'tech'),
+    e('ceo', 'ops'),
+    e('product', 'design'),
+    e('product', 'research'),
+    e('tech', 'client'),
+    e('tech', 'server'),
+    e('ops', 'growth'),
+  ] as Record<string, any>[]
+}
+
+function buildOrgV1(): Record<string, any>[] {
+  return [
+    n('ceo', 'CEO'),
+    n('product', '产品'),
+    n('tech', '研发'),
+    n('ops', '运营'),
+    n('design', '设计'),
+    n('research', '用研'),
+    n('client', '客户端'),
+    n('server', '服务端'),
+    n('growth', '增长'),
+  ] as Record<string, any>[]
+}
+
 function n(id: string, label: string): Record<string, any> {
   const item: Record<string, any> = {}
   item['id'] = id
@@ -104,8 +130,8 @@ function onGraphReady(_payload: Record<string, any>): void {}
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | layout | `string` | `'tree'` | Layout: tree / force (force-directed) / dagre (layered) |
-| nodes | `UTSJSONObject[]` | `[]` | Nodes, each with `id` and `label` |
-| edges | `UTSJSONObject[]` | `[]` | Edges, each with `source` and `target` holding node `id` values |
+| nodes | `Record<string, any>[]` | `[]` | Nodes, each with `id` and `label` |
+| edges | `Record<string, any>[]` | `[]` | Edges, each with `source` and `target` holding node `id` values |
 | height | `number` | `320` | Canvas height (px) |
 | fitView | `boolean` | `true` | Whether to fit all nodes into view after layout |
 
@@ -113,8 +139,8 @@ function onGraphReady(_payload: Record<string, any>): void {}
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| node-click | `payload: UTSJSONObject` | Fires when a node is tapped; `payload` has `index`, `id` and `label` |
-| ready | `payload: UTSJSONObject` | Fires after each draw completes; `payload` has the node count `nodes` and the edge count `edges` |
+| node-click | `payload: Record<string, any>` | Fires when a node is tapped; `payload` has `index`, `id` and `label` |
+| ready | `payload: Record<string, any>` | Fires after each draw completes; `payload` has the node count `nodes` and the edge count `edges` |
 
 ## Methods
 

@@ -1,19 +1,19 @@
 # Holidays and workdays
 
-Maintain statutory holidays and adjusted workdays, with APIs to check dates, count workdays in a range and offset by N workdays for workflow SLAs, scheduled jobs and billing.
+The holiday calendar maintains statutory holidays and adjusted workdays, exposing workday checks, range counts, and business-day offset APIs for workflow SLAs, scheduled jobs, and billing.
 
 ## What it does
 
 - Maintain statutory holidays (`HOLIDAY`) and adjusted workdays (`WORKDAY`) by year under System Settings → Holidays.
-- Import built-in 2025 and 2026 statutory holiday presets in one click without overwriting existing dates.
-- Check any date and calculate an offset of N workdays from the Quick Check & Offset bar at the top of the page.
-- Cache rules per year in JetCache two-level cache with cross-instance sync; saving or deleting a row invalidates that year automatically.
+- Idempotently import built-in 2025 and 2026 holiday schedules (`HolidayBuiltinPresets`) without overwriting manual entries.
+- Check any date and calculate forward or backward business-day offsets directly from the page header calculator.
+- Cache rules per year via two-level JetCache (`HolidayYearCache`) with automatic cluster-wide invalidation on updates.
 
 ## Enable it
 
-No extra configuration is required. The baseline migration seeds 2026 statutory holidays and adjusted workdays into `sys_holiday`.
+Enabled by default with zero setup. The single-baseline migration `V1__baseline.sql` seeds 2026 statutory holidays and adjusted workdays into `sys_holiday`.
 
-Explicit database rules (`HOLIDAY` or `WORKDAY`) take precedence over the default weekend rule. Unconfigured dates treat Monday through Friday as workdays and weekends as days off.
+Resolution precedence: explicit database rules (`HOLIDAY` or `WORKDAY`) override default weekend rules; unconfigured dates treat Monday–Friday as workdays and Saturday–Sunday as weekends.
 
 ## Use it
 
@@ -24,30 +24,37 @@ boolean workday = holidayService.isWorkday(LocalDate.of(2026, 10, 1));
 LocalDate deadline = holidayService.addWorkdays(LocalDate.of(2026, 10, 1), 3);
 ```
 
-Or call the HTTP endpoints directly (read endpoints are available to any signed-in tenant user):
+Or call the HTTP endpoints directly (query endpoints are open to all signed-in users):
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /system/holiday/check?date=2026-10-01` | Check day type and whether it is a workday |
-| `GET /system/holiday/calendar?year=2026&month=10` | List daily statuses for a full year or month |
-| `GET /system/holiday/workdays?start=...&end=...` | Count workdays and non-workdays in a date range |
-| `GET /system/holiday/add-workdays?start=...&days=3` | Compute the date after offsetting by N workdays |
-| `POST /system/holiday/init-year?year=2025` | Idempotently import a built-in year preset |
+| `GET /system/holiday/check?date=2026-10-01` | Inspect day type and workday status for a date |
+| `GET /system/holiday/calendar?year=2026&month=10` | Fetch day-by-day status for a full year or single month |
+| `GET /system/holiday/workdays?start=...&end=...` | Count workdays, rest days, and statutory holidays in a range |
+| `GET /system/holiday/add-workdays?start=...&days=3` | Compute the date offset by positive or negative workdays |
+| `GET /system/holiday/preset-years` | List years available for built-in preset import |
+| `POST /system/holiday/init-year?year=2025` | Idempotently import a built-in year schedule |
 
-Management endpoints use `sys:holiday:list`, `sys:holiday:save` and `sys:holiday:remove`.
+Management permissions:
+
+| Permission code | Scope |
+| --- | --- |
+| `sys:holiday:list` | List configured holiday entries |
+| `sys:holiday:save` | Create, update, and import preset years |
+| `sys:holiday:remove` | Delete holiday overrides |
 
 ## Notes
 
-- The `sys_holiday` table is created and maintained by the Flyway baseline `V1__baseline.sql`. See [architecture](/en/guide/architecture).
-- Read endpoints are open to all signed-in users; creating, editing, deleting and importing presets are limited to the platform super admin.
-- Range counts span at most 3,660 days, and workday offsets are capped at 1,000 workdays.
-- Deleting a date entry reverts that date to the standard weekday rule immediately.
+- Query endpoints are available to every signed-in tenant; create, edit, delete, and import endpoints are platform super admin only.
+- Range counting spans at most 3,660 days (~10 years) per request; offsets accept `-1000` to `1000` workdays.
+- Passing offset `0` advances to the next workday when the base date falls on a rest day.
+- Deleting a date entry immediately reverts that date to the default weekday/weekend rule.
 
 ## Verify
 
-Under System Settings → Holidays, enter `2026-10-01` and offset `3` in the Quick Check & Offset bar, then click Check. It returns Holiday and resolves +3 workdays to `2026-10-10` (counting the adjusted workday).
+Enter `2026-10-01` and offset `3` in the header calculator under System Settings → Holidays and click **Calculate**.
 
-Check the seeded rows in the database:
+It identifies National Day (statutory holiday) and returns `2026-10-10` (recognizing the adjusted workday). Check seeded counts in SQL:
 
 ```sql
 SELECT holiday_year, COUNT(*) AS total
@@ -61,7 +68,7 @@ ORDER BY holiday_year;
 
 <div class="ms-cards">
 
-- [Workflow](/en/boot/features/workflow) Combine the workday calendar with approval deadlines.
-- [Scheduled tasks](/en/boot/features/job) Check whether a run date is a workday before executing jobs.
+- [Workflow](./workflow) Pair workday offsets with approval SLA deadlines.
+- [Scheduled tasks](./job) Call `HolidayService.isWorkday` inside processors to skip holidays.
 
 </div>

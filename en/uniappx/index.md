@@ -1,81 +1,110 @@
 # ms-ui (uni-app x)
 
-ms-ui is the mugsun component library for uni-app x. It targets apps, mini programs and H5. Components are written in vapor mode and TypeScript, and every tag starts with `ms-`.
+ms-ui is a five-platform UI library built natively for uni-app x Vapor mode in standard TypeScript, with every tag prefixed by `ms-`.
 
-The core library has 111 components, and there are 8 optional plugins. Each component has its own page that lists props, events, slots and methods.
+Repository release `v1.0.1` ships 151 components, 9 scene templates, and 388 offline icons under the MIT License with zero paywalls.
 
-![Four pages of the demo project](/readme/uniappx-demo.png)
+This docs site provides 120 interactive component pages and 8 scene templates backed by a live H5 preview of the latest demo app.
 
-From left to right, the screenshot shows the home, button, chart and settings pages of the demo project. The home page uses the dark theme.
+## Live interactive preview
+
+Tap the phone stage below to explore the home, button, form, chart, and settings demos, switch Light/Dark appearance, or scan the QR code on a device.
+
+<InlinePhoneDemo />
 
 ## Where to start
 
 <div class="ms-cards">
 
-- [Button](/en/uniappx/components/button) Start with the most common component. Its demo runs in the phone frame on the right of the page.
-- [Form](/en/uniappx/components/form) The form container, used together with `ms-form-item`.
-- [Config Provider](/en/uniappx/components/config-provider) Give a whole area its own theme, for example switch it to dark.
-- [Chart](/en/uniappx/components/chart) An optional plugin that draws eight chart types on canvas, such as line, bar and pie.
+- [Button](/en/uniappx/components/button) Everyday action buttons with soft variants, tap throttling, and countdown timers.
+- [Form](/en/uniappx/components/form) Centralized `model` binding, concurrent async validation, and scroll-to-first-error.
+- [Config Provider](/en/uniappx/components/config-provider) Scoped light/dark themes, brand colors, large font scale, locale, and perf tiers.
+- [Chart](/en/uniappx/components/chart) Optional plugin using native Canvas on App/MP and full Apache ECharts 6 on Web.
+- [Scene Templates](/en/uniappx/scenes/) Eight copy-paste full-page templates with live interactive phone previews.
 
 </div>
 
-## Try the demos
+## Three-step quickstart
 
-Component pages with a demo are interactive. On wide screens the demo runs in the phone frame on the right of the page. On narrow screens, tap the H5 demo bar at the bottom.
+<div class="ms-steps">
 
-The code under "Basic usage" on a component page comes from the template of its demo page, the same page that runs in the phone frame.
+### 1. Install components and enable Vapor mode
 
-You can also open the <a href="/demo/index.html" target="_blank">full demo project</a> in a new tab. Its home page lists every demo page by group.
+Import `ms-ui` in HBuilderX via the [DCloud Plugin Market](https://ext.dcloud.net.cn/plugin?name=ms-ui); optional extension packs resolve `ms-ui` automatically.
 
-## Use it in a project
+Or clone [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) and copy `uni_modules/ms-ui` plus any optional packs into your project.
 
-The components live in the `uni_modules/ms-ui` directory of your project. easycom registers them automatically, so you write the tags directly without any import:
+Confirm Vapor mode and standard TypeScript in your root `manifest.json`:
+
+```json
+{
+  "uni-app-x": {
+    "vapor": true,
+    "styleIsolationVersion": "2",
+    "vapor-default-script-lang": "ts"
+  }
+}
+```
+
+### 2. Import the style bundle and initialize the runtime
+
+Import the unified stylesheet in `App.uvue` to load light/dark tokens, four brand presets, large-font scale, and WeChat icon fonts:
+
+```scss
+/* App.uvue <style lang="scss"> */
+@import './uni_modules/ms-ui/styles/index.scss';
+```
+
+Call `setupMsUI()` in `onLaunch` (optional) to restore theme persistence, locale, and load the 388 offline icons automatically:
+
+```ts
+// App.uvue <script setup lang="ts">
+import { setupMsUI } from '@/uni_modules/ms-ui'
+
+onLaunch(() => {
+  setupMsUI({
+    themeMode: 'auto', // 'auto' | 'light' | 'dark'
+    preset: 'default', // 'default' | 'obsidian' | 'wechat' | 'indigo'
+    scale: 'normal',   // 'normal' | 'lg'
+    locale: 'en-US',   // 'zh-CN' | 'en-US'
+  })
+})
+```
+
+### 3. Use tags directly in pages
+
+Components under `uni_modules` are auto-registered by easycom, so you write `ms-*` tags directly with no manual imports:
 
 ```vue
 <template>
-  <ms-button theme="primary" @click="save">Save</ms-button>
-  <ms-button variant="outline" size="sm">Cancel</ms-button>
+  <ms-config-provider primary="#5050d0">
+    <ms-button theme="primary" @click="save">Save</ms-button>
+    <ms-button variant="outline" size="sm">Cancel</ms-button>
+  </ms-config-provider>
 </template>
 
 <script setup lang="ts">
 function save(): void {
-  console.log('save')
+  uni.showToast({ title: 'Saved', icon: 'none' })
 }
 </script>
 ```
 
-Import the theme and icon font in `App.uvue`. Include the WeChat mini program font style with conditional compilation:
+</div>
 
-```scss
-@import '@/uni_modules/ms-ui/styles/theme.scss';
-/* #ifdef MP-WEIXIN */
-@import '@/uni_modules/ms-ui/styles/ms-icons-mp-face.scss';
-/* #endif */
-```
-
-On App and Web, load the icon font file in `onLaunch` of `App.uvue`, or icons will not render:
-
-```ts
-// #ifdef APP || WEB
-let iconFont = "url('/uni_modules/ms-ui/static/web/fonts/ms-icons.woff2')"
-// #ifdef APP
-iconFont = "url('/uni_modules/ms-ui/static/app/fonts/ms-icons.ttf')"
-// #endif
-uni.loadFontFace({ global: true, family: 'ms-icons', source: iconFont })
-// #endif
-```
-
-Core components live in `uni_modules/ms-ui/components/ms-<name>`.
-
-Each optional plugin is a module of its own in `uni_modules/ms-<name>`. Add only the ones you use to your project.
-
-::: info Open-source repository
-ms-ui is released under the MIT License at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.0`). Clone the repository and copy `uni_modules/` into your uni-app x project.
+::: tip Privacy consent gate
+To prevent reading OS theme or hardware tier before user consent, pass `consentGranted: false` to `setupMsUI()` and call `grantMsConsent()` after approval.
 :::
 
-### Calling component methods {#methods}
+::: details Fine-grained style imports and icon font loading (advanced)
+If you do not need presets or large-font scaling, import `styles/theme.scss` directly (plus `styles/ms-icons-mp-face.scss` inside `#ifdef MP-WEIXIN`).
 
-Some component pages have a Methods section. Get the component instance with a `ref`, then call the method:
+Even without calling `setupMsUI()`, `<ms-icon>` lazily invokes `ensureMsIconFontLoaded()` on first render so icons never appear blank.
+:::
+
+## Calling component methods {#methods}
+
+Pages with a Methods section expose actions through a template `ref`. Derive the instance type by PascalCasing the tag and appending `ComponentPublicInstance`:
 
 ```vue
 <template>
@@ -92,33 +121,21 @@ function onStart(): void {
 </script>
 ```
 
-The instance type comes from the tag name: write `ms-countdown` in PascalCase and append `ComponentPublicInstance`.
+### Built-in localization
 
-### Built-in text
+Components ship with built-in Chinese (`zh-CN`) and English (`en-US`) labels. Switch globally via `setupMsUI({ locale: 'en-US' })` or `setMsLocale('en-US')`.
 
-Text that ships with the components defaults to Chinese, for example the labels of the confirm and cancel buttons. For other languages, pass your own text through props such as `confirmText`.
+Extend additional locales with `registerMsMessages()`, or override labels on individual components via props such as `confirmText` and `emptyText`.
 
-### Theme {#theme}
+## Theme and dark mode {#theme}
 
-Components only read CSS variables, with default colors matching iOS system colors. Backgrounds have three layers, with `--ms-color-bg-page` on the page root.
+Components read CSS variables across three surface tiers: page canvas `--ms-color-bg-page`, card surface `--ms-color-bg`, and muted control fill `--ms-color-bg-muted`.
 
-Cards and bars use `--ms-color-bg`, while filled controls such as search inputs and default buttons use `--ms-color-bg-muted`.
+App Vapor enforces two rules: CSS variables cannot reference another `var()`, and light/dark values of the same variable must share one color format.
 
-App has two limits: a variable cannot reference another variable, and light and dark values of the same variable must use the same color format.
+### Global switching and native navigation bar sync
 
-#### Follow system only
-
-If you only follow the system appearance without a manual toggle, replace `theme.scss` with `theme-auto.scss`. Pages need no theme class:
-
-```scss
-@import '@/uni_modules/ms-ui/styles/theme-auto.scss';
-```
-
-On App, also call `uni.setAppTheme({ theme: 'auto' })` in `onLaunch`. Do not mix this with `common/theme.ts`.
-
-#### Follow system and manual switching
-
-For three modes (auto, light and dark) with persistence, import `common/theme.ts` and call `setupMsTheme()` in `onLaunch`:
+Bind `msThemeClass()` on the page root and invoke `syncMsNavBar()` inside `onPageShow` so native bar colors stay aligned across pages:
 
 ```vue
 <template>
@@ -128,8 +145,7 @@ For three modes (auto, light and dark) with persistence, import `common/theme.ts
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { msThemeClass, syncMsNavBar, toggleMsTheme } from '@/uni_modules/ms-ui/common/theme'
+import { msThemeClass, syncMsNavBar, toggleMsTheme } from '@/uni_modules/ms-ui'
 
 const rootClass = computed((): string => msThemeClass('page'))
 
@@ -141,41 +157,82 @@ onPageShow(() => {
 
 | Export | Purpose |
 | --- | --- |
-| `setupMsTheme(options)` | Applies options and restores the saved mode; uses defaults when omitted |
-| `setMsTheme(mode)` | Switches to `'auto'`, `'light'` or `'dark'` and persists the choice |
-| `toggleMsTheme()` | Toggles between light and dark, locking to that mode |
-| `msThemeClass(base)` | Builds the page root class, appending `ms-theme-dark` in dark mode |
-| `syncMsNavBar()` | Syncs the native navigation bar and status bar text color |
-| `msThemeMode` | Read-only ref of the selected mode |
-| `msThemeDark` | Read-only ref of whether dark mode is currently active |
-| `msSystemDark` | Read-only ref of whether the system is currently dark |
+| `setupMsUI(options)` | One-call setup for theme, brand preset, font scale, locale, consent gate, and perf tier |
+| `setupMsTheme(options)` | Configure theme storage keys, default mode, and native nav bar light/dark colors |
+| `setMsTheme(mode)` | Switch to `'auto'`, `'light'`, or `'dark'` and persist the choice |
+| `toggleMsTheme()` | Flip between light and dark and lock out of system auto mode |
+| `setMsBrandPreset(preset)` | Switch brand preset: `'default'`, `'obsidian'`, `'wechat'`, or `'indigo'` |
+| `setMsFontScale(scale)` | Switch typography scale: `'normal'` or `'lg'` (accessible large text) |
+| `msThemeClass(base)` | Assemble page root classes (dark, brand preset, large scale, perf tier, reduced motion) |
+| `syncMsNavBar()` | Sync native navigation bar background and status bar foreground color |
+| `msThemeMode` / `msThemeDark` | Read-only refs for selected theme mode and effective dark state |
 
-`setupMsTheme` accepts these optional settings:
+::: details System-only appearance and brand color customization
+- To follow only OS appearance without manual toggles, import `styles/theme-auto.scss` and call `uni.setAppTheme({ theme: 'auto' })` in `onLaunch`. Do not mix with `common/theme.ts`.
+- Enable `"darkmode": true` under `mp-weixin` and `web` in `manifest.json`, and pair `pages.json` with `theme.json` to prevent white flashes on cold start.
+- For scoped or runtime brand theming, see [Config Provider brand colors](/en/uniappx/components/config-provider#brand).
+- For static build-time branding, override `--ms-color-primary` on `page` and `.ms-theme-dark`, or call `ms-brand-light` / `ms-brand-dark` in `theme-vars.scss`.
+:::
 
-| Option | Default | Description |
+## Platform and version matrix
+
+Requires HBuilderX `5.38` or later; `5.39+` is recommended for iOS 26 native liquid glass and the latest Vapor optimizations.
+
+| Target platform | Minimum version | Rendering and feature notes |
 | --- | --- | --- |
-| `storageKey` | `'ms-theme-mode'` | Storage key for persisting the choice; empty string disables persistence |
-| `defaultMode` | `'auto'` | Default mode before the user makes a choice |
-| `navBgLight` | `'#f2f2f7'` | Native navigation bar background in light mode |
-| `navBgDark` | `'#000000'` | Native navigation bar background in dark mode |
+| Web (H5) | Modern desktop & mobile browsers | Shared source; `ms-chart` supports full Apache ECharts 6 `:option` |
+| WeChat Mini Program | uni-app x capable base library | Shared source; offline icons inlined via conditional compile; lean core |
+| Android | Android 6.0+ | Native Vapor rendering with adaptive performance tiers and low-end fallback |
+| iOS | iOS 15.0+ | Native Vapor rendering; iOS 26+ enables `<glass-effect-view>` in `ms-blur` |
+| HarmonyOS | HarmonyOS 6.0+ | Native Vapor rendering with ArkUI button width stability and progressive lists |
 
-- For WeChat mini programs, set `"darkmode": true` under `mp-weixin` in `manifest.json` so WeChat reports its theme.
-- Reference `theme.json` variables in `pages.json` for initial native bar colors, and enable `"darkmode": true` under `web` in `manifest.json`.
-- For scoped brand colors, see [Config Provider](/en/uniappx/components/config-provider#brand).
-- For build-time global brand colors, use `ms-brand-light` and `ms-brand-dark` from `theme-vars.scss`.
+## Repository packages and extension overview
 
-## Platforms and versions
+Inside the repository, core `ms-ui` 2.1.0 includes 137 components, `ms-kits` 2.0.0 adds 6 compliance components, and 8 optional feature packs add 1 each, totaling 151 components.
 
-| Item | Description |
+The core package requests zero sensitive system permissions. Heavy or compliance components live in optional packs that declare `ms-ui` as an automatic dependency.
+
+| Package | Version | Components | Scope |
+| --- | --- | --- | --- |
+| `ms-ui` (Core) | `2.1.0` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (112 documented here; 25 newer components listed below) |
+| `ms-kits` (Compliance) | `2.0.0` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
+| `ms-blur` | `2.0.0` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
+| `ms-camera` | `2.0.0` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
+| `ms-chart` | `2.0.0` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; native 2D Canvas on App/MP and full ECharts 6 on Web |
+| `ms-editor` | `2.0.0` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
+| `ms-graph` | `2.0.0` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
+| `ms-markdown` | `2.0.0` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
+| `ms-svg` | `2.0.0` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
+| `ms-webview` | `2.0.0` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
+
+::: details 25 newer ms-ui 2.1.0 core components and 6 ms-kits components in the repo
+These components are live in `mugsun-uniappx-ui` and the [H5 demo app](/demo/index.html); dedicated component docs pages are being expanded progressively:
+
+| Group | Component tags |
 | --- | --- |
-| HBuilderX | 5.33 or later (5.34+ recommended) |
-| Runtime mode | uni-app x vapor mode |
-| Verified platforms | Web, WeChat mini programs and iOS |
-| Not verified yet | Android and HarmonyOS |
+| Page & Layout Shells (8) | `ms-page`, `ms-list-page`, `ms-action-bar`, `ms-footer-bar`, `ms-floating-panel`, `ms-feedback-host`, `ms-safe-area`, `ms-space` |
+| AI Chat & Media (9) | `ms-chat-composer`, `ms-thinking`, `ms-prompts`, `ms-citation`, `ms-ai-toolbar`, `ms-attachment-bar`, `ms-voice-input`, `ms-audio`, `ms-cropper` |
+| Data & Input Utilities (8) | `ms-descriptions`, `ms-timeline`, `ms-html`, `ms-copy`, `ms-read-more`, `ms-otp-input`, `ms-verify-code`, `ms-between-time` |
+| `ms-kits` Compliance Kit (6) | `ms-privacy-modal`, `ms-permission-banner`, `ms-china-input`, `ms-pay-sheet`, `ms-auth-bar`, `ms-share-sheet` |
+:::
 
-The tables below list every component by group.
+## Reference app starter `mugsun-app` (In Development)
 
-## Basic
+To start from a full cross-platform app layout, see the companion [mugsun-app](https://github.com/mugsun/mugsun-app) starter built with uni-app x Vapor mode and standard TypeScript.
+
+It bundles `ms-ui`, `ms-kits`, and `ms-markdown` across 4 main-package tab pages and 13 subpackage pages (measured `< 1.30 MB` WeChat main package).
+
+Built-in modules cover an offline-first optimistic queue, pluggable `mock` / generic REST / `mugsun-boot` adapters, store-compliance pages, and a 9-tool local MCP server.
+
+::: warning Active development notice
+`mugsun-app` is currently `[Unreleased]` with no GA tag yet. Its folder structure and internal APIs may evolve, and HarmonyOS real-device verification is still pending.
+:::
+
+## Documented component index (120 pages)
+
+The tables below link all 120 component pages with live right-hand phone previews. You can also open the <a href="/demo/index.html" target="_blank">full H5 demo app</a> in a new tab.
+
+### Basic (16)
 
 | Component | Tag |
 | --- | --- |
@@ -196,7 +253,7 @@ The tables below list every component by group.
 | [Text](/en/uniappx/components/text) | `ms-text` |
 | [Transition](/en/uniappx/components/transition) | `ms-transition` |
 
-## Form
+### Form (27)
 
 | Component | Tag |
 | --- | --- |
@@ -228,7 +285,7 @@ The tables below list every component by group.
 | [Textarea](/en/uniappx/components/textarea) | `ms-textarea` |
 | [Weekbar](/en/uniappx/components/weekbar) | `ms-weekbar` |
 
-## Navigation & Layout
+### Navigation & Layout (18)
 
 | Component | Tag |
 | --- | --- |
@@ -251,11 +308,12 @@ The tables below list every component by group.
 | [Tabs](/en/uniappx/components/tabs) | `ms-tabs` |
 | [Title](/en/uniappx/components/title) | `ms-title` |
 
-## Display
+### Display (28)
 
 | Component | Tag |
 | --- | --- |
 | [Avatar](/en/uniappx/components/avatar) | `ms-avatar` |
+| [Avatar Group](/en/uniappx/components/avatar-group) | `ms-avatar-group` |
 | [Barcode](/en/uniappx/components/barcode) | `ms-barcode` |
 | [Card](/en/uniappx/components/card) | `ms-card` |
 | [Collapse](/en/uniappx/components/collapse) | `ms-collapse` |
@@ -283,7 +341,7 @@ The tables below list every component by group.
 | [Waterfall](/en/uniappx/components/waterfall) | `ms-waterfall` |
 | [Watermark](/en/uniappx/components/watermark) | `ms-watermark` |
 
-## Feedback
+### Feedback (16)
 
 | Component | Tag |
 | --- | --- |
@@ -304,7 +362,7 @@ The tables below list every component by group.
 | [Toast](/en/uniappx/components/toast) | `ms-toast` |
 | [Upload](/en/uniappx/components/upload) | `ms-upload` |
 
-## Media
+### Media & Advanced (7)
 
 | Component | Tag |
 | --- | --- |
@@ -316,16 +374,15 @@ The tables below list every component by group.
 | [Finger](/en/uniappx/components/finger) | `ms-finger` |
 | [View To Full](/en/uniappx/components/view-tofull) | `ms-view-tofull` |
 
-## Optional plugins
+### Optional extension packs (8)
 
 | Component | Tag |
 | --- | --- |
-| [Blur](/en/uniappx/components/blur) | `ms-blur` · optional plugin |
-| [Camera](/en/uniappx/components/camera) | `ms-camera` · optional plugin |
-| [Chart](/en/uniappx/components/chart) | `ms-chart` · optional plugin |
-| [Editor](/en/uniappx/components/editor) | `ms-editor` · optional plugin |
-| [Graph](/en/uniappx/components/graph) | `ms-graph` · optional plugin |
-| [Markdown](/en/uniappx/components/markdown) | `ms-markdown` · optional plugin |
-| [Svg](/en/uniappx/components/svg) | `ms-svg` · optional plugin |
-| [Webview](/en/uniappx/components/webview) | `ms-webview` · optional plugin |
-
+| [Blur](/en/uniappx/components/blur) | `ms-blur` · optional pack |
+| [Camera](/en/uniappx/components/camera) | `ms-camera` · optional pack |
+| [Chart](/en/uniappx/components/chart) | `ms-chart` · optional pack |
+| [Editor](/en/uniappx/components/editor) | `ms-editor` · optional pack |
+| [Graph](/en/uniappx/components/graph) | `ms-graph` · optional pack |
+| [Markdown](/en/uniappx/components/markdown) | `ms-markdown` · optional pack |
+| [Svg](/en/uniappx/components/svg) | `ms-svg` · optional pack |
+| [Webview](/en/uniappx/components/webview) | `ms-webview` · optional pack |

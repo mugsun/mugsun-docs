@@ -21,12 +21,13 @@ With `height` set, the list scrolls inside a fixed height and jumps to the botto
   <!-- 状态与气泡样式 -->
   <ms-chat :messages="statusMsgs" @retry="onRetry" />
   <ms-chat :messages="outlineMsgs" variant="outline" layout="left" />
+  <ms-chat />
 </template>
 
 <script setup lang="ts">
 const mdAssistant = rich(
   'assistant',
-  '## 能力\n- **Markdown** 正文\n- *思考* 折叠\n- 操作栏 `copy/retry`',
+  '## 能力\n- **Markdown** 正文排版\n- *思考过程* 折叠展开\n- 快捷复制、重试与点赞反馈',
   '助手',
   '10:29',
   '',
@@ -97,7 +98,7 @@ function onRetry(_payload: Record<string, any>) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| messages | `UTSJSONObject[]` | `[]` | Messages; each item supports role / text / format / name / avatar / datetime / status / thinking / id |
+| messages | `Record<string, any>[]` | `[]` | Messages; each item supports role / text / format / name / avatar / datetime / status / thinking / id |
 | layout | `string` | `'both'` | Bubble layout: both / left |
 | variant | `string` | `'base'` | Bubble style: base / outline / text |
 | reverse | `boolean` | `false` | Whether to render in reverse (common when newest is at bottom) |
@@ -112,10 +113,10 @@ function onRetry(_payload: Record<string, any>) : void {
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| message-click | `payload: UTSJSONObject` | Fires when a bubble is tapped; `payload` has `index`, `role` and `text` |
-| retry | `payload: UTSJSONObject` | Fires when a failed message or the retry action is tapped; `payload.index` is the message index |
-| action | `payload: UTSJSONObject` | Fires when an action button is tapped; `payload` has `index`, `name`, `text` and `id` |
-| thinking-toggle | `payload: UTSJSONObject` | Fires when the reasoning block is expanded or collapsed; `payload` has `index` and `collapsed` |
+| message-click | `payload: Record<string, any>` | Fires when a bubble is tapped; `payload` has `index`, `role` and `text` |
+| retry | `payload: Record<string, any>` | Fires when a failed message or the retry action is tapped; `payload.index` is the message index |
+| action | `payload: Record<string, any>` | Fires when an action button is tapped; `payload` has `index`, `name`, `text` and `id` |
+| thinking-toggle | `payload: Record<string, any>` | Fires when the reasoning block is expanded or collapsed; `payload` has `index` and `collapsed` |
 
 ## Methods
 

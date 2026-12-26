@@ -1,64 +1,58 @@
 ---
 title: Performance Benchmarks
-description: Real-world multi-database benchmarks across 150k, 2M, and 10M rows covering all 103 routes.
+description: Real-world benchmarks for mugsun 1.0.0 across five databases, 150k–10M rows, 103 routes, and query optimizations.
 ---
 
 # Performance Benchmarks
 
-This page documents real-world benchmark results for `mugsun-boot` and `mugsun-pc` across five databases.
+This page documents real-world benchmark results for `mugsun-boot` and `mugsun-pc` `1.0.0` across five databases.
 
-The suite covers three data scales, all 103 application routes, and six standard load models.
+Tests span three data scales, all 103 routes, and six load models with strict ACID durability enabled and zero mocks.
 
-All charts and the interactive table below are generated directly from raw `k6`, database, and headless Chrome outputs.
+Every interactive chart and filterable table below reads directly from `.vitepress/data/benchmark-data.json`.
 
 ## Test Environment and Hardware Disclosure
 
-Tests ran on two isolated VMs to separate native `x86_64` execution from emulated domestic ARM64 validation.
+Runs executed on two isolated VMs to separate native `x86_64` execution from emulated domestic ARM64 validation.
 
 | Host | Architecture | Compute | OS & JDK | Databases |
 | --- | --- | --- | --- | --- |
-| Node A | `x86_64` KVM | 16 vCPU / 62 GiB | Linux / OpenJDK 21 | PostgreSQL 16.16, MySQL 8.4.13 |
+| Node A | `x86_64` KVM | 16 vCPU / 62 GiB | Anolis OS 8.10 / OpenJDK 21 | PostgreSQL 16.16, MySQL 8.4.13 |
 | Node B | `aarch64` QEMU TCG emulation | 16 vCPU / 46 GiB | openEuler 24.03 / BiSheng JDK 21 | openGauss 6.0, DM8, KingbaseES V9 |
 
 ::: warning About the Node B Emulated Environment
-Node B runs ARM64 via QEMU software emulation (TCG) on an x86 host, so single-core CPU speed is roughly an order of magnitude slower than bare metal.
+Node B runs ARM64 via QEMU software emulation (TCG) on an x86 host, making single-core execution roughly an order of magnitude slower than bare metal.
+
 The three domestic databases on Node B validate 10M-row SQL compatibility, index plans, and zero-crash stability up to 200 VUs.
-Do not compare absolute milliseconds on Node B directly against native x86_64 hardware on Node A.
+
+Do not compare absolute milliseconds on Node B directly against native `x86_64` numbers on Node A.
 :::
 
-## Engine Versions and Strict ACID Baseline
+## Engine Fingerprints and Strict ACID Baseline
 
-Every database captured its real `SELECT version()` or `V$VERSION` output with strict durability enabled.
+Each database captured its live `SELECT version()` or `V$VERSION` output with full transaction durability enabled.
 
-| Database | Captured Engine Version | Durability & Tuning Template | Route Coverage |
+| Database | Captured Engine Fingerprint | Durability & Tuning Template | Route Coverage |
 | --- | --- | --- | --- |
-| PostgreSQL | `PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)` | `synchronous_commit=on` / `deploy/db-tuning/postgresql-16.conf` | 103 / 103 (incl. Analytics) |
-| MySQL 8 | `8.4.13` | `innodb_flush_log_at_trx_commit=1` / `mysql-8.4.cnf` | 91 / 91 |
-| openGauss | `openGauss 6.0.0` | `synchronous_commit=on` / `opengauss-6.0.conf` | 91 / 91 |
+| PostgreSQL 16 | `PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)` | `synchronous_commit=on` / `postgresql-16.conf` | 103 / 103 (incl. Analytics) |
+| MySQL 8.4 | `8.4.13` | `innodb_flush_log_at_trx_commit=1` / `mysql-8.4.cnf` | 91 / 91 |
+| openGauss 6.0 | `openGauss 6.0.0` | `synchronous_commit=on` / `opengauss-6.0.conf` | 91 / 91 |
 | Dameng DM8 | `DM Database Server 64 V8` | Default ACID logging / `dm8.ini` | 91 / 91 |
 | KingbaseES | `KingbaseES V009R001C010` | `synchronous_commit=on` / `kingbase-v8.conf` | 91 / 91 |
 
-Durability was never relaxed, no endpoints were mocked, and no in-memory databases were substituted.
+Data seeding models 20 tenants with 70% of rows concentrated in primary tenant `000000` to mirror real multi-tenant skew.
 
-## Data Scales and Tenant Skew Model
-
-Real multi-tenant systems are rarely uniform. Every scale seeds 70% of rows into the primary tenant `000000`.
-
-| Scale | Target Rows | Core High-Volume Tables | Top Tenant `000000` Share |
+| Scale | Target Rows | Core High-Volume Tables | Top Tenant Share |
 | --- | --- | --- | --- |
 | L1 (150k+) | >= 150,000 | 60k oper logs, 30k api logs, 20k login logs, 20k form rows | 70.0% |
 | L2 (2M+) | >= 2,000,000 | 800k oper logs, 500k api logs, 300k login logs, 230k form rows | 70.0% |
 | L3 (10M+) | >= 10,000,000 | 4M oper logs, 3M api logs, 1.5M login logs, 1M form rows | 70.0% |
 
-PostgreSQL 16 also includes the 12 product-analytics routes backed by monthly partitioned tables (103 routes total).
-
 ## 5 Databases × 3 Scales Overview
 
-Each route's primary first-screen API was sampled at least 25 times per scale to compute P50, P95, P99, and QPS.
+Each route's primary first-screen API was sampled at least 25 times per scale to record P50, P95, P99, and sustained QPS.
 
-![5 Databases x 3 Scales All-Pages P95 Latency](/benchmark/01-db-scale-p95-matrix.svg)
-
-![5 Databases x 3 Scales All-Pages QPS Throughput](/benchmark/02-db-scale-qps-throughput.svg)
+<BenchmarkCharts section="matrix" />
 
 | Database | Scale | Verified Rows | Routes | Sustained QPS | P50 (ms) | P95 (ms) | P99 (ms) | Biz Pass Rate |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -80,46 +74,27 @@ Each route's primary first-screen API was sampled at least 25 times per scale to
 
 On native `x86_64`, scaling from 150k to 10.07M rows kept median (P50) latency under 30 ms for both PostgreSQL 16 and MySQL 8.4.
 
-On emulated Node B, all three domestic databases completed 91/91 routes at 10.07M rows with 0% HTTP error and 100% business-code pass rate.
+On Node B, all three domestic databases completed 91/91 routes at 10.07M rows with 0% HTTP error and 100% business-code pass rate.
 
 ## Interactive 103-Route Matrix
 
-Use the explorer below to filter all 103 routes by database engine, data scale, module, or keyword.
+Filter all 103 application routes by database engine, scale, module, or keyword below.
 
 <BenchmarkExplorer lang="en" />
 
-The heatmap below aggregates L3 (10M-row) median P95 latency across all 11 business modules.
+The L3 (10M-row) median P95 heatmap across all 11 business modules is shown below.
 
-![103 Routes Across 11 Modules x 5 Databases L3 Heatmap](/benchmark/05-page-module-heatmap.svg)
-
-## Concurrency Breakpoints and Spike Recovery
-
-The stepped breakpoint suite applies an 80% skewed-read / 20% real-write mix from 10 to 200 VUs.
-
-![5 Databases 6-Step Concurrency Breakpoint Curves](/benchmark/03-concurrency-breakpoint-curve.svg)
-
-| Database | Scale | Peak QPS | Saturation VU | 200 VU P95 (ms) | Error Rate (All Steps) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| PostgreSQL 16 (Node A) | L3 (10M) | 281.38 | 25 VU | 2089.07 | 0.00% |
-| MySQL 8.4 (Node A) | L2 (2M) | 318.20 | 100 VU | 1454.54 | 0.00% |
-| openGauss 6.0 (Node B) | L2 (2M) | 8.89 | 100 VU | 20881.58 | 0.00% |
-| Dameng DM8 (Node B) | L2 (2M) | 14.66 | 150 VU | 13635.89 | 0.00% |
-| KingbaseES (Node B) | L2 (2M) | 8.57 | 10 VU | 28792.67 | 0.00% |
-
-The 10× spike test pulsed L3 PostgreSQL 16 from 10 VUs to 100 VUs and back down:
-
-- Baseline P95 was `159.35 ms` and peaked at `7335.79 ms` during the 10× burst.
-- Latency self-healed to `198.24 ms` within 30 seconds after load dropped, with `0.00%` recovery error rate.
+<BenchmarkCharts section="heatmap" />
 
 ## Database and Query Optimization Evidence
 
 Baseline `EXPLAIN` plans were captured across all five engines before shipping three targeted optimizations:
 
-- Baseline migration `V1__baseline.sql` includes 8 tenant composite indexes guarded by `HighVolumeIndexGuardTest`.
-- `HighVolumePageHelper` caches `COUNT(*)` with a short TTL only for tables with `>= 10,000` rows and uses two-phase deferred joins for deep offsets.
+- All six single-baseline `V1__baseline.sql` files bake in high-frequency tenant composite indexes guarded by `HighVolumeIndexGuardTest`.
+- `HighVolumePageHelper` caches `COUNT(*)` with a short TTL for tables with `>= 10,000` rows and switches deep offsets to two-phase deferred joins.
 - `SysUserController#export` and `GET /system/oper-log/export` stream rows via Keyset Seek cursors (`id < lastId`).
 
-![10M-Row Database and Query Optimization Before vs After](/benchmark/04-optimization-before-after.svg)
+<BenchmarkCharts section="opt" />
 
 | Scenario (PG 16 · 10,071,501 Rows) | Before P95 | After P95 | Speedup | Optimization |
 | --- | ---: | ---: | ---: | --- |
@@ -135,33 +110,67 @@ Baseline `EXPLAIN` plans were captured across all five engines before shipping t
 The 100k-row streaming CSV export (`GET /system/oper-log/export?maxRows=100000`) verified constant memory:
 
 - Exported 100,000 rows (13.54 MB) in `1.69 s` (`59,177 rows/s`).
-- JVM heap went from `365.33 MB` before export to `284.89 MB` after export (`0 MB` peak heap growth).
+- JVM heap moved from `365.33 MB` before export to `284.89 MB` after export (`0 MB` peak heap delta).
 
-## 10M-Row Soak Endurance and Real Chrome TTI
+## Concurrency Breakpoints and Spike Recovery
 
-A 10.28-minute soak run on L3 PostgreSQL 16 with `-Djdk.tracePinnedThreads=full` paired with headless Chrome TTI checks across L1, L2, and L3:
+The stepped breakpoint suite applies an 80% skewed-read and 20% real-write mix from 10 to 200 VUs.
 
-![10M-Row Soak Endurance and Headless Chrome L1/L2/L3 TTI](/benchmark/06-soak-stability-timeline.svg)
+<BenchmarkCharts section="breakpoint" />
 
-- Soak completed `61,806` requests at `100.47 QPS` (`P50 16.69 ms`, `P95 228.52 ms`, `0%` errors).
-- Across 39 samples, JVM heap recycled steadily between 260 MB and 480 MB with `0` virtual-thread pin events.
-- Headless Chrome visited 6 high-volume tables across L1, L2, and L3 with `0` console errors and `0` page errors.
-- Warm route-switch TTI remained between 17 ms and 46 ms with JS Heap steady at 40–54 MB.
+| Database | Scale | Peak QPS | Saturation VU | 200 VU P95 (ms) | Error Rate (All Steps) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PostgreSQL 16 (Node A) | L3 (10M) | 281.38 | 25 VU | 2089.07 | 0.00% |
+| MySQL 8.4 (Node A) | L2 (2M) | 318.20 | 100 VU | 1454.54 | 0.00% |
+| openGauss 6.0 (Node B) | L2 (2M) | 8.89 | 100 VU | 20881.58 | 0.00% |
+| Dameng DM8 (Node B) | L2 (2M) | 14.66 | 150 VU | 13635.89 | 0.00% |
+| KingbaseES (Node B) | L2 (2M) | 8.57 | 10 VU | 28792.67 | 0.00% |
 
-## Production Tuning Templates and Reproduction
+The 10× spike run pulsed L3 PostgreSQL 16 from `15 VU` to `150 VU` and back down:
 
-Strict-ACID tuning templates for all five databases live under `mugsun-boot/deploy/db-tuning/`.
+- Baseline P95 was `159.35 ms`, peaking at `7335.79 ms` during the 150 VU burst across `7,615` requests.
+- Latency self-healed to `198.24 ms` within 30 seconds after load dropped, with `0.00%` recovery error rate.
+
+## 10M-Row Soak Endurance and Headless Chrome TTI
+
+A `10.28`-minute soak run on L3 PostgreSQL 16 with `-Djdk.tracePinnedThreads=full` paired with headless Chrome checks across L1–L3:
+
+<BenchmarkCharts section="soak" />
+
+- Completed `61,806` requests at `100.47 QPS` (`P50 16.69 ms`, `P95 228.52 ms`, `0%` errors).
+- Across 39 samples, JVM heap recycled in a clean `150.80–733.24 MB` sawtooth with no leak and `0` pinned virtual threads.
+- Headless Chrome inspected 6 large tables across L1, L2, and L3 with `0` console errors and `0` page errors.
+- Warm route-switch TTI remained `17–46 ms` with JS Heap steady at `40.55–53.70 MB`.
+
+## Production Tuning Templates and Local Reproduction
+
+Five strict-ACID tuning templates live in `mugsun-boot/deploy/db-tuning/` alongside JVM and HikariCP guidelines.
+
+Run the built-in `k6` mixed read/write script directly inside `mugsun-boot` to reproduce on your own machine:
 
 ```bash
-# Inspect the 5 database tuning templates
+# 1. Inspect the 5 database tuning templates (postgresql-16 / mysql-8.4 / opengauss-6.0 / dm8 / kingbase-v8)
 ls mugsun-boot/deploy/db-tuning/
-# postgresql-16.conf  mysql-8.4.cnf  opengauss-6.0.conf  dm8.ini  kingbase-v8.conf
 
-# Regenerate all 6 SVGs and benchmark-data.json from raw outputs
-node scripts/generate-bench-charts.mjs
-
-# Run the zero-trust anti-fraud gate (verifies 5 DB identities, 15 k6 runs, <=0.5% diff)
-node scripts/verify-bench-gate.mjs
+# 2. Run the mixed read/write k6 benchmark against a live mugsun-boot instance
+cd mugsun-boot
+K6_BASE_URL=http://127.0.0.1:8080 K6_AUTH_TOKEN='<your session token>' \
+  k6 run scripts/perf/k6-prod-benchmark.js
 ```
 
-Any benchmark update must pass all six checks in `verify-bench-gate.mjs` before publishing changes to this page.
+::: details Static SVG Archive and Anti-Fraud Verification Gate
+The six static benchmark SVGs remain archived under `public/benchmark/01..06-*.svg` backed by `.vitepress/data/benchmark-data.json`.
+
+Before release, `scripts/verify-bench-gate.mjs` cross-checks all 5 DB identities, 15 raw k6 summaries, and doc metrics within `<= 0.5%`.
+:::
+
+## Next steps
+
+<div class="ms-cards">
+
+- [Xinchuang & multi-DB](/en/guide/xinchuang) Review the 7-database matrix and Maven profile switching commands.
+- [Security & quality](/en/guide/security) Explore GM/T encryption, MLPS checks, and 100% mutation gates.
+- [Getting started](/en/guide/getting-started) Launch a local stack and run the built-in `k6` script yourself.
+- [Configuration](/en/boot/configuration) Tune datasources, JetCache, and production startup guards.
+
+</div>

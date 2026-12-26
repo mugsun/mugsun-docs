@@ -12,30 +12,47 @@ demo: pages/demo/display/watermark
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础水印 -->
-  <ms-watermark content="仅内部使用" density="md">
+  <ms-watermark>
     <view>
-      <text>业务卡片</text>
-      <text>水印以指针穿透方式覆盖内容区，不影响正常点击与滚动。</text>
+      <text>默认水印</text>
+      <text>开箱即可在内容区铺开斜向防泄密文字水印。</text>
     </view>
   </ms-watermark>
-  <!-- 密度与错位排布 -->
+  <ms-watermark content="仅内部使用" sub-content="工号 1024 · 2026">
+    <view>
+      <text>业务卡片</text>
+      <text>支持双行防泄密文案，悬浮覆盖内容区，不影响正常点击与滚动。</text>
+    </view>
+  </ms-watermark>
+  <ms-watermark content="Mugsun 内部" :sub-content="liveSub" :density="liveDensity" :layout="liveLayout">
+    <view>
+      <text>实时排布预览</text>
+      <text>密度：{{ densityLabels[densityIdx] }} · 排布：{{ liveLayout == 'stagger' ? '砖墙错位' : '标准矩形' }}</text>
+    </view>
+  </ms-watermark>
   <ms-watermark content="Mugsun" density="sm">
     <view>
-      <text>紧凑密度（density="sm"）</text>
+      <text>紧凑密度</text>
     </view>
   </ms-watermark>
   <ms-watermark content="错位" density="md" layout="stagger">
     <view>
-      <text>奇数行错位排布（layout="stagger"）</text>
-    </view>
-  </ms-watermark>
-  <ms-watermark content="稀疏" density="lg">
-    <view>
-      <text>稀疏密度（density="lg"）</text>
+      <text>奇数行错位排布</text>
     </view>
   </ms-watermark>
 </template>
+
+<script setup lang="ts">
+const densityIdx = ref(1)
+
+const densityValues = ['sm', 'md', 'lg']
+
+const liveDensity = computed((): string => densityValues[densityIdx.value])
+
+const liveLayout = ref<'rectangular' | 'stagger'>('rectangular')
+
+const liveSub = computed((): string => (liveLayout.value == 'stagger' ? '错位排布' : '矩形排布'))
+</script>
 ```
 <!-- demo-snippets:end -->
 

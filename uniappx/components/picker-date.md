@@ -19,7 +19,6 @@ demo: pages/demo/form/picker-date
   <!-- 弹层选择 -->
   <ms-picker-date
     v-model:value="dateText"
-    mode="date"
     title="选择日期"
     @confirm="onDateConfirm"
     @cancel="onDateCancel"

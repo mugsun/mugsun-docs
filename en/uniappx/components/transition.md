@@ -15,15 +15,32 @@ Pick the effect with `name`: fade, zoom, or a slide from one of four directions.
 ```vue
 <template>
   <!-- 预设效果 -->
-  <ms-transition :visible="fadeVisible" :name="activeName" :duration="300">
+  <ms-transition :visible="fadeVisible" keep-space>
     <view>
-      <text>当前效果：{{ activeName }}</text>
+      <view>
+        <ms-icon name="eye-line" size="sm" tone="primary" :pressable="false" />
+        <text>默认淡入过渡</text>
+      </view>
+      <text>零配置即用，适合轻提示与柔和显隐</text>
+    </view>
+  </ms-transition>
+  <ms-transition :visible="fadeVisible" :name="activeName" :timing="activeTiming" :duration="240" keep-space>
+    <view>
+      <view>
+        <ms-icon name="magic-line" size="sm" tone="primary" :pressable="false" />
+        <text>当前效果：{{ activeLabel }}</text>
+      </view>
+      <text>缓动曲线：{{ activeTimingLabel }} · 可中途平滑打断</text>
     </view>
   </ms-transition>
   <!-- 首次进场与隐藏销毁 -->
-  <ms-transition :visible="true" appear name="zoom">
+  <ms-transition :visible="true" appear name="pop" timing="spring">
     <view>
-      <text>appear · 页面加载即缩放进场</text>
+      <view>
+        <ms-icon name="flashlight-line" size="sm" tone="primary" :pressable="false" />
+        <text>页面加载即轻弹进场</text>
+      </view>
+      <text>页面打开即自动平滑浮现</text>
     </view>
   </ms-transition>
   <ms-transition
@@ -33,15 +50,27 @@ Pick the effect with `name`: fade, zoom, or a slide from one of four directions.
     @after-leave="onDestroyed"
   >
     <view>
-      <text>destroy-on-hide · 隐藏后不保留节点</text>
+      <view>
+        <ms-icon name="delete-bin-line" size="sm" tone="secondary" :pressable="false" />
+        <text>隐藏后自动卸载节点</text>
+      </view>
+      <text>释放离屏节点开销，重开时重新挂载</text>
     </view>
   </ms-transition>
 </template>
 
 <script setup lang="ts">
-type TransitionName = 'fade' | 'zoom' | 'slide-left' | 'slide-right' | 'slide-up' | 'slide-down'
+type TimingMode = 'spring' | 'ease-out' | 'ease-in-out' | 'linear'
 
-const activeName = ref('fade' as TransitionName)
+type TransitionName = 'fade' | 'zoom' | 'pop' | 'slide-left' | 'slide-right' | 'slide-up' | 'slide-down'
+
+const timingIdx = ref(0)
+
+const timingModes: TimingMode[] = ['spring', 'ease-out', 'ease-in-out', 'linear'] as TimingMode[]
+
+const activeName = ref('pop' as TransitionName)
+
+const activeTiming = computed((): TimingMode => timingModes[timingIdx.value])
 
 const destroyVisible = ref(true)
 

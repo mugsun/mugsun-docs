@@ -30,7 +30,7 @@ const tracker = createTracker({
 
 ### 用户同意定位
 
-浏览器会弹出定位授权，每次会话最多问一次。用户同意后，之后的事件都带上坐标。拒绝或定位失败时不带，也不报错。
+浏览器会弹出定位授权，每次会话最多问一次。用户同意后后续事件带上坐标；拒绝、失败或登出调用 `reset()` 时清除旧坐标。
 
 </div>
 
@@ -110,7 +110,7 @@ tracker.track('store_checkin', { geo_lon: 116.3975, geo_lat: 39.9087 })
 | `sys:track-spatial:list` | 打开页面和查询 |
 | `sys:track-replay:view` | 从选中的点跳到会话回放 |
 
-升级时，已经有数据概览权限的角色会自动拿到 `sys:track-spatial:list`。
+该权限包含在主库单基线 `V1__baseline.sql` 中，在角色管理里按需勾选「埋点分析 → 空间行为」。
 
 ## 接口
 

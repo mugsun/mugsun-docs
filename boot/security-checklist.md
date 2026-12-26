@@ -1,165 +1,109 @@
 # 安全清单（上线前）
 
-对公网开放之前，把这一页从头到尾过一遍。每一项下面是自检方法，全部是只读检查，不会改动系统。
+对外开放公网访问前，按本页逐项核对。所有自检命令均为只读操作，不会修改运行中的数据。
 
-每一项前面的方框可以勾选。勾选状态只保存在你自己的浏览器里，换一台电脑不会带过去。
+页面上的复选框可逐项勾选，勾选状态保存在当前浏览器本地。
 
 ## 开始之前
 
-- 示例里的 `https://your-host` 换成实际域名，`<...>` 按实际情况填写。
-- 经管理后台的网关访问后端时，接口路径要加 `/api` 前缀，下面的示例都带了。
-- `CODE` 是只输出 HTTP 状态码的 curl，先定义好：
+将示例中的 `https://your-host` 替换为正式域名。经管理后台网关转发时接口带 `/api` 前缀，先定义一个状态码速查别名：
 
 ```bash
 alias CODE="curl -s -o /dev/null -w '%{http_code}\n'"
 ```
 
-## 账号与密钥
+## 等保 2.0 三级实时合规自检
 
-- [ ] 已注入 `MUGSUN_INIT_PASSWORD`，对外可访问的环境都没有用仓库里公开的缺省口令
-  - 在部署机上执行下面的命令。它只判断变量有没有设置，不会打印口令：
+`1.0.0` 内置等保 2.0 三级实时自检接口（`SecurityComplianceController`），仅平台超管可调用：
 
-    ```bash
-    printenv MUGSUN_INIT_PASSWORD >/dev/null && echo set || echo MISSING
-    ```
+- [ ] 调用合规自检报告并确认 6 项控制全为 `PASS`、`overallStatus` 为 `COMPLIANT`
 
-- [ ] 内置的 admin 账号首次登录后已经改过密码
-  - 用 admin 登录后进入「个人中心」，在「修改密码」里改掉初始口令。
-  - 重置密码、新建租户管理员得到的是各自随机的一次性口令，不会复用初始口令。
-- [ ] 以生产方式启动：`SPRING_PROFILES_ACTIVE` 含 `prod`
-  - 执行 `printenv SPRING_PROFILES_ACTIVE`，结果应包含 `prod`，并且不含 `dev`、`test`、`local`。
-  - 启动日志里应有 `The following 1 profile is active: "prod"`；多个 profile 会一并列出。
-  - `prod` 会把 `strict-keys` 设为 `true`，并关闭接口文档和 mock 社交登录。
-  - 没配任何 profile 时启动守卫也按生产拦截，但上面这些生产默认值不会生效。
-  - 详见[启动守卫](/boot/configuration#启动守卫与豁免开关)。
-- [ ] 四类密钥都有固定来源，没有临时生成的（[密钥与加密](/boot/crypto-keys)）
-  - `MUGSUN_SM4_KEY` 和 SM2 传输密钥对必须自己配，生产环境缺了会拒绝启动。
-  - 接口传输密钥和审计签名密钥没配时自动生成到 `~/.mugsun`。
-  - 容器不给这个目录挂卷，或者多实例部署时，这两类密钥也必须自己配。
-  - 在启动日志里查找密钥相关的告警：
+```bash
+curl -s https://your-host/api/system/security/compliance-report \
+  -H "Authorization: $SUPER_ADMIN_TOKEN" | jq '{overallStatus, score, controls: [.controls[] | {clause, status}]}'
+```
 
-    ```bash
-    grep -E "临时生成|自动生成的密钥|本地开发密钥文件|检测到容器环境" <日志文件> \
-      && echo CHECK || echo OK
-    ```
+接口实时核验 Argon2id、TOTP MFA、SM4-GCM 与盲索引、SSRF 拦截、`ProdHardeningGuard` 与审计链。
 
-  - 输出 `OK` 算通过。输出 `CHECK` 时看命中的那几行：
-    - 只有「自动生成的密钥」，并且是单实例、密钥目录已持久化，可以接受；
-    - 其他情况都要补上对应的密钥配置。
-- [ ] mock 社交登录是关闭的（prod 默认关闭）
-  - 执行 `curl -s https://your-host/api/auth/social/sources`。
-  - 响应 `data` 里的 `mockEnabled` 应为 `false`。
-- [ ] 没有开启 `mugsun.lab.seed-fronttest`
-  - 它会创建一个弱口令的联调账号。生产环境开启会拒绝启动。
-  - 用 admin 在「系统管理 → 用户管理」里搜索 `fronttest`，应查不到这个账号。
-- [ ] 国密开关 `mugsun.crypto.gm-enabled` 保持开启，等保或密评场景尤其如此
-  - 关闭后密码完全靠 TLS 保护，见[配置参考](/boot/configuration#安全与密钥)。
-  - 打开登录页和浏览器开发者工具的 Network 面板，用一个错误口令提交登录。
-  - 请求体里的口令字段应是一串密文，看不到输入的原文。
-- [ ] 没有开启任何 `i-understand-...` 豁免开关
-  - 在部署配置和环境变量里搜索 `i-understand` 和 `I_UNDERSTAND`，应没有命中。
-  - 确实要开时，写下原因，并确认登录、改密的流量全部走 HTTPS。
-  - 豁免开关的清单见[启动守卫](/boot/configuration#启动守卫与豁免开关)。
-- [ ] 不需要自助注册时保持关闭（prod 默认关闭）
-  - 执行 `curl -s 'https://your-host/api/auth/captcha/config?scene=login'`。
-  - 响应 `data` 里的 `registerMode` 应为 `OFF`。
-  - 要开放注册时，先配好限流和可信代理，见[自助注册](/boot/configuration#自助注册)。
+## 账号、认证与密钥
 
-## 网络与网关
+- [ ] 已注入非默认的 `MUGSUN_INIT_PASSWORD`，且内置 `admin` 首次登录后已改密
+  - 检查注入状态：`printenv MUGSUN_INIT_PASSWORD >/dev/null && echo set || echo MISSING`。
+- [ ] 已激活生产配置：`SPRING_PROFILES_ACTIVE` 包含 `prod` 且不含 `dev`、`test`、`local`
+  - 核对启动日志含 `The following 1 profile is active: "prod"`，规则见[启动守卫](/boot/configuration#启动守卫与豁免开关)。
+- [ ] 五类密钥均有持久化或显式注入来源，日志无临时密钥告警（[密钥与加密](/boot/crypto-keys)）
+  - 确认已配 `MUGSUN_SM4_KEY`、SM2 传输密钥对，生产建议同时配独立 `MUGSUN_SM4_INDEX_KEY`。
+  - 容器不挂卷或多实例部署必须固定 `MUGSUN_API_KEY` 与审计签名密钥对，自检日志：
 
-- [ ] 接口文档在生产环境是关闭的（prod 默认关闭）
-  - `CODE https://your-host/api/v3/api-docs` 不应返回 200。
-  - `CODE https://your-host/api/swagger-ui/index.html` 不应返回 200。
-- [ ] actuator 未登录时只能访问 `health` 和 `info`
-  - `CODE https://your-host/api/actuator/health` 应返回 200，用于探活。
-  - `CODE https://your-host/api/actuator/prometheus` 未登录应返回 401。
-  - `CODE https://your-host/api/actuator/env` 未登录同样应返回 401。
-  - 部署配置没有往 `management.endpoints.web.exposure.include` 里追加 `env`、`heapdump`。
-- [ ] 在反向代理后面时，可信代理只填了真实的代理网段
-  - 执行 `printenv MUGSUN_OPENAPI_TRUSTED_PROXIES` 查看。
-  - 结果不应包含 `0.0.0.0/0`、`::/0` 或整段 `10.0.0.0/8`。
-  - 登录一次，再看「系统管理 → 登录日志」：记录的应是真实的出口 IP。
-  - 记成了代理的 IP，说明可信代理没配对，见[开放平台](/boot/open-api#客户端-ip-与可信代理)。
-- [ ] 每把 AI 密钥的「允许 IP」只填调用方的出口 IP 或最小网段
-  - 在「AI 中心 → 超级密钥」里逐个查看。
-  - 留空或 `*` 表示不限制来源；不应出现 `0.0.0.0/0`。
-- [ ] 开放接口的验签保持开启：`mugsun.open-api.sign-required` 为 `true`
-  - 先按[开放平台](/boot/open-api#调通第一个开放接口)取得一个有效令牌，放进 `TOKEN`。
-  - 再故意带一个错误的签名调用 `/open/ping`：
+```bash
+grep -E "临时生成|自动生成的密钥|本地开发密钥文件|检测到容器环境" <日志文件> \
+  && echo CHECK || echo OK
+```
 
-    ```bash
-    curl -s -w '\n%{http_code}\n' https://your-host/api/open/ping \
-      -H "Authorization: Bearer $TOKEN" \
-      -H "X-Timestamp: $(($(date +%s) * 1000))" \
-      -H "X-Nonce: $(openssl rand -hex 16)" \
-      -H "X-Sign: invalid"
-    ```
+- [ ] 平台超管与高权限账号已绑定 RFC 6238 TOTP 双因素认证，并妥善保存一次性恢复码
+- [ ] 国密开关 `mugsun.crypto.gm-enabled` 保持 `true`，且未启用任何 `i-understand-...` 豁免开关
+  - 在部署配置与环境变量中检索 `i-understand` / `I_UNDERSTAND` 应无命中，见[安全与密钥](/boot/configuration#安全与密钥)。
+- [ ] mock 社交登录与 `mugsun.lab.seed-fronttest` 均为关闭状态
+  - 确认 `curl -s https://your-host/api/auth/social/sources` 的 `data.mockEnabled` 为 `false`，且用户表中无 `fronttest`。
+- [ ] 不需要自助注册时保持 `OFF`（prod 默认）
+  - 确认 `curl -s 'https://your-host/api/auth/captcha/config?scene=login'` 的 `data.registerMode` 为 `OFF`，详见[自助注册](/boot/configuration#自助注册)。
 
-  - 应返回 401，并提示签名校验失败。返回 200 说明验签已被关闭。
-  - 不带令牌也返回 401，但那是令牌校验，不能说明验签开着。
-- [ ] `MUGSUN_FRONT_URL` 指向正式的管理后台域名
-  - 执行 `printenv MUGSUN_FRONT_URL`。
-  - 结果应是 `https://` 开头的正式域名，不含 `localhost`。
-- [ ] 行为验证码开着，题型不只有辅助题型（[行为验证码](/boot/captcha)）
-  - `default-types` 不能只有 `ROTATE`、`ICON_CLICK` 这两种辅助题型。
-  - `store` 为 `redis`，`show-code` 为 `false`。
-  - 退出登录后打开登录页，应弹出行为验证。多刷新几次，题型不应只有旋转或图标点选。
-  - 用下面的命令取一次登录挑战，返回的 `type` 是本次题型。挑战本身不含答案：
+## 网络、网关与开放平台
 
-    ```bash
-    curl -s -X POST https://your-host/api/auth/captcha/challenge \
-      -H "Content-Type: application/json" -d '{"scene":"login"}'
-    ```
+- [ ] 生产接口文档已关闭（`ProdHardeningGuard` 强守卫）
+  - `CODE https://your-host/api/v3/api-docs` 与 `CODE https://your-host/api/swagger-ui/index.html` 均不应返回 `200`。
+- [ ] Actuator 未登录仅放行 `health` 与 `info`
+  - `CODE https://your-host/api/actuator/health` 返回 `200`；`/actuator/prometheus` 与 `/actuator/env` 未登录返回 `401`。
+- [ ] 可信代理仅填真实反代网段，未放宽为 `0.0.0.0/0` 或整段内网
+  - 核对 `printenv MUGSUN_OPENAPI_TRUSTED_PROXIES`，登录后检查「登录日志」是否记录真实出口 IP，见[开放平台](/boot/open-api#客户端-ip-与可信代理)。
+- [ ] 开放接口验签保持开启（`mugsun.open-api.sign-required=true`）
+  - 按[调通第一个开放接口](/boot/open-api#调通第一个开放接口)获取有效 `$TOKEN` 后，故意发送错误签名应返回 `401`：
 
-  - 关闭了验证的租户都有明确的理由。
-- [ ] 知道跨域目前对所有来源放行
-  - 当前版本对所有来源放行跨域请求，但不带凭据。这一项只作提醒，不算不通过。
-  - 可以用一个不相干的来源发预检确认：
+```bash
+curl -s -w '\n%{http_code}\n' https://your-host/api/open/ping \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "X-Timestamp: $(($(date +%s) * 1000))" \
+  -H "X-Nonce: $(openssl rand -hex 16)" \
+  -H "X-Sign: invalid"
+```
 
-    ```bash
-    curl -s -i -X OPTIONS https://your-host/api/auth/captcha/config \
-      -H "Origin: https://evil.example" \
-      -H "Access-Control-Request-Method: GET" | grep -i '^access-control-allow-origin'
-    ```
+- [ ] MCP Server（`POST /api/mcp`）未登录调用返回 `401`，且仅对必要凭据授予 `ai:mcp:invoke`
+  - 未登录执行下面命令，应返回 `401`（关 AI 模块时为 `404`）：
 
-## 数据与附件
+```bash
+CODE -X POST https://your-host/api/mcp -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"ping"}'
+```
+- [ ] 每把 AI 超级密钥的「允许 IP」仅填真实调用方网段，且 `MUGSUN_FRONT_URL` 为正式 `https://` 域名
+- [ ] 行为验证码开启且未单独使用辅助题型（[行为验证码](/boot/captcha)）
+  - 核对 `store=redis`、`show-code=false`，生产已替换仓库默认图片与词库，避免只启用 `ROTATE` 或 `ICON_CLICK`。
 
-- [ ] 附件的管理、公开、删除权限只给了需要的角色（[权限与附件](/boot/permissions#附件权限码)）
-  - 在「系统管理 → 角色管理」里逐个点「授权」。
-  - 检查 `sys:file:manage`、`sys:file:public`、`sys:file:remove` 对应的三项。
-- [ ] 文件存储目录不在 Web 根目录下
-  - 执行 `printenv FILE_STORAGE_PATH`，这个目录不应位于 nginx 的 `root` 目录下。
+## 数据、附件与出站安全
 
-## AI 与出站请求
+- [ ] 附件高危权限仅授予必要角色（[附件权限码](/boot/permissions#附件权限码)）
+  - 在「角色管理」逐项检查 `sys:file:manage`、`sys:file:public` 与 `sys:file:remove`。
+- [ ] 本地文件目录不在 Nginx 静态根目录下，且生产已禁用 `/file/**` 匿名直出
+- [ ] 出站白名单仅放行必需内网主机（[AI 出站白名单](/boot/configuration#ai-出站白名单)）
+  - 核对 `ai.outbound.allow-hosts` 与 `oss.outbound.allow-hosts` 不含 `*` 或云元数据地址。
+- [ ] 不使用 AI 模块时已设置 `MUGSUN_AI_ENABLED=false` 或按 `-Pbasic,'!full'` 裁剪打包
+  - 确认未登录访问 `CODE https://your-host/api/system/ai/model/list` 返回 `404`。
 
-- [ ] `mugsun.ai.outbound.allow-hosts` 只列出确实要访问的内网主机
-  - 查看部署配置里的这一项，不应包含 `*` 或 `169.254.169.254`。
-  - 没列出的内网、回环和云元数据地址默认就会被拒绝。
-  - 规则见 [AI 出站白名单](/boot/configuration#ai-出站白名单)。
-- [ ] 不用 AI 模块时已经关掉：`MUGSUN_AI_ENABLED=false`，或打包时不带 ai 模块
-  - 未登录执行 `CODE https://your-host/api/system/ai/model/list`。
-  - 关闭后返回 404，开启时返回 401。
+## 供应链与埋点隐私
 
-## 依赖与埋点
-
-- [ ] 依赖扫描通过，文档解析组件 `tika-core` 不低于 3.2.2
-  - 在仓库的 GitHub Actions 里确认最近一次依赖扫描通过。
-  - 执行 `unzip -l mugsun-boot.jar | grep tika-core`，查看 jar 里打包的版本号。
-- [ ] 埋点的会话回放、响应体采集和遮罩设置符合[隐私与合规](/track/privacy)
-  - 这些开关在前端创建 tracker 的代码里，管理后台没有对应的设置页。
-  - 检查是否注册了 `replayPlugin()`、是否开了 `apiBodyEnabled`，以及遮罩选项。
-  - 开启前先在隐私政策里告知用户，见[开启遮罩与过滤](/track/privacy#开启遮罩与过滤)。
+- [ ] Trivy、Semgrep、SpotBugs + FindSecBugs、gitleaks 扫描通过，且 `tika-core` ≥ `3.2.2`
+  - 核对产物版本：`unzip -l mugsun-boot.jar | grep tika-core`。
+- [ ] 埋点会话回放、响应体采集与输入遮罩符合[隐私与合规](/track/privacy#开启遮罩与过滤)
 
 ## 报告安全问题
 
-发现安全问题请私下披露，不要公开提 issue。方式见各仓的 `SECURITY.md`，或 [mugsun/.github](https://github.com/mugsun/.github)。
+如发现安全漏洞，请遵循各仓 `SECURITY.md` 或 [mugsun/.github](https://github.com/mugsun/.github) 中的私下披露流程，切勿公开提交 Issue。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [配置参考](/boot/configuration) 清单里提到的配置项和环境变量。
-- [密钥与加密](/boot/crypto-keys) 四类密钥怎么配，旧数据怎么迁移。
-- [升级指南](/boot/upgrade) 更新到新的主干之前先看。
+- [安全与工程质量](/guide/security) 查看四层安全纵深、100% 核心变异测试与 OIDC 供应链门禁。
+- [配置参考](/boot/configuration) 核对本页提及的全部配置项与豁免规则。
+- [密钥与加密](/boot/crypto-keys) 查看五类密钥格式与离线轮换步骤。
 
 </div>

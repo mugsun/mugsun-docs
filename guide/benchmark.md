@@ -1,66 +1,58 @@
 ---
 title: 性能压测基准
-description: 五大数据库在十万、百万、千万级数据下的全页面真实压测与优化实证。
+description: 五大数据库在十万、百万、千万级数据下的全页面真实压测、查询优化实证与复现方法。
 ---
 
 # 性能压测基准
 
-本页记录 `mugsun-boot` 与 `mugsun-pc` 在五大数据库下的真实压测数据。
+本页记录 `mugsun-boot` 与 `mugsun-pc` `1.0.0` 在五大数据库下的真实压测数据。
 
-测试覆盖三个数据量级、全系统 103 个页面路由及六类业界标准负载模型。
+测试覆盖三档数据量、全系统 103 个路由与六类标准负载模型，全程开启严格持久化且零 Mock。
 
-所有图表与下方交互矩阵均由原始 `k6`、数据库和无头 Chrome 产物自动生成。
+下方所有交互图表与查询矩阵均直接读取 `.vitepress/data/benchmark-data.json` 原始汇总生成。
 
-## 测试环境与硬件声明
+## 测试硬件与环境声明
 
-压测分别在两台独立虚拟机上完成，严格区分原生 x86_64 与信创仿真环境。
+压测在两台独立虚拟机上执行，明确区分原生 `x86_64` 与信创软件仿真环境。
 
-| 节点 | 架构与虚拟化 | 规格 | 系统与 JDK | 压测数据库 |
+| 节点 | 架构与虚拟化 | 规格 | 系统与 JDK | 实测数据库 |
 | --- | --- | --- | --- | --- |
-| Node A | `x86_64` KVM 虚拟化 | 16 vCPU / 62 GiB | Linux / OpenJDK 21 | PostgreSQL 16.16、MySQL 8.4.13 |
+| Node A | `x86_64` KVM 虚拟化 | 16 vCPU / 62 GiB | Anolis OS 8.10 / OpenJDK 21 | PostgreSQL 16.16、MySQL 8.4.13 |
 | Node B | `aarch64` QEMU TCG 仿真 | 16 vCPU / 46 GiB | openEuler 24.03 / 毕昇 JDK 21 | openGauss 6.0、达梦 DM8、金仓 V9 |
 
-::: warning 关于 Node B 仿真环境的说明
-Node B 是在 x86 宿主机上通过 QEMU 软件模拟的 ARM64 虚拟机，单核性能约低于物理机一个量级。
+::: warning 关于 Node B 仿真环境的声明
+Node B 在 x86 宿主机上通过 QEMU 软件模拟 ARM64 指令，单核速度约低于物理机一个量级。
 
-三款国产数据库在 Node B 上的测试用于验证千万级 SQL 兼容性、索引有效性与 200 VU 零崩溃稳定性。
+三款国产数据库在 Node B 上用于验证千万级 SQL 兼容、索引命中与 200 VU 零崩溃稳定性。
 
-请勿直接将 Node B 的绝对毫秒数与 Node A 原生 x86_64 硬件做横向对比。
+切勿将 Node B 的绝对毫秒数与 Node A 原生 `x86_64` 直接做速度对比。
 :::
 
-## 数据库引擎版本与严格持久化基线
+## 数据库引擎指纹与持久化基线
 
-每个数据库均先采集真实 `SELECT version()` 或 `V$VERSION` 输出并记录严格持久化参数。
+每个数据库在压测前均采集真实 `SELECT version()` 或 `V$VERSION` 指纹，严格开启事务落盘。
 
 | 数据库 | 实测引擎版本指纹 | 持久化与调优模板 | 覆盖路由 |
 | --- | --- | --- | --- |
-| PostgreSQL | `PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)` | `synchronous_commit=on` / `deploy/db-tuning/postgresql-16.conf` | 103 / 103（含埋点） |
-| MySQL 8 | `8.4.13` | `innodb_flush_log_at_trx_commit=1` / `mysql-8.4.cnf` | 91 / 91 |
-| openGauss | `openGauss 6.0.0` | `synchronous_commit=on` / `opengauss-6.0.conf` | 91 / 91 |
-| 达梦 DM8 | `DM Database Server 64 V8` | 默认事务持久化 / `dm8.ini` | 91 / 91 |
+| PostgreSQL 16 | `PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)` | `synchronous_commit=on` / `postgresql-16.conf` | 103 / 103（含埋点） |
+| MySQL 8.4 | `8.4.13` | `innodb_flush_log_at_trx_commit=1` / `mysql-8.4.cnf` | 91 / 91 |
+| openGauss 6.0 | `openGauss 6.0.0` | `synchronous_commit=on` / `opengauss-6.0.conf` | 91 / 91 |
+| 达梦 DM8 | `DM Database Server 64 V8` | 默认 ACID 事务落盘 / `dm8.ini` | 91 / 91 |
 | 金仓 KingbaseES | `KingbaseES V009R001C010` | `synchronous_commit=on` / `kingbase-v8.conf` | 91 / 91 |
 
-五个数据库均未关闭事务落盘，未对接口做任何 Mock，也未使用只读内存库。
+数据灌库采用 20 个租户模型，其中头部租户 `000000` 占 70% 数据，贴近真实生产倾斜场景。
 
-## 数据量级与租户倾斜模型
-
-生产多租户系统很少均匀分布，本压测按 70% 头部大租户倾斜规则真实灌库。
-
-| 档位 | 目标总行数 | 核心大表分布 | 头部租户 `000000` 占比 |
+| 档位 | 目标总行数 | 核心大表分布 | 头部租户占比 |
 | --- | --- | --- | --- |
 | L1 十万级 | >= 150,000 | 操作日志 6 万、访问日志 3 万、登录日志 2 万、表单 2 万 | 70.0% |
 | L2 百万级 | >= 2,000,000 | 操作日志 80 万、访问日志 50 万、登录日志 30 万、表单 23 万 | 70.0% |
 | L3 千万级 | >= 10,000,000 | 操作日志 400 万、访问日志 300 万、登录日志 150 万、表单 100 万 | 70.0% |
 
-PostgreSQL 16 额外包含 12 个埋点分析页及按月分区事件表，覆盖全部 103 个页面路由。
-
 ## 五库 × 三级全页面实测总览
 
-全页面矩阵对每个路由首屏主接口采样至少 25 次，统计 P50、P95、P99 与持续 QPS。
+全页面矩阵对每个路由首屏主接口采样不少于 25 次，统计 P50、P95、P99 与持续 QPS。
 
-![五大数据库 × 三大数据级全页面 P95 响应时间对比](/benchmark/01-db-scale-p95-matrix.svg)
-
-![五大数据库 × 三大数据级全页面持续吞吐量对比](/benchmark/02-db-scale-qps-throughput.svg)
+<BenchmarkCharts section="matrix" />
 
 | 数据库 | 档位 | 实查总行数 | 页面数 | 持续 QPS | P50 (ms) | P95 (ms) | P99 (ms) | 业务码通过率 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -80,25 +72,51 @@ PostgreSQL 16 额外包含 12 个埋点分析页及按月分区事件表，覆�
 | 金仓 KingbaseES (Node B) | L2 | 2,003,898 | 91 | 26.16 | 317.94 | 1270.14 | 3364.74 | 100.00% |
 | 金仓 KingbaseES (Node B) | L3 | 10,071,501 | 91 | 11.22 | 515.69 | 3705.46 | 12236.24 | 100.00% |
 
-在原生 x86_64 上，数据量从 15 万增至 1,007 万后，PG 16 与 MySQL 8.4 的 P50 保持在 30 ms 以内。
+在 Node A 上，数据从 15 万增至 1,007 万后，PG 16 与 MySQL 8.4 的 P50 始终低于 30 ms。
 
-在 Node B 仿真环境上，三款国产数据库在 1,007 万行全量 91 页压测中均实现 0 错误与 100% 业务码通过。
+在 Node B 上，三款国产数据库在 1,007 万行全量 91 页下均保持 0% HTTP 错误与 100% 业务码通过。
 
 ## 全系统 103 页交互式查询矩阵
 
-下方组件直接读取 `benchmark-data.json`，可按数据库、数据档位和模块筛选全部 103 页实测数据。
+下方组件支持按数据库、档位、模块与关键词实时检索全部 103 个页面的首屏实测延迟。
 
 <BenchmarkExplorer />
 
-按 11 大业务模块汇总的 L3 千万级 P95 中位数热力图如下。
+按 11 个业务模块汇总的 L3 千万级 P95 中位数热力分布如下。
 
-![全系统 103 页按 11 大业务模块 × 五大数据库 L3 千万级响应热力图](/benchmark/05-page-module-heatmap.svg)
+<BenchmarkCharts section="heatmap" />
+
+## 数据库与查询深度优化实证
+
+先在千万级基线采集五库真实 `EXPLAIN` 执行计划，再按瓶颈落地三类工程优化并复测。
+
+- 六方言单基线 `V1__baseline.sql` 均已固化高频租户复合索引，由 `HighVolumeIndexGuardTest` 守卫。
+- `HighVolumePageHelper` 对万行以上大表短周期缓存 `COUNT(*)`，深偏移自动改走两阶段延迟关联。
+- `SysUserController#export` 与操作日志导出改用 Keyset Seek 游标流式写盘。
+
+<BenchmarkCharts section="opt" />
+
+| 优化场景（PG 16 · 10,071,501 行） | 优化前 P95 | 优化后 P95 | 提速倍数 | 核心手段 |
+| --- | ---: | ---: | ---: | --- |
+| 访问日志首页分页（300 万行） | 358.46 ms | 24.69 ms | 14.52x | 大表短 TTL `COUNT(*)` 缓存 |
+| 操作日志深分页 Page 10,000（400 万行） | 1017.56 ms | 103.64 ms | 9.82x | 两阶段延迟关联 + `COUNT(*)` 缓存 |
+| 操作日志首页分页（400 万行） | 473.91 ms | 49.28 ms | 9.62x | 消除 280 万行索引计数全扫 |
+| 登录日志首页分页（150 万行） | 157.80 ms | 25.65 ms | 6.15x | 大表 `COUNT(*)` 缓存 + 复合索引 |
+| 错误日志状态筛选（50 万行） | 80.93 ms | 27.26 ms | 2.97x | `idx_error_log_tenant_status_id` |
+| 低代码表单填报分页（100 万行） | 83.65 ms | 33.83 ms | 2.47x | `idx_form_data_tenant_key_id` + 延迟关联 |
+| 慢接口筛选分页（300 万行） | 62.17 ms | 26.88 ms | 2.31x | `idx_api_log_tenant_slow_id` |
+| 通知公告置顶排序分页（5 万行） | 68.24 ms | 32.96 ms | 2.07x | `idx_notice_tenant_top_id`（SQL 111x） |
+
+重操作 10 万行流式 CSV 导出（`GET /system/oper-log/export?maxRows=100000`）实测结果如下：
+
+- 导出 100,000 行（13.54 MB）耗时 `1.69 s`，吞吐 `59,177 行/秒`。
+- 导出前后 JVM 堆由 `365.33 MB` 降至 `284.89 MB`，峰值堆增量为 `0 MB`。
 
 ## 阶梯并发拐点与突发流量自愈
 
-并发拐点压测采用 80% 倾斜读与 20% 真实写混合负载，从 10 VU 递增至 200 VU。
+并发拐点测试使用 80% 倾斜读加 20% 真实写的混合负载，从 10 VU 逐级压升至 200 VU。
 
-![五大数据库 6 档阶梯并发拐点曲线](/benchmark/03-concurrency-breakpoint-curve.svg)
+<BenchmarkCharts section="breakpoint" />
 
 | 数据库 | 压测档位 | 峰值 QPS | 拐点并发 | 200 VU P95 (ms) | 全梯度 HTTP 错误率 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -108,64 +126,51 @@ PostgreSQL 16 额外包含 12 个埋点分析页及按月分区事件表，覆�
 | 达梦 DM8 (Node B) | L2 百万级 | 14.66 | 150 VU | 13635.89 | 0.00% |
 | 金仓 KingbaseES (Node B) | L2 百万级 | 8.57 | 10 VU | 28792.67 | 0.00% |
 
-突发流量 Spike 测试在 L3 千万级 PostgreSQL 上从 10 VU 瞬时脉冲至 100 VU 再回落：
+突发流量 Spike 在 L3 千万级 PG 16 上由 `15 VU` 瞬时冲高至 `150 VU`（10 倍脉冲）再回落：
 
-- 脉冲前基线 P95 为 `159.35 ms`，10 倍突发峰值 P95 升至 `7335.79 ms`。
-- 流量回落后 30 秒内自愈至 `198.24 ms`，恢复期 HTTP 错误率为 `0.00%`。
-
-## 数据库与查询深度优化实证
-
-先在千万级基线采集五库真实 `EXPLAIN` 计划，再按瓶颈落地三类工程优化并复测对比。
-
-- 单基线迁移 `V1__baseline.sql` 内置 8 条高频复合索引并配单测守卫。
-- `HighVolumePageHelper` 对万行大表缓存 `COUNT(*)`，深偏移自动切两阶段延迟关联。
-- `SysUserController#export` 与 `GET /system/oper-log/export` 改为 Keyset Seek 流式导出。
-
-![千万级数据数据库与查询深度优化 Before vs After 实测对比](/benchmark/04-optimization-before-after.svg)
-
-| 优化场景（PG 16 · 10,071,501 行） | 优化前 P95 | 优化后 P95 | 提速倍数 | 核心手段 |
-| --- | ---: | ---: | ---: | --- |
-| 访问日志首页分页（300 万行） | 358.46 ms | 24.69 ms | 14.52x | 大表短 TTL `COUNT(*)` 缓存 |
-| 操作日志深分页 Page 10,000（400 万行） | 1017.56 ms | 103.64 ms | 9.82x | 两阶段延迟关联 + `COUNT(*)` 缓存 |
-| 操作日志首页分页（400 万行） | 473.91 ms | 49.28 ms | 9.62x | 消除 280 万行索引全扫计数 |
-| 登录日志首页分页（150 万行） | 157.80 ms | 25.65 ms | 6.15x | 大表 `COUNT(*)` 缓存 + 租户复合索引 |
-| 错误日志状态筛选（50 万行） | 80.93 ms | 27.26 ms | 2.97x | `idx_error_log_tenant_status_id` |
-| 低代码表单填报分页（100 万行） | 83.65 ms | 33.83 ms | 2.47x | `idx_form_data_tenant_key_id` + 延迟关联 |
-| 慢接口筛选分页（300 万行） | 62.17 ms | 26.88 ms | 2.31x | `idx_api_log_tenant_slow_id` |
-| 通知公告置顶排序分页（5 万行） | 68.24 ms | 32.96 ms | 2.07x | `idx_notice_tenant_top_id`（SQL 111x） |
-
-重操作 10 万行流式 CSV 导出（`GET /system/oper-log/export?maxRows=100000`）实测如下：
-
-- 导出 100,000 行（13.54 MB）耗时 `1.69 s`，吞吐 `59,177 行/秒`。
-- 导出前后 JVM 堆内存由 `365.33 MB` 降至 `284.89 MB`，峰值堆增量为 `0 MB`。
+- 脉冲前基线 P95 为 `159.35 ms`，150 VU 峰值 P95 升至 `7335.79 ms`，共完成 `7,615` 次请求。
+- 回落后 30 秒内自愈至 `198.24 ms`，恢复期 HTTP 错误率为 `0.00%`。
 
 ## 千万级长稳浸泡与前端 Chrome 实测
 
-在千万级 PostgreSQL 16 上连续压测 10.28 分钟，并开启 `-Djdk.tracePinnedThreads=full`。
+在 L3 千万级 PG 16 上连续浸泡 `10.28` 分钟，并开启 `-Djdk.tracePinnedThreads=full` 监测虚拟线程。
 
-同时使用无头 Chrome 测量前端在 L1、L2、L3 三档数据下的真实首屏响应。
+<BenchmarkCharts section="soak" />
 
-![千万级长稳浸泡监控与无头 Chrome 前端三档响应实测](/benchmark/06-soak-stability-timeline.svg)
+- 共完成 `61,806` 次请求，持续 `100.47 QPS`，P50 `16.69 ms`，P95 `228.52 ms`，错误率 `0%`。
+- 39 个采样点显示 JVM 堆在 `150.80` 至 `733.24 MB` 之间锯齿回收，无泄漏且虚拟线程 Pin 为 `0`。
+- 无头 Chrome 巡检 L1、L2、L3 下 6 个大表页，控制台与页面异常均为 `0`。
+- 热切换路由 TTI 稳定在 `17` 至 `46 ms`，JS Heap 保持在 `40.55` 至 `53.70 MB`。
 
-- 长稳浸泡共完成 `61,806` 次请求，持续 `100.47 QPS`，P50 `16.69 ms`，P95 `228.52 ms`，错误率 `0%`。
-- 39 个监控采样点显示 JVM 堆在 260 至 480 MB 锯齿稳态回收，虚拟线程 Pin 告警为 `0`。
-- 无头 Chrome 在 L1、L2、L3 下巡检 6 个高频大表页，控制台错误与页面异常均为 `0`。
-- 热切换首屏可交互时间在 17 至 46 ms 之间，JS Heap 稳定在 40 至 54 MB。
+## 生产调优模板与本地复现
 
-## 生产调优模板与复现方式
+五套严格持久化调优模板位于 `mugsun-boot/deploy/db-tuning/`，含 JVM 与 HikariCP 参数建议。
 
-五套严格 ACID 生产调优配置模板已随后端代码同步沉淀在 `mugsun-boot/deploy/db-tuning/` 目录。
+在 `mugsun-boot` 仓库根目录可直接运行内置 `k6` 混合读写压测脚本验证本机环境：
 
 ```bash
-# 查看五库生产调优模板
+# 1. 查看五库生产调优模板（postgresql-16 / mysql-8.4 / opengauss-6.0 / dm8 / kingbase-v8）
 ls mugsun-boot/deploy/db-tuning/
-# postgresql-16.conf  mysql-8.4.cnf  opengauss-6.0.conf  dm8.ini  kingbase-v8.conf
 
-# 基于原始压测产物重绘全部 6 张 SVG 与交互数据（零手改）
-node scripts/generate-bench-charts.mjs
-
-# 运行零信任防造假硬门禁（校验 5 库指纹、15 份 k6 原始数据与文档误差 <= 0.5%）
-node scripts/verify-bench-gate.mjs
+# 2. 在 mugsun-boot 仓库内对运行中的后端执行混合读写 k6 压测
+cd mugsun-boot
+K6_BASE_URL=http://127.0.0.1:8080 K6_AUTH_TOKEN='<登录令牌>' \
+  k6 run scripts/perf/k6-prod-benchmark.js
 ```
 
-每次压测脚本改动或新库接入后，均需重新通过 `verify-bench-gate.mjs` 六项硬门禁后再更新本页。
+::: details 静态 SVG 产物与防篡改门禁说明
+本页的原始 6 张静态 SVG 存档在 `public/benchmark/`，汇总数据位于 `benchmark-data.json`。
+
+发布前由 `verify-bench-gate.mjs` 交叉校验 5 库指纹、15 份 k6 汇总与文档误差不超过 0.5%。
+:::
+
+## 下一步
+
+<div class="ms-cards">
+
+- [信创与多数据库](/guide/xinchuang) 查看七大数据库分级矩阵与 Maven Profile 切换步骤。
+- [安全与工程质量](/guide/security) 查看国密加密、等保三级自检与 100% 变异测试门禁。
+- [快速开始](/guide/getting-started) 在本机启动完整环境并亲自运行 `k6` 压测脚本。
+- [配置参考](/boot/configuration) 查看数据源、缓存与生产启动守卫参数。
+
+</div>

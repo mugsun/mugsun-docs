@@ -1,45 +1,62 @@
 # Import an existing table
 
-When the business table already exists, import it in System Settings → Code Generator and adjust the column settings as needed.
+When a business table already exists in the database, introspect and import it under **System Management -> Code Generation**, then customize its template and column settings.
 
-## Import
+## Import workflow
 
-1. Under Generator source, choose the primary database or a registered one.
-2. Choose the table, then fill in the module, base package, prefix and author.
-3. Click Import.
+<div class="ms-steps">
 
-The system reads the table's columns, infers Java types and controls, and creates a table configuration. Deleting a table configuration does not delete the table in the database.
+### Choose a datasource
 
-Importing the same table again updates the configuration from the current schema and keeps the column settings you changed. After a schema change you can also click Sync in the list.
+Select the primary datasource or any registered external datasource that passed its connection probe.
 
-## Generator sources
+### Pick a table and fill metadata
 
-System Settings → Generator Sources registers additional databases. The system tries to connect on save, and the password is never shown again. Only connected data sources appear in the Code Generator picker.
+Choose a business table from the list (protected system tables are filtered out automatically), then fill in the module name, base package, table prefix, and author.
 
-## Generator schemes
+### Import metadata
 
-System Settings → Generator Schemes stores a module, base package, table prefix and author. Once a scheme is enabled, importing a table fills in these values, and you can still change them before importing.
+Click **Import**. The backend introspects columns, infers Java types and Element Plus controls, and writes metadata to `gen_table` and `gen_column`.
 
-## Column settings
+</div>
 
-Click Config in the list to change the template and each column:
+Deleting a table configuration removes only the codegen metadata; it never drops the underlying database table.
 
-- Template: Single, Tree (needs a parent column) or Master-Sub (needs a child table and a foreign key column).
-- Columns: Java type, comment, control, dictionary code, and whether the column appears in the list, the form and the query conditions.
+Re-importing the same table or clicking **Sync** refreshes columns from the live schema while preserving your customized field settings.
 
-![The column settings dialog: one row per column with its comment, control and dictionary, and three switches on the right](/screenshots/codegen/gen-config.png)
+## Datasources and presets
+
+Two helper pages save repetitive configuration:
+
+| Console page | Purpose & safeguards |
+| --- | --- |
+| System Management -> Gen Datasources | Register additional databases with connection probing, `JdbcUrlValidator` checks, encrypted password storage, and masked display |
+| System Management -> Gen Schemes | Save reusable module, base package, prefix, and author presets; active presets prefill the import form |
+
+## Column configuration
+
+Click **Configure** on any imported row to customize template and column options:
+
+![Column configuration dialog showing per-column comments, controls, dict codes, and visibility switches](/screenshots/codegen/gen-config.png)
+
+| Setting | Details |
+| --- | --- |
+| Template category | Single table (`crud`), lazy tree (`tree` with parent field such as `parent_id`), or master-detail (`master` with child table and foreign key) |
+| Column attributes | Customize Java types (`String`, `Long`, `BigDecimal`, `LocalDateTime`, etc.), labels, and Element Plus controls |
+| Dictionary binding | Assign a dict code to select, radio, or checkbox fields so the generated view calls `useDict`; empty dict codes safely fall back to text inputs |
+| Visibility toggles | Control whether each column appears in the table list, edit form, or search filters |
 
 ## Verify
 
-After you import a table or confirm one from modeling, click Config on its row. It opens the column settings shown in the screenshot above.
+After importing a table (or confirming a dynamic modeling table), click **Configure**, adjust a control or toggle, and click **Save**.
 
-Click Save Config when you are done. Preview and download use this configuration.
+Open **Preview** on that row to confirm the generated files reflect your saved settings immediately.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Preview and download](./output) Preview and download the generated code once the settings are right.
-- [Forms](/en/boot/features/form) An imported table also works as an online form, with no code generated.
+- [Preview and download](./output) Inspect generated backend, frontend, and SQL files and download the zip.
+- [Forms](/en/boot/features/form) Use imported table metadata directly as an online form without generating code.
 
 </div>

@@ -1,6 +1,6 @@
 # Workbench
 
-The workbench is the first page after sign-in. It gathers statistics, your tasks and announcements. The AI assistant opens from the right edge of the screen.
+The workbench is the landing screen after sign-in, bringing together stat cards, pending workflow tasks, announcements, release notes and a dockable AI assistant.
 
 ![The workbench after sign-in](/screenshots/pc-workbench.png)
 
@@ -8,130 +8,103 @@ The workbench is the first page after sign-in. It gathers statistics, your tasks
 
 | Area | Content |
 | --- | --- |
-| Stat cards | Number of users, departments and roles, plus your open tasks. Click a card to open its page |
-| User Status Distribution | How many users are enabled and how many are disabled |
-| Users per Tenant | Number of users in each tenant |
-| My Todos | Workflow tasks waiting for you, up to 6 |
-| Announcements | The latest 6 announcements, with the unread count beside the title |
-| Changelog | The current version and the latest 6 release records |
-| Shortcuts | Links to frequently used pages. Each user picks their own |
+| Stat cards | User, department and role totals plus your open tasks; click any card to jump to its page |
+| User Status Distribution | Breakdown of active and disabled users in the current tenant |
+| Users per Tenant | Bar chart of user counts across tenants |
+| My Todos | Up to 6 workflow tasks awaiting your action |
+| Announcements | Latest 6 announcements with unread badge next to the title |
+| Changelog | Current frontend version and latest 6 release records |
+| Shortcuts | Personal quick links to frequently used pages |
 
-- The stat cards and the user status chart count the current tenant only.
-- "Users per Tenant" appears only for the platform super administrator, or while viewing all tenants.
-- The horizontal axis shows tenant names. The platform tenant `000000` shows as "Platform" when it has no name.
+- Stat cards and User Status Distribution reflect only the current tenant.
+- "Users per Tenant" is visible only to the platform super admin or when viewing all tenants; platform tenant `000000` displays as "Platform" when unnamed.
 
 ## Changelog card
 
-The top of the card shows the current version, taken from `version` in the admin console's `package.json` at build time.
+The header displays the current version read from `package.json` `version` at build time (`1.0.0` in the GA release).
 
-Below it are the latest 6 records, newest first. Each record has a date, a type, a version and a title.
+Below it are the latest 6 release entries ordered newest first with date, type, version and title.
 
-| What you see | Meaning |
+| UI indicator | Meaning |
 | --- | --- |
-| "Not installed" tag | The version of this record is newer than the current version |
-| "vX available" | The list has records newer than the current version. vX is the highest of them |
-| "View changelog ↗" | Opens `CHANGELOG.md` of the mugsun-pc repository in a new tab |
-| Error message and "Retry" | The records failed to load. The current version does not depend on the API and still shows |
+| "Not installed" badge | The record version is newer than the current frontend build |
+| "vX available" | One or more records are newer; `vX` is the highest version |
+| "View changelog ↗" | Opens `CHANGELOG.md` of `mugsun-pc` in a new tab |
+| Error message + "Retry" | API fetch failed; the current build version still displays normally |
 
-- Write versions in three parts such as `1.2.3`. A `v` prefix is allowed.
-- Forms such as `1.x` or `1.2` are not compared, and the record gets no "Not installed" tag.
-- The error ID in the message is the `X-Trace-Id` of the request. Use it to find the request in the backend log.
-- When the network is down, the request never reaches the backend, so the log has no such ID.
-
-Records are maintained under "System Settings → Changelog", which requires the `sys:changelog:manage` permission.
-
-The card reads `GET /system/changelog/recent`. Any signed-in user can read it, regardless of menu permissions and tenant packages.
+- Only three-part SemVer versions (such as `1.0.0`, with optional `v` prefix) are compared; shorthand forms like `1.x` are skipped.
+- The error ID shown on failure is the `X-Trace-Id` header for backend log lookup; offline failures have no backend log entry.
+- Entries are maintained under "System Settings → Changelog" (`sys:changelog:manage`). The card queries `GET /system/changelog/recent`, open to any signed-in user.
 
 ## Shortcuts
 
-Click "Edit" at the top right of Shortcuts, tick the pages you want on the workbench, then click "Save".
+Click "Edit" at the top right of Shortcuts, check the pages you want, and click "Save".
 
-- There are 16 candidate pages. Only those the current account can open are listed.
-- Before you configure anything, the default 6 are shown.
-- The selection is stored per user on the backend, so it follows you to another browser or computer.
+- Up to 16 candidate pages are offered, filtered to those the current account can access.
+- Before customization, 6 defaults are displayed. Selections persist per user on the backend across devices.
 
-## The settings hint on first sign-in
+## First sign-in settings hint
 
-On first sign-in, a bubble appears below the settings icon at the top right. It says you can change the theme and turn on the top menu here.
+On first sign-in, a popover under the top-right settings icon highlights theme switching and top-bar navigation.
 
-- Clicking "Got it", clicking anywhere on the page, or opening the settings panel closes the bubble.
-- With no action for 8 seconds, the bubble closes by itself. Once closed, it does not appear again.
-- It does not appear when the window is 640px wide or less. It also does not appear when the account must change its password first.
+- Clicking "Got it", clicking anywhere on the page, opening settings, or waiting 8 seconds dismisses it permanently.
+- It stays hidden on viewports 640px wide or narrower and when the user must change an initial password first.
 
 ## AI assistant {#ai-assistant}
 
-Two small tabs sit on the right edge of the screen: "AI" on top and "Help" below. Click "AI" to open the AI assistant drawer.
+Two edge tabs sit on the right border of every page: "AI" and "Help". Click "AI" to open the assistant drawer.
 
-The AI assistant belongs to the optional AI module. Configure a model in the [AI center](/en/pc/ai-center) first.
+The AI assistant is part of the optional AI module and requires at least one active chat model configured in the [AI center](/en/pc/ai-center).
 
-### Asking a question
+### Asking and retrying
 
-- Press Enter in the input box to send, and Shift+Enter for a new line. While a reply is being generated, the send button becomes a stop button.
-- Below the input box you can pick a model and a knowledge base. When the drawer is narrow, both move into the "Settings" button.
-- A new chat shows 4 example questions. Click one to fill it in and send it.
-- When no model is configured yet, the top of the drawer says so. Accounts with model management permission can click "Configure".
-- Code blocks in replies show the language name and a copy button.
-
-### When a reply fails
-
-An error message and a "Retry" button appear below the failed reply.
-
-The retried reply replaces the failed one, and your question does not appear twice in the history.
+- Press Enter to send and Shift+Enter for a newline; during streaming, Send turns into Stop.
+- Select a model and optional knowledge base below the input; on narrow drawers both collapse into Settings.
+- New conversations show 4 starter prompts. If no model is configured, users with model permissions see a Configure shortcut.
+- Code blocks include language labels and copy buttons. Failed replies show an inline Retry button that replaces the failed turn without duplicating your prompt.
 
 ### Chat history
 
-Click the title at the top of the drawer to open the chat history. Chats are grouped into "Today", "Past 7 days" and "Earlier", and can be searched.
+Click the drawer header title to browse history grouped by Today, Past 7 days and Earlier, with keyword search.
 
-Each chat can be renamed, exported, cleared or deleted. To the right of the title are the new chat, full screen and close buttons.
+Each conversation supports rename, export, clear and delete. Header buttons on the right provide new chat, fullscreen and close.
 
-### Width and keyboard
+### Size and keyboard navigation
 
-| Item | Description |
+| Item | Behavior |
 | --- | --- |
-| Default width | 560px |
-| Resizing | Drag the left edge of the drawer, between 420 and 800px. The width is remembered |
-| Full screen | Click the full screen button at the top. The drawer is always full screen when the window is 640px wide or less |
-| Focus after opening | In the input box |
-| Esc | Closes the drawer and returns focus to the "AI" tab |
-| Tab | Moves through the top buttons, the message area, the input box and the send button |
-
-The copy button of a user message is hidden by default and appears when Tab reaches it.
+| Default & resizable width | 560px by default; drag the left edge between 420 and 800px (persisted) |
+| Full screen | Toggle from the header; always full screen on viewports 640px wide or narrower |
+| Focus management | Opening focuses the input; Esc closes and restores focus to the "AI" tab |
+| Tab order | Moves across header buttons, messages, input and send; user message copy buttons reveal on focus |
 
 ### When the drawer fails to load {#drawer-load-failed}
 
-The drawer content loads the first time you open it. Loading that takes more than 15 seconds counts as a failure.
+Drawer chunks lazy-load on first open; loads exceeding 15 seconds time out as failures.
 
-- When loading fails, the drawer shows an error message and a "Retry" button.
-- After 2 failures in a row, the page refreshes once automatically. When a stylesheet fails, it refreshes on the first failure.
-- This usually happens right after a new release, when old files have been replaced. A refresh loads the new files.
-- The page refreshes automatically at most once. If loading still fails after that, the error message stays. Check the network, then retry.
-- The page does not refresh automatically after the drawer is closed, so a form you are filling in is not affected.
+- On failure the drawer displays an error notice and Retry button while Close and Esc remain functional.
+- Two consecutive chunk failures (or one stylesheet failure) trigger a single automatic reload to fetch fresh release assets.
+- Auto-reload runs at most once and never triggers if the drawer has been closed, protecting unsaved forms.
 
-Whether the drawer is loading, has failed to load or is in normal use, the close button at the top right and Esc both close it.
+## Narrow screens and route cancellation
 
-## Changes on narrow screens
+On viewports 640px wide or narrower, key surfaces adapt automatically:
 
-When the window is 640px wide or less, several parts of the UI adjust:
-
-| Where | Change |
+| Surface | Adaptation |
 | --- | --- |
-| The "Help" and "AI" tabs on the right | Shrink into thin, semi-transparent strips |
-| Assistant page | Switches to a single column. The conversation list is collapsed; click "Conversations" at the top left to expand it |
-| "User Drilldown" in analytics | The time range box takes the full row and shows minutes only |
-| The status bar at the bottom right of the map page | Shows only coordinates and the place name, without operation hints |
+| Right-edge "Help" and "AI" tabs | Collapse into thin translucent strips |
+| Assistant page | Single column with conversation list collapsed behind top-left "Conversations" |
+| Tracking "User Drilldown" | Full-width time range selector at minute precision |
+| Map bottom-right status bar | Shows coordinates and place name only, hiding hint text |
 
-## Requests are canceled when you switch pages
-
-When you switch to another page, requests from the previous page that have not returned are canceled, so stale data never fills the new page.
-
-Canceled requests show no message and raise no error in the console. New pages do not need a separate `catch` for cancellation.
+Navigating to another route automatically cancels in-flight requests from the previous page without toast alerts or console errors.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [AI center](/en/pc/ai-center) Configure models and knowledge bases so the AI assistant can answer.
-- [Workflow](/en/boot/features/workflow) Where the workflow tasks in "My Todos" come from.
-- [Messages and announcements](/en/boot/features/message) How the announcements under "Announcements" are sent.
+- [AI center](/en/pc/ai-center) Configure models, knowledge bases and MCP tools.
+- [Workflow](/en/boot/features/workflow) Learn how tasks in "My Todos" are started and approved.
+- [Messages and announcements](/en/boot/features/message) Publish announcements and push updates online.
 
 </div>

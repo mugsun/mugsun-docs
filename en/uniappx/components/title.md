@@ -13,9 +13,9 @@ demo: pages/demo/nav/title
 ```vue
 <template>
   <!-- 标题层级 -->
-  <ms-title content="一级标题 H1" level="h1" @click="onTitleClick" />
+  <ms-title content="默认标题" />
+  <ms-title content="一级标题 H1（可点）" level="h1" clickable @click="onTitleClick" />
   <ms-title content="二级标题 H2" level="h2" />
-  <ms-title content="三级标题 H3" level="h3" />
   <!-- 对齐与省略截断 -->
   <ms-title content="居中标题" level="h4" align="center" />
   <ms-title content="右对齐标题" level="h4" align="right" />
@@ -24,6 +24,13 @@ demo: pages/demo/nav/title
     :lines="1"
     content="这是一段很长的标题文案用来演示单行省略截断效果请不要折行"
   />
+  <!-- 长按复制与自定义内容 -->
+  <ms-title
+    level="h4"
+    selectable
+    content="长按或拖拽可选中复制此标题"
+  />
+  <ms-title level="h4" tone="primary">2026 年度设计系统报告</ms-title>
 </template>
 
 <script setup lang="ts">

@@ -29,7 +29,7 @@ AppKey 由后端生成，以 `ak_` 开头，建好后不能改。列表的 AppKe
 | 应用名称 | `appName` | 最长 64 字 | 无 | 必填 |
 | 采样率 | `sampleRate` | 1 到 100 | 100 | 百分比，按访客采样。100 表示全部采集 |
 | 启用 | `enabled` | 开或关 | 开 | 关掉后采集接口拒收这个应用的全部上报 |
-| 脱敏选择器 | `maskSelectors` | CSS 选择器，逗号分隔 | 空 | 命中的区域不自动采集，也不录进回放 |
+| 脱敏选择器 | `maskSelectors` | CSS 选择器，逗号分隔 | 空 | 命中的区域跳过自动采集且不录进回放（输入框在 `1.0.0` 默认已遮罩） |
 | 数据保留期 | `retentionDays` | 1 到 3650 天 | 90 | 事件保留多少天 |
 | 会话回放 | `replayEnabled` | 开或关 | 关 | 打开后 SDK 开始录制 |
 | 回放采样率 | `replaySampleRate` | 0 到 100 | 10 | 百分比。0 表示只上传出过错的会话 |
@@ -102,7 +102,9 @@ AppKey 由后端生成，以 `ak_` 开头，建好后不能改。列表的 AppKe
 
 Release 要和 SDK 初始化时的 `release` 完全一样，错误事件靠它找符号表。
 
-这个页签的列表、上传和删除都要 `sys:track-app:edit`。只有 `sys:track-app:list` 时看不到列表。
+上传和删除需要 `sys:track-app:edit`。
+
+查询列表允许 `sys:track-app:edit` 或 `sys:track-error:list`。
 
 ## 圈选规则
 
@@ -169,8 +171,8 @@ Release 要和 SDK 初始化时的 `release` 完全一样，错误事件靠它�
 | `POST /app/remove` | `sys:track-app:edit` | 请求体带 `id` |
 | `GET /event-def/page` | `sys:track-app:list` | `appKey` 必填，可用 `eventName` 和 `status` 筛选 |
 | `POST /event-def/submit` | `sys:track-app:edit` | 改显示名、描述、负责人和状态 |
-| `POST /sourcemap/upload` | `sys:track-app:edit` | 表单上传，字段是 `file` `appKey` `release` |
-| `GET /sourcemap/page` | `sys:track-app:edit` | 可用 `appKey` 和 `release` 筛选 |
+| `POST /sourcemap/upload` | `sys:track-app:edit` | 表单上传，字段是 `file` `appKey` `appRelease` |
+| `GET /sourcemap/page` | `sys:track-app:edit` 或 `sys:track-error:list` | `appKey` 必填，可用 `appRelease` 精确筛选 |
 | `POST /sourcemap/remove` | `sys:track-app:edit` | 请求体带 `id` |
 | `GET /visual/rule/page` | `sys:track-visual:list` | 可用 `appKey` 和 `status` 筛选 |
 | `POST /visual/rule/submit` | `sys:track-visual:edit` | 改事件名、路由、匹配文本和状态 |

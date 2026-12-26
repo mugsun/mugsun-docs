@@ -12,11 +12,9 @@ demo: pages/demo/nav/backtop
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 外观与内容 -->
   <ms-backtop :scroll-top="999" :visibility-height="0" :fixed="false" theme="round" />
   <ms-backtop :scroll-top="999" :visibility-height="0" :fixed="false" theme="round" text="顶部" />
   <ms-backtop :scroll-top="999" :visibility-height="0" :fixed="false" theme="half-round" text="返回" />
-  <!-- 局部滚动回顶 -->
   <ms-backtop
     :scroll-top="localScrollY"
     :visibility-height="40"

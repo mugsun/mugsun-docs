@@ -1,16 +1,16 @@
 # Your first API
 
-This section adds a `GET /hello` endpoint to mugsun-boot and calls it with a token.
+This walkthrough adds a `GET /hello` endpoint to `mugsun-boot` `1.0.0` and calls it with a session token.
 
-Before you start, follow [Getting started](/en/guide/getting-started#local-development) to run the backend and the admin console locally, and sign in once as `admin`.
+Before starting, launch the backend and admin console locally via [Getting started](/en/guide/getting-started#local-development) and sign in as `admin` once.
 
-The first sign-in asks you to change the password. Other endpoints work only after that.
+You must change the initial password on first sign-in before calling other endpoints.
 
 <div class="ms-steps">
 
 ### Create a controller
 
-The sample code lives in the `com.mugsun.boot.note` package of the `mugsun-boot-core` module. The next three sections reuse this package.
+Place the sample class under `com.mugsun.boot.note` in `mugsun-boot-core`; the next three tutorials build on this package.
 
 ```java
 // mugsun-boot-core/src/main/java/com/mugsun/boot/note/HelloController.java
@@ -26,40 +26,38 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/hello")
 public class HelloController {
 
-	@GetMapping
-	public R<String> hello(@RequestParam(defaultValue = "mugsun") String name) {
-		return R.data("Hello, " + name);
-	}
+    @GetMapping
+    public R<String> hello(@RequestParam(defaultValue = "mugsun") String name) {
+        return R.data("Hello, " + name);
+    }
 }
 ```
 
-Every endpoint returns `R<T>` from mugsun-core. Use `R.data(...)` or `R.success(...)` on success.
+Endpoints return `R<T>` from `mugsun-core`. Use `R.data(...)` or `R.success(...)` on success, and throw `ServiceException` for business errors.
 
-On failure, throw `ServiceException`. The global exception handler turns it into a failure response.
+### Build and start
 
-### Rebuild and restart
-
-Run these from the repository root:
+From the `mugsun-boot` repository root, package and start with the `dev` profile:
 
 ```bash
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
+Wait for startup to complete and verify `curl http://localhost:8080/ping` responds.
+
 ### Get a token
 
-By default the backend requires sign-in for every endpoint. Calling `/hello` without a token returns 401.
+All non-allowlisted endpoints require authentication; calling `/hello` without a token returns `401`.
 
-Sign in to the admin console, press F12 to open the developer tools and switch to the Network panel. Open any API request and copy the value of the `Authorization` request header:
+After signing in to the admin console, press F12, open the Network panel, and copy the `Authorization` header from any API request:
 
 ```bash
-TOKEN='<the Authorization value you copied>'
+TOKEN='<copied Authorization value>'
 ```
 
 ::: details Or sign in from the command line
-For local debugging you can turn off the sign-in captcha and SM2 transport encryption in `config/application-local.yml`, then exchange a plain-text password for a token.
-
-Use these two settings for local debugging only. Production must keep the defaults.
+For local debugging only, temporarily disable captcha and SM2 transport encryption in `config/application-local.yml` (never in production):
 
 ```yaml
 mugsun:
@@ -69,41 +67,49 @@ mugsun:
     gm-enabled: false
 ```
 
-Restart the backend, then run:
+Restart the backend and request a token:
 
 ```bash
-read -rs ADMIN_PASSWORD   # type the admin password; it is not echoed
+read -rs ADMIN_PASSWORD
 TOKEN=$(curl -s -X POST http://localhost:8080/auth/login \
   -H 'Content-Type: application/json' \
   -d "{\"username\":\"admin\",\"password\":\"$ADMIN_PASSWORD\"}" | jq -r .data.token)
 ```
 :::
 
-### Call the endpoint
+### Call and verify
 
 ```bash
 curl "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
 ```
 
-Expected response:
+Expected HTTP `200` response:
 
 ```json
-{"code":200,"success":true,"data":"Hello, mugsun","msg":"操作成功","dataType":null}
+{"code":200,"success":true,"data":"Hello, mugsun","msg":"Operation succeeded","dataType":null}
 ```
 
 </div>
 
-## Which endpoints need no sign-in
+## Which endpoints skip login
 
-Paths that need no sign-in are listed in `LoginPublicPaths`, for example `/ping`, `/auth/login` and the open API under `/open`.
+Anonymous paths live in `LoginPublicPaths`, such as `/ping`, `/auth/login`, and `/open/**`.
 
-A new endpoint is not on that list, so it requires sign-in by default. Add `@SaCheckPermission` when it also needs a permission code. The next section uses it.
+New controllers require login by default. To restrict an action by permission code, add `@SaCheckPermission` as shown in the next tutorial.
+
+::: details Troubleshooting
+| Symptom | Cause and fix |
+| --- | --- |
+| Startup fails immediately | Forgot `--spring.profiles.active=dev`, activating production guards |
+| HTTP `401` | Token missing/expired (default 2 hours), or initial `admin` password not changed yet |
+| HTTP `404` | Controller outside `com.mugsun.boot`, or forgot `-am` during Maven packaging |
+:::
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Your first CRUD](./first-crud) Build a notes table with the five create, read, update and delete endpoints.
-- [Core overview](/en/core/) The response format and the status code each exception maps to.
+- [Your first CRUD](./first-crud) Create a notes table and implement five CRUD endpoints.
+- [Core overview](/en/core/) Review the `R<T>` envelope and global exception status mapping.
 
 </div>

@@ -1,68 +1,68 @@
 # Features
 
-The backend ships with the features below, one page each. Open the one you need to see how to enable and use it.
+The backend ships with the built-in business and operations modules below, one page each. Open any feature to check its setup, usage, and verification steps.
 
-## Processes and forms
-
-<div class="ms-cards">
-
-- [Workflow](./workflow) Multi-level approvals such as leave and expenses, with an optional AI pre-check node.
-- [Forms](./form) Design forms by drag and drop, or run CRUD on a business table online.
-- [Rule chains](./rule) Chain several steps together with LiteFlow.
-
-</div>
-
-## Tasks and data
+## Workflow and forms
 
 <div class="ms-cards">
 
-- [Scheduled tasks](./job) Maintain PowerJob tasks in the admin console, run them and read their run history.
-- [Reports](./report) Build charts from built-in datasets.
-- [Object storage](./storage) Seven storage categories across local disk, MinIO, Aliyun OSS and S3-compatible providers, switched in the admin console.
-- [Holidays and workdays](./holiday) Maintain statutory holidays and adjusted workdays, with workday checks and offset APIs.
-- [Serial numbers](./serial-number) Generate dated business numbers from rules.
-- [Logs and auditing](./log) Six kinds of logs recorded automatically; operation logs reveal deleted or altered records.
-- [Dictionaries and parameters](./dict) Keep fixed options in dictionaries; a parameter changed in the admin console takes effect at once.
+- [Workflow](./workflow) Visual multi-level approvals on Warm-Flow with AI pre-check and control nodes.
+- [Forms](./form) Drag-and-drop custom forms and zero-code online CRUD over imported tables.
+- [Rule chains](./rule) Orchestrate sequential or parallel business steps with LiteFlow EL chains.
 
 </div>
 
-## Messages and search
+## Jobs and data
 
 <div class="ms-cards">
 
-- [SMS and mail](./notify) SMS providers, mail templates, and one call that sends to several channels.
-- [Messages and announcements](./message) In-app messages and announcements, pushed over WebSocket.
-- [Global search](./search) The top bar search suggests users, departments, roles and announcements.
+- [Scheduled tasks](./job) Manage PowerJob tasks, trigger runs on demand, and inspect instance status.
+- [Reports](./report) Build charts from allowlisted datasets with bundled summaries and CSV/JSON export.
+- [Object storage](./storage) Switch among 8 providers (local, MinIO, RustFS, and cloud S3 stores) with presigned uploads.
+- [Holidays and workdays](./holiday) Maintain statutory holidays and adjusted workdays for SLA and scheduling math.
+- [Serial numbers](./serial-number) Generate date-based business numbers via Redis increments or database locks.
+- [Logs and auditing](./log) Six log types with an SM3 hash chain and SM2 tamper-evident signatures.
+- [Dictionaries and parameters](./dict) Two-level JetCache dictionaries and parameters synced across instances.
 
 </div>
 
-## Operations
+## Messaging and search
 
 <div class="ms-cards">
 
-- [Online sessions and login clients](./session) See online terminals and force one offline; set a token lifetime and an online limit per client.
-- [Server monitor and cache](./monitor) Read the backend process's metrics, export the database document, and inspect or clear Redis keys.
-- [Dynamic rate limiting](./rate-limit) Set per-path request quotas across four scopes, synced across instances via Redis.
+- [SMS and mail](./notify) Six SMS vendors, SMTP templates, and unified multi-channel delivery with retries.
+- [Messages and announcements](./message) In-app messages and scoped notices pushed over ticket-authenticated WebSockets.
+- [Global search](./search) Top-bar suggestions across users, departments, roles, and notices with tenant and data-scope guards.
 
 </div>
 
-## Features documented in other chapters
+## Security and operations
 
-| Feature | What it does | Docs |
+<div class="ms-cards">
+
+- [Online sessions and login clients](./session) Rotating dual tokens, session kickout, RFC 6238 TOTP MFA, and bounded Argon2id.
+- [Server monitor and cache](./monitor) Actuator and Prometheus metrics, database Markdown docs, and allowlisted Redis cache control.
+- [Dynamic rate limiting](./rate-limit) Bucket4j dynamic quotas across four dimensions synced over Redis Pub/Sub.
+
+</div>
+
+## Features covered in other sections
+
+| Feature | Summary | Docs |
 | --- | --- | --- |
-| Multi-tenancy | Isolate many tenants in one database and limit features with plans | [Multi-tenancy](/en/boot/tenant/) |
-| Data permissions | Filter rows by department or owner | [Data permissions](/en/boot/datascope/) |
-| Code generation | Generate backend and frontend code from a table | [Code generation](/en/boot/codegen/) |
-| Open platform | Signatures, rate limits and IP allowlists for external APIs | [Open API](/en/boot/open-api) |
-| Behavioral captcha | Five captcha types, including slider, rotate and click | [Behavioral captcha](/en/pc/captcha) |
-| GIS and maps | Basemap settings, map workspace and spatial analysis | [GIS & maps](/en/pc/gis) |
-| Analytics | Collect page views, events and errors and analyze them on dashboards | [Analytics overview](/en/track/) |
-| AI | Models, chat, knowledge bases and app orchestration | [AI center](/en/pc/ai-center), [Designers](/en/pc/designer) |
+| Multi-tenancy | Row-level, dedicated-schema, and dedicated-database isolation modes | [Multi-tenancy](/en/boot/tenant/) |
+| Data permissions | Filter rows by department, subtree, self, or custom rules | [Data permissions](/en/boot/datascope/) |
+| Code generation | Generate backend and frontend modules from database tables | [Code generation](/en/boot/codegen/) |
+| Open platform | API Keys, OAuth2, request signing, and IP allowlists | [Open API](/en/boot/open-api) |
+| Behavioral captcha | Slider, rotate, click, and jigsaw challenges | [Behavioral captcha](/en/boot/captcha) |
+| GIS and maps | Basemaps, map workbench, and spatial analysis | [GIS & maps](/en/pc/gis) |
+| Tracking | Page views, events, performance, and session replay | [Tracking overview](/en/track/) |
+| AI | Models, chat, knowledge bases, app orchestration, and MCP server | [AI Center](/en/pc/ai-center), [Designers](/en/pc/designer) |
 
-GIS, analytics and AI are optional modules and can be left out at build time. See the [Backend overview](/en/boot/).
+GIS, Tracking, and AI are optional modules that can be excluded at build time; see [Backend overview](/en/boot/).
 
-## Who can see these menus
+## Menu access boundary
 
-Most System Settings menus mentioned in this chapter are open only to the platform super admin. The reason is given under "Platform endpoints" in [Tenants and plans](/en/boot/tenant/manage).
+Most System Settings pages in this section are restricted to the platform super admin; see [Tenants and plans](/en/boot/tenant/manage).
 
-Sign in to the admin console as the platform super admin and expand System Settings. You will see menu items such as Serial Numbers, Notify Templates and My Messages.
+Sign in as the platform super admin in the admin console to access all system configuration and operations views.

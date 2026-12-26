@@ -1,8 +1,10 @@
 # 后端概述
 
-[mugsun-boot](https://github.com/mugsun/mugsun-boot) 是 mugsun 的后端，打包后是一个可执行 JAR，运行时需要 PostgreSQL 和 Redis。
+[mugsun-boot](https://github.com/mugsun/mugsun-boot) 是 mugsun `1.0.0` 的后端实现，打包为单个可执行 JAR。
 
-账号权限、多租户和工作流这些常用功能已经做好。GIS、埋点分析和 AI 是三个可选模块，用不到的可以不打进包。
+技术栈基于 Spring Boot 4.1、JDK 21、Jackson 3 与 Java 21 虚拟线程。
+
+内置账号权限、三种多租户隔离、工作流、代码生成、国密安全与开放平台；GIS、埋点分析与 AI 作为三个可选模块按需打包。
 
 ![系统管理里的菜单管理页](/readme/system-menu.png)
 
@@ -10,85 +12,117 @@
 
 <div class="ms-cards">
 
-- [快速开始](/guide/getting-started) 用 Docker 启动整套系统，或者从源码启动后端。
-- [第一个接口](/boot/tutorial/first-api) 开发入门的第一节，新增一个 `GET /hello` 接口。
-- [代码生成](/boot/codegen/) 把一张表变成后端代码、管理后台页面和菜单 SQL。
-- [功能概览](/boot/features/) 工作流、表单和定时任务等功能的用法。
+- [快速开始](/guide/getting-started) 用 Docker Compose 一键启动整套系统，或本地源码调试。
+- [第一个接口](/boot/tutorial/first-api) 新增 `GET /hello` 接口并带着令牌跑通调用。
+- [代码生成](/boot/codegen/) 从数据表或 AI 建模一键生成前后端代码和菜单 SQL。
+- [功能概览](/boot/features/) 浏览工作流、对象存储、审计链与动态限流等 16 项内置功能。
 
 </div>
 
-## 启动
+## 快速启动
 
-需要 JDK 21、Maven 3.9+ 和 Docker。`mugsun-core` `1.0.0` 构建时自动从 Maven Central 下载。
+需 JDK 21、Maven 3.9+ 与 Docker，`mugsun-core` `1.0.0` 构建时自动从 Maven Central 拉取。
 
-```bash
-docker compose up -d    # PostgreSQL 5432、Redis 6379
+::: code-group
+
+```bash [源码启动（开发态）]
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose up -d    # 启动本地 PostgreSQL 与 Redis
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<admin 的初始口令>'
+export MUGSUN_INIT_PASSWORD='<admin 初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-`curl http://localhost:8080/ping` 有响应就是启动成功。接口文档在 <http://localhost:8080/swagger-ui/index.html>。
+```bash [Docker 整套运行]
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml run --rm init show
+```
 
-构建和启动都要在仓库根目录执行，构建要带 `-am`。
+:::
 
-## 自带的功能
+访问 `curl http://localhost:8080/ping` 有响应即启动成功；开发态接口文档在 <http://localhost:8080/swagger-ui/index.html>。
 
-| 功能 | 说明 |
-| --- | --- |
-| [账号与权限](/boot/permissions) | 用户、角色和部门。菜单和按钮权限在后台配置 |
-| [数据权限](/boot/datascope/) | 按角色限定能看到哪些行 |
-| [多租户](/boot/tenant/) | 一个库、一套表服务多个租户，业务表按 `tenant_id` 自动隔离 |
-| [工作流](/boot/features/workflow) | 基于 Warm-Flow。在后台画流程，支持条件、并行和会签 |
-| [代码生成](/boot/codegen/) | 把一张表变成后端代码、管理后台页面和菜单 SQL |
-| [开放平台](/boot/open-api) | OAuth2（含 PKCE）和 API Key 两种接入方式 |
-| [对象存储](/boot/features/storage) | 附件可以存本地、MinIO 或阿里云 OSS |
-| [定时任务](/boot/features/job) | 基于 PowerJob，需要另外部署 PowerJob Server |
-| [国密](/boot/configuration#安全与密钥) | SM2 和 SM3 由 `MUGSUN_GM_ENABLED` 开关，SM4 的密钥用 `MUGSUN_SM4_KEY` 配置 |
+构建和启动都要在仓库根目录执行，单模块打包务必带 `-am`；未指定 profile 运行 JAR 时默认按生产守卫拦截。
 
-其余功能见[功能概览](/boot/features/)。
+## 五个模块与按需裁剪
 
-## 可选模块
-
-| 模块 | 内容 | 关闭用的变量 |
+| 模块 | 定位 | 关闭用环境变量 |
 | --- | --- | --- |
-| 埋点分析 | 接收 SDK 上报的数据，提供看板、错误监控和会话回放 | `MUGSUN_TRACK_ENABLED` |
-| GIS | 图层、场景和空间查询，可以输出矢量瓦片 | `MUGSUN_GIS_ENABLED` |
-| AI | 模型接入、对话和知识库，检索使用 pgvector | `MUGSUN_AI_ENABLED` |
+| `mugsun-boot-core` | 常驻核心：用户、权限、多租户、安全、工作流、表单、报表、存储、审计等 | 常驻 |
+| `mugsun-boot-gis` | 可选 GIS：图层、场景、空间分析、矢量瓦片与底图代理 | `MUGSUN_GIS_ENABLED` |
+| `mugsun-boot-track` | 可选埋点：事件采集、漏斗留存、路径、错误单与会话回放 | `MUGSUN_TRACK_ENABLED` |
+| `mugsun-boot-ai` | 可选 AI：Spring AI `2.0.3`、模型管理、知识库、应用编排与鉴权 MCP Server | `MUGSUN_AI_ENABLED` |
+| `mugsun-boot-server` | 启动入口与打包模块，默认打入全部四个业务模块 | 入口 |
 
-默认把三个模块都打进 JAR。只打包核心功能时，用 Maven Profile 选择：
+只需打包核心模块时，通过 Maven Profile 裁剪（其余单模块组合如 `-Pgis-only,'!full'` 见[架构](/guide/architecture#可选模块)）：
 
 ```bash
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
 
-其他 Profile 和开关的规则见[架构](/guide/architecture#可选模块)。
+## 内置核心功能
 
-## 数据库和技术栈
-
-默认使用 PostgreSQL 16，带 PostGIS 和 pgvector 两个扩展。表结构由 Flyway 管理，启动时自动升级。
-
-使用人大金仓或达梦数据库时，打包时加上 `-Pkingbase` 或 `-Pdameng`。
-
-| 项 | 说明 |
+| 模块 | 1.0.0 说明 |
 | --- | --- |
-| 框架 | Spring Boot 4、MyBatis-Flex 和 Sa-Token |
-| 缓存 | JetCache，远程缓存用 Redis 7 |
-| AI 模块 | 模型调用和向量检索由模块自己实现，没有引入 Spring AI |
-| 许可 | MIT |
+| [账号与权限](/boot/permissions) | Sa-Token RBAC、菜单按钮权限、附件隔离与直传白名单 |
+| [数据权限](/boot/datascope/) | `@DataScope` 六种行级规则与 `sys_api_scope` 接口数据范围 |
+| [多租户](/boot/tenant/) | 支持行级 `tenant_id`、独立 Schema 与独立数据库三种隔离模式 |
+| [工作流](/boot/features/workflow) | 基于 Warm-Flow，支持条件、并行、会签与 AI 预审节点 |
+| [代码生成](/boot/codegen/) | 导入已有表或 AI 辅助建模，产出后端、管理后台页面与菜单 SQL |
+| [开放平台与 MCP](/boot/open-api) | OAuth2（含 PKCE）、API Key，以及带鉴权与审计链的 `/api/mcp` 服务 |
+| [对象存储](/boot/features/storage) | 统一适配 8 种存储：`local`、`minio`、`rustfs`、`aliyun`、`tencent`、`huawei`、`qiniu`、`s3` |
+| [国密与安全](/boot/crypto-keys) | SM4-GCM 落库与传输、HMAC-SM3 盲索引、Argon2id、TOTP MFA、SM3+SM2 审计链 |
+| [定时任务](/boot/features/job) | 集成 PowerJob，同时支持内置 `@Scheduled` 轻量调度 |
+
+其余功能（动态限流、规则编排、表单、报表、站内信、节假日等）见[功能概览](/boot/features/)。
+
+## AI 集成与 MCP 服务
+
+`mugsun-boot-ai` 已集成 Spring AI `2.0.3` 核心接口与客户端。
+
+具体包括 `MugsunChatModel`、`MugsunEmbeddingModel` 与 `ChatClient.Builder`。
+
+业务代码直接注入 `ChatClient.Builder`，底层仍读租户「大模型配置」并过 SSRF 校验。
+
+同时内置双向鉴权 MCP Server（`POST /api/mcp`，由 `McpServerController` 承载）：
+
+- 强制校验 API Key 或 OAuth2 令牌（需具备 `ai:mcp:invoke` 权限）、租户隔离与 Bucket4j 限流。
+- 仅暴露当前租户已启用工具，每次 `tools/call` 均写入防篡改审计链并执行出站校验。
+
+构建期 Maven Enforcer 仍阻断未鉴权的 Spring AI MCP 自动配置与外部厂商直连包，确保出站与鉴权零旁路。
+
+## 七种数据库支持矩阵
+
+主库采用六套方言单基线迁移 `V1__baseline.sql`（埋点库为 `T1__baseline.sql`），区分已完成千万行实测与方言适配两档：
+
+| 分级 | 数据库 | Maven Profile / 启动方式 | 验证状态 |
+| --- | --- | --- | --- |
+| Tier 1（实测） | PostgreSQL 16（含 PostGIS、pgvector） | 默认内置，Flyway 自动迁移 | 1007 万行、103 页压测通过 |
+| Tier 1（实测） | MySQL 8.4（8.0+） | `-Pmysql`，Flyway 自动迁移 | 1007 万行、91 页与常驻 CI 通过 |
+| Tier 1（实测） | openGauss 6.0（ARM64 信创） | `gsql` 导入基线；启动前置 `opengauss-jdbc:6.0.0` 并关 Flyway | 1007 万行、91 页通过 |
+| Tier 1（实测） | 达梦 DM8（ARM64 信创） | `-Pdameng`，Flyway 自动迁移 | 1007 万行、91 页通过 |
+| Tier 1（实测） | 金仓 KingbaseES V9（ARM64 信创） | `-Pkingbase`，共用 PG 基线 | 1007 万行、91 页通过 |
+| Tier 2（方言支持） | Oracle 23c（19c+） | `-Poracle`，`migration-oracle/V1__baseline.sql` | 单基线 DDL、方言与静态守卫完备 |
+| Tier 2（方言支持） | SQL Server 2022 | `-Psqlserver`，`migration-sqlserver/V1__baseline.sql` | 单基线 DDL、方言与静态守卫完备 |
+
+非 PostgreSQL 数据库下，GIS 自动回退至应用层 JTS 与 GeographicLib 计算，AI 知识库回退至关键词或外置 Milvus。
+
+详细切换步骤、信创环境与压测数据见[信创与多数据库](/guide/xinchuang)、[安全与工程质量](/guide/security)和[性能基准](/guide/benchmark)。
 
 ## 目前的限制
 
-- 内置的 MCP Server 暂时下线，加上鉴权后恢复。
-- 定时任务需要另外部署 PowerJob Server，并设置 `POWERJOB_ENABLED=true`。
+- PostGIS 与 pgvector 扩展仅 PostgreSQL 原生提供，埋点分析库推荐使用 PostgreSQL 或 MySQL 8。
+- PowerJob 分布式定时任务需要单独部署 PowerJob Server 并开启 `POWERJOB_ENABLED=true`。
+- 生产环境强制依赖 Redis；开发态缺 Redis 时由 `RedisDevFallbackEnvironmentPostProcessor` 自动降级并告警。
 
 ## 上线之前
 
 <div class="ms-cards">
 
-- [配置参考](/boot/configuration) 生产环境要注入的环境变量和配置项。
-- [安全清单](/boot/security-checklist) 上线前逐项核对的检查项。
-- [升级指南](/boot/upgrade) 更新到新的主干版本时要做的事。
-- [报错速查](/guide/errors) 按报错信息查原因和解决办法。
+- [配置参考](/boot/configuration) 按场景查询全部环境变量与生产守卫。
+- [密钥与加密](/boot/crypto-keys) 配置 SM4-GCM、盲索引、SM2 密钥与 Argon2id。
+- [安全清单](/boot/security-checklist) 逐项执行只读命令自检并核对等保三级报告。
+- [升级指南](/boot/upgrade) 单基线迁移与关键安全默认项说明。
 
 </div>

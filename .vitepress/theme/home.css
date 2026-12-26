@@ -1835,6 +1835,51 @@ html:not(.dark) .ms-home .hud-pos {
   transform: none;
 }
 
+.ms-home .win-frame.is-live {
+  transform: none !important;
+}
+
+.ms-home .win-live-launch {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 4;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 18px;
+  border: 1px solid rgba(249, 144, 31, 0.75);
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.88);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s;
+}
+
+.ms-home .win-live-launch em {
+  font-style: normal;
+  color: var(--sun);
+}
+
+.ms-home .win-live-launch:hover {
+  background: #0c0c0d;
+  transform: translateY(-2px);
+}
+
+.ms-home .win-live-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--surface);
+}
+
 .ms-home .win-view img.contain {
   padding: 3.4%;
   object-fit: contain;
@@ -3009,7 +3054,7 @@ html:not(.dark) .ms-home .hud-pos {
 /* SM crypto: three algorithms at work, and the databases it runs on */
 .ms-home .fx-enc {
   display: grid;
-  grid-template-columns: 40px 60px minmax(0, 1fr);
+  grid-template-columns: 70px 50px minmax(0, 1fr);
   align-items: baseline;
   padding: 3px 0;
   border-bottom: 1px solid var(--line);
@@ -3061,8 +3106,8 @@ html:not(.dark) .ms-home .hud-pos {
 }
 
 .ms-home .feat.is-on .fx-db span {
-  animation: mh-fx-pick 3.6s linear infinite;
-  animation-delay: calc(var(--i) * 1.2s);
+  animation: mh-fx-pick 4.5s linear infinite;
+  animation-delay: calc(var(--i) * 0.9s);
 }
 
 /* open platform: a signed request passes once; sent again unchanged, it is refused */
@@ -3178,12 +3223,12 @@ html:not(.dark) .ms-home .hud-pos {
 
 @keyframes mh-fx-pick {
   0%,
-  30% {
+  18% {
     border-color: var(--sun);
     color: var(--ink);
   }
 
-  34%,
+  22%,
   100% {
     border-color: var(--line-2);
     color: var(--faint);
@@ -3391,7 +3436,7 @@ html:not(.dark) .ms-home .hud-pos {
 .ms-home .route-line {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--stops, 3), minmax(0, 1fr));
   margin-top: 40px;
 }
 

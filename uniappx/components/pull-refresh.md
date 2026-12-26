@@ -17,7 +17,7 @@ demo: pages/demo/feedback/pull-refresh
   <!-- 基础下拉 -->
   <ms-pull-refresh
     v-model="baseRefreshing"
-    :height="200"
+    :height="352"
     @refresh="onBaseRefresh"
     @restore="onBaseRestore"
   >
@@ -28,7 +28,7 @@ demo: pages/demo/feedback/pull-refresh
   <!-- 自定义文案与插槽 -->
   <ms-pull-refresh
     v-model="textRefreshing"
-    :height="148"
+    :height="132"
     :texts="customTexts"
     :success-duration="800"
     @refresh="onTextRefresh"
@@ -39,8 +39,11 @@ demo: pages/demo/feedback/pull-refresh
     <view>
       <text>下拉体验自定义提示切换</text>
     </view>
+    <view>
+      <text>完成态展示绿勾与自定义成功文案</text>
+    </view>
   </ms-pull-refresh>
-  <ms-pull-refresh v-model="customRefreshing" :height="140" :threshold="80" @refresh="onCustomRefresh">
+  <ms-pull-refresh v-model="customRefreshing" :height="132" :threshold="80" @refresh="onCustomRefresh">
     <template #refresher>
       <text>自定义下拉刷新指示器</text>
     </template>
@@ -48,14 +51,35 @@ demo: pages/demo/feedback/pull-refresh
       <text>{{ row }}</text>
     </view>
   </ms-pull-refresh>
+  <!-- 程序滚动控制 -->
+  <ms-pull-refresh
+    ref="scrollPull"
+    v-model="scrollRefreshing"
+    :height="180"
+    @refresh="onScrollRefresh"
+    @scroll="onCtrlScroll"
+  >
+    <view v-for="(row, idx) in scrollRows" :key="row" :class="rowClass(idx, scrollRows.length)">
+      <text>{{ row }}</text>
+    </view>
+  </ms-pull-refresh>
 </template>
 
 <script setup lang="ts">
-const baseRefreshing = ref(false)
+const baseRefreshing = ref<boolean>(false)
 
-const baseRows = ['列表项 1', '列表项 2', '列表项 3', '列表项 4', '列表项 5']
+const baseRows = [
+  '列表项 1',
+  '列表项 2',
+  '列表项 3',
+  '列表项 4',
+  '列表项 5',
+  '列表项 6',
+  '列表项 7',
+  '列表项 8',
+]
 
-const customRefreshing = ref(false)
+const customRefreshing = ref<boolean>(false)
 
 const customRows = ['自定义插槽 A（阈值 80px）', '自定义插槽 B', '自定义插槽 C']
 
@@ -71,7 +95,24 @@ function rowClass(index: number, total: number): string {
   return index == total - 1 ? 'demo-pr-row demo-pr-row--last' : 'demo-pr-row'
 }
 
-const textRefreshing = ref(false)
+const scrollRefreshing = ref<boolean>(false)
+
+const scrollRows = [
+  '滚动定位项 01',
+  '滚动定位项 02',
+  '滚动定位项 03',
+  '滚动定位项 04',
+  '滚动定位项 05',
+  '滚动定位项 06',
+  '滚动定位项 07',
+  '滚动定位项 08',
+  '滚动定位项 09',
+  '滚动定位项 10',
+  '滚动定位项 11',
+  '滚动定位项 12',
+]
+
+const textRefreshing = ref<boolean>(false)
 
 function onBaseRefresh() : void {
   console.log('onBaseRefresh')
@@ -87,6 +128,14 @@ function onTextRefresh() : void {
 
 function onCustomRefresh() : void {
   console.log('onCustomRefresh')
+}
+
+function onScrollRefresh() : void {
+  console.log('onScrollRefresh')
+}
+
+function onCtrlScroll(top: number) : void {
+  console.log('onCtrlScroll')
 }
 </script>
 ```

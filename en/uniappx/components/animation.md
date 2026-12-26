@@ -13,30 +13,61 @@ demo: pages/demo/feedback/animation
 ```vue
 <template>
   <!-- 选效播放 -->
-  <ms-animation :name="animName" v-model:playing="playing" :duration="400">
+  <ms-animation ref="mainAnimRef" :name="animName" v-model:playing="playing" :duration="400">
     <view>
-      <text>{{ animName }}</text>
+      <text>当前效果：{{ animLabel }}</text>
+      <text>{{ playing ? '正在播放' : '点击上方预设即时预览' }}</text>
     </view>
   </ms-animation>
-  <!-- 自动播放与延迟 -->
-  <ms-animation name="fade-in" auto-play :duration="450">
+  <!-- 默认态、延迟与缓动 -->
+  <ms-animation>
     <view>
-      <text>挂载自动淡入</text>
+      <text>默认淡入容器</text>
     </view>
   </ms-animation>
-  <ms-animation name="left-in" auto-play :duration="450" :delay="120">
+  <ms-animation name="left-in" auto-play :duration="450" :delay="180">
     <view>
-      <text>延迟 120ms 左滑进场</text>
+      <text>延迟 180ms 左滑进场</text>
+    </view>
+  </ms-animation>
+  <ms-animation ref="easeAnimRef" name="left-in" v-model:playing="easePlaying" :duration="520" :ease="animEase">
+    <view>
+      <text>当前缓动：{{ easeLabel }}</text>
+    </view>
+  </ms-animation>
+  <!-- 防连点播放与状态反馈 -->
+  <ms-animation
+    ref="ctrlAnimRef"
+    name="zoom-in"
+    v-model:playing="ctrlPlaying"
+    :duration="450"
+    ease="spring"
+    @complete="onCtrlComplete"
+  >
+    <view>
+      <text>弹性缩放卡片</text>
     </view>
   </ms-animation>
 </template>
 
 <script setup lang="ts">
+type AnimEase = 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out' | 'spring'
+
 type AnimName =
 
-const animName = ref('fade-in' as AnimName)
+const animEase = ref<AnimEase>('ease-out')
 
-const playing = ref(false)
+const animName = ref<AnimName>('fade-in')
+
+const ctrlPlaying = ref<boolean>(false)
+
+const easePlaying = ref<boolean>(false)
+
+const playing = ref<boolean>(false)
+
+function onCtrlComplete() : void {
+  console.log('onCtrlComplete')
+}
 </script>
 ```
 <!-- demo-snippets:end -->

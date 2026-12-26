@@ -19,9 +19,9 @@ A text description or the numeric score can be shown beside the stars; with `pla
   <ms-rate v-model="vHalf" allow-half show-score />
   <ms-rate v-model="vClear" clearable show-text />
   <!-- 自定义图标与提示 -->
-  <ms-rate v-model="vCustom" active-icon="heart-fill" void-icon="heart-line" />
+  <ms-rate v-model="vCustom" active-icon="heart-fill" void-icon="heart-line" color="#ff4d4f" />
   <ms-rate v-model="vTexts" show-text :texts="customTexts" />
-  <ms-rate v-model="vTipTop" placement="top" />
+  <ms-rate v-model="vTipTop" placement="bottom" />
   <!-- 三种尺寸 -->
   <ms-rate v-model="vSize" size="sm" />
   <ms-rate v-model="vSize" size="md" />

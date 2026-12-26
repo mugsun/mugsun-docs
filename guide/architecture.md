@@ -1,125 +1,107 @@
+---
+title: 架构
+description: mugsun 1.0.0 的仓库分工、数据存储、安全隔离与可选模块两层开关说明。
+---
+
 # 架构
 
-mugsun 开源版以 `mugsun-boot` 为后端核心，打包为单个可执行 JAR，前端为 `mugsun-pc` 单页应用。
+mugsun 1.0.0 以 `mugsun-boot` 为单体模块化后端，打成一个可执行 JAR，前端配套 `mugsun-pc`。
 
 <ArchDiagram />
 
-后端运行时只需要 PostgreSQL 和 Redis，同时也支持 MySQL 及多款国产数据库。
+默认运行时依赖 PostgreSQL 与 Redis，同时支持 MySQL、openGauss、达梦与金仓等数据库。
 
 ## 仓库分工
 
-| 仓库 | 负责什么 | 对外提供 |
+| 仓库 | 职责 | 交付形式 |
 | --- | --- | --- |
-| [mugsun-boot](/boot/) | 业务功能与三个可选模块，Flyway 管理表结构 | HTTP，默认端口 `8080` |
-| [mugsun-pc](/pc/) | 管理后台，菜单和按钮权限由后端下发 | 开发时端口 `3006` |
-| [@mugsun/track-web](/track/) | 浏览器埋点 SDK | npm 包 `@mugsun/track-web` |
-| [mugsun-core](/core/) | 统一响应、异常处理和接口加解密等公共库 | Maven 坐标 `com.mugsun` |
-| [ms-ui](/uniappx/) | uni-app x 组件库，不依赖后端 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
+| [mugsun-boot](/boot/) | 核心业务与埋点、GIS、AI 可选模块，Flyway 管理表结构 | 单 JAR，默认 HTTP `8080` |
+| [mugsun-pc](/pc/) | 管理后台，路由菜单与按钮权限由后端实时下发 | SPA，开发端口 `3006` |
+| [@mugsun/track-web](/track/) | 浏览器埋点 SDK，零后端强绑定 | npm 包 `@mugsun/track-web` |
+| [mugsun-core](/core/) | 统一响应、异常处理、缓存与分布式锁等 16 套 Starter | Maven Central `com.mugsun` |
+| [ms-ui](/uniappx/) | uni-app x 蒸汽模式组件库，不依赖后端 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
 | [mugsun-start](/start/) | 项目生成器（开发中） | Spring Initializr |
 
-`mugsun-boot` 依赖 Maven Central 上的 `mugsun-core` `1.0.0`，基于 Spring Boot 4.1。
+`mugsun-boot` 基于 JDK 21、Spring Boot 4.1 与 Jackson 3，自动拉取 `mugsun-core`。
 
-管理后台直接通过 HTTP 调用后端接口，不依赖 `mugsun-core`。
+管理后台通过 `/api` 调用后端接口，不依赖 Java 代码或 `mugsun-core`。
 
-## 数据存储与迁移
+## 数据存储与单基线迁移
 
-默认部署使用业务主库 `mugsun` 与独立的埋点库 `mugsun_track`，均由 Flyway 管理表结构。
+默认部署划分业务主库 `mugsun` 与埋点库 `mugsun_track`，两者独立建库并由 Flyway 维护。
 
-主库提供六方言单基线 `V1__baseline.sql`，覆盖 PG、MySQL、openGauss、达梦、金仓与 Oracle/SQL Server。
+- 主库 `V1__baseline.sql` 按六方言分目录维护，覆盖 PG/金仓、MySQL、openGauss、达梦与 Oracle/SQL Server。
+- 埋点库提供 PostgreSQL 与 MySQL 8 的 `T1__baseline.sql`，PG 默认按月分区存储事件明细。
+- Redis 承接 Sa-Token 会话、JetCache 远程缓存、分布式锁、动态限流桶与 WebSocket 广播。
 
-埋点库使用独立的 `T1__baseline.sql` 基线脚本，仅部署在 PostgreSQL 上并按月分区存储事件明细。
+数据库分级验证状态与切换命令见[信创与多数据库](/guide/xinchuang)。
 
-Redis 用于会话存储、JetCache 远程缓存、分布式锁、动态限流计数与多实例 WebSocket 广播。
+## 安全隔离与内置组件
 
-## 权限、租户与安全防护
+鉴权、租户隔离、数据权限与接口权限全部在后端强制执行，前端仅按结果渲染。
 
-账号、角色、菜单、数据权限与接口权限均由后端统一校验，前端只按后端返回的权限结果渲染界面。
+- 认证与加密：Sa-Token 会话、Argon2id 口令哈希、TOTP 多因素认证与 SM2/SM3/SM4-GCM 国密链路。
+- 多租户隔离：支持共享表 `tenant_id`、独立 Schema 与独立数据源三种隔离模式。
+- 数据与接口权限：`@DataScope` 六级行级规则叠加 `sys_api_scope` 路径白名单。
+- 审计与防护：操作日志采用 SM3 哈希链加 SM2 签名防篡改，动态限流经 Redis 集群实时同步。
 
-多租户采用共享库表加 `tenant_id` 自动隔离，登录态与业务查询均在 MyBatis 层强制校验租户上下文。
+详细纵深架构与等保三级自检见[安全与工程质量](/guide/security)。
 
-安全与通用能力内置在 `mugsun-boot-core` 中，随主应用一起运行：
+| 扩展点 | 数量 | 已接入提供方 |
+| --- | --- | --- |
+| 对象存储 | 8 | 本地、MinIO、RustFS、阿里云、腾讯云、华为云、七牛、S3 兼容 |
+| 短信通道 | 6 | 阿里云、腾讯云、华为云、七牛、云片、天翼云 |
+| 报表数据集 | 5 | `user_status`、`tenant_user`、`dept_user`、`role_user`、`user_growth_7d` |
 
-- 动态限流：按全局、IP、用户、租户四维计数，多实例共享 Redis 令牌桶并实时广播重载。
-- 入站 XSS 过滤：默认关闭（`mugsun.security.xss.enabled=false`），可按需开启并用 `@XssIgnore` 豁免。
-- 节假日日历：表结构由 Flyway 基线维护，通过 `HolidayService` 提供工作日判定与顺延计算。
-- 报表统计：`SysReportController` 只调用已登记的数据集端口，不允许在接口或管理端提交自定义 SQL。
+报表接口 `SysReportController` 只调用已登记只读数据集，禁止外部提交任意 SQL。
 
-| 能力 | 已接入提供方 |
-| --- | --- |
-| 对象存储（7） | 本地、MinIO、阿里云、腾讯云、华为云、七牛、S3 兼容 |
-| 短信通道（6） | 阿里云、腾讯云、华为云、七牛、云片、天翼云 |
+## 可选模块 {#可选模块}
 
-系统内置五组只读统计数据集，供报表管理与工作台使用：
-
-| 键 | 含义 |
-| --- | --- |
-| `user_status` | 用户状态分布 |
-| `tenant_user` | 租户用户数（仅平台超管可见） |
-| `dept_user` | 部门人员分布 |
-| `role_user` | 角色授权分布 |
-| `user_growth_7d` | 近 7 天新增用户 |
-
-## 可选模块
-
-地图、埋点、AI 有两层开关。打包时决定进不进 JAR，启动时还可以关掉已经打进去的模块。
+埋点、GIS 与 AI 三个可选模块有两层开关：构建期决定进不进 JAR，启动期可随时关闭。
 
 ```bash
+# 仅打包核心模块（不带埋点、GIS 与 AI）
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
 
-| Profile | 打进 JAR 的模块 |
+| Profile | 作用 |
 | --- | --- |
-| `full`（默认） | core、gis、track、ai |
-| `basic` | 只有 core |
-| `gis-only` `track-only` `ai-only` | core 加一个可选模块 |
-| `kingbase` `dameng` `mysql` | 在上面的选择上追加对应 JDBC 驱动 |
+| `full`（默认） | 打入 core 及埋点、GIS、AI 全部三个可选模块 |
+| `basic` | 仅打入 `mugsun-boot-core`，需同时传 `'!full'` |
+| `gis-only` `track-only` `ai-only` | core 加单个可选模块，需同时传 `'!full'` |
+| `mysql` `dameng` `kingbase` `oracle` `sqlserver` | 追加对应数据库 JDBC 驱动与迁移支持 |
 
-`basic` 和三个只含一个可选模块的 Profile，都要同时写上 `'!full'`。
+启动时可通过三个环境变量关闭已打入的模块，无需重新打包：
 
-启动时把对应环境变量设为 `false` 即可关闭，不必重新打包。
+- `MUGSUN_TRACK_ENABLED=false`：关闭埋点模块（仅支持环境变量控制）。
+- `MUGSUN_GIS_ENABLED=false`：关闭 GIS 模块，也可用系统参数 `gis.module.enabled` 热开关。
+- `MUGSUN_AI_ENABLED=false`：关闭 AI 模块，也可用系统参数 `ai.module.enabled` 热开关。
 
-三个变量是 `MUGSUN_GIS_ENABLED`、`MUGSUN_TRACK_ENABLED`、`MUGSUN_AI_ENABLED`。
+关闭后对应接口返回 404，菜单自动隐藏；角色已有授权保留，重新开启后恢复。
 
-关掉以后，这个模块的接口返回 404，菜单里也不再出现。角色上已有的授权还在，重新打开后恢复。
-
-地图和 AI 还可以用系统参数 `gis.module.enabled`、`ai.module.enabled` 关闭。埋点只能用环境变量。
-
-| 取值 | 环境变量和 yml | 系统参数 |
+| 取值 | 环境变量与 yml | 系统参数 |
 | --- | --- | --- |
 | 不设置 | 开启 | 开启 |
 | 空字符串 | 启动失败 | 开启 |
 | `true` / `false` | 开启 / 关闭 | 开启 / 关闭 |
 | 其他值 | 启动失败 | 保存时拒绝 |
 
-管理后台的构建变量是 `VITE_ENABLE_GIS`、`VITE_ENABLE_TRACK`、`VITE_ENABLE_AI`。
+管理后台可在构建前将 `VITE_ENABLE_GIS`、`VITE_ENABLE_TRACK` 或 `VITE_ENABLE_AI` 设为 `false`。
 
-设为 `false` 后要重新构建。
+## 端到端请求约定
 
-## 其他仓库
-
-管理后台 `mugsun-pc` 把请求发到 `/api`。开发时代理会去掉这个前缀，再转到后端。
-
-令牌放在 `Authorization` 头里，不加 `Bearer`。菜单和按钮由后端下发，前端不保存租户规则。
-
-埋点 SDK `mugsun-track` 在浏览器里组包，发到 `/track/collect`，用应用标识，不带登录令牌。
-
-项目生成器 `mugsun-start` 有自己的页面和 `/api/v1`，用来生成工程骨架，不接入主应用的登录与租户。
-
-官网 `mugsun-site` 是静态引导页，不调用后端接口。
-
-组件库 `mugsun-uniappx-ui`（ms-ui）只提供跨端界面组件，不绑定后端接口。
-
-`mugsun-core`（`1.0.0`）是公共依赖库，提供 BOM、基础工具及多套 Spring Boot 4 Starter。
-
-`mugsun-skills` 是面向 AI 编程助手的公开工程规范技能集，不参与运行时。
+- 管理后台发往 `/api` 的请求由开发代理或 Nginx 剥离前缀后转发给 `mugsun-boot`。
+- 登录令牌放在 `Authorization` 请求头中（不加 `Bearer`），默认存于 `sessionStorage`。
+- 埋点 SDK 上报至 `/track/collect`，通过 `appKey` 标识应用，不携带用户登录令牌。
+- 开放平台与 AI 模块内置 MCP Server（`McpServerController`）统一走 API Key 或 OAuth2 鉴权。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [快速开始](/guide/getting-started) 用 Docker 在本机启动整套系统。
-- [后端概述](/boot/) 了解 `mugsun-boot` 的内置模块与启动方式。
-- [性能基准](/guide/benchmark) 查看五大数据库在千万级数据下的真实压测数据。
-- [报表](/boot/features/report) 查看五个内置统计数据集的使用方式。
+- [性能压测基准](/guide/benchmark) 查看架构在千万级数据与 200 VU 下的真实表现。
+- [安全与工程质量](/guide/security) 了解认证加密、租户数据隔离与 CI 质量门禁。
+- [信创与多数据库](/guide/xinchuang) 了解七大数据库方言适配与 ARM64 信创验证。
+- [后端概述](/boot/) 开始在 `mugsun-boot` 里编写你的第一个业务模块。
 
 </div>

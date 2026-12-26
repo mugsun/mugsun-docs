@@ -1,96 +1,87 @@
-# Upgrade guide
+# Upgrade & DB operations
 
-This page is for deployments still on a main from before the baseline merge that upgrade the tracking database in place. Migrations update the schema at startup, and this page covers the three things outside the migrations that may need your attention.
+`mugsun-boot-track` `1.0.0` consolidates the tracking schema into a single baseline `T1__baseline.sql`: **fresh `1.0.0` installations require zero manual migration steps**.
 
-::: warning Existing tracking databases must be rebuilt after the baseline merge
-On a main after the baseline merge, the tracking database cannot be upgraded in place, see the [backend upgrade guide](/en/boot/upgrade#baseline).
+This page covers single-baseline initialization, database connection requirements, and three operational tasks: UTC historical UV backfill, user timeline indexes, and the timeline device limit.
 
-A rebuilt, empty database needs none of the three things on this page.
+::: warning Existing pre-1.0 databases must be rebuilt
+Tracking databases created from pre-1.0 development builds cannot upgrade in place. Rebuild the database and flush Redis as described in the [backend upgrade guide](/en/boot/upgrade#baseline).
+
+A freshly created `1.0.0` database is ready on startup and needs no backfill or migration cleanup.
 :::
 
-| What to do | Who needs it |
+| Topic | Who needs it |
 | --- | --- |
-| [Backfill historical UV](#backfilling-historical-uv) | Deployments whose dashboard time zone is UTC |
-| [Confirm the timeline indexes are built](#user-timeline-indexes) | Every deployment; usually a quick look is enough |
-| [Clean up old migration records](#cleaning-up-old-migration-records) | Databases that ran a preview build and now fail migration validation at startup |
+| [Backfilling historical UV](#backfilling-historical-uv) | UTC-timezone deployments retaining pre-1.0 daily rollup data |
+| [User timeline indexes](#user-timeline-indexes) | PostgreSQL partitioned deployments verifying index readiness and backfill settings |
+| [Device limit of the user timeline](#device-limit-of-the-user-timeline) | All deployments: 1000-device cap when querying User Drilldown by user ID |
+| [Cleaning up old migration records](#cleaning-up-old-migration-records) | Legacy pre-1.0 preview builds only; not needed on fresh `1.0.0` installs |
 
-For SDK `1.0.0` privacy masking and redaction presets, see [Privacy](/en/track/privacy#strict-masking).
+For SDK `1.0.0` privacy defaults and strict masking presets, see [Privacy](/en/track/privacy#strict-masking).
 
-## Before you upgrade
+## 1.0.0 single baseline and connection requirements
 
-The tracking database supports PostgreSQL only. Check how you connect to it before upgrading:
+At startup, `TrackFlywayConfig` automatically ensures the isolated `mugsun_track` database exists and runs the single-baseline migration for its dialect:
 
-- The connection to the tracking database must go straight to PostgreSQL, or through PgBouncer in session mode.
-- When several nodes start at the same time, the later ones wait for the first to finish migrating, for up to about 10 minutes.
+| Dialect | Migration location & scripts | Partitioning & timeline indexes |
+| --- | --- | --- |
+| PostgreSQL (primary) | `db/track/migration/T1__baseline.sql` + Java migration `T4__track_event_timeline_index_partitions` | `track_event` partitioned monthly; T4 attaches timeline indexes on empty partitions outside a transaction |
+| MySQL 8 | `db/track/migration-mysql/T1__baseline.sql` | 17 equivalent non-partitioned tables with composite indexes; PG partition DDL and T4 are skipped automatically |
 
-::: warning PgBouncer transaction mode is not supported
-The migration lock and the index-building lock of the tracking database are both session-level, which is unreliable in transaction mode.
+- PostgreSQL tracking connections must connect directly or via PgBouncer in **session mode**. Concurrent multi-node startups wait on the Flyway lock for up to ~10 minutes.
+- Setting `mugsun.track.flyway-enabled=false` skips auto-creation and migration; pre-create the database and run the matching `T1__baseline.sql` manually.
+
+::: warning PgBouncer transaction mode is not supported on PostgreSQL
+Both the tracking Flyway lock (`postgresql.transactional.lock=false`) and partition index jobs rely on session-level advisory locks, which are unsafe in transaction mode.
 :::
-
-On the first start after the upgrade, the tracking database runs these migrations in order:
-
-| Migration | What it does |
-| --- | --- |
-| T2 | Creates the backup table `track_stats_day_uv_backup`, which keeps the old values during the UV backfill |
-| T3 | Creates two timeline indexes on the parent table `track_event`; no data scan, no write lock |
-| T4 | Attaches the indexes on empty partitions. Partitions with data are skipped at startup and left to the background job |
-| T5 | Creates the table `track_error_issue` for [error issues](/en/track/error-issues) |
-
-Main-database migrations V18 to V20 add the permissions for error issues, Ask analytics and spatial behavior. Roles that already have the Error Monitoring or Overview permission receive them automatically.
-
-Deployments that turned off `mugsun.track.flyway-enabled` must run the SQL of T2, T3 and T5 by hand. T4 does not run; the background job builds the partition indexes.
 
 ## Backfilling historical UV
 
-UV is now de-duplicated by device, that is, by `distinct_id`. Days that were rolled up before the upgrade still use the old calculation, which merged devices by signed-in user.
+UV is deduplicated per device (`distinct_id`). If an older database kept daily rollups computed by signed-in user, run the backfill job to recompute historical rows.
 
-The backfill recomputes the UV of those days from the detail rows, so that the trend chart is consistent before and after.
-
-Only deployments whose dashboard time zone is UTC need it. The default `Asia/Shanghai` and every other time zone count from the detail rows and never read the rollup table, so they can skip this section.
+Only UTC-timezone deployments read `track_stats_day`. The default `Asia/Shanghai` and other non-UTC zones query raw events directly and can skip this section.
 
 | Setting | Purpose |
 | --- | --- |
-| `mugsun.track.timezone.default-zone` | The default dashboard time zone |
-| `mugsun.track.timezone.tenants` | A time zone for individual tenants |
+| `mugsun.track.timezone.default-zone` | Default dashboard time zone (`Asia/Shanghai`) |
+| `mugsun.track.timezone.tenants` | Per-tenant time zone overrides |
 
 <div class="ms-steps">
 
-### Try one day on a small application
+### Test one day on a small application
 
-Run it once at off-peak with the parameters below. Run it again with the same parameters, and the summary line in the log should report zero changed rows.
+Run once at off-peak with the parameters below; running a second time should report 0 changed rows:
 
 ```json
 {"days": 1, "appKey": "small-app-key"}
 ```
 
-### Run the full range
+### Run the full backfill
 
-When that looks right, run it without parameters; the default is the last 90 days. Pick one of the two ways, and do not use the second one at peak hours:
+After verifying, run with empty parameters to backfill the last 90 days by default. Choose one method (never use startup mode at peak hours):
 
-| Way | How | When it is done |
+| Method | How | Completion check |
 | --- | --- | --- |
-| PowerJob | Create a job with the processor class below and schedule it daily at 02:05 | Disable the job once the log shows the completion line |
-| At startup | Set `MUGSUN_TRACK_UV_BACKFILL_ON_STARTUP=true` and restart at off-peak | Set it back to `false` once the log shows the completion line |
+| PowerJob | Schedule a daily job at 02:05 using the processor class below | Disable the job after the completion log appears |
+| At startup | Set `MUGSUN_TRACK_UV_BACKFILL_ON_STARTUP=true` and restart off-peak | Set back to `false` after the completion log appears |
 
 ```text
 com.mugsun.boot.track.powerjob.TrackUvBackfillProcessor
 ```
 
-### Check the result
+### Verify the result
 
-Every run writes one summary line to the log, in Chinese. Everything is done only when the line starts as below, which reads "UV backfill complete", followed by the batch ID and the number of changed rows:
+Each run logs a Chinese summary line; the backfill is complete only when it begins with the completion prefix shown below:
 
 ```text
 UV 回填完成：run_id=uvbf-20261120T180500Z-1a2b，应用 3 个，重算 270 天（有日表行但明细已清理、保留原值 0 天），改动 1520 行（旧值已备份到 track_stats_day_uv_backup）
 ```
 
-PowerJob shows success only when the whole backfill has finished. A run outside the window, a pause at the end of the window and a day that timed out all show as failed.
-
-A failure here only means there is more to do; the next scheduled run continues from where it stopped.
+PowerJob marks success only after all work completes. Pausing at window end or a single-day timeout reports failure so the next run resumes from the cursor.
 
 </div>
 
-PowerJob job parameters can be left empty, or name a number of days, or a single application:
+PowerJob parameters can be empty, specify a day count, or target a single app:
 
 ```text
 {"days": 180}
@@ -101,31 +92,27 @@ PowerJob job parameters can be left empty, or name a number of days, or a single
 
 | Item | Notes |
 | --- | --- |
-| Data changed | Only the `uv` column of `track_stats_day`, and only rows whose value differs from the recomputed one |
-| Left alone | Other columns such as page views and session counts; no rows are added |
-| Days whose detail rows are already purged | Keep their value; they are not set to 0 |
-| Backup | Before a row changes, its old value goes into `track_stats_day_uv_backup` with the `run_id` of the batch |
-| Running it again | Rows that already match are not changed and not backed up again |
-| Range | The last 90 days by default, today excluded. Set with `MUGSUN_TRACK_UV_BACKFILL_DAYS`, 1 to 3660 |
+| Modified data | Only the `uv` column of `track_stats_day`, and only rows whose value differs |
+| Unchanged data | PV, sessions, and other columns stay untouched; no new rows are inserted |
+| Purged detail days | Original UV values are preserved rather than overwritten with 0 |
+| Backup | Before updating any row, the old value is written to `track_stats_day_uv_backup` with `run_id` |
+| Re-runs | Matching rows are skipped and not backed up again (idempotent) |
+| Range | Last 90 closed days excluding today; configurable via `MUGSUN_TRACK_UV_BACKFILL_DAYS` (1 to 3660) |
 
 ### Impact on a live database
 
-The backfill handles one "application × day" at a time; each is one transaction that scans that day's detail rows once.
+Each "application × day" runs in its own transaction and scans that day's detail partition once:
 
-| Limit | Default | How to change |
+| Limit | Default | How to override |
 | --- | --- | --- |
-| Run window | 02:00 to 07:00 Beijing time | `MUGSUN_TRACK_UV_BACKFILL_WINDOW_ENABLED=false` removes the limit |
-| Timeout of one transaction | 120 seconds | The setting `mugsun.track.uv-backfill.statement-timeout-seconds` |
-| Memory for sorting | 256MB | `MUGSUN_TRACK_UV_BACKFILL_WORK_MEM` |
-| Pause between two units | 300 ms | `MUGSUN_TRACK_UV_BACKFILL_SLEEP_MILLIS` |
+| Run window | 02:00–07:00 Asia/Shanghai | `MUGSUN_TRACK_UV_BACKFILL_WINDOW_ENABLED=false` to disable |
+| Per-transaction timeout | 120 seconds | `mugsun.track.uv-backfill.statement-timeout-seconds` |
+| Sort memory | 256MB | `MUGSUN_TRACK_UV_BACKFILL_WORK_MEM` |
+| Pause between units | 300 ms | `MUGSUN_TRACK_UV_BACKFILL_SLEEP_MILLIS` |
 
-At the end of the window it pauses by itself and continues from there next time. Progress is kept in the `track_rollup_cursor` table.
+The job pauses automatically at window end and stores progress in `track_rollup_cursor`. A Redis lock ensures single-node execution; if Redis is down, the job skips.
 
-Only one instance runs at a time, which a Redis lock guarantees. When Redis is unavailable, the backfill does not run.
-
-When one day of one application times out or deadlocks, only that day is rolled back and a warning is logged. The remaining days of that application wait for the next run; other applications carry on.
-
-If the same application keeps timing out, give it alone a longer timeout:
+If a single day times out or deadlocks, only that day rolls back with a warning while other applications proceed. Raise the timeout for a single large app if needed:
 
 ```yaml
 mugsun:
@@ -135,35 +122,35 @@ mugsun:
         "[MyApp_1]": 600s
 ```
 
-The key must be written in quoted square brackets; otherwise an AppKey with dots, underscores or capital letters may not match.
+Quote and bracket the key so Spring keeps uppercase letters, underscores, and dots intact.
 
-::: details Checks before running on a large database
-1. On a replica, run `EXPLAIN (ANALYZE, BUFFERS)` for one day of a large application, after setting `work_mem` to 256MB.
-2. Confirm that only the month partition of that day is scanned. A BRIN bitmap scan or a sequential scan of one partition is normal.
-3. If the time is close to the timeout, or a lot of temporary files are read and written, raise `work-mem` first, or give this application a longer timeout.
-4. If that is still not enough, build a temporary index on the month partitions to backfill with `CREATE INDEX CONCURRENTLY`, and drop it afterwards.
-5. A failed concurrent build leaves an invalid index. When `indisvalid` is false, drop it and build again.
+::: details Pre-checks for large databases
+1. On a replica, run `EXPLAIN (ANALYZE, BUFFERS)` for one day of a large app after setting `work_mem = '256MB'`.
+2. Confirm only that month's partition is scanned (BRIN bitmap scan or single-partition seq scan is normal).
+3. If runtime approaches the timeout or spills temp files, raise `work-mem` or increase the per-app timeout.
+4. If still slow, create a temporary index on target partitions with `CREATE INDEX CONCURRENTLY` and drop it afterward.
+5. Drop and rebuild any index left with `indisvalid = false` after an interrupted concurrent build.
 
-The query and the full steps are in [track-uv-backfill.md](https://github.com/mugsun/mugsun-boot/blob/main/docs/upgrade/track-uv-backfill.md) in the backend repository; that file is in Chinese.
+Full SQL steps are in [track-uv-backfill.md](https://github.com/mugsun/mugsun-boot/blob/main/docs/upgrade/track-uv-backfill.md) (in Chinese).
 :::
 
 ### Restore and clean up
 
 ```sql
--- Restore one batch by the run_id from the log
+-- Restore one batch by run_id from the log
 UPDATE track_stats_day d SET uv = b.old_uv, update_time = now()
 FROM track_stats_day_uv_backup b
 WHERE b.run_id = 'run_id from the log' AND d.id = b.stats_day_id;
 
--- Clean up the backup once everything looks right
+-- Purge backups older than 30 days once verified
 DELETE FROM track_stats_day_uv_backup WHERE backup_time < now() - interval '30 days';
 ```
 
-If you run the backfill again after a restore, the data goes back to the result of the new calculation.
+Running the backfill again after restoring reapplies the new calculation.
 
 ## User timeline indexes
 
-The timeline in User Drilldown needs two new indexes. They are built automatically after startup, so normally there is nothing to do by hand except confirming that they are complete:
+On PostgreSQL, User Drilldown relies on two partitioned `(ts, id)` indexes. Verify both parent indexes are valid with:
 
 ```sql
 SELECT c.relname AS parent_index, x.indisvalid
@@ -171,21 +158,21 @@ FROM pg_index x JOIN pg_class c ON c.oid = x.indexrelid
 WHERE c.relname IN ('idx_event_user_ts_timeline', 'idx_event_distinct_ts_timeline');
 ```
 
-When `indisvalid` is `t` in both rows, the indexes are complete.
+Both rows show `indisvalid = t` when ready. MySQL 8 creates standard composite indexes directly in `T1__baseline.sql` and needs no check.
 
 ### How the indexes get built
 
-`track_event` is partitioned by month, and creating an index directly on the parent table would block writes, so it happens in three steps:
+Because `track_event` is partitioned monthly on PostgreSQL, creating parent indexes directly would lock writes. Building happens in three lock-free phases:
 
 <div class="ms-flow ms-flow--3">
 
-1. T3 only registers the indexes on the parent table, without scanning data. At this point the parent indexes are still invalid.
-2. T4 handles the empty partitions at startup and skips every partition with data, so startup is not slowed down.
-3. The background job builds the partitions with data one by one at off-peak. When all are done, the parent indexes become valid automatically.
+1. `T1__baseline.sql` registers both parent indexes `ON ONLY` without scanning data or blocking writes.
+2. Java migration `T4` builds and attaches indexes on empty partitions at startup while skipping non-empty partitions.
+3. `TrackTimelineIndexBackfillJob` builds non-empty partitions off-peak one by one; once all attach, parent indexes become valid automatically.
 
 </div>
 
-Queries keep working in the meantime: finished partitions use the new indexes, the others use the old ones. The old indexes are not dropped this time.
+Queries remain available throughout: finished partitions use the new indexes while remaining ones use the legacy indexes.
 
 ### Configuration
 
@@ -194,40 +181,38 @@ mugsun:
   track:
     timeline-index:
       backfill-enabled: true   # MUGSUN_TRACK_TIMELINE_INDEX_BACKFILL_ENABLED
-      pause-millis: 5000       # pause between two partitions
+      pause-millis: 5000       # pause between partitions (ms)
       window-enabled: true     # MUGSUN_TRACK_TIMELINE_INDEX_WINDOW_ENABLED
       window-start: "02:00"
       window-end: "06:00"
       window-zone: Asia/Shanghai
 ```
 
-- To build the indexes yourself in a maintenance window, set `backfill-enabled` to `false`. New and empty partitions are still handled automatically.
-- A new partition is only started inside the run window. One that has started runs to the end, possibly past `window-end`.
-- Only one instance builds at a time.
+- Set `backfill-enabled: false` to build partitions manually during a maintenance window; new and empty partitions are still handled automatically.
+- New partitions only start inside the window; an in-progress partition runs to completion even past `window-end`.
+- A session-level advisory lock ensures only one instance builds at a time.
 
 ### How long it takes
 
-Each partition gets two indexes, and the time grows roughly with the size of the partition.
+Each partition builds two indexes, scaling roughly with row count:
 
 | Partition size | Approximate time |
 | --- | --- |
-| 3 million rows, 507 MB | 40 seconds, measured on an idle PostgreSQL 16 |
-| 100 million rows | 20 to 30 minutes, extrapolated; slower with live writes |
+| 3 million rows, 507 MB | ~40 seconds (idle PostgreSQL 16 benchmark) |
+| 100 million rows | ~20–30 minutes (extrapolated; slower under live writes) |
 
-For the real figures, look at the log: one line per finished partition, with the time in milliseconds:
+Each finished partition logs its duration in milliseconds:
 
 ```text
 时间线索引后台补建：分区 track_event_2026_10 完成（41250 ms）
 ```
 
-Stopping the application cancels the index that is being built. An invalid index left by an interruption is dropped and rebuilt on the next run; no manual work is needed.
+Stopping the app cancels the active build; any resulting invalid index is automatically dropped and rebuilt next run.
 
-The job turns off the statement timeout in its own session. If the database role or PgBouncer enforces a timeout, large partitions get interrupted again and again.
+The job disables `statement_timeout` in its session. If a database role or PgBouncer enforces a hard timeout, lift it for the tracking connection or build manually.
 
-In that case, lift the timeout for the tracking database connection, or turn the background job off and build by hand.
-
-::: details Progress of each partition
-Partition indexes that are already attached:
+::: details Inspect per-partition progress
+Attached partition indexes:
 
 ```sql
 SELECT p.relname AS parent_index, t.relname AS partition, ci.relname AS child_index, x.indisvalid
@@ -240,7 +225,7 @@ WHERE p.relname IN ('idx_event_user_ts_timeline', 'idx_event_distinct_ts_timelin
 ORDER BY 1, 2;
 ```
 
-Partitions that are not attached yet:
+Partitions not attached yet:
 
 ```sql
 SELECT p.relname AS parent_index, part.relname AS partition
@@ -255,7 +240,7 @@ WHERE p.relname IN ('idx_event_user_ts_timeline', 'idx_event_distinct_ts_timelin
 ORDER BY 1, 2;
 ```
 
-Partitions the background job has finished:
+Partitions marked complete by the background job:
 
 ```sql
 SELECT app_key AS partition, last_bucket AS done_at
@@ -263,60 +248,50 @@ FROM track_rollup_cursor WHERE job_key = 'timeline_index' ORDER BY 1;
 ```
 :::
 
+## Device limit of the user timeline
+
+When querying User Drilldown by user ID, the backend merges at most the 1000 most recently active anonymous devices of that user.
+
+Beyond that cap, the API returns `devicesTruncated: true` and `deviceCount`, and the page shows a hint to query a single device by Guest UUID instead.
+
 ## Cleaning up old migration records
 
-Upgrading from a published version does not need this step. Only databases that ran a preview build do; the sign is that startup reports a migration validation failure, or an ignored migration.
+Fresh `1.0.0` installations and GA upgrades do not need this step. It applies only to legacy pre-1.0 preview builds with old `T2`/`T3`/`T5` records in `flyway_schema_history`.
 
-::: warning Do not use flyway repair
-repair would rewrite the old record into the new T2, and the UV backup table would then never be created.
-:::
+::: details Legacy pre-1.0 preview build (T2 / T3 / T5) cleanup
+If a pre-1.0 preview database fails Flyway validation on startup, **do not run `flyway repair`** (repair rewrites old entries into T2 and prevents creating the UV backup table).
 
-::: details Deleting the old migration records
-Run the SQL below in the tracking database, the one `mybatis-flex.datasource.track.url` points to.
-
-The main database also has a `flyway_schema_history` table, with the same version numbers 2, 3 and 4. Connecting to the wrong database deletes the migration records of the main database.
+Rebuilding onto the `1.0.0` single baseline per the [backend upgrade guide](/en/boot/upgrade#baseline) is strongly recommended. If you must clean old preview records in place, verify you are connected to the tracking database first:
 
 ```sql
--- 1) Confirm you are connected to the tracking database; track_event should be visible
+-- 1) Confirm you are on the tracking DB (track_event exists), NOT the main DB
 SELECT current_database(), to_regclass('track_event') IS NOT NULL AS is_track_db;
 
--- 2) See which SQL migration records will be deleted; script starts with T
+-- 2) Inspect old SQL migration records to delete
 SELECT installed_rank, version, description, script, success
 FROM flyway_schema_history
 WHERE script LIKE 'T%'
   AND (version IN ('3', '4') OR (version = '2' AND description = 'track event timeline index'));
 
--- 3) Delete after checking
+-- 3) Delete verified old SQL records
 DELETE FROM flyway_schema_history
 WHERE script LIKE 'T%'
   AND (version IN ('3', '4') OR (version = '2' AND description = 'track event timeline index'));
-```
 
-The statements above only cover SQL migrations. T4 is a Java migration whose `script` is a class name, so query and delete it separately:
-
-```sql
-SELECT installed_rank, version, script FROM flyway_schema_history
-WHERE version = '4' AND script LIKE 'db.track.migration.T4%';
-
+-- 4) T4 is a Java migration whose script is a class name
 DELETE FROM flyway_schema_history
 WHERE version = '4' AND script LIKE 'db.track.migration.T4%';
 ```
 
-After a restart, T2, T3 and T4 run in order. All three are safe to run again.
+All legacy T2, T3, and T5 SQL changes are already folded into `T1__baseline.sql` in `1.0.0`.
 :::
-
-## Device limit of the user timeline
-
-When the timeline is queried by user ID, at most the 1000 most recently active anonymous devices of that user are merged.
-
-Beyond that, the API returns `devicesTruncated: true` and `deviceCount`, and the User Drilldown page shows a hint. Query by visitor ID instead.
 
 ## Next
 
 <div class="ms-cards">
 
-- [Error issues](/en/track/error-issues) A page added by the upgrade: assign errors to people and follow them to resolution.
-- [Install & setup](/en/track/install) How to install SDK `1.0.0`, with every option.
-- [Backend upgrade guide](/en/boot/upgrade) Breaking changes in the backend, and main-database migrations that may abort.
+- [Install & setup](/en/track/install) Install `@mugsun/track-web` `1.0.0` and configure options.
+- [Error issues](/en/track/error-issues) Group errors by fingerprint to assign, resolve, and track regressions.
+- [Backend upgrade guide](/en/boot/upgrade) Single-baseline migration and backend breaking changes.
 
 </div>

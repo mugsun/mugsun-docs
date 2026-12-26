@@ -89,7 +89,7 @@ If the latest occurrence has a session, "Open session replay" shows what the use
 | `sys:track-error-issue:edit` | Assign, mark resolved, reopen |
 | `sys:track-replay:view` | Opening the session replay from the detail |
 
-In a role's menu permissions the write permission is a button under Error Monitoring. On upgrade, roles that already have the Error Monitoring permission get it automatically.
+In role menu permissions, the write permission appears as a button under Error Monitoring and can be granted per role.
 
 ## API
 
@@ -131,7 +131,9 @@ The error events under a fingerprint still come from the Error Monitoring endpoi
 
 ## Where the data lives
 
-Issues are stored in the `track_error_issue` table of the tracking database, one row per fingerprint per application. The table is created by migration T5 of the tracking database, and the write permission is added by migration V18 of the main database.
+Issues are stored in the `track_error_issue` table of the tracking database, one row per fingerprint per application.
+
+The table is included in the tracking database single baseline `T1__baseline.sql`, and the menu and write permission are included in the main database single baseline `V1__baseline.sql`.
 
 A failure to update an issue does not affect storing the event; it only leaves a warning in the backend log.
 

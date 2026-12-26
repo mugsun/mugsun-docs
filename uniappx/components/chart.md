@@ -5,11 +5,9 @@ demo: pages/demo/media/chart
 
 # Chart 图表
 
-`ms-chart` 用原生 canvas 画图表，不依赖第三方图表库。`type` 有八种取值，覆盖折线、柱状、饼图等常见图形。
+跨端数据图表组件，提供八种简明图表语法，同时支持传入原生 Apache ECharts 6 `:option` 与一键导出图片。
 
-折线、面积和柱状图可以再传一组对比数据，并按堆叠方式显示；点击图例可以隐藏对应的系列。
-
-这是可选插件，需要单独安装 `uni_modules/ms-chart`，并依赖 `ms-ui`。
+这是可选扩展包，需单独引入 `uni_modules/ms-chart`（自动依赖 `ms-ui`；编译 Web 端需安装 `echarts`）。
 
 ## 基础用法
 
@@ -18,6 +16,7 @@ demo: pages/demo/media/chart
 <template>
   <!-- 常用图表 -->
   <ms-chart
+    ref="gmvChart"
     type="line"
     :list="gmvTrend"
     :height="240"
@@ -26,7 +25,7 @@ demo: pages/demo/media/chart
     @item-click="onItem"
     @ready="onChartReady"
   />
-  <ms-chart type="bar" :list="channelSales" :height="240" show-tip @item-click="onItem" />
+  <ms-chart :list="channelSales" @item-click="onItem" />
   <ms-chart type="pie" :list="categoryShare" :height="260" @item-click="onItem" />
   <!-- 面积、环形与多系列 -->
   <ms-chart type="area" :list="dauTrend" :height="220" smooth :show-label="false" show-tip />
@@ -156,29 +155,69 @@ function onChartReady(_payload: Record<string, any>): void {}
 ```
 <!-- demo-snippets:end -->
 
+## 原生 ECharts 配置与图片导出
+
+传入 `:option` 可直接使用标准 Apache ECharts 6 配置，图表自动继承当前明暗主题与品牌主色。
+
+```vue
+<template>
+  <ms-chart ref="chartRef" :option="customOption" :height="260" />
+  <ms-button size="sm" variant="outline" @click="onExport">导出 PNG</ms-button>
+</template>
+
+<script setup lang="ts">
+const chartRef = ref<MsChartComponentPublicInstance | null>(null)
+const customOption = ref<Record<string, any>>({
+  xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] },
+  yAxis: { type: 'value' },
+  series: [{ type: 'line', smooth: true, data: [120, 182, 191, 234, 290] }],
+})
+
+async function onExport(): Promise<void> {
+  const path = await chartRef.value?.exportFile()
+  if (path != null && path.length > 0) {
+    uni.showToast({ title: '已导出图片', icon: 'none' })
+  }
+}
+</script>
+```
+
+::: details 跨端提示与避坑
+- Web 走 ECharts 6 支持完整 `:option` 与 `getChart()`；App 与小程序走 2D Canvas。
+- 切换明暗主题、品牌预设或适老化大字时图表会自动重绘，无需手动调用 `redraw()`。
+- `exportFile()` 在 Web 端返回 PNG Data URL，在 App 与小程序端返回本地临时文件路径并同步触发 `@export`。
+- 数据为空且未传 `:option` 时，组件自动切换为空态插画，不会绘制空白画布。
+:::
+
 ## Props
 
-| 属性 | 类型 | 默认 | 说明 |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| type | `string` | `'line'` | 图表类型：line / area / bar / pie / ring / radar / scatter / funnel |
-| list | `UTSJSONObject[]` | `[]` | 数据项，每项含 `label` 和 `value`；散点图可用 `x` 和 `y` |
-| compareList | `UTSJSONObject[]` | `[]` | 第二组数据，用于折线、面积和柱状图的对比；其他类型忽略 |
-| height | `number` | `220` | 画布高度（px） |
-| showGrid | `boolean` | `true` | 是否显示横向网格和刻度 |
+| option | `Record<string, any> \| null` | `null` | 标准 Apache ECharts Option（传入后优先按原生配置渲染） |
+| type | `'line' \| 'area' \| 'bar' \| 'pie' \| 'ring' \| 'radar' \| 'scatter' \| 'funnel'` | `'line'` | 简明模式图表类型 |
+| list | `Record<string, any>[]` | `[]` | 数据项，含 `label`/`value`（散点图支持 `x`/`y`） |
+| compareList | `Record<string, any>[]` | `[]` | 第二系列对比数据（折线、面积、柱状图生效） |
+| height | `number` | `220` | 图表画布高度（px） |
+| showGrid | `boolean` | `true` | 是否显示网格线与刻度 |
 | showLabel | `boolean` | `true` | 是否显示数值或占比标签 |
-| showLegend | `boolean` | `false` | 是否显示图例；有两组数据时点击图例可隐藏对应系列 |
-| smooth | `boolean` | `false` | 折线图和面积图是否用平滑曲线 |
-| showTip | `boolean` | `false` | 点击数据后在图表下方显示提示条 |
-| stack | `boolean` | `false` | 柱状图和面积图传入 `compareList` 时按堆叠绘制 |
+| showLegend | `boolean` | `false` | 是否显示交互图例（双系列支持点击显隐） |
+| smooth | `boolean` | `false` | 折线与面积图是否平滑曲线 |
+| showTip | `boolean` | `false` | 点击数据后在底部显示数值提示条 |
+| stack | `boolean` | `false` | 柱状或面积图含 `compareList` 时是否堆叠 |
 | seriesName | `string` | `'系列一'` | 主系列图例名 |
 | compareName | `string` | `'系列二'` | 对比系列图例名 |
+| palette | `string[]` | `[]` | 自定义系列色板（为空时跟随主题协调色板） |
+| emptyText | `string` | `'暂无数据'` | 空数据占位文案 |
+| haptic | `boolean` | `true` | 点选数据与切换图例轻触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| item-click | `payload: UTSJSONObject` | 点击数据点时触发，`payload` 含 `index`、`label` 和 `value`，有对比数据时还有 `compareValue` 和 `compareLabel` |
-| ready | `payload: UTSJSONObject` | 图表每次绘制完成后触发，`payload.points` 是数据项数量 |
+| item-click | `payload: Record<string, any>` | 点击数据点触发，含 `index`、`label`、`value` 及可选对比字段 |
+| ready | `payload: Record<string, any>` | 首次绘制完成时触发，含 `points` 数量 |
+| export | `payload: { path: string }` | 调用 `exportFile()` 成功导出 PNG 后触发 |
 
 ## 方法
 
@@ -186,4 +225,9 @@ function onChartReady(_payload: Record<string, any>): void {}
 
 | 方法 | 说明 |
 | --- | --- |
-| `redraw()` | 重新绘制图表 |
+| `redraw()` | 强制重新绘制图表 |
+| `select(index: number)` | 高亮并选中指定下标数据点 |
+| `clearSelection()` | 清除当前高亮与底部提示条 |
+| `setOption(opt: Record<string, any>, notMerge?: boolean)` | 命令式更新 ECharts 配置对象 |
+| `exportFile(): Promise<string>` | 导出 2 倍清晰度 PNG（Web 为 Data URL，App/小程序为文件路径） |
+| `getChart(): any` | 获取底层 ECharts 实例（Web 端有效） |

@@ -23,22 +23,41 @@ demo: pages/demo/feedback/fab
     position="bottom-left"
     expandable
     v-model:expanded="modelExpanded"
+    :actions="leftActions"
     @expand-change="onExpandChange"
-  >
-    <text @click="onMenuTap('添加')">添加</text>
-    <text @click="onMenuTap('收藏')">收藏</text>
-    <text @click="onMenuTap('分享')">分享</text>
-  </ms-fab>
-  <ms-fab local inset="sm" position="bottom-right" expandable :expanded="true" icon="edit-line">
-    <text @click="onMenuTap('新建文档')">新建文档</text>
-    <text @click="onMenuTap('导入')">导入</text>
-  </ms-fab>
+    @action="onActionTap"
+  />
+  <ms-fab
+    local
+    inset="sm"
+    position="bottom-right"
+    expandable
+    v-model:expanded="rightExpanded"
+    icon="edit-line"
+    :actions="rightActions"
+    @expand-change="onRightExpandChange"
+    @action="onActionTap"
+  />
   <!-- 禁用状态 -->
-  <ms-fab local inset="sm" position="bottom-right" disabled @click="onFabClick" />
+  <ms-fab local inset="sm" position="bottom-right" disabled @click="onDisabledLeak" />
 </template>
 
 <script setup lang="ts">
+const leftActions = [
+  { key: 'add', text: '添加', icon: 'add-line' } as Record<string, any>,
+  { key: 'star', text: '收藏', icon: 'star-line' } as Record<string, any>,
+  { key: 'share', text: '分享', icon: 'share-line' } as Record<string, any>,
+] as Record<string, any>[]
+
 const modelExpanded = ref(false)
+
+const rightActions = [
+  { key: 'doc', text: '新建文档', icon: 'document-text' } as Record<string, any>,
+  { key: 'import', text: '导入', icon: 'download-line' } as Record<string, any>,
+  { key: 'archive', text: '归档', icon: 'lock-line', disabled: true } as Record<string, any>,
+] as Record<string, any>[]
+
+const rightExpanded = ref(true)
 
 function onFabClick() : void {
   console.log('onFabClick')
@@ -48,8 +67,16 @@ function onExpandChange(next: boolean) : void {
   console.log('onExpandChange')
 }
 
-function onMenuTap(label: string) : void {
-  console.log('onMenuTap')
+function onActionTap(payload: any) : void {
+  console.log('onActionTap')
+}
+
+function onRightExpandChange(next: boolean): void {
+  if (next) modelExpanded.value = false
+}
+
+function onDisabledLeak() : void {
+  console.log('onDisabledLeak')
 }
 </script>
 ```

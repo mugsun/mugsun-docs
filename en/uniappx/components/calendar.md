@@ -16,7 +16,6 @@ It opens in a popup by default; set `usePopup` to `false` to embed it in the pag
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 内嵌日历 -->
   <ms-calendar
     v-model:value="inlineText"
     type="range"
@@ -28,7 +27,6 @@ It opens in a popup by default; set `usePopup` to `false` to embed it in the pag
     :marks="inlineMarks"
     @change="onInlineChange"
   />
-  <!-- 程序化重置 -->
   <ms-calendar
     ref="resetCalRef"
     value="2026-04-10"
@@ -41,9 +39,18 @@ It opens in a popup by default; set `usePopup` to `false` to embed it in the pag
     max-date="2026-04-30"
     @change="onResetCalChange"
   />
+  <ms-calendar
+    v-model:visible="defaultCalVisible"
+    v-model:value="defaultCalText"
+    @confirm="onSingleConfirm"
+  />
 </template>
 
 <script setup lang="ts">
+const defaultCalText = ref('')
+
+const defaultCalVisible = ref(false)
+
 const inlineMarks = [
   { date: '2026-03-12', prefix: '', suffix: '¥60' } as Record<string, any>,
   { date: '2026-03-15', prefix: '休', suffix: '' } as Record<string, any>,
@@ -57,6 +64,10 @@ function onInlineChange(v: string) : void {
 
 function onResetCalChange(v: string) : void {
   console.log('onResetCalChange')
+}
+
+function onSingleConfirm(v: string) : void {
+  console.log('onSingleConfirm')
 }
 </script>
 ```
@@ -72,7 +83,7 @@ function onResetCalChange(v: string) : void {
 | maxDate | `string` | `''` | Max selectable date (YYYY-MM-DD) |
 | firstDayOfWeek | `number` | `0` | Week start: 0 = Sunday … 6 = Saturday |
 | disabledDates | `string[]` | `[]` | Disabled dates (YYYY-MM-DD) |
-| marks | `UTSJSONObject[]` | `[]` | Date markers (fields like date/text) |
+| marks | `Record<string, any>[]` | `[]` | Date markers (fields like date/text) |
 | switchMode | `string` | `'none'` | Header switch: none = no switch; month = by month |
 | title | `string` | `''` | Popup title; empty uses current year-month |
 | weekdays | `string[]` | `[]` | Weekday labels; empty uses the built-in Sun/Mon/… defaults |

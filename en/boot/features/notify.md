@@ -1,47 +1,73 @@
 # SMS and mail
 
-SMS and mail each have their own settings page. Business code sends through one notification API to several channels at once: in-app messages, mail and SMS.
+SMS gateways and mail templates are managed in the admin console, while backend code calls one unified API to fan out across in-app, mail, and SMS channels with automatic retries.
 
-![The notification template list: one row per template with its code, subject, channels and status](/screenshots/features/notify.png)
+![Notification Templates page: one row per template with code, subject, channels, and status](/screenshots/features/notify.png)
 
 ## What it does
 
-- SMS Config registers SMS providers across 6 vendors: Aliyun (`alibaba`), Tencent Cloud (`tencent`), Huawei Cloud (`huawei`), Qiniu (`qiniu`), Yunpian (`yunpian`) and CTYUN (`ctyun`). Each tenant enables one and can send a test message to a phone number.
-- Mail Templates maintain mail subjects and bodies, and can send a test mail from a template.
-- Notify Channels turn the in-app, mail and SMS channels on or off and hold the mail server settings.
-- Notify Templates use `${key}` placeholders and set the default channels.
-- Every send is recorded per channel and recipient, and failed sends are retried on a schedule.
+- Manage 6 SMS vendors powered by sms4j under SMS Settings, keeping one active per tenant with test-send support.
+- Maintain reusable mail templates (including built-in `login_2fa` and `forget_password`) with test-mail delivery.
+- Toggle `in_app`, `mail`, and `sms` channels and configure SMTP settings under Notification Channels.
+- Define templates with `${key}` placeholders and default channels, including the built-in `welcome` template.
+- Persist every channel-recipient delivery in `sys_notify_record` and retry failures with distributed-lock backoff.
+
+Supported SMS vendors and vendor-specific required fields:
+
+| Category | Vendor | Extra required fields (beyond signature & template ID) |
+| --- | --- | --- |
+| `alibaba` | Aliyun SMS | None |
+| `tencent` | Tencent Cloud SMS | None |
+| `huawei` | Huawei Cloud SMS | Endpoint (`endpoint`) and sender number (`sender`) |
+| `qiniu` | Qiniu SMS | Template variable name (`templateVar`) |
+| `yunpian` | Yunpian SMS | Template variable name (`templateVar`) |
+| `ctyun` | China Telecom Cloud SMS | Template variable name (`templateVar`) |
 
 ## Enable it
 
-SMS is based on sms4j and mail on SMTP. Enable an SMS provider under SMS Config, and fill in the mail server and enable the mail channel under Notify Channels.
+Create and enable a vendor under System Settings → SMS Settings, and configure SMTP credentials under System Settings → Notification Channels.
+
+Retry scheduling can be tuned live via system parameters:
+
+| Parameter key | Default | Purpose |
+| --- | --- | --- |
+| `notify.retry.scan-interval-ms` | `60000` | Interval between retry scans in milliseconds |
+| `notify.retry.max-times` | `3` | Maximum retry attempts before marking a record `DEAD` |
+| `notify.retry.backoff-ms` | `300000` | Linear backoff base in milliseconds (5 minutes default) |
 
 ## Use it
 
-Inject `NotifySendApi` into your code:
+Inject `NotifySendApi` in backend services:
 
 ```java
 notifySendApi.send("welcome",
-	List.of(NotifyReceiver.of(userId, "Zhang San", "zhangsan@example.com", "13800000000")),
-	Map.of("name", "Zhang San"));
+	List.of(NotifyReceiver.of(userId, "Alice", "alice@example.com", "13800000000")),
+	Map.of("name", "Alice"));
 ```
 
-Without channel arguments, the template's default channels are used. You can also list channels as the last arguments, for example `"in_app", "mail"`.
+Omit channels to use the template's defaults, or pass explicit channel codes such as `"in_app", "mail"`.
+
+Delivery record statuses:
+
+| Status | Meaning |
+| --- | --- |
+| `INIT` | Persisted and queued for delivery |
+| `SUCCESS` | Delivered successfully (terminal) |
+| `FAILURE` | Delivery failed; queued for backoff retry |
+| `IGNORE` | Channel disabled or recipient missing contact info (terminal) |
+| `DEAD` | Retry limit exhausted (terminal) |
 
 ## Notes
 
-- If any required parameter declared on the template is missing, the send fails immediately.
-- The built-in welcome template `welcome` cannot be deleted or disabled.
-- SMS keys and mail passwords are not shown again after saving; SMS AccessKey/SecretKey, code-generation datasource passwords, and job-server app passwords are stored encrypted (SM4).
-- Huawei Cloud SMS additionally requires the API endpoint and sender number; Qiniu, Yunpian, and CTYun additionally require the template variable name (the parameter name carrying the verification code). Missing either, the config can neither be saved nor enabled.
-- Mail port 465 uses implicit SSL and 587 uses STARTTLS; config keys `ssl` / `starttls` can override the port-based default.
-- These settings pages are open only to the platform super admin.
+- Missing any required template parameter causes the send call to fail immediately.
+- The built-in `welcome` notification template cannot be disabled or deleted; `login_2fa` and `forget_password` mail templates are protected.
+- SMS credentials and SMTP passwords are stored encrypted with SM4-GCM and omitted from API responses; leave blank on edit to keep existing values.
+- SMTP port 465 uses implicit SSL and port 587 uses STARTTLS (overridable via config), with a 3-second connect/read timeout.
+- SMS, mail, and notification configuration pages are restricted to the platform super admin.
 
 ## Verify
 
-Open System Settings → Notify Templates and you will see the built-in welcome template.
-
-After sending, look at the send records:
+Confirm the built-in `welcome` template appears under System Settings → Notification Templates, send a notification, and inspect delivery records:
 
 ```sql
 SELECT template_code, channel, receiver_contact, status, error_msg, retry_count
@@ -50,13 +76,13 @@ ORDER BY create_time DESC
 LIMIT 10;
 ```
 
-There is one row per channel and recipient. Failed records have `status` set to `FAILURE` and the reason in `error_msg`.
+Each recipient-channel pair creates one row; failed entries record details in `error_msg`.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Messages and announcements](./message) How in-app messages reach online users in real time.
-- [Features](./) Back to the list of built-in features.
+- [Messages and announcements](./message) See how `in_app` notifications push to browsers over WebSocket.
+- [Keys and encryption](/en/boot/crypto-keys) Review SM4-GCM protection for stored SMS and mail secrets.
 
 </div>

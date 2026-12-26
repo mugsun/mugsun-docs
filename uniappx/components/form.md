@@ -5,46 +5,73 @@ demo: pages/demo/form/form
 
 # Form 表单
 
-数据录入与校验容器，配合 `ms-form-item` 与 `ms-cell-group` 组成卡片式表单。
+数据录入与校验容器，支持集中 `model` 与 `rules` 下发、并发异步校验、首错滚动定位与宽屏限宽居中。
 
-## 基础校验
+## 集中模型与异步校验
 
-持组件 `ref` 直接调用 `validate()` 同步获取校验结果，也支持 `clearValidate()` 与 `setFieldError()`。
+将表单数据传给 `:model`、规则传给 `:rules`，子项只需声明 `name` 即可自动取值并支持并发 `validateAsync()`。
 
 ```vue
 <template>
-  <ms-form ref="formRef">
+  <ms-form
+    ref="formRef"
+    :model="form"
+    :rules="rules"
+    scroll-to-first-error
+    @submit="onValidSubmit"
+  >
     <ms-cell-group theme="card">
-      <ms-form-item label="姓名" name="name" :value="name" required>
-        <ms-input v-model="name" placeholder="请输入姓名" clearable />
+      <ms-form-item label="用户名" name="username" required>
+        <ms-input v-model="form.username" placeholder="请输入用户名" clearable />
       </ms-form-item>
-      <ms-form-item label="手机号" name="phone" :value="phone" required rule="phone">
-        <ms-input v-model="phone" type="number" placeholder="请输入手机号" clearable />
+      <ms-form-item label="手机号" name="phone" required rule="phone">
+        <ms-input v-model="form.phone" type="tel" placeholder="请输入手机号" clearable />
       </ms-form-item>
     </ms-cell-group>
   </ms-form>
-  <ms-button @click="onSubmit">校验提交</ms-button>
+  <ms-button block @click="onSubmit">校验并提交</ms-button>
 </template>
 
 <script setup lang="ts">
-const formRef = ref<MsFormComponentPublicInstance | null>(null)
-const name = ref('')
-const phone = ref('')
+import type { MsFormRule } from '@/uni_modules/ms-ui'
 
-function onSubmit(): void {
-  const valid = formRef.value?.validate() ?? false
-  uni.showToast({ title: valid ? '校验通过' : '请检查表单', icon: 'none' })
+const formRef = ref<MsFormComponentPublicInstance | null>(null)
+const form = reactive({
+  username: '',
+  phone: '',
+})
+
+const rules: Record<string, MsFormRule[]> = {
+  username: [
+    { min: 2, message: '用户名至少 2 个字符' },
+    {
+      asyncValidator: async (val: any): Promise<string> => {
+        return String(val) == 'admin' ? '该用户名已被占用' : ''
+      },
+    },
+  ],
+}
+
+async function onSubmit(): Promise<void> {
+  const res = await formRef.value?.validateAsync()
+  if (res != null && res.valid) {
+    uni.showToast({ title: '校验通过', icon: 'none' })
+  }
+}
+
+function onValidSubmit(): void {
+  console.log('submit passed')
 }
 </script>
 ```
 
-## 顶部标签
+## 顶部标签与只读态
 
-设置 `label-align="top"` 将标签置于输入框上方，自动保留输入框边框。
+设 `label-align="top"` 将标签置于输入框上方并自动保留外框；设 `readonly` 或 `disabled` 可整表锁定。
 
 ```vue
 <template>
-  <ms-form label-align="top">
+  <ms-form label-align="top" :readonly="previewMode" constrain-width>
     <ms-form-item label="项目名称" required>
       <ms-input v-model="projectName" placeholder="请输入项目名称" />
     </ms-form-item>
@@ -55,67 +82,65 @@ function onSubmit(): void {
 </template>
 
 <script setup lang="ts">
+const previewMode = ref(false)
 const projectName = ref('')
 const projectDesc = ref('')
 </script>
 ```
 
-## 行尾操作与整表禁用
+## 局部字段校验与服务端错误回填
 
-`ms-form-item` 支持 `action` 行尾文字按钮、`arrow` 选择行以及整表 `disabled`。
+向 `validate('phone')` 或 `validateAsync(['phone'])` 传字段名可只校验局部项，且不会误发整表 `submit`。
 
-```vue
-<template>
-  <ms-form label-align="left">
-    <ms-cell-group theme="card">
-      <ms-form-item label="验证码" action="获取验证码" @action="onSendCode">
-        <ms-input v-model="code" type="number" placeholder="请输入验证码" />
-      </ms-form-item>
-      <ms-form-item label="所在城市" :text="city" placeholder="请选择" arrow @click="onPickCity" />
-    </ms-cell-group>
-  </ms-form>
-</template>
+接口返回字段级校验失败时，用 `setFieldError('phone', '手机号已注册')` 直接高亮对应表单项。
 
-<script setup lang="ts">
-const code = ref('')
-const city = ref('')
-
-function onSendCode(): void {
-  uni.showToast({ title: '已发送', icon: 'none' })
-}
-
-function onPickCity(): void {
-  city.value = '杭州'
-}
-</script>
-```
+::: details 跨端提示与避坑
+- 默认 `labelAlign` 为 `'left'`、`labelWidth` 为 `88`（适配四个汉字加星号不折行）。
+- 同步规则调 `validate()`，有异步规则调 `validateAsync()`，内置序号防连点竞态。
+- `scroll-to-first-error` 默认页面滚动；嵌在 `scroll-view` 内监听 `@scroll-error`。
+- 表单内放 `form-type="submit"` 按钮会自动联动提交并走 `validateAsync()`。
+:::
 
 ## Props
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| labelAlign | `'left' \| 'right' \| 'top'` | `'right'` | 子项标签对齐方式 |
-| labelWidth | `number` | `81` | 标签列宽度（px） |
+| model | `Record<string, any> \| null` | `null` | 集中表单数据对象，子项按 `name` 自动读取 |
+| rules | `Record<string, MsFormRule[]>` | `{}` | 表单级校验规则表，按 `name` 与子项规则合并 |
+| labelAlign | `'left' \| 'right' \| 'top'` | `'left'` | 子项标签对齐方式 |
+| labelWidth | `number` | `88` | 标签列宽度（px） |
 | colon | `boolean` | `false` | 标签后是否显示冒号 |
-| showErrorMessage | `boolean` | `true` | 是否在表单项下方显示校验错误 |
-| disabled | `boolean` | `false` | 是否禁用整表交互 |
-| fieldBox | `'auto' \| 'show' \| 'hide'` | `'auto'` | 内部输入控件边框显示策略 |
-| validateTick | `number` | `0` | 自增触发全量校验（兼容旧写法） |
-| resetTick | `number` | `0` | 自增清空全部错误（兼容旧写法） |
+| showErrorMessage | `boolean` | `true` | 是否在表单项下方展示错误文案 |
+| disabled | `boolean` | `false` | 整表禁用并向下透传给子输入控件 |
+| readonly | `boolean` | `false` | 整表只读并向下透传给子输入控件 |
+| fieldBox | `'auto' \| 'show' \| 'hide'` | `'auto'` | 内部输入控件外框策略（卡片内默认自动去框） |
+| scrollToFirstError | `boolean` | `false` | 校验失败时自动滚动到首个报错项 |
+| scrollOffset | `number` | `16` | 滚动到首错项时的顶部留白（px） |
+| constrainWidth | `boolean` | `false` | 宽屏、平板或折叠屏下自动限宽居中 |
+| haptic | `boolean` | `true` | 校验失败时触发中度触觉反馈 |
+| validateTick | `number` | `0` | 自增触发全量异步校验（兼容旧写法） |
+| resetTick | `number` | `0` | 自增清空全部错误并派发 `reset`（兼容旧写法） |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| validate | `(valid: boolean)` | 校验完成时触发 |
-| submit | `(valid: boolean)` | 全部校验通过时触发 |
-| error | `(message: string)` | 校验失败时触发，返回首条错误 |
-| reset | `(done: boolean)` | 清空错误时触发 |
+| validate | `(valid: boolean, errors: MsFormFieldError[])` | 校验完成后触发，附带全部错误快照 |
+| submit | `(valid: boolean)` | 全量校验通过时触发（局部单字段校验不触发） |
+| error | `(message: string, errors: MsFormFieldError[])` | 校验失败时触发，首参为首条格式化错误 |
+| reset | `(done: boolean)` | 调用 `reset()` / `resetFields()` 清空错误时触发 |
+| scroll-error | `(payload: { name: string, top: number, itemTop: number })` | 触发首错滚动前回调，便于自定义容器滚动 |
 
 ## 方法
 
+通过组件的 `ref` 调用，写法见[调用组件的方法](/uniappx/#methods)。
+
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
-| validate | `() => boolean` | 同步执行全量校验并返回是否通过 |
-| clearValidate | `(names?: string \| string[]) => void` | 清空全部或指定字段内部错误（外部 `:error-message` 需宿主自行清空） |
-| setFieldError | `(name: string, message: string) => boolean` | 命令式设置指定字段错误（传空串清空）；字段键为 `name`，未传时回退 `label` |
+| validate | `(names?: string \| string[], options?: { silent?: boolean }) => boolean` | 同步执行全量或局部校验 |
+| validateAsync | `(names?: string \| string[], options?: { silent?: boolean }) => Promise<{ valid: boolean, errors: MsFormFieldError[] }>` | 并发执行含异步规则的全量或局部校验 |
+| getErrors | `() => MsFormFieldError[]` | 返回最近一次校验的错误列表副本 |
+| clearValidate | `(names?: string \| string[]) => void` | 清空全部或指定字段内部错误（不触发 `reset`） |
+| reset / resetFields | `() => void` | 清空全部校验错误并触发 `reset` 事件 |
+| setFieldError | `(name: string, message: string) => boolean` | 命令式设置指定字段错误（传空串清空） |

@@ -19,7 +19,6 @@ The component does not change `value`; update it in the `confirm` event.
   <!-- 弹层选择 -->
   <ms-picker-date
     v-model:value="dateText"
-    mode="date"
     title="选择日期"
     @confirm="onDateConfirm"
     @cancel="onDateCancel"

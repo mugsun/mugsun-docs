@@ -1,8 +1,8 @@
 # Analytics overview
 
-The browser SDK [`@mugsun/track-web`](https://www.npmjs.com/package/@mugsun/track-web) collects events and sends them to the mugsun backend. You read the results on the Tracking pages of the admin console.
+[`@mugsun/track-web`](https://www.npmjs.com/package/@mugsun/track-web) is an MIT-licensed browser analytics SDK, now at GA `1.0.0`.
 
-The data is stored in the backend's tracking database and does not pass through any third-party service. The screenshot below is session replay in the admin console.
+It reports events to the `mugsun-boot` backend and visualizes them under Tracking in the admin console, with zero third-party SaaS.
 
 ![The Session Replay page in the admin console](/readme/track-replay-en.png)
 
@@ -10,130 +10,153 @@ The data is stored in the backend's tracking database and does not pass through 
 
 <div class="ms-cards">
 
-- [Install & setup](/en/track/install) Install the SDK and see every method and option.
-- [Your first event](/en/track/first-event) From setup to the first event on the dashboard.
-- [Plugins](/en/track/plugins) What is collected by default, and how to register replay and API monitoring.
-- [Privacy](/en/track/privacy) The SDK's default behavior and what to confirm before you add it.
+- [Install & setup](/en/track/install) Four entry points, every method, and all configuration options.
+- [Your first event](/en/track/first-event) Four steps to verify collection, plus self-check and Integration health.
+- [Plugins](/en/track/plugins) Six default plugins, four optional plugins, replay, and API monitoring.
+- [Privacy](/en/track/privacy) Default redaction rules, masking options, and compliance checklist.
 
 </div>
 
 ## Add the SDK
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @mugsun/track-web
 ```
+
+```bash [npm]
+npm install @mugsun/track-web
+```
+
+```bash [yarn]
+yarn add @mugsun/track-web
+```
+
+:::
 
 ```ts
 import { createTracker } from '@mugsun/track-web'
 
 const tracker = createTracker({
-  endpoint: 'https://your-host', // the backend address, without a path
-  appKey: 'your-app-key',        // create it under Tracking → Integration
+  endpoint: 'https://your-host', // backend root URL, without a path
+  appKey: 'your-app-key',        // create under Tracking → Integration
 })
 
 tracker.track('button_click', { name: 'buy' })
 ```
 
-Once the tracker is created, page views, clicks and errors are collected automatically. Use `tracker.track()` to send your own events.
+Once initialized, page views, clicks, exposures, performance metrics, and errors are collected automatically. Call `tracker.track()` for custom events.
+
+The package ships four entry points, with CI gzip size gates on the core and replay entries:
+
+| Entry | Contents | CI gzip budget / measured |
+| --- | --- | --- |
+| `@mugsun/track-web` | Full bundle: `createTracker`, non-replay plugins, and `selfCheck` | ~20 KB |
+| `@mugsun/track-web/vue` | Vue 3 plugin, `v-track` directive, route template pairing, and error handler | ~15 KB |
+| `@mugsun/track-web/replay` | Standalone replay entry; lazy-loads `rrweb` dynamically | `<= 6 KB` gate (~5.5 KB) |
+| `@mugsun/track-web/core` | Zero-DOM core engine with injectable storage and transport | `<= 8 KB` gate (~7.4 KB) |
 
 ## How the data flows
 
 <div class="ms-flow ms-flow--3">
 
-1. The SDK collects events in the browser, writes them to IndexedDB and sends them in batches.
-2. The backend's `/track/collect` receives the events, removes duplicates and writes them to the `mugsun_track` database.
-3. The Tracking pages in the admin console query the backend and show dashboards and replays.
+1. The SDK collects events, persists them in an IndexedDB offline queue, and sends them in batches.
+2. `/track/collect` deduplicates by `event_id` and writes asynchronously to `mugsun_track`.
+3. The Tracking pages in the admin console query rollups and raw events to render dashboards and replays.
 
 </div>
 
-Analytics data lives in its own `mugsun_track` database, separate from the business database.
+Analytics data is stored in an isolated `mugsun_track` database, physically separated from the business database.
+
+PostgreSQL is the primary path with monthly partitioning via `db/track/migration/T1__baseline.sql`.
+
+MySQL 8 is supported via an equivalent non-partitioned single baseline in `db/track/migration-mysql/T1__baseline.sql`.
 
 ## What is collected
 
+Six default plugins work out of the box, and four optional plugins are registered on demand; see [Plugins](/en/track/plugins).
+
 | Plugin | Default | What it collects |
 | --- | --- | --- |
-| `pageviewPlugin` | On | First load and route changes |
-| `pageleavePlugin` | On | Time spent on a page |
-| `autocapturePlugin` | On | Clicks and other interactions |
-| `exposurePlugin` | On | Element exposure |
-| `webVitalsPlugin` | On | Web Vitals performance metrics |
-| `errorPlugin` | On | JS errors, resource load errors and unhandled promise rejections |
-| `apiMonitorPlugin` | Off | Request method, URL, status code and duration |
-| `replayPlugin` | Off | Session replay, built on rrweb |
-| `visualTrack` | Off | Visual tagging: matches elements by rules sent from the admin console |
-| `geoPlugin` | Off | Precise location. Triggers the browser's location prompt |
+| `pageviewPlugin` | On | Initial page load and route transitions |
+| `pageleavePlugin` | On | Visible time spent on a page |
+| `autocapturePlugin` | On | Clicks and form submissions, never input values |
+| `exposurePlugin` | On | Valid exposures (>= 50% visible for >= 1 s) |
+| `webVitalsPlugin` | On | LCP, INP, CLS, FCP, TTFB, and long task stats |
+| `errorPlugin` | On | Script errors, failed resource loads, and unhandled Promise rejections |
+| `apiMonitorPlugin` | Off | API method, URL, status, duration, and optional response bodies |
+| `replayPlugin` | Off | `rrweb`-based session replay, with all inputs masked by default |
+| `visualTrack` | Off | Click tracking driven by visual rules from the admin console |
+| `geoPlugin` | Off | Precise coordinates (~11 m) after browser geolocation consent |
 
-Plugins that are off by default must be registered by you. See [Plugins](/en/track/plugins).
-
-You can change the sampling rate under [Integration](/en/track/apps) in the admin console. The SDK fetches these settings at startup, so the frontend needs no new release.
+You can change sampling rates and feature switches under [Integration](/en/track/apps). The SDK fetches remote settings on startup without redeploying the frontend.
 
 ## Read the results in the admin console
 
-The Tracking menu has these pages:
+The Tracking menu provides these analysis and operations pages:
 
 | Purpose | Pages |
 | --- | --- |
-| Traffic | [Overview, Event Analysis](/en/track/overview) |
-| Conversion | [Funnel Analysis, Retention Analysis](/en/track/funnel-retention) |
-| Paths | [Path Analysis](/en/track/journey) |
+| Traffic and events | [Overview, Event Analysis](/en/track/overview) |
+| Conversion and retention | [Funnel Analysis, Retention Analysis](/en/track/funnel-retention) |
+| Navigation paths | [Path Analysis](/en/track/journey) |
 | Performance and errors | [Performance Analysis, Error Monitoring](/en/track/perf-errors) and [Error Issues](/en/track/error-issues) |
-| Replaying what a user did | [Session Replay, User Drilldown](/en/track/replay) |
-| Asking in natural language | [Ask data](/en/track/ask) |
-| Viewing by location | [Spatial behavior](/en/track/spatial) |
-| Managing apps and collection settings | [Integration](/en/track/apps) |
-
-The screenshot below is the Performance Analysis page.
+| User sessions | [Session Replay, User Drilldown](/en/track/replay) |
+| Natural language queries | [Ask analytics](/en/track/ask) |
+| Coordinate heatmaps | [Spatial behavior](/en/track/spatial) |
+| App management and diagnostics | [Integration](/en/track/apps) |
 
 ![The Performance Analysis page](/readme/track-perf-en.png)
 
 ## How the dashboards count {#dashboard-trend}
 
-- Each day starts at 00:00 in the local time zone. The default zone is `Asia/Shanghai`. Change it with `MUGSUN_TRACK_TIMEZONE`.
-- A daily trend chart shows every day in the selected range. Days without data show 0.
-- Daily UV is the number of distinct devices on that day.
-- A source is the host name of the referring page. Direct visits and navigation within the same site have no source.
+- Each day starts at 00:00 in the local time zone. The default is `Asia/Shanghai`; override it with `MUGSUN_TRACK_TIMEZONE`.
+- Daily trend charts include every day in the selected range, showing 0 on days with no data.
+- Daily UV counts distinct devices per day by anonymous ID.
+- Traffic source uses the referring host name; direct visits and same-site navigation are recorded as `direct`.
 
-You can also set the time zone per tenant with `mugsun.track.timezone.tenants`.
+You can override the time zone per tenant with `mugsun.track.timezone.tenants`.
 
 ## When the network drops or the page closes
 
-- Events are written to IndexedDB first and sent again after a network failure or a reload.
-- The SDK normally sends with `fetch` and falls back to XHR when the network fails. When the page is hidden or closing, it tries `sendBeacon` first.
-- Every event carries an `event_id`. The server removes duplicates by it, so resending creates no duplicate data.
+- Events are saved to IndexedDB first and retried with exponential backoff after offline periods or reloads.
+- Normal batches use `fetch` with an XHR fallback; when the page hides or closes, `sendBeacon` is preferred.
+- Batches handed to `sendBeacon` remain in local storage until confirmed and replay on next startup with `event_id` idempotent deduplication.
 
 ## Server endpoints
 
 | Endpoint | Purpose |
 | --- | --- |
-| <span style="white-space:nowrap">`POST /track/collect`</span> | Receives events in batches |
-| <span style="white-space:nowrap">`GET /track/config`</span> | Serves the SDK's remote settings |
-| <span style="white-space:nowrap">`POST /track/replay`</span> | Receives replay data |
-| <span style="white-space:nowrap">`POST /track/api-body`</span> | Receives API response bodies |
-| <span style="white-space:nowrap">`POST /track/visual/draft`</span> | Saves visual tagging drafts |
+| <span style="white-space:nowrap">`POST /track/collect`</span> | Batch event ingestion (plain JSON or gzip) |
+| <span style="white-space:nowrap">`GET /track/config`</span> | Remote SDK settings and visual tagging rules |
+| <span style="white-space:nowrap">`POST /track/replay`</span> | Session replay chunk ingestion (separate channel) |
+| <span style="white-space:nowrap">`POST /track/api-body`</span> | API response body ingestion (separate channel) |
+| <span style="white-space:nowrap">`POST /track/visual/draft`</span> | Visual tagging draft submission |
 
-`/track/*` needs no sign-in. The `appKey` is visible in the browser. It only identifies the app and must not be used as a secret.
+`/track/*` endpoints are public and require no login. `appKey` is visible in the browser, only identifies the app, and must never be treated as a secret.
 
 ::: details The admin console's own analytics
-The admin console uses this SDK too, so the Overview page includes its own traffic.
+The admin console integrates this SDK itself, so Overview includes traffic from the console.
 
-By default it reports request errors that were already shown to the user, such as failed business validation and network failures. Requests that the user cancelled are not reported.
+By default it reports request errors already shown to users, such as validation or network failures, while excluding cancelled requests.
 
-Set `VITE_TRACK_SKIP_HANDLED_ERRORS=true` at build time to stop reporting these errors.
+Set `VITE_TRACK_SKIP_HANDLED_ERRORS=true` at build time to skip these handled errors.
 :::
 
 ## Current limits
 
-- Browsers only.
-- It can only report to a mugsun backend. There is no hosted cloud service.
-- Replay does not record canvas.
+- Designed for browser runtimes only.
+- Reports only to a self-hosted `mugsun-boot` backend; there is no hosted cloud service.
+- Session replay does not record canvas content.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Error issues](/en/track/error-issues) Errors grouped by fingerprint, which you can assign, resolve and reopen.
-- [Ask analytics](/en/track/ask) Query your own analytics data in natural language. Read-only.
-- [Spatial behavior](/en/track/spatial) View heat cells or individual points by precise coordinates.
-- [Upgrade guide](/en/track/upgrade) Three things that may need your attention after you upgrade the backend's tracking module.
+- [Error issues](/en/track/error-issues) Group frontend errors by fingerprint to assign, resolve, and track regressions.
+- [Ask analytics](/en/track/ask) Query tracking metrics in natural language, read-only and without generating SQL.
+- [Spatial behavior](/en/track/spatial) Explore coordinate heat cells or individual geolocated events on a map.
+- [Upgrade guide](/en/track/upgrade) Single-baseline setup, UTC UV backfill, and user timeline index operations.
 
 </div>

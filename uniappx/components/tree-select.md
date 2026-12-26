@@ -20,13 +20,16 @@ demo: pages/demo/display/tree-select
     :options="goodsOptions"
     @change="onBaseChange"
   />
-  <!-- 末级多选 -->
+  <!-- 末级多选（最多 2 项） -->
   <ms-tree-select
+    ref="multiRef"
     v-model:value="multiPath"
     v-model:leaf-values="multiLeaves"
     :options="teamOptions"
     multiple
+    :max="2"
     @update:leafValues="onMultiLeaves"
+    @over-limit="onMultiOverLimit"
   />
   <!-- 三级地区联动 -->
   <ms-tree-select
@@ -34,6 +37,8 @@ demo: pages/demo/display/tree-select
     :options="areaOptions"
     @change="onAreaChange"
   />
+  <!-- 空状态与多语言 -->
+  <ms-tree-select :options="emptyOptions" :height="140" />
 </template>
 
 <script setup lang="ts">
@@ -81,6 +86,8 @@ const areaOptions = [
 const areaValue = ref(['440000', '440300', '440305'] as string[])
 
 const baseValue = ref(['digital', 'pad'] as string[])
+
+const emptyOptions = [] as Record<string, any>[]
 
 const goodsOptions = [
   {
@@ -149,6 +156,10 @@ function onMultiLeaves(next: string[]) : void {
   console.log('onMultiLeaves')
 }
 
+function onMultiOverLimit(max: number) : void {
+  console.log('onMultiOverLimit')
+}
+
 function onAreaChange(next: string[]) : void {
   console.log('onAreaChange')
 }
@@ -160,7 +171,7 @@ function onAreaChange(next: string[]) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| options | `UTSJSONObject[]` | `[]` | 选项数据，每项含 `label` 和 `value`，可选 `children` 和 `disabled` |
+| options | `Record<string, any>[]` | `[]` | 选项数据，每项含 `label` 和 `value`，可选 `children` 和 `disabled` |
 | value | `string[]` | `[]` | 各列选中的值组成的路径，可用 `v-model:value`；单选时最后一位是末列选中的值 |
 | leafValues | `string[]` | `[]` | 多选时末列勾选的值，可用 `v-model:leafValues`；单选时不使用 |
 | multiple | `boolean` | `false` | 末列是否多选 |

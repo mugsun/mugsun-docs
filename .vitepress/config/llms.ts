@@ -111,6 +111,24 @@ function readPageMeta(srcDir: string, relPath: string, base: string): PageMeta |
 
 function classifySection(relPath: string, isEn: boolean): string {
   const local = isEn ? relPath.replace(/^en\//, '') : relPath
+  if (local === 'demo.md' || local.startsWith('guide/')) {
+    return isEn ? 'Guide, Benchmarks, Security & Xinchuang' : '指南、压测、安全与信创'
+  }
+  if (local.startsWith('boot/')) {
+    return isEn ? 'Backend (mugsun-boot)' : '后端（mugsun-boot）'
+  }
+  if (local.startsWith('pc/')) {
+    return isEn ? 'Admin Console (mugsun-pc)' : '管理后台（mugsun-pc）'
+  }
+  if (local.startsWith('track/')) {
+    return isEn ? 'Product Analytics (@mugsun/track-web)' : '埋点分析（@mugsun/track-web）'
+  }
+  if (local.startsWith('core/')) {
+    return isEn ? 'Core Libraries (mugsun-core)' : 'Core 公共库（mugsun-core）'
+  }
+  if (local.startsWith('start/')) {
+    return isEn ? 'Project Generator (mugsun-start)' : '项目生成器（mugsun-start）'
+  }
   if (local.startsWith('uniappx/scenes/')) {
     return isEn ? 'uni-app x (ms-ui) Scene Templates' : 'uni-app x（ms-ui）场景模板'
   }
@@ -120,41 +138,33 @@ function classifySection(relPath: string, isEn: boolean): string {
   if (local.startsWith('uniappx/')) {
     return isEn ? 'uni-app x (ms-ui) Guide' : 'uni-app x（ms-ui）指南'
   }
-  if (local.startsWith('guide/')) {
-    return isEn ? 'Getting Started & Guide' : '快速开始与指南'
-  }
-  if (local.startsWith('architecture/') || local.startsWith('modules/') || local.startsWith('api/')) {
-    return isEn ? 'Architecture & Backend' : '架构与后端模块'
-  }
-  if (local.startsWith('pc/') || local.startsWith('frontend/')) {
-    return isEn ? 'Web Admin (PC)' : 'PC 管理后台'
-  }
-  if (local.startsWith('deploy/') || local.startsWith('operations/') || local.startsWith('security/')) {
-    return isEn ? 'Deployment & Operations' : '部署与运维'
-  }
   return isEn ? 'Reference' : '其他文档'
 }
 
 function sectionOrder(isEn: boolean): string[] {
   return isEn
     ? [
+        'Guide, Benchmarks, Security & Xinchuang',
+        'Backend (mugsun-boot)',
+        'Admin Console (mugsun-pc)',
+        'Product Analytics (@mugsun/track-web)',
+        'Core Libraries (mugsun-core)',
+        'Project Generator (mugsun-start)',
         'uni-app x (ms-ui) Guide',
         'uni-app x (ms-ui) Scene Templates',
         'uni-app x (ms-ui) Components',
-        'Getting Started & Guide',
-        'Architecture & Backend',
-        'Web Admin (PC)',
-        'Deployment & Operations',
         'Reference',
       ]
     : [
+        '指南、压测、安全与信创',
+        '后端（mugsun-boot）',
+        '管理后台（mugsun-pc）',
+        '埋点分析（@mugsun/track-web）',
+        'Core 公共库（mugsun-core）',
+        '项目生成器（mugsun-start）',
         'uni-app x（ms-ui）指南',
         'uni-app x（ms-ui）场景模板',
         'uni-app x（ms-ui）组件',
-        '快速开始与指南',
-        '架构与后端模块',
-        'PC 管理后台',
-        '部署与运维',
         '其他文档',
       ]
 }

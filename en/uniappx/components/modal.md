@@ -5,39 +5,15 @@ demo: pages/demo/feedback/modal
 
 # Modal
 
-A centered dialog for important notices and user confirmations.
+Centered dialog supporting async `beforeConfirm` guards with timeout safety, built-in Prompt input mode, and automatic scrolling for long content.
 
-## Basic Usage
+## Confirmation and danger theme
 
-Renders a single confirm button by default; set `show-cancel` for confirmation dialogs.
-
-```vue
-<template>
-  <ms-button @click="visible = true">Confirm dialog</ms-button>
-  <ms-modal
-    v-model:visible="visible"
-    title="Confirm submission"
-    content="Your changes will enter review. Continue?"
-    show-cancel
-    @confirm="onConfirm"
-  />
-</template>
-
-<script setup lang="ts">
-const visible = ref(false)
-
-function onConfirm(): void {
-  uni.showToast({ title: 'Confirmed', icon: 'none' })
-}
-</script>
-```
-
-## Destructive and Vertical Layout
-
-Use `theme="danger"` for destructive actions and `button-layout="vertical"` to stack actions.
+Works with both `v-model` and `v-model:visible`. Use `theme="danger"` for destructive actions and `button-layout="vertical"` for stacked buttons.
 
 ```vue
 <template>
+  <ms-button @click="visible = true">Delete Item</ms-button>
   <ms-modal
     v-model:visible="visible"
     title="Delete this record?"
@@ -45,91 +21,125 @@ Use `theme="danger"` for destructive actions and `button-layout="vertical"` to s
     theme="danger"
     confirm-text="Delete"
     show-cancel
+    @confirm="onDelete"
   />
 </template>
 
 <script setup lang="ts">
 const visible = ref(false)
-</script>
-```
 
-## Custom Content
-
-Place inputs or custom nodes inside the default slot.
-
-```vue
-<template>
-  <ms-modal v-model:visible="visible" title="Add note" show-cancel>
-    <ms-input v-model="remark" placeholder="Enter a note" />
-  </ms-modal>
-</template>
-
-<script setup lang="ts">
-const visible = ref(false)
-const remark = ref('')
-</script>
-```
-
-## Async Confirm
-
-Disable `close-on-confirm` and bind `confirm-loading`, then close manually when finished.
-
-```vue
-<template>
-  <ms-modal
-    v-model:visible="visible"
-    title="Async submit"
-    content="Closes automatically after the request completes."
-    show-cancel
-    :close-on-confirm="false"
-    :confirm-loading="loading"
-    @confirm="onConfirm"
-  />
-</template>
-
-<script setup lang="ts">
-const visible = ref(false)
-const loading = ref(false)
-
-function onConfirm(): void {
-  loading.value = true
-  setTimeout(() => {
-    loading.value = false
-    visible.value = false
-  }, 900)
+function onDelete(): void {
+  uni.showToast({ title: 'Deleted', icon: 'none' })
 }
 </script>
 ```
+
+## Async confirmation (`beforeConfirm`)
+
+Provide a `beforeConfirm` callback returning `Promise<boolean>`. While pending, the button spins and dismiss gestures are locked automatically; returning `true` closes the modal.
+
+```vue
+<template>
+  <ms-button @click="open = true">Async Submit</ms-button>
+  <ms-modal
+    v-model="open"
+    title="Submit Approval"
+    content="The request will be sent and closed automatically once accepted."
+    show-cancel
+    :before-confirm="handleBeforeConfirm"
+    :before-confirm-timeout="10000"
+  />
+</template>
+
+<script setup lang="ts">
+const open = ref(false)
+
+async function handleBeforeConfirm(): Promise<boolean> {
+  await new Promise((resolve) => setTimeout(resolve, 800))
+  return true
+}
+</script>
+```
+
+## Built-in Prompt mode
+
+Set `editable` to render an input inside the modal and receive the typed value in both `@confirm(value)` and `beforeConfirm(value)`.
+
+```vue
+<template>
+  <ms-button variant="outline" @click="promptOpen = true">Rename</ms-button>
+  <ms-modal
+    v-model:visible="promptOpen"
+    v-model:input-value="folderName"
+    title="Rename Folder"
+    editable
+    input-placeholder="Enter new name"
+    :input-maxlength="24"
+    show-cancel
+    @confirm="onRename"
+  />
+</template>
+
+<script setup lang="ts">
+const promptOpen = ref(false)
+const folderName = ref('')
+
+function onRename(val: string): void {
+  uni.showToast({ title: 'Renamed to ' + val, icon: 'none' })
+}
+</script>
+```
+
+::: details Cross-platform tips and gotchas
+- Content longer than 160 characters (or `scrollable` enabled) automatically wraps in a fixed-height `scroll-view` capped at 45% of viewport height so action buttons never clip off screen.
+- While async confirmation is running, the close button, overlay tap, Escape key, and Android back button are locked automatically to prevent mid-request dismissal.
+- `beforeConfirmTimeout` defaults to `15000` ms so stalled requests automatically release the loading lock instead of freezing the dialog.
+- For imperative dialogs without template markup, pair `<ms-feedback-host />` with `msModal()` from `@/uni_modules/ms-ui`.
+:::
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | Controls visibility (`v-model:visible`) |
-| title | `string` | `''` | Dialog title; omit for titleless dialog |
-| content | `string` | `''` | Body message |
-| confirmText | `string` | `'OK'` | Confirm button label |
-| cancelText | `string` | `'Cancel'` | Cancel button label |
-| showCancel | `boolean` | `false` | Show cancel button |
-| buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | Button arrangement |
-| theme | `'default' \| 'danger'` | `'default'` | Confirm button theme |
-| closeBtn | `boolean` | `false` | Show top-right close button |
-| closeOnOverlayClick | `boolean` | `false` | Dismiss when tapping backdrop |
-| closeOnConfirm | `boolean` | `true` | Auto-close after confirm click |
-| confirmLoading | `boolean` | `false` | Loading state on confirm button |
-| zIndex | `number` | `1000` | Stacking order |
+| visible / modelValue | `boolean` | `false` | Dialog visibility (`v-model` and `v-model:visible`) |
+| title | `string` | `''` | Header title; empty renders a title-less dialog |
+| content | `string` | `''` | Body copy |
+| confirmText | `string` | `''` | Confirm button text (defaults to localized Confirm) |
+| cancelText | `string` | `''` | Cancel button text (defaults to localized Cancel) |
+| showCancel | `boolean` | `false` | Displays the cancel button |
+| buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | Footer button direction |
+| theme | `'default' \| 'danger' \| 'error'` | `'default'` | Confirm button semantic theme |
+| closeBtn | `boolean` | `false` | Displays top-right close button |
+| closeOnOverlayClick | `boolean` | `false` | Dismisses on overlay tap (alias `closeOnClickOverlay` also supported) |
+| closeOnConfirm | `boolean` | `true` | Auto-closes after confirm succeeds |
+| confirmLoading | `boolean` | `false` | Controlled confirm loading spinner |
+| confirmDisabled | `boolean` | `false` | Disables confirm button |
+| editable | `boolean` | `false` | Enables built-in Prompt text input |
+| inputValue | `string` | `''` | Prompt input value (`v-model:input-value`) |
+| inputPlaceholder | `string` | `''` | Prompt placeholder text |
+| inputMaxlength | `number` | `-1` | Prompt max length |
+| inputType | `'text' \| 'number' \| 'digit' \| 'idcard' \| 'password'` | `'text'` | Prompt input type |
+| beforeConfirm | `((value?: string) => Promise<boolean> \| boolean) \| null` | `null` | Async or sync guard before confirm; return `false` to stay open |
+| beforeConfirmTimeout | `number` | `15000` | Safety timeout in ms before unlocking pending `beforeConfirm` (`0` disables) |
+| scrollable | `boolean` | `false` | Forces scrollable body (auto-enabled past 160 chars) |
+| maxContentHeight | `number` | `240` | Maximum scroll body height (px) |
+| haptic | `boolean` | `true` | Haptic feedback on actions |
+| closeOnBack | `boolean` | `true` | Allows hardware back key to close (locked while loading) |
+| zIndex | `number` | `0` | Layer z-index (`0` auto-allocates from stack) |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 
-| Event | Payload | Description |
+| Event | Arguments | Description |
 | --- | --- | --- |
-| update:visible | `(visible: boolean)` | Emitted when visibility changes |
-| confirm | — | Emitted when confirm is tapped |
-| cancel | — | Emitted when cancel is tapped |
-| close | — | Emitted when closed |
+| update:visible / update:modelValue | `(visible: boolean)` | Syncs dialog visibility |
+| update:inputValue | `(value: string)` | Syncs Prompt input value |
+| confirm | `(value?: string)` | Fires on confirm; passes input text when `editable` is `true` |
+| cancel | — | Fires when cancel is tapped |
+| close | — | Fires when dialog closes |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| default | Custom body content below `content` |
+| default | Custom content rendered below body text and Prompt input |

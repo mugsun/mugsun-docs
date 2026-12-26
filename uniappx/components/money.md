@@ -12,19 +12,26 @@ demo: pages/demo/display/money
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 格式与符号 -->
+  <!-- 默认与格式 -->
+  <ms-money :value="1568.39" />
   <ms-money :value="15568.39" thousand size="lg" />
   <ms-money :value="1568" symbol="$" />
-  <ms-money :value="88" symbol=" 积分" symbol-position="right" tone="primary" />
   <!-- 语义色与尺寸 -->
   <ms-money :value="1288.5" thousand tone="success" size="lg" />
   <ms-money :value="-86.2" thousand tone="danger" size="md" />
   <ms-money :value="9.9" size="sm" tone="primary" />
   <!-- 中文大写与动态切换 -->
+  <ms-money :value="moneyValue" thousand :digit="4" size="lg" tone="primary" />
   <ms-money :value="moneyValue" :digit="4" show-cn />
+  <!-- 隐私脱敏、原价划线与进位 -->
+  <ms-money :value="68420.5" thousand :mask="masked" size="lg" tone="primary" />
+  <ms-money value="9999999999999999" show-cn />
+  <ms-money :value="199" size="lg" tone="danger" />
 </template>
 
 <script setup lang="ts">
+const masked = ref(false)
+
 const moneyValue = ref(1568.3984)
 </script>
 ```

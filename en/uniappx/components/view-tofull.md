@@ -15,26 +15,44 @@ Bind the state with `v-model:opened`, for example to show more content while it 
 ```vue
 <template>
   <!-- 点开展开 -->
+  <ms-view-tofull>
+    <template #default="{ opened }">
+      <view :class="opened ? 'demo-full-card--open' : ''">
+        <view>
+          <text>点击全屏</text>
+        </view>
+        <text>点击展开全屏</text>
+        <text>轻点直接展开全屏预览</text>
+      </view>
+    </template>
+  </ms-view-tofull>
   <ms-view-tofull v-model:opened="openedA" @opened="onOpened" @closed="onClosed">
     <view :class="openedA ? 'demo-full-card--open' : ''">
-      <text>点击进入全屏</text>
+      <view>
+        <text>图文画廊</text>
+      </view>
+      <text>展开查看图文详情</text>
       <text>右上角可关闭并回落原位</text>
       <view v-if="openedA">
-        <text>展开后可见详情内容，适合视频、画廊或卡片预览。</text>
+        <view>
+          <text>全屏预览概览</text>
+          <text>展开后自动占据整屏可视区，适配图文卡片、视频播放器、数据看板与高清画廊预览。</text>
+        </view>
+        <view>
+          <view>
+            <text>280ms</text>
+            <text>平滑过渡</text>
+          </view>
+          <view>
+            <text>Esc / 返回</text>
+            <text>一键退出</text>
+          </view>
+        </view>
+        <view>
+          <text>体验要点</text>
+          <text>保留原位占位避免页面抖动，支持系统返回键与减弱动态效果模式自动降级。</text>
+        </view>
       </view>
-    </view>
-  </ms-view-tofull>
-  <!-- 多卡片与自定义时长 -->
-  <ms-view-tofull v-model:opened="openedB" :duration="180">
-    <view :class="openedB ? 'demo-full-card--open' : ''">
-      <text>快展开</text>
-      <text>180ms</text>
-    </view>
-  </ms-view-tofull>
-  <ms-view-tofull v-model:opened="openedC" :show-close="false" :duration="450">
-    <view :class="openedC ? 'demo-full-card--open' : ''" @click.stop="toggleNoClose">
-      <text>慢展开</text>
-      <text>{{ openedC ? '再点此区域关闭' : '450ms · 无关闭钮' }}</text>
     </view>
   </ms-view-tofull>
 </template>
@@ -42,20 +60,12 @@ Bind the state with `v-model:opened`, for example to show more content while it 
 <script setup lang="ts">
 const openedA = ref(false)
 
-const openedB = ref(false)
-
-const openedC = ref(false)
-
 function onOpened() : void {
   console.log('onOpened')
 }
 
 function onClosed() : void {
   console.log('onClosed')
-}
-
-function toggleNoClose() : void {
-  console.log('toggleNoClose')
 }
 </script>
 ```

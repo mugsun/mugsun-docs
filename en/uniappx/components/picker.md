@@ -5,81 +5,78 @@ demo: pages/demo/form/picker
 
 # Picker
 
-Wheel selector supporting single-column, multi-column popup sheets, and inline wheels.
+Wheel selector supporting shorthand string arrays, multi-column disabled-item snapback, display column units, built-in form trigger rows, and inline wheels.
 
-## Popup Picker
+## One-line trigger row and bottom sheet
 
-Opens from the bottom by default with the default slot as the trigger, supporting `v-model:value`.
+Pass `field-label` to render a built-in `ms-cell` trigger automatically, or supply a custom trigger through the default slot with `v-model`.
 
 ```vue
 <template>
   <ms-cell-group theme="card">
     <ms-picker
-      v-model:value="cityValue"
+      v-model="cityValue"
       :options="cityOptions"
+      field-label="City"
       title="Select City"
-      @confirm="onConfirm"
-    >
-      <ms-cell title="City" :note="cityLabel" arrow :bordered="false" />
-    </ms-picker>
+      placeholder="Choose"
+      :bordered="false"
+    />
   </ms-cell-group>
 </template>
 
 <script setup lang="ts">
-const cityOptions = [
-  { column: 0, label: 'Beijing', value: 'bj' },
-  { column: 0, label: 'Shanghai', value: 'sh' },
-  { column: 0, label: 'Guangzhou', value: 'gz' },
-  { column: 0, label: 'Shenzhen', value: 'sz' },
-] as Record<string, any>[]
-
+const cityOptions = ['Beijing', 'Shanghai', 'Guangzhou', 'Shenzhen', 'Hangzhou']
 const cityValue = ref<number[]>([1])
-const cityLabel = ref('Shanghai')
-
-function onConfirm(_indexes: number[], label: string): void {
-  cityLabel.value = label
-}
 </script>
 ```
 
-## Multi-Column Picker
+## Multi-column, display units, and disabled options
 
-Group items into columns via each item's `column` index; confirmed labels are joined with spaces.
+Group columns with `column`, mark unavailable entries with `disabled: true` for automatic snapback, and append visual wheel suffixes via `column-units`.
 
 ```vue
 <template>
   <ms-picker
-    v-model:value="seasonValue"
-    :options="seasonOptions"
-    title="Select Quarter"
-    @confirm="(_, label) => (seasonLabel = label)"
+    v-model="slotValue"
+    :options="slotOptions"
+    :column-units="[' Yr', '']"
+    separator=" · "
+    title="Schedule"
+    @confirm="onConfirm"
   >
-    <ms-cell title="Quarter" :note="seasonLabel" arrow />
+    <template #default="{ label }">
+      <ms-cell title="Schedule" :note="label || 'Choose'" arrow />
+    </template>
   </ms-picker>
 </template>
 
 <script setup lang="ts">
-const seasonOptions = [
+const slotOptions: Record<string, any>[] = [
   { column: 0, label: '2025', value: '2025' },
   { column: 0, label: '2026', value: '2026' },
   { column: 1, label: 'Q1', value: 'q1' },
-  { column: 1, label: 'Q2', value: 'q2' },
-] as Record<string, any>[]
+  { column: 1, label: 'Q2 (Full)', value: 'q2', disabled: true },
+  { column: 1, label: 'Q3', value: 'q3' },
+]
 
-const seasonValue = ref<number[]>([0, 1])
-const seasonLabel = ref('2025 Q2')
+const slotValue = ref<number[]>([1, 0])
+
+function onConfirm(_indexes: number[], label: string): void {
+  uni.showToast({ title: label, icon: 'none' })
+}
 </script>
 ```
 
-## Inline & Compact Mode
+## Inline wheel mode
 
-Set `:use-popup="false"` to embed the wheel inline and tune `header`, `item-height`, and `visible-item-count`.
+Set `:use-popup="false"` to render an inline wheel. When `:header="false"` is also set, every scroll immediately updates `v-model`.
 
 ```vue
 <template>
   <ms-picker
-    v-model:value="inlineValue"
-    :options="cityOptions"
+    v-model="inlineValue"
+    :options="['Beijing', 'Shanghai', 'Hangzhou']"
     :use-popup="false"
     :header="false"
     :item-height="36"
@@ -88,57 +85,69 @@ Set `:use-popup="false"` to embed the wheel inline and tune `header`, `item-heig
 </template>
 
 <script setup lang="ts">
-const cityOptions = [
-  { column: 0, label: 'Beijing', value: 'bj' },
-  { column: 0, label: 'Shanghai', value: 'sh' },
-  { column: 0, label: 'Hangzhou', value: 'hz' },
-] as Record<string, any>[]
-
 const inlineValue = ref<number[]>([1])
 </script>
 ```
+
+::: details Cross-platform tips and gotchas
+- Tapping Confirm while a wheel is still coasting defers commit until `@pickend` fires (with a 900ms safety watchdog) so stale indexes are never submitted.
+- On short viewports (`height < 460px`), visible rows clamp automatically to `3` to keep the header bar on screen.
+- `column-units` only decorates wheel labels visually and never pollutes `confirm`, `getLabel()`, or the default slot's `label`.
+- Inside `ms-form`, `ms-picker` automatically inherits form-level `disabled` and `readonly` states.
+:::
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| options | `Record<string, any>[]` | `[]` | Flat options containing `column`, `label`, and `value` |
-| value | `number[]` | `[]` | Selected index per column; supports `v-model:value` |
-| visible | `boolean` | `false` | Popup visibility when `usePopup` is `true`; supports `v-model:visible` |
-| title | `string` | `''` | Header title; omitted when empty |
-| cancelText | `string` | `'Cancel'` | Cancel button text |
-| confirmText | `string` | `'Confirm'` | Confirm button text |
-| header | `boolean` | `true` | Show top action bar |
-| itemHeight | `number` | `44` | Row height in px |
-| visibleItemCount | `number` | `5` | Number of visible rows |
-| usePopup | `boolean` | `true` | Wrap inside bottom popup; `false` renders inline |
+| options | `(string \| number \| Record<string, any>)[]` | `[]` | String/number shorthands or `{ column, label, value, disabled? }` |
+| modelValue / value | `number[]` | `[]` | Selected index per column (`v-model` and `v-model:value`) |
+| visible | `boolean` | `false` | Bottom sheet visibility when `usePopup` is `true` |
+| title | `string` | `''` | Header title; omitted leaves Cancel and Confirm only |
+| cancelText | `string` | `'取消'` | Cancel button label (auto-localized) |
+| confirmText | `string` | `'确定'` | Confirm button label (auto-localized) |
+| header | `boolean` | `true` | Displays top action bar |
+| itemHeight | `number` | `44` | Height per wheel row (px) |
+| visibleItemCount | `number` | `5` | Number of visible wheel rows |
+| usePopup | `boolean` | `true` | Wraps wheel in a bottom popup; `false` renders inline |
+| disabled | `boolean` | `false` | Blocks opening and wheel changes |
+| columnUnits | `string[]` | `[]` | Visual unit suffixes per column (excluded from emitted labels) |
+| separator | `string` | `' '` | Join separator for multi-column labels |
+| fieldLabel | `string` | `''` | Auto-renders an `ms-cell` trigger row when no default slot is provided |
+| placeholder | `string` | `'请选择'` | Placeholder for the built-in trigger row (auto-localized) |
+| bordered | `boolean` | `true` | Shows bottom divider on the built-in trigger row |
+| zIndex | `number` | `0` | Popup z-index (`0` auto-allocates from z-index stack) |
+| haptic | `boolean` | `true` | Light haptic feedback on scroll change and confirm |
+| emptyText | `string` | `'暂无选项'` | Placeholder when `options` is empty (auto-localized) |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 
-| Event | Payload | Description |
+| Event | Arguments | Description |
 | --- | --- | --- |
-| update:value | `(indexes: number[])` | Emitted on confirm for `v-model:value` |
-| update:visible | `(value: boolean)` | Popup visibility changed for `v-model:visible` |
-| change | `(indexes: number[], label: string)` | Emitted while scrolling columns |
-| pick | `(column: number, index: number)` | Emitted when a specific column changes |
-| confirm | `(indexes: number[], label: string)` | Emitted when confirmed |
-| cancel | — | Emitted when cancelled and rolled back |
-| close | — | Emitted when popup closes |
+| update:modelValue / update:value | `(indexes: number[])` | Syncs committed column indexes |
+| update:visible | `(value: boolean)` | Syncs bottom popup visibility |
+| change | `(indexes: number[], label: string)` | Fires whenever an enabled wheel item changes |
+| pick | `(column: number, index: number)` | Fires on single-column wheel change |
+| confirm | `(indexes: number[], label: string)` | Fires on confirm once wheel settles |
+| cancel | — | Fires on cancel and reverts draft to committed value |
+| close | — | Fires when popup closes |
 
 ## Slots
 
-| Slot | Description |
-| --- | --- |
-| default | Trigger element that opens the popup when `usePopup` is `true` |
+| Slot | Scope | Description |
+| --- | --- | --- |
+| default | `{ label, value, disabled }` | Custom trigger area opening the popup when `usePopup` is `true` |
 
 ## Methods
 
-Invoke via component `ref` (see [Calling component methods](/en/uniappx/#methods)).
+Call these through the component's `ref`. See [Calling component methods](/en/uniappx/#methods).
 
 | Method | Description |
 | --- | --- |
-| `open()` | Open bottom picker popup |
-| `close()` | Close popup |
-| `confirm()` | Confirm current selection and emit `confirm` |
-| `cancel()` | Cancel and reset draft back to `value` |
-| `getLabel(): string` | Return currently selected joined label |
+| `open()` | Opens the bottom sheet |
+| `close()` | Closes the bottom sheet |
+| `confirm()` | Confirms current selection and emits `confirm` |
+| `cancel()` | Cancels and resets draft back to committed `value` |
+| `getLabel(): string` | Returns joined label text of the current wheel state |
+| `getValues(): string[]` | Returns selected `value` strings for each column |

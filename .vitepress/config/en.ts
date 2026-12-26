@@ -2,23 +2,42 @@ import type { DefaultTheme, LocaleSpecificConfig } from 'vitepress'
 
 export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
   description:
-    'mugsun is an open-source admin platform. The backend and the admin console ship together, and product analytics, GIS and AI come as three optional modules.',
+    'mugsun 1.0.0 is an open-source full-stack enterprise platform with optional analytics, GIS, and AI modules, verified with 10M-row multi-DB benchmarks and GM/T security.',
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/en/guide/introduction', activeMatch: '/en/guide/' },
       { text: 'Backend', link: '/en/boot/', activeMatch: '/en/boot/' },
-      { text: 'Admin console', link: '/en/pc/', activeMatch: '/en/pc/' },
-      { text: 'Analytics', link: '/en/track/', activeMatch: '/en/track/' },
+      { text: 'Console', link: '/en/pc/', activeMatch: '/en/pc/' },
       { text: 'Mobile', link: '/en/uniappx/', activeMatch: '/en/uniappx/' },
+      { text: 'Benchmarks', link: '/en/guide/benchmark', activeMatch: '/en/guide/benchmark' },
       {
         text: 'More',
         items: [
-          { text: 'Core libraries', link: '/en/core/', activeMatch: '/en/core/' },
-          { text: 'Project generator', link: '/en/start/', activeMatch: '/en/start/' },
-          { text: 'Live demo', link: '/en/demo' },
-          { text: 'Benchmarks', link: '/en/guide/benchmark' },
-          { text: 'Upgrade guide', link: '/en/guide/upgrade/' },
-          { text: 'Changelog', link: '/en/guide/changelog' },
+          {
+            text: 'Ecosystem',
+            items: [
+              { text: 'Analytics SDK', link: '/en/track/', activeMatch: '/en/track/' },
+              { text: 'Core libraries', link: '/en/core/', activeMatch: '/en/core/' },
+              { text: 'Project generator', link: '/en/start/', activeMatch: '/en/start/' },
+            ],
+          },
+          {
+            text: 'Proof & Demo',
+            items: [
+              { text: 'Security & quality', link: '/en/guide/security' },
+              { text: 'Xinchuang & multi-DB', link: '/en/guide/xinchuang' },
+              { text: 'Live demo', link: '/en/demo' },
+            ],
+          },
+          {
+            text: 'Support & Releases',
+            items: [
+              { text: 'Error reference', link: '/en/guide/errors' },
+              { text: 'FAQ', link: '/en/guide/faq' },
+              { text: 'Upgrade guide', link: '/en/guide/upgrade/' },
+              { text: 'Changelog', link: '/en/guide/changelog' },
+            ],
+          },
         ],
       },
     ],
@@ -216,7 +235,15 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
             { text: 'Introduction', link: '/en/guide/introduction' },
             { text: 'Getting started', link: '/en/guide/getting-started' },
             { text: 'Architecture', link: '/en/guide/architecture' },
-            { text: 'Benchmarks', link: '/en/guide/benchmark' },
+            { text: 'Live demo', link: '/en/demo' },
+          ],
+        },
+        {
+          text: 'Engineering proof',
+          items: [
+            { text: 'Performance benchmarks', link: '/en/guide/benchmark' },
+            { text: 'Security & quality', link: '/en/guide/security' },
+            { text: 'Xinchuang & multi-DB', link: '/en/guide/xinchuang' },
           ],
         },
         {

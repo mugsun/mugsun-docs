@@ -5,9 +5,7 @@ demo: pages/demo/display/virtual-list
 
 # Virtual List
 
-`ms-virtual-list` is a virtual list with a fixed row height. It renders only the visible window plus a few buffer rows, which suits very long lists.
-
-It fires `scrolltolower` at the bottom; together with `loading` and `finished` this gives you paged loading.
+Fixed-height virtualized list featuring container-height auto-fit, a persistent `#sticky` header slot, pull-to-refresh, bottom pagination, and 100k+ row virtual height compression.
 
 ## Basic usage
 
@@ -17,65 +15,56 @@ It fires `scrolltolower` at the bottom; together with `loading` and `finished` t
   <!-- 基础虚拟列表（200 条） -->
   <ms-virtual-list
     :items="baseItems"
-    :item-height="56"
+    :item-height="60"
     :visible-count="4"
+    :show-scrollbar="showScrollbar"
     @item-click="onItemClick"
     @range-change="onRangeChange"
   />
-  <!-- 大数据跳转（{{ bigItems.length }} 条） -->
+  <!-- 长列表跳转与缓冲（{{ bigItems.length }} 条） -->
   <ms-virtual-list
     ref="bigList"
     :items="bigItems"
-    :item-height="56"
+    :item-height="60"
     :visible-count="4"
     :buffer="4"
     @item-click="onItemClick"
-    @range-change="onRangeChange"
+    @range-change="onBigRangeChange"
+    @scroll="onBigScroll"
   />
-  <!-- 触底分页与空态插槽 -->
+  <!-- 自适应容器高与吸顶头部 -->
   <ms-virtual-list
-    :items="pageItems"
+    ref="stickyList"
+    :items="stickyItems"
     :item-height="56"
-    :visible-count="4"
-    :buffer="3"
-    :show-load-more="true"
-    :loading="pageLoading"
-    :finished="pageFinished"
-    @scrolltolower="onLoadMore"
+    :fit-container="true"
     @item-click="onItemClick"
   >
-    <template #empty>
+    <template #top>
       <view>
-        <text>暂无列表数据</text>
-        <ms-button size="sm" variant="outline" theme="primary" @click="onReloadEmpty">重新加载</ms-button>
+        <text>本月工单汇总（共 {{ stickyItems.length }} 条）</text>
+        <text>向上滑动后下方筛选条自动吸顶</text>
+      </view>
+    </template>
+    <template #sticky="{ pinned }">
+      <view :class="pinned ? 'demo-vl-sticky demo-vl-sticky--pinned' : 'demo-vl-sticky'">
+        <text>{{ pinned ? '已吸顶 · 筛选条件' : '流内 · 筛选条件' }}</text>
+        <ms-tag size="sm" variant="light" :theme="pinned ? 'primary' : 'default'">
+          {{ pinned ? '固定中' : '跟随滚动' }}
+        </ms-tag>
       </view>
     </template>
   </ms-virtual-list>
 </template>
 
 <script setup lang="ts">
-function buildItems(count: number, prefix: string, startId: number): Record<string, any>[] {
-  const list: Record<string, any>[] = [] as Record<string, any>[]
-  for (let i = 0; i < count; i++) {
-    const no = startId + i
-    list.push({
-      id: prefix + '-' + no.toString(),
-      title: prefix + ' 行 ' + no.toString(),
-      desc: '第 ' + no.toString() + ' 条数据',
-    } as Record<string, any>)
-  }
-  return list
-}
+const baseItems = ref<Record<string, any>[]>(buildItems(200, '订单', 1))
 
-const baseItems = ref(buildItems(200, '基础', 1))
+const bigItems = ref<Record<string, any>[]>(buildItems(5000, '库存', 1))
 
-const bigItems = ref(buildItems(2000, '大数据', 1))
+const showScrollbar = ref<boolean>(false)
 
-const pageFinished = ref(false)
-
-const pageItems = ref(buildItems(24, '分页', 1))
-
-const pageLoading = ref(false)
+const stickyItems = ref<Record<string, any>[]>(buildItems(120, '工单', 1))
 
 function onItemClick(key: string, index: number) : void {
   console.log('onItemClick')
@@ -85,52 +74,122 @@ function onRangeChange(start: number, end: number) : void {
   console.log('onRangeChange')
 }
 
-function onLoadMore() : void {
-  console.log('onLoadMore')
+function onBigRangeChange(start: number, end: number) : void {
+  console.log('onBigRangeChange')
 }
 
-function onReloadEmpty() : void {
-  console.log('onReloadEmpty')
+function onBigScroll(payload: Record<string, any>) : void {
+  console.log('onBigScroll')
 }
 </script>
 ```
 <!-- demo-snippets:end -->
 
+## Pull-to-refresh and custom row slot
+
+Combine `refresher-enabled`, `show-load-more`, and the scoped default slot for paginated custom rows.
+
+```vue
+<template>
+  <ms-virtual-list
+    ref="listRef"
+    :items="rows"
+    :item-height="64"
+    fit-container
+    refresher-enabled
+    :refresher-triggered="refreshing"
+    show-load-more
+    :loading="loading"
+    :finished="finished"
+    @refresherrefresh="onRefresh"
+    @scrolltolower="onLoadMore"
+  >
+    <template #default="{ data, startIndex }">
+      <view v-for="(item, idx) in data" :key="item['id']" class="custom-row">
+        <text>#{{ startIndex + idx + 1 }} {{ item['title'] }}</text>
+      </view>
+    </template>
+  </ms-virtual-list>
+</template>
+
+<script setup lang="ts">
+const listRef = ref<MsVirtualListComponentPublicInstance | null>(null)
+const rows = ref<Record<string, any>[]>([])
+const refreshing = ref(false)
+const loading = ref(false)
+const finished = ref(false)
+
+function onRefresh(): void {
+  refreshing.value = true
+  setTimeout(() => {
+    refreshing.value = false
+  }, 500)
+}
+
+function onLoadMore(): void {
+  if (loading.value || finished.value) return
+  loading.value = true
+  setTimeout(() => {
+    loading.value = false
+  }, 500)
+}
+</script>
+```
+
+::: details Cross-platform tips and gotchas
+- `#sticky` renders as a single persistent floating node that translates via GPU transform—crossing the sticky threshold never unmounts inputs or tabs, and `#top`/`#sticky` stay mounted even when results are empty.
+- Lists taller than `1,500,000px` (100k+ rows) automatically activate virtual height compression to bypass browser and native element height limits.
+- On App targets, at least 24 runway rows pre-mount (expanding to 36 during fast flings). On HarmonyOS, a progressive append window avoids ArkUI `scroll-view` blanking when top spacers resize dynamically.
+- When `fit-container` is enabled, give the parent a definite height (`flex: 1; min-height: 0`); call `refreshSize()` if `#top` height changes dynamically.
+- Custom rows in the default slot must strictly match `item-height` and attach their own click handlers.
+:::
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| items | `UTSJSONObject[]` | `[]` | List data |
-| itemHeight | `number` | `56` | Height of each row (px) |
-| visibleCount | `number` | `5` | Rows shown in the visible window; the list height is this times `itemHeight` |
-| buffer | `number` | `3` | Extra rows rendered before and after the visible window |
-| virtual | `boolean` | `true` | Whether to render only the visible window; with `false` every row is rendered |
-| titleKey | `string` | `'title'` | Title field name |
-| descKey | `string` | `'desc'` | Description field name |
-| keyField | `string` | `'id'` | Field that uniquely identifies a row |
-| emptyText | `string` | `'暂无数据'` | Text shown when there is no data; the default is Chinese for "No data" |
-| loading | `boolean` | `false` | Whether it is loading; `scrolltolower` does not fire while `true` |
-| finished | `boolean` | `false` | Whether everything is loaded; `scrolltolower` does not fire while `true` |
-| loadingText | `string` | `'加载中…'` | Text shown while loading; the default is Chinese for "Loading…" |
-| finishedText | `string` | `'没有更多了'` | Text shown when everything is loaded; the default is Chinese for "No more items" |
-| lowerThreshold | `number` | `50` | Distance from the bottom (px) at which `scrolltolower` fires |
-| showLoadMore | `boolean` | `false` | Whether to show the loading footer: `loadingText` while `loading`, `finishedText` once `finished` |
+| items | `Record<string, any>[]` | `[]` | Full row dataset |
+| itemHeight | `number` | `56` | Fixed height per row (px) |
+| visibleCount | `number` | `5` | Visible rows when `fitContainer` is `false` (height = `visibleCount * itemHeight`) |
+| buffer | `number` | `8` | Base overscan rows outside viewport (minimum 24 on App) |
+| virtual | `boolean` | `true` | Enables viewport windowing; `false` renders all rows |
+| titleKey | `string` | `'title'` | Field name for default row title |
+| descKey | `string` | `'desc'` | Field name for default row description |
+| keyField | `string` | `'id'` | Unique row identifier field |
+| emptyText | `string` | `'暂无数据'` | Default empty text (auto-localized) |
+| loading | `boolean` | `false` | Loading state; suppresses duplicate `scrolltolower` |
+| finished | `boolean` | `false` | Marks end of data; stops emitting `scrolltolower` |
+| loadingText | `string` | `'加载中…'` | Footer loading label (auto-localized) |
+| finishedText | `string` | `'没有更多了'` | Footer finished label (auto-localized) |
+| lowerThreshold | `number` | `50` | Distance from bottom (px) to trigger `scrolltolower` |
+| showLoadMore | `boolean` | `false` | Renders the bottom loading/finished status bar |
+| fitContainer | `boolean` | `false` | Measures parent container height instead of `visibleCount * itemHeight` |
+| showScrollbar | `boolean` | `false` | Passes `show-scrollbar` to native `scroll-view` |
+| refresherEnabled | `boolean` | `false` | Enables native pull-to-refresh |
+| refresherTriggered | `boolean` | `false` | Controlled pull-to-refresh active flag |
+| refresherColor | `string` | `''` | Android refresher spinner color (defaults to active brand primary) |
+| haptic | `boolean` | `true` | Light haptic tap feedback on default rows |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| item-click | `key: string, index: number` | Fires when a row is tapped, with its key and index. Not fired once rows are customized through the default slot |
-| range-change | `start: number, end: number` | Fires when the rendered range changes, with the first and last row index |
-| scrolltolower | — | Fires when scrolled to the bottom; not fired while `loading` or `finished` is `true` |
+| item-click | `(key: string, index: number)` | Fires on default row tap (disabled when using custom default slot) |
+| range-change | `(start: number, end: number)` | Fires when rendered start/end indexes change |
+| scroll | `(payload: { scrollTop: number, direction: 'up' \| 'down' })` | Throttled scroll progress event |
+| scrolltolower | — | Fires near bottom with a 320ms debounce lock |
+| refresherrefresh | — | Fires when pull-to-refresh triggers |
 
 ## Slots
 
-| Slot | Description |
-| --- | --- |
-| default | Custom rows; the scoped values are `data` (the rows currently rendered), `startIndex` and `endIndex` |
-| bottom | Extra content at the end of the list |
-| empty | Custom content when there is no data; `emptyText` by default |
+| Slot | Scope | Description |
+| --- | --- | --- |
+| default | `{ data, startIndex, endIndex }` | Custom row rendering for the active slice |
+| top | — | Scrollable header above list rows (preserved in empty state) |
+| sticky | `{ pinned: boolean }` | Persistent sticky filter bar below `#top` (preserved in empty state) |
+| bottom | — | Trailing content appended after the list |
+| empty | — | Custom empty placeholder |
 
 ## Methods
 
@@ -138,6 +197,7 @@ Call these through the component's `ref`. See [Calling component methods](/en/un
 
 | Method | Description |
 | --- | --- |
-| `scrollToIndex(index: number)` | Scrolls to the row at the given index |
-| `resetScroll()` | Scrolls back to the top |
-| `getRange(): UTSJSONObject` | Returns the current rendered range as `start` and `end` |
+| `scrollToIndex(index: number)` | Scrolls to the row at `index` |
+| `resetScroll()` | Scrolls immediately back to the top |
+| `getRange(): { start: number, end: number }` | Returns the active rendered `[start, end]` index range |
+| `refreshSize()` | Remeasures viewport, `#top`, `#sticky`, and `#bottom` heights |

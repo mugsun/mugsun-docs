@@ -1,148 +1,150 @@
 # Logs and auditing
 
-The backend ships six kinds of logs; sign-ins, write operations and API access are recorded automatically, with no code to write. Operation logs carry a hash chain and signatures, so a deleted or altered record can be detected.
+The backend ships with six log types that automatically capture logins, write operations, and API traffic. Operation logs carry an SM3 hash chain and SM2 signatures so any deletion or tampering is detected.
 
-![The operation log page: after clicking Verify Integrity, a dialog reports that the audit chain is intact and how many records were verified](/screenshots/features/log-oper-verify.png)
+![Operation Log page: Integrity Verify dialog showing a valid chain and verified record count](/screenshots/features/log-oper-verify.png)
 
 ## What it does
 
-| Log | What it records | Table |
+| Log type | What is recorded | Table |
 | --- | --- | --- |
-| Login Logs | The result, IP and sign-in method of every sign-in | `sys_login_log` |
-| Operation Logs | The parameters, operator and result of every write request | `sys_oper_log` |
-| API Logs | The status code, duration and trace ID of API requests | `sys_api_log` |
-| Error Logs | Unhandled exceptions, with their location and stack trace | `sys_error_log` |
-| General Logs | Events that business code writes itself | `sys_usual_log` |
-| Change Records | Snapshots of a row before and after a change, and the field differences | `sys_data_audit` |
+| Login log | Login result, IP, geo-location, and grant type | `sys_login_log` |
+| Operation log | Write parameters, operator, duration, and tamper-evident hash chain | `sys_oper_log` |
+| Access log | HTTP status, latency, and `X-Trace-Id` | `sys_api_log` |
+| Error log | Unhandled exceptions, stack traces, and handling workflow | `sys_error_log` |
+| General log | Custom business events written via `UsualLogService` | `sys_usual_log` |
+| Data audit | Before/after snapshots and `@AuditField` diffs | `sys_data_audit` |
 
-- Operation logs are signed one by one and linked into a hash chain; Verify Integrity points to the first record that fails.
-- Fields such as passwords, tokens and phone numbers in request parameters are replaced with `***` before they are written.
-- API logs and error logs carry the same trace ID, which is also in the `X-Trace-Id` response header, so one can be looked up from the other.
-- API logs, error logs and operation logs are cleaned up when they expire, and the retention period can be changed.
+- `OperationLogService` computes an SM3 chain hash and SM2 signature per record; full verification locates the first tampered ID.
+- `AuditMask` redacts passwords, secrets, tokens, and PII before persistence, including escaped nested JSON strings.
+- Operation logs support streaming keyset CSV export up to 100,000 rows in constant memory with formula-injection protection.
+- Access, error, and operation logs clean up automatically by retention days while maintaining a chain truncation anchor.
 
 ## Enable it
 
-The six logs start with the backend and need no configuration. Four system parameters can be changed under System Settings → Parameters, and take effect without a restart:
+All six log types run out of the box. Adjust the following parameters under System Settings → Parameters without restarting.
 
 | Parameter key | Default | Purpose |
 | --- | --- | --- |
-| `monitor.access-log.sample-rate` | 100 | Percentage of GET requests written to the API log, from 0 to 100 |
-| `monitor.access-log.slow-ms` | 1000 | Requests that take at least this many milliseconds are marked slow |
-| `monitor.log.retention-days` | 30 | Days to keep API logs and error logs |
-| `monitor.oper-log.retention-days` | 180 | Days to keep operation logs |
+| `monitor.access-log.sample-rate` | `100` | Percentage of GET requests recorded in access logs (0 to 100) |
+| `monitor.access-log.slow-ms` | `1000` | Latency threshold in milliseconds to mark a slow endpoint |
+| `monitor.log.retention-days` | `30` | Retention days for access and error logs (1 to 3650) |
+| `monitor.oper-log.retention-days` | `180` | Retention days for operation logs (180 days by default for MLPS Level 3) |
 
-The first three parameters are already in the list. Add the last one under this key; without it the default applies.
+Sampling applies to GET requests only; slow requests are always captured. File, tracking, WebSocket, and API-doc paths are excluded from access logs.
 
-Sampling applies to GET requests only, and slow requests are never sampled out. File uploads and downloads, tracking endpoints and the API documentation are not written to the API log.
+Additional logging and observability settings:
 
-The retention period can be 1 to 3650 days; a value outside this range falls back to the default. Cleanup runs once when the backend starts and once a day after that, and deletes expired records outright.
+| Setting | Default | Description |
+| --- | --- | --- |
+| `mugsun.log.format` | `plain` | Set to `json` for structured ECS JSON console logs |
+| `mugsun.trace.otlp.enabled` | `false` | Export HTTP and virtual-thread spans over OTLP HTTP |
+| `mugsun.ip2region.enabled` | `false` | Populate `login_location` when an offline `xdb-path` is provided |
+| `mugsun.crypto.gm-enabled` | `true` | When `false`, the general digest facade `GmDigestUtil` falls back to SHA-256 |
 
 ## Use it
 
-All six pages are under System Settings.
+All six views live under System Settings in the admin console.
 
-### Name an operation
+### Operation logs and `@OperationLog`
 
-Write requests are recorded in the operation log automatically. Their title is this fixed string:
-
-```text
-自动留痕
-```
-
-Add `@OperationLog` to an endpoint method to use your own title; an annotated GET endpoint is recorded too:
+Write requests are recorded automatically by `AutoAuditAspect` with the title "Auto audit". Add `@OperationLog` to set a custom title or record a GET endpoint:
 
 ```java
-@OperationLog("导出行政区划")
+@OperationLog("Export regions")
 @GetMapping("/export")
 public void export(HttpServletResponse response) {
     // ...
 }
 ```
 
-List the paths that should not be recorded automatically in `mugsun.oper-log.exclude-paths`; see [Operation log exclusions](/en/boot/configuration#operation-log-exclusions).
+Exclude noisy write paths via `mugsun.oper-log.exclude-paths`; see [Configuration](/en/boot/configuration).
 
-### Check that operation logs are untouched
+### SM3 + SM2 tamper-evident hash chain and verification
 
-Open System Settings → Operation Logs and click Verify Integrity. The backend checks the hash and signature of every record in order, and reports that the audit chain is intact when all of them pass.
+When `OperationLogService` appends a record, it locks the chain head row `sys_oper_log_chain` inside the transaction and guards against forks with a unique index on `chain_prev`:
 
-When something is wrong, the dialog shows Tampering detected, with the first failing record and the reason:
+1. Read the latest global `record_hash` as `prev_hash` (genesis value is `0`).
+2. Compute `record_hash = SM3(canonicalFields | prev_hash)` over operator, IP, HTTP method, URI, method signature, masked params, status, and error message.
+3. Sign `record_hash` with the dedicated audit signing key via `Sm2Util.signHex(record_hash)`.
+
+Open System Settings → Operation Log and click **Integrity Verify**. If tampering is found, the backend returns the first affected `tamperedId` and the reason:
 
 | Reason | Meaning |
 | --- | --- |
-| `哈希链断裂（记录被删除或插入）` | The record does not link to the one before it |
-| `记录内容被篡改` | The content does not match the hash computed when it was written |
-| `签名无效（记录被伪造）` | The hash matches but the signature does not verify |
+| Hash chain broken (record deleted or inserted) | `prev_hash` does not match the previous `record_hash` |
+| Record content tampered | Recomputed SM3 hash does not match stored `record_hash` |
+| Invalid signature (forged record) | Hash matches, but SM2 signature verification fails |
 
-### Record what changed in a row
+Before deleting expired operation logs, `LocalLogCleanPort` stores the last removed record's `id:record_hash` in parameter `monitor.oper-log.chain-anchor`. Full verification resumes from this anchor without false breaks.
 
-Change records are written by business code. First add `@AuditField` to the entity fields you want to track; when `dict` holds a dictionary code, values are shown as dictionary labels:
+### Stream-export operation logs
+
+Call `GET /system/oper-log/export?maxRows=100000` to download a UTF-8 CSV streamed in keyset batches.
+
+Memory stays bounded regardless of row count, and cells starting with `=`, `+`, `-`, or `@` are prefixed with a single quote to prevent spreadsheet formula injection.
+
+### Record data changes
+
+Annotate tracked entity fields with `@AuditField` and call `AuditService.record` with before and after snapshots:
 
 ```java
-@AuditField("昵称")
+@AuditField("Nickname")
 private String nickname;
 
-@AuditField(value = "状态", dict = "user_status")
+@AuditField(value = "Status", dict = "user_status")
 private Integer status;
 ```
-
-Take a copy of the entity before and after saving, and pass both to `AuditService`:
 
 ```java
 auditService.record("sys_user", user.getId().toString(), before, after, operator);
 ```
 
-A `null` `before` is recorded as a create, a `null` `after` as a delete, and both present as an update.
+Pass `null` for `before` on create, `null` for `after` on delete, or both on update. Clear sensitive fields such as passwords before calling.
 
-Field Changes in the detail view lists only the fields with `@AuditField`, and Snapshot Diff shows the two full snapshots. Snapshots are stored exactly as passed in, so clear fields such as passwords before the call.
+### Handle error logs and write general logs
 
-### Handle error logs
+Unhandled exceptions land in Error Log with status "Pending". Operators can mark each entry as "Handled" or "Ignored" with a note.
 
-Unhandled exceptions go to Error Logs with the status Pending; business errors do not. Click the edit button at the end of the row, choose Handled or Ignored in Claim & Handle, and add a handle note if you like.
-
-### Write general logs
-
-For business events that fit none of the logs above, write them with `UsualLogService`:
+Write custom business events through `UsualLogService` with level `info`, `debug`, `warn`, or `error` (content truncates at 1000 characters):
 
 ```java
-usualLogService.record("warn", "order-sync", "同步订单失败：" + reason, null);
+usualLogService.record("warn", "order-sync", "Order sync failed: " + reason, null);
 ```
 
-The first two arguments are the level and the business id, and the page filters by both. The level is `info`, `debug`, `warn` or `error`.
+### Unlock locked accounts
 
-The third argument is the content, which is cut off after 1000 characters. The last one is the tenant id; `null` means the current tenant.
+When an account exceeds failed login attempts, an **Unlock** action appears on its row in Login Log. Clicking it clears both the account lock key and the SMS phone lock key.
 
-### Unlock an account
-
-When an account is locked after repeated failed sign-ins, Unlock appears at the end of its row in Login Logs; click it and confirm to lift the lock.
-
-Two system parameters set the lock rule:
-
-- `security.login.fail-max` is the number of failures that locks an account, 5 by default.
-- `security.login.lock-minutes` is how many minutes the lock lasts, 10 by default.
+Lock thresholds are controlled by `security.login.fail-max` (default 5) and `security.login.lock-minutes` (default 10).
 
 ## Notes
 
-- The permission codes of login logs and operation logs are not attached to any menu, so only accounts with the `admin` role (wildcard `*`) can use these two pages.
-- Only the platform super admin can see change records. Among the built-in features, only editing a user writes change records.
-- Masking matches field names, and the list includes `code`. A business field named `code` shows only `***` in the operation log.
-- After the audit-signing key is replaced, older records fail verification; see [Audit-signing key pair](/en/boot/crypto-keys#audit-signing-key-pair).
-- Login logs, general logs and change records are not cleaned up automatically.
+- Chain verification (`GET /system/oper-log/verify`) requires platform super admin and permission `sys:oper-log:verify`.
+- Data audit logs are visible to the platform super admin only; built-in user edits write data audit entries automatically.
+- `AuditMask` includes `code` in its sensitive key list, so business fields named `code` are masked as `***`.
+- Unauthenticated write audits queue up to `mugsun.audit.anonymous-max-pending` (default 64) before falling back to synchronous writes.
+- Login logs, general logs, and data audit records are not purged automatically.
+
+::: details Audit-signing key persistence in containers and clusters
+When `MUGSUN_SIGN_PRIVATE_KEY` and `MUGSUN_SIGN_PUBLIC_KEY` are not configured, the backend generates a key pair under `<mugsun.home>/audit-sign-sm2.key`.
+
+Without a persistent volume in containers or shared env keys across multiple instances, old signatures will fail verification after restarts or across nodes. See [Keys and encryption](/en/boot/crypto-keys).
+:::
 
 ## Verify
 
-Verify the latest 100 operation log records:
+Verify the latest 100 operation log records (omit `limit` to verify the full chain in 1000-row cursor batches):
 
 ```bash
 curl -s "http://localhost:8080/system/oper-log/verify?limit=100" -H "Authorization: $TOKEN"
 ```
 
 ```json
-{"code":200,"success":true,"data":{"valid":true,"verified":100,"message":"审计链完整，共验签 100 条记录"},"msg":"操作成功","dataType":null}
+{"code":200,"success":true,"data":{"valid":true,"verified":100,"message":"Audit chain intact, verified 100 records"},"msg":"Operation succeeded","dataType":null}
 ```
 
-Without `limit`, all records are checked.
-
-Each record's `prev_hash` equals the `record_hash` of the record before it; compare them with this query:
+Inspect consecutive chain links directly in SQL:
 
 ```sql
 SELECT id, title, request_uri, prev_hash, record_hash
@@ -155,9 +157,9 @@ LIMIT 3;
 
 <div class="ms-cards">
 
-- [Configuration](/en/boot/configuration#audit-log) The queue limit for logs from unauthenticated requests, and the operation log exclusion paths.
-- [Keys and encryption](/en/boot/crypto-keys) How the audit-signing key pair is generated and where it is kept.
-- [Scheduled tasks](./job) Run the built-in `LogCleanProcessor` to clean up expired logs right away.
+- [Configuration](/en/boot/configuration) Anonymous audit queue limits, exclusion paths, and OTLP trace settings.
+- [Keys and encryption](/en/boot/crypto-keys) Generate, inject, and manage the audit-signing SM2 key pair.
+- [Scheduled tasks](./job) Run `LogCleanProcessor` on demand to purge expired logs.
 - [Error reference](/en/guide/errors) Look up causes and fixes by error message.
 
 </div>

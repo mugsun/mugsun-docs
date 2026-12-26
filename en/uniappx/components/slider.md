@@ -15,13 +15,13 @@ A single handle binds a number with `v-model`. For two handles, turn on `range` 
 ```vue
 <template>
   <!-- 基础与胶囊 -->
-  <ms-slider v-model="vBase" label />
+  <ms-slider v-model="vBase" label show-tooltip :format-tooltip="formatPct" />
   <ms-slider v-model="vCapsule" theme="capsule" label show-extreme-value />
   <!-- 刻度与步长 -->
   <ms-slider v-model="vStep" :step="20" :marks="marks" label />
   <ms-slider v-model="vDecimal" :min="0" :max="1" :step="0.1" label />
   <!-- 双游标区间 -->
-  <ms-slider range v-model:range-value="vUnit" :min="5" :max="50" label unit="K" />
+  <ms-slider range v-model:range-value="vUnit" :min="5" :max="50" label show-tooltip unit="K" />
   <ms-slider
     range
     theme="capsule"
@@ -34,6 +34,10 @@ A single handle binds a number with `v-model`. For two handles, turn on `range` 
 </template>
 
 <script setup lang="ts">
+function formatPct(val: number): string {
+  return val.toString() + '%'
+}
+
 const marks = ref<number[]>([0, 20, 40, 60, 80, 100] as number[])
 
 const vBase = ref(25)

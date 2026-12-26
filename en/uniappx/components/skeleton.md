@@ -14,27 +14,35 @@ Pick the placeholder shape with `theme`; a flashing effect is optional.
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 基础形态 -->
-  <ms-skeleton theme="avatar" />
-  <ms-skeleton theme="text" />
-  <ms-skeleton theme="image" />
-  <!-- 卡片与呼吸动效 -->
-  <ms-skeleton theme="card" :row="3" animation="flashed" />
-  <ms-skeleton theme="image" animation="flashed" />
-  <ms-skeleton theme="image" animation="flashed" />
-  <!-- 加载态切换 -->
+  <!-- 加载态无缝切换 -->
   <ms-skeleton :loading="skLoading" theme="card" :row="2" animation="flashed">
     <view>
-      <ms-avatar text="M" />
+      <ms-avatar text="M" tone="primary" />
       <view>
         <text>真实内容已就绪</text>
-        <text>当 loading 为 false 时无缝切入默认插槽。</text>
+        <text>内容加载完成后，平滑淡入真实卡片。</text>
       </view>
     </view>
   </ms-skeleton>
+  <!-- 基础形态 -->
+  <ms-skeleton theme="avatar" />
+  <ms-skeleton />
+  <ms-skeleton theme="image" />
+  <!-- 卡片、列表与微光扫光波 -->
+  <ms-skeleton theme="card" :row="3" animation="gradient" />
+  <ms-skeleton theme="list" :row="2" avatar-shape="round" animation="flashed" />
+  <ms-skeleton theme="image" animation="flashed" />
+  <!-- 自定义行列骨架 -->
+  <ms-skeleton :row-col="customRowCol" animation="gradient" />
 </template>
 
 <script setup lang="ts">
+const customRowCol = [
+  [{ width: '36%', height: '18px' }, { width: '24%', height: '18px' }],
+  [{ width: '100%', height: '14px' }],
+  [{ width: '68%', height: '14px' }],
+] as any[]
+
 const skLoading = ref(true)
 </script>
 ```

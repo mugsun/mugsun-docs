@@ -5,11 +5,9 @@ demo: pages/demo/media/chart
 
 # Chart
 
-`ms-chart` draws charts on a native canvas without any third-party chart library. `type` takes eight values that cover common shapes such as line, bar and pie.
+Cross-platform charting component offering eight shorthand chart types, native Apache ECharts 6 `:option` support, automatic theme syncing, and PNG export.
 
-Line, area and bar charts accept a second series for comparison and can stack the two; tapping a legend item hides that series.
-
-This is an optional plugin. Install `uni_modules/ms-chart` separately; it depends on `ms-ui`.
+This is an optional extension pack (`uni_modules/ms-chart`). It depends on `ms-ui` and requires `echarts` when compiling for Web.
 
 ## Basic usage
 
@@ -18,6 +16,7 @@ This is an optional plugin. Install `uni_modules/ms-chart` separately; it depend
 <template>
   <!-- 常用图表 -->
   <ms-chart
+    ref="gmvChart"
     type="line"
     :list="gmvTrend"
     :height="240"
@@ -26,7 +25,7 @@ This is an optional plugin. Install `uni_modules/ms-chart` separately; it depend
     @item-click="onItem"
     @ready="onChartReady"
   />
-  <ms-chart type="bar" :list="channelSales" :height="240" show-tip @item-click="onItem" />
+  <ms-chart :list="channelSales" @item-click="onItem" />
   <ms-chart type="pie" :list="categoryShare" :height="260" @item-click="onItem" />
   <!-- 面积、环形与多系列 -->
   <ms-chart type="area" :list="dauTrend" :height="220" smooth :show-label="false" show-tip />
@@ -156,29 +155,69 @@ function onChartReady(_payload: Record<string, any>): void {}
 ```
 <!-- demo-snippets:end -->
 
+## Native ECharts options and PNG export
+
+Pass `:option` for full Apache ECharts 6 options; colors and typography automatically adapt to light/dark themes and brand presets.
+
+```vue
+<template>
+  <ms-chart ref="chartRef" :option="customOption" :height="260" />
+  <ms-button size="sm" variant="outline" @click="onExport">Export PNG</ms-button>
+</template>
+
+<script setup lang="ts">
+const chartRef = ref<MsChartComponentPublicInstance | null>(null)
+const customOption = ref<Record<string, any>>({
+  xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] },
+  yAxis: { type: 'value' },
+  series: [{ type: 'line', smooth: true, data: [120, 182, 191, 234, 290] }],
+})
+
+async function onExport(): Promise<void> {
+  const path = await chartRef.value?.exportFile()
+  if (path != null && path.length > 0) {
+    uni.showToast({ title: 'Exported', icon: 'none' })
+  }
+}
+</script>
+```
+
+::: details Cross-platform tips and gotchas
+- Web mounts Apache ECharts 6 natively with full `:option` and `getChart()` access; App and Mini Program render via the built-in 2D Canvas engine.
+- Toggling dark mode, brand presets, or large-font scaling triggers an automatic redraw with no manual `redraw()` call required.
+- `exportFile()` returns a 2x PNG Data URL on Web and a local temporary file path on App / Mini Program while emitting `@export`.
+- When `list` is empty and no `:option` is provided, the component automatically shows an empty chart illustration instead of a blank canvas.
+:::
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| type | `string` | `'line'` | Chart type: line / area / bar / pie / ring / radar / scatter / funnel |
-| list | `UTSJSONObject[]` | `[]` | Data items, each with `label` and `value`; scatter charts may use `x` and `y` |
-| compareList | `UTSJSONObject[]` | `[]` | Second series for comparison in line, area and bar charts; ignored by other types |
+| option | `Record<string, any> \| null` | `null` | Standard Apache ECharts Option (takes precedence over shorthand props) |
+| type | `'line' \| 'area' \| 'bar' \| 'pie' \| 'ring' \| 'radar' \| 'scatter' \| 'funnel'` | `'line'` | Shorthand chart type |
+| list | `Record<string, any>[]` | `[]` | Data rows with `label`/`value` (or `x`/`y` for scatter) |
+| compareList | `Record<string, any>[]` | `[]` | Secondary comparison series for line, area, and bar charts |
 | height | `number` | `220` | Canvas height (px) |
-| showGrid | `boolean` | `true` | Whether to show horizontal grid lines and ticks |
-| showLabel | `boolean` | `true` | Whether to show value or percentage labels |
-| showLegend | `boolean` | `false` | Whether to show the legend; with two series, tapping an item hides that series |
-| smooth | `boolean` | `false` | Whether line and area charts use smooth curves |
-| showTip | `boolean` | `false` | Show a tip bar below the chart after a data point is tapped |
-| stack | `boolean` | `false` | Stack the two series when `compareList` is set on bar and area charts |
-| seriesName | `string` | `'系列一'` | Primary series legend name; the default is Chinese for "Series 1" |
-| compareName | `string` | `'系列二'` | Compare series legend name; the default is Chinese for "Series 2" |
+| showGrid | `boolean` | `true` | Displays horizontal grid lines and ticks |
+| showLabel | `boolean` | `true` | Displays value or percentage labels |
+| showLegend | `boolean` | `false` | Shows interactive legend (tap to toggle dual series) |
+| smooth | `boolean` | `false` | Smooth curves for line and area charts |
+| showTip | `boolean` | `false` | Displays a summary bar below the chart when a point is tapped |
+| stack | `boolean` | `false` | Stacks `list` and `compareList` on bar and area charts |
+| seriesName | `string` | `'系列一'` | Primary series legend name (auto-localized) |
+| compareName | `string` | `'系列二'` | Comparison series legend name (auto-localized) |
+| palette | `string[]` | `[]` | Custom series colors (uses theme-coordinated palette when empty) |
+| emptyText | `string` | `'暂无数据'` | Empty placeholder text (auto-localized) |
+| haptic | `boolean` | `true` | Light haptic feedback on point tap and legend toggle |
+| customClass | `string` | `''` | Extra CSS class on root |
 
 ## Events
 
 | Event | Arguments | Description |
 | --- | --- | --- |
-| item-click | `payload: UTSJSONObject` | Fires when a data point is tapped; `payload` has `index`, `label` and `value`, plus `compareValue` and `compareLabel` when a second series is set |
-| ready | `payload: UTSJSONObject` | Fires after each draw completes; `payload.points` is the number of data items |
+| item-click | `payload: Record<string, any>` | Fires on data point tap with `index`, `label`, `value`, and optional compare fields |
+| ready | `payload: Record<string, any>` | Fires once initial draw completes with `points` count |
+| export | `payload: { path: string }` | Fires after `exportFile()` produces a PNG |
 
 ## Methods
 
@@ -186,4 +225,9 @@ Call these through the component's `ref`. See [Calling component methods](/en/un
 
 | Method | Description |
 | --- | --- |
-| `redraw()` | Redraws the chart |
+| `redraw()` | Forces an immediate chart redraw |
+| `select(index: number)` | Highlights and selects the data point at `index` |
+| `clearSelection()` | Clears active highlight and bottom tip bar |
+| `setOption(opt: Record<string, any>, notMerge?: boolean)` | Imperatively applies an ECharts option object |
+| `exportFile(): Promise<string>` | Exports a 2x PNG (Data URL on Web, temp path on App/MP) |
+| `getChart(): any` | Returns the underlying ECharts instance (Web only) |

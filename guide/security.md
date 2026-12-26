@@ -1,0 +1,81 @@
+---
+title: 安全与工程质量
+description: mugsun 1.0.0 的国密加密、认证隔离、等保三级自检、变异测试与供应链门禁。
+---
+
+# 安全与工程质量
+
+mugsun 1.0.0 默认按生产级安全标准构建，核心防护均由代码强守卫与 CI 硬门禁兜底。
+
+<SecurityDefenseDiagram />
+
+下表汇总全部已落地并经过源码与流水线实证的安全机制。
+
+## 国密算法与数据加密
+
+平台密码学严格遵循 GM/T 国密规范（基于 BouncyCastle 与 Hutool），全链路统一使用 SM2、SM3 与 SM4-GCM。
+
+| 场景 | 算法与实现类 | 保护细节 |
+| --- | --- | --- |
+| 密码与敏感传输 | SM2（`Sm2Util`、`GmCryptoConfig`） | 登录、改密与注册密文提交，`prod` 缺密钥拒绝启动 |
+| 落库字段与接口加密 | SM4-GCM（`Sm4Util`、`Sm4GcmTypeHandler`） | 全量加密列写入认证密文（12B IV + 16B Tag），读取兼容旧数据 |
+| 密文检索盲索引 | HMAC-SM3（`BlindIndexService`） | `@SearchableField` 支持 `phone`、`id_card` 精确与 3-gram 检索 |
+| 通用摘要 | SM3（`GmDigestUtil`） | 审计链与摘要默认走 SM3；关国密时退回 SHA-256 |
+| 口令单向哈希 | Argon2id（`KdfBoundedPasswordEncoder`） | OWASP 参数加公平信号量防虚拟线程 OOM，登录自动升级旧 BCrypt |
+
+密钥生成脚本、环境变量格式与轮换迁移步骤见[密钥与加密](/boot/crypto-keys)。
+
+## 认证、权限与三模式多租户
+
+所有鉴权与数据边界都在服务端拦截，前端只按接口下发结果控制展示。
+
+| 防线 | 核心机制 | 详细文档 |
+| --- | --- | --- |
+| 会话与登录防护 | Sa-Token、行为验证码、登录锁定、`PlaintextPasswordTlsGate` | [在线会话](/boot/features/session) |
+| 多因素认证（MFA） | RFC 6238 TOTP（`TotpService`），密钥 SM4-GCM 加密，恢复码 Argon2id 存储 | [在线会话](/boot/features/session) |
+| 角色与接口权限 | `@SaCheckPermission`、`@SaCheckRole` 与 `sys_api_scope` 路径白名单 | [权限与附件](/boot/permissions) |
+| 行级数据权限 | `@DataScope` 六级规则，无部门或无角色默认不返回数据 | [数据权限](/boot/datascope/) |
+| 三模式多租户 | 共享表 `tenant_id`、独立 Schema 与独立数据库三档隔离 | [多租户](/boot/tenant/) |
+| 开放平台与 MCP | OAuth2（含 PKCE）、API Key 验签、防重放与 `McpAuthFilter` 鉴权 | [开放平台](/boot/open-api) |
+| 出站与动态限流 | `OutboundUrlValidator` 防 SSRF，Bucket4j 四维动态限流集群同步 | [动态限流](/boot/features/rate-limit) |
+
+## 防篡改审计哈希链与等保自检
+
+操作日志落库时通过 `OperationLogService` 串接防篡改链条，多实例在事务内串行锁链头防止分叉。
+
+- 每条记录计算 `record_hash = SM3(业务字段 || prev_hash)`，并用独立 SM2 审计密钥签名。
+- 管理后台支持一键全链验真，可精确定位首条被删改的记录主键（MySQL 8.4 实测 166/166 通过）。
+- `SecurityComplianceService` 对照等保 2.0 三级（GB/T 22239-2019）输出实时合规自检项。
+
+自检项覆盖生产守卫 `ProdHardeningGuard`、Argon2id、SM4-GCM、TOTP、SSRF 拦截与审计链状态。
+
+::: tip 生产上线自检
+开放公网前，建议按[上线安全清单](/boot/security-checklist)逐项执行只读验证命令。
+:::
+
+## 工程质量与供应链硬门禁
+
+每一项安全与功能承诺都由自动化测试、静态分析与软件供应链签名强制把关。
+
+| 门禁类型 | 工具与标准 | 实测结果 |
+| --- | --- | --- |
+| 后端单元测试 | JUnit 5 + jqwik 属性测试 | 364 个测试类，1,465+ 用例 CI 全绿 |
+| 核心安全变异测试 | PITest（13 个高危安全核心类） | **100%** 变异覆盖率与 **100%** 测试强度 |
+| 前端核心变异测试 | StrykerJS（`http/error.ts`、`http/lang.ts`） | **90%** 熔断门禁（高优线 95%），871 项单测 |
+| 静态安全扫描 | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`，零告警阻断合并 |
+| 依赖与镜像安全 | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVE，0 硬编码密钥 |
+| 供应链溯源 | CycloneDX SBOM + Sigstore OIDC Attestation | 构建产物随 CI 自动签名存证 |
+| 全页面真 UI 验收 | 无头 Chrome Playwright（零绕过） | **103 / 103** 页满分通过，978 次真实点击，6/6 反作弊金丝雀通过 |
+| 前端交付加固 | 非 root Nginx（`uid=101`）+ CSP E2E | 构建产物 0 `.map`、0 `eval` |
+| 巡检健康度 | 自动化健康巡检面板 `HEALTH_BOARD` | `P0 = 0`、`P1 = 0`、`P2 = 0` |
+
+## 下一步
+
+<div class="ms-cards">
+
+- [安全清单（上线前）](/boot/security-checklist) 逐项可执行只读验证命令，勾选状态自动保存在本地。
+- [密钥与加密](/boot/crypto-keys) 查看 SM2、SM4-GCM、盲索引与 Argon2id 的配置和迁移细节。
+- [性能压测基准](/guide/benchmark) 查看全链路安全开启下的千万级压测性能数据。
+- [信创与多数据库](/guide/xinchuang) 查看国密算法与国产操作系统、JDK、数据库的协同验证。
+
+</div>

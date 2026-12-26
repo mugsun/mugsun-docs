@@ -15,76 +15,48 @@ demo: pages/demo/form/picker-selected
 ```vue
 <template>
   <ms-picker-selected
-    ref="localPickerRef"
-    v-model:visible="localVisible"
-    v-model:value="localValue"
+    v-model:value="maxValue"
     :options="companies"
-    title="合作公司（多选）"
-    @confirm="onLocalConfirm"
+    :max="2"
+    field-label="最多选 2 家"
+    field-placeholder="请选择合作公司"
+    title="最多选 2 家公司"
+    @confirm="onMaxConfirm"
+    @overlimit="onMaxOverlimit"
   />
   <ms-picker-selected
-    v-model:visible="remoteVisible"
-    v-model:value="remoteValue"
-    :options="remoteOptions"
-    :local-search="false"
-    title="异步搜索公司"
-    placeholder="输入关键词如 深圳 / 上海"
-    @search="onRemoteSearch"
-    @confirm="onRemoteConfirm"
-  />
-  <ms-picker-selected
-    v-model:visible="singleVisible"
-    v-model:value="singleValue"
+    :value="['1']"
     :options="companies"
-    :multiple="false"
-    required
-    title="单选必选公司"
-    @confirm="onSingleConfirm"
+    disabled
+    field-label="禁用状态"
+    field-placeholder="不可打开"
+    :bordered="false"
+    title="禁用选择"
   />
 </template>
 
 <script setup lang="ts">
 const companies = [
-  { id: '1', name: '广州信瑞化妆品公司' },
-  { id: '2', name: '深圳市创明展览设计有限公司' },
-  { id: '3', name: '上海盟威实业发展有限公司' },
-  { id: '4', name: '国都期货有限公司' },
-  { id: '5', name: '山西宇达集团' },
-  { id: '6', name: '博达网络有限公司' },
-  { id: '7', name: '新贸易有限公司' },
-  { id: '8', name: '东莞市东辉仪器有限公司' },
-  { id: '9', name: '古兰电子科技有限责任公司' },
-  { id: '10', name: '邦达礼品公司' },
+  { id: '1', name: '示例科技（华南）有限公司' },
+  { id: '2', name: '示例设计工作室' },
+  { id: '3', name: '示例实业发展有限公司' },
+  { id: '4', name: '星辰云算科技有限公司' },
+  { id: '5', name: '示例供应链集团（暂停合作）', disabled: true },
+  { id: '6', name: '云舟网络科技有限公司' },
+  { id: '7', name: '清风贸易示例公司' },
+  { id: '8', name: '晨光精密仪器示例厂' },
+  { id: '9', name: '北辰电子科技示例公司' },
+  { id: '10', name: '青禾文创示例工作室' },
 ] as Record<string, any>[]
 
-const localValue = ref(['2', '8'] as string[])
+const maxValue = ref(['1'] as string[])
 
-const localVisible = ref(false)
-
-const remoteOptions = ref([] as Record<string, any>[])
-
-const remoteValue = ref([] as string[])
-
-const remoteVisible = ref(false)
-
-const singleValue = ref(['4'] as string[])
-
-const singleVisible = ref(false)
-
-function onLocalConfirm(ids: string[], labels: string[]) : void {
-  console.log('onLocalConfirm')
+function onMaxConfirm(ids: string[], _labels: string[]) : void {
+  console.log('onMaxConfirm')
 }
 
-function onRemoteSearch(keyword: string) : void {
-  console.log('onRemoteSearch')
-}
-
-function onRemoteConfirm(ids: string[], labels: string[]) : void {
-  console.log('onRemoteConfirm')
-}
-
-function onSingleConfirm(ids: string[], labels: string[]) : void {
-  console.log('onSingleConfirm')
+function onMaxOverlimit(limit: number) : void {
+  console.log('onMaxOverlimit')
 }
 </script>
 ```
@@ -94,7 +66,7 @@ function onSingleConfirm(ids: string[], labels: string[]) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| options | `UTSJSONObject[]` | `[]` | 选项列表，值和文字的字段名由 `valueKey` 和 `labelKey` 指定 |
+| options | `Record<string, any>[]` | `[]` | 选项列表，值和文字的字段名由 `valueKey` 和 `labelKey` 指定 |
 | value | `string[]` | `[]` | 选中项的值，可用 `v-model:value` |
 | visible | `boolean` | `false` | 是否显示 |
 | title | `string` | `'请选择'` | 标题 |

@@ -1,132 +1,127 @@
 # Server monitor and cache
 
-The Server Monitor page shows the backend process's current memory, CPU and request volume, and can export the table structure of the business database. The Cache page browses Redis keys by prefix; you can read a value or clear keys.
+Server Monitor displays live JVM memory, CPU, and HTTP traffic metrics and exports database schema docs. Cache Management lets you inspect and evict Redis keys strictly within an explicit business allowlist.
 
-![Server Monitor page: five metric cards, with the Database Doc and Refresh buttons at the top right](/screenshots/features/monitor.png)
+![Server Monitor page: five metric cards with Database Docs and Refresh buttons at top right](/screenshots/features/monitor.png)
 
 ## What it does
 
-- The Server Monitor page shows the backend process's resource usage and request volume on five cards.
-- The metrics come from Spring Boot Actuator and can also be read in the Prometheus format.
-- Database Doc exports the structure of every table in the business database as one Markdown file.
-- The Cache page groups Redis keys by prefix; you can inspect a single key or clear a whole group.
+- Show five metric cards for JVM memory, process CPU, live threads, uptime, and HTTP request volume.
+- Expose Spring Boot Actuator liveness/readiness probes and a Prometheus scrape endpoint.
+- Export all business database table schemas to Markdown via `DbDocService`.
+- Browse, inspect, and clear Redis keys grouped by allowlisted business prefixes.
 
 ## Enable it
 
-Both pages start with the backend. Which Actuator endpoints are exposed is set in `application.yml`:
+Both views start with the backend automatically. Actuator exposure is configured in `application.yml`:
 
 ```yaml
 management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
   endpoints:
     web:
       exposure:
         include: health,info,metrics,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 ```
 
-`health` and `info` need no sign-in and serve as liveness probes in deployment. The other endpoints require sign-in and an account with the `sys:monitor:list` permission.
-
-A role gets this permission when the Server Monitor menu is checked for it.
+| Endpoint | Access requirement | Purpose |
+| --- | --- | --- |
+| `/actuator/health` | Public | Overall health probe (including `liveness` and `readiness`) |
+| `/actuator/info` | Public | Basic application metadata |
+| `/actuator/metrics` | Login + `sys:monitor:list` | List and inspect Micrometer metrics |
+| `/actuator/prometheus` | Login + `sys:monitor:list` | Scrape metrics in Prometheus text format |
 
 ## Use it
 
-### Read the metrics
+### View server metrics
 
-Open System Settings → Server Monitor; the page reads the metrics below. Click Refresh to read them again.
+Open System Settings → Server Monitor to read live metrics and click **Refresh** to resample:
 
-| Card | Metric | Description |
+| Card | Actuator metric | Description |
 | --- | --- | --- |
-| JVM Memory | `jvm.memory.used` | Used memory (limit: `jvm.memory.max`) |
-| Process CPU | `process.cpu.usage` | CPU usage of the backend process |
-| JVM Threads | `jvm.threads.live` | Threads currently alive |
-| Uptime | `process.uptime` | Time since the process started |
-| HTTP Requests | `http.server.requests` | Requests and total time since startup |
+| JVM Memory | `jvm.memory.used` | Used memory compared against `jvm.memory.max` |
+| Process CPU | `process.cpu.usage` | Backend JVM process CPU usage |
+| JVM Threads | `jvm.threads.live` | Current live thread count |
+| Uptime | `process.uptime` | Elapsed time since process start |
+| HTTP Requests | `http.server.requests` | Total count, cumulative latency, and recent max latency |
 
-The memory and CPU cards have a progress bar that turns red above 90%. The HTTP Requests card also shows the recent maximum time of a single request.
+Memory and CPU progress bars turn red above 90%.
 
-Metrics that the page does not show can be read straight from the Actuator endpoints:
+### Export database docs
 
-| Endpoint | Returns |
+Click **Database Docs** (`GET /system/monitor/db-doc`, requires `sys:monitor:db-doc`) to preview all business tables and download a Markdown schema reference.
+
+Each table becomes a section listing column names, types, nullability, and SQL comments.
+
+### Inspect and clear cache keys
+
+Open System Settings → Cache Management (`sys:cache:manage`). The left pane lists allowed cache groups and the right pane shows keys in the selected group.
+
+![Cache Management page: cache groups on the left and keys under mugsun:serial on the right](/screenshots/features/cache.png)
+
+For security isolation, `CacheKeyWhitelist` enforces an explicit allowlist of 5 business prefixes only:
+
+| Allowed prefix | Usage |
 | --- | --- |
-| `/actuator/metrics` | The names of all metrics |
-| `/actuator/metrics/{name}` | The value of one metric |
-| `/actuator/prometheus` | All metrics in the Prometheus text format |
+| `mugsun:serial` | Serial number increment counters |
+| `mugsun:dict` | Dictionary cache entries |
+| `mugsun:config` | Business config cache entries |
+| `mugsun:param` | System parameter cache entries |
+| `mugsun:region` | Administrative region cache entries |
 
-### Export the database doc
-
-Click Database Doc on the Server Monitor page; the dialog lists every table in the business database. Click Download Markdown to save it as a file.
-
-Each table has its own section with one row per column, giving the type, nullability and comment. Comments come from the `COMMENT` written when the table was created and are empty where none was written.
-
-This button requires the `sys:monitor:db-doc` permission.
-
-### Inspect and clear keys
-
-Open System Settings → Cache. The left side lists the cache groups with the number of keys in each; click a group and the right side lists its keys.
-
-![Cache page: two cache groups on the left, and the three keys of the mugsun:serial group on the right](/screenshots/features/cache.png)
-
-Keys are grouped by their first two segments; for example, `mugsun:serial:ORDER:20261121` belongs to `mugsun:serial`.
-
-- View shows the key's type, remaining seconds and value.
-- Clear deletes one key.
-- Clear This Group deletes every key in the group.
-
-When the remaining seconds are `-1`, the key never expires. Only keys of the string type can show their value.
+- Click **View** to see key type, TTL in seconds (`-1` means no expiry), and string value.
+- Click **Clear** or **Clear Group** to delete matching Redis keys immediately.
 
 ## Notes
 
-- Only the platform super admin can call the endpoints behind the Cache page and Database Doc.
-- The Cache page lists only keys that start with `mugsun:`. Login sessions start with `Authorization:` and the system parameter cache starts with `param:`, so neither is listed.
-- Clearing deletes the Redis key directly and cannot be undone. Check what a key is used for before clearing it.
-- Serial number counters are under `mugsun:serial`. Clearing one does not produce duplicate numbers; the next number continues from the last value recorded in the database.
-- The database document covers only the tables of the business database; the tables of the tracking database `mugsun_track` are not included.
-- When reading metrics, put the token in the `Authorization` header as it is; adding a `Bearer` prefix returns 401.
+- Cache Management and Database Docs are restricted to the platform super admin.
+- Auth tokens (`Authorization:*`, `mugsun:auth:*`), TOTP replay keys, rate-limit buckets, and tracking queues are outside the allowlist and cannot be inspected or deleted here.
+- Clearing `mugsun:serial` counters never causes duplicate numbers; the next call resumes from the last database record.
+- Database Docs covers the primary business database only and excludes the separate `mugsun_track` database.
+- Send the raw token in the `Authorization` header when calling protected Actuator endpoints; do not prepend `Bearer `.
 
 ## Verify
 
-The liveness endpoint needs no sign-in:
+Check health and readiness probes without signing in:
 
 ```bash
 curl -s http://localhost:8080/actuator/health
 ```
 
 ```json
-{"status":"UP"}
+{"status":"UP","groups":["liveness","readiness"]}
 ```
 
-Read one metric:
+Read a metric with an authorized token:
 
 ```bash
 curl -s http://localhost:8080/actuator/metrics/jvm.threads.live -H "Authorization: $TOKEN"
 ```
 
-```json
-{"name":"jvm.threads.live","description":"The current number of live threads including both daemon and non-daemon threads","baseUnit":"threads","measurements":[{"statistic":"VALUE","value":63.0}],"availableTags":[]}
-```
-
-Without a token the response is 401:
-
-```json
-{"code":401,"success":false,"data":null,"msg":"请求未授权","dataType":null}
-```
-
-List the cache groups:
+List allowlisted cache groups and key counts:
 
 ```bash
 curl -s http://localhost:8080/system/cache/groups -H "Authorization: $TOKEN"
 ```
 
 ```json
-{"code":200,"success":true,"data":[{"name":"mugsun:serial","count":3},{"name":"mugsun:track","count":1548}],"msg":"操作成功","dataType":null}
+{"code":200,"success":true,"data":[{"name":"mugsun:serial","count":3},{"name":"mugsun:region","count":1}],"msg":"Operation succeeded","dataType":null}
 ```
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Logs and auditing](./log) Access logs record how long each request took, and error logs record unhandled exceptions.
-- [Serial numbers](./serial-number) The counters under `mugsun:serial` are produced by serial number rules.
-- [Security checklist](/en/boot/security-checklist) Before going live, confirm that only `health` and `info` are reachable without signing in.
-- [Tenants and plans](/en/boot/tenant/manage#platform-endpoints) Which endpoints are for the platform super admin only.
+- [Logs and auditing](./log) Review slow API access logs, error logs, and OTLP trace export.
+- [Serial numbers](./serial-number) Learn how `mugsun:serial` counters recover from the database.
+- [Security checklist](/en/boot/security-checklist) Confirm Actuator exposure rules before production rollout.
+- [Tenants and plans](/en/boot/tenant/manage) Review endpoints restricted to the platform super admin.
 
 </div>

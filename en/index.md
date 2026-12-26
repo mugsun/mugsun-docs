@@ -2,8 +2,8 @@
 layout: home
 markdownStyles: false
 pageClass: ms-landing
-title: An open-source admin platform with analytics, GIS and AI
-description: mugsun is an open-source admin platform. The backend and the admin console ship together, and product analytics, GIS and AI come as three optional modules.
+title: mugsun 1.0.0 · Open-source full-stack enterprise admin platform
+description: mugsun 1.0.0 is an MIT-licensed full-stack admin platform with optional analytics, GIS, and AI modules, verified by 10M-row multi-DB benchmarks and GM/T security.
 landing:
   ui:
     copy: Copy
@@ -11,32 +11,32 @@ landing:
     copyFailed: Not copied
     replay: Replay
     demo: Demo data
-    facts: A few numbers
+    facts: Verified numbers
   hero:
     badge:
-      text: MIT licensed, source on GitHub
-      link: https://github.com/mugsun
+      text: v1.0.0 GA Released · MIT License
+      link: /en/guide/upgrade/
     # {track}, {gis} and {ai} are the three words in the title you can click; their text is in words
     title:
       - Open-source
-      - admin platform with
+      - enterprise platform with
       - "{track}, {gis} and {ai}"
     words:
       track: analytics
       gis: GIS
       ai: AI
-    lead: The backend and the admin console ship together, with multi-tenancy, workflows and code generation already built. Product analytics, GIS and AI are three optional modules, and you can leave out the ones you don't need.
+    lead: Backend and admin console ship together, proven by 10M-row five-database benchmarks, GM/T security, and 103-route real-UI E2E. Leave out optional modules you don't need.
     actions:
-      - text: Get started
+      - text: 5-min quickstart
         link: /en/guide/getting-started
         theme: brand
-      - text: What's included
-        link: /en/guide/introduction
-        theme: alt
       - text: Benchmarks
         link: /en/guide/benchmark
         theme: alt
-    note: All you need to try it is Docker. Three commands open the admin console on your machine.
+      - text: Try ms-ui live
+        link: /en/demo#ms-ui
+        theme: alt
+    note: All you need to try it is Docker. Three commands launch the full admin console locally.
     # The globe on the right of the first screen and the panel under it. The numbers come from a local demo environment.
     globe:
       hint: Drag to turn the globe
@@ -112,106 +112,105 @@ landing:
             q: Top pages
             a: "{/} 1,178 views · {/item} 678 · {/cart} 251"
   facts:
-    - value: 1 JAR
-      label: The backend builds into one executable JAR and needs only PostgreSQL and Redis at runtime
-    - value: 3 modules
-      label: GIS, analytics and AI are packaged on demand, so you can leave out what you don't need
-    - value: 119 components
-      label: ms-ui, a uni-app x component library for apps, mini programs and H5
-    - value: MIT
-      unit: licensed
-      label: The source of the backend, admin console, analytics SDK and ms-ui is on GitHub
+    - value: 19.99 ms
+      label: Median P50 latency across all 103 routes on 10.07M-row PostgreSQL 16 with 100% pass rate
+    - value: 5 databases
+      label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
+    - value: 151 components
+      label: ms-ui cross-platform library with 9 scene templates and 120 interactive H5 docs pages
+    - value: 100%
+      label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
-    title: See what it looks like
-    lead: Real screenshots from a local run with demo data, a few of them showing the Chinese UI.
+    title: Inspect real screens, or tap live H5
+    lead: Real 1.0.0 screenshots from a local run; switch to Mobile components to interact with the live ms-ui H5 demo right inside the window.
     more: Read the docs
-    list: Screenshots
+    list: Preview
     theme:
-      label: Theme of the screenshot
+      label: Preview theme
       dark: Dark
       light: Light
     items:
-      - title: Overview
-        text: Traffic trends, traffic sources and top pages on one page.
+      - title: Workbench
+        text: Key metrics, workflow tasks, announcements, version log, and the AI assistant drawer in one place.
+        src: /screenshots/pc-workbench.png
+        dark: /screenshots/pc-workbench-dark.png
+        alt: mugsun 1.0.0 admin console workbench
+        label: Workbench
+        link: /en/pc/workbench
+      - title: Analytics overview
+        text: Traffic trends, sources, and top pages on one screen, dogfooding the browser SDK out of the box.
         src: /readme/track-overview-en.png
         dark: /screenshots/track/track-overview-dark-en.png
         alt: The analytics overview page
         label: Analytics / Overview
         link: /en/track/
       - title: Map workspace
-        text: Draw points, lines and polygons, save them as a scene, and overlay layers for spatial analysis.
+        text: Draw points, lines, and polygons, save scenes, and switch between 2D OpenLayers and 3D Cesium.
         src: /screenshots/gis/gis-workspace.png
         dark: /screenshots/gis/gis-workspace-dark.png
         alt: The GIS map workspace
         label: GIS / Map
         link: /en/pc/gis
       - title: AI app orchestration
-        text: Connect models and knowledge bases into an AI app on a canvas.
+        text: Wire LLMs, knowledge bases, and MCP tools on a visual canvas with quotas and token billing.
         src: /screenshots/pc/ai-app-orchestration.png
         dark: /screenshots/pc/ai-app-orchestration-dark.png
         alt: The app orchestration canvas with node properties on the right
         label: AI Center / App orchestration
         link: /en/pc/designer#ai-app-orchestration
-      - title: Session replay
-        text: Replay what a user did session by session, with password fields never recorded.
-        src: /readme/track-replay-en.png
-        dark: /screenshots/track/track-replay-dark-en.png
-        alt: The session replay player
-        label: Analytics / Session replay
-        link: /en/track/plugins
       - title: Menus and permissions
-        text: Menus and button permissions are maintained here, and the frontend renders what the backend returns.
+        text: Maintain routes, button grants, and API scopes in one place; the console renders what the backend returns.
         src: /readme/system-menu.png
         dark: /screenshots/pc/system-menu-dark.png
         alt: The menu management page under System
         label: System / Menus
         link: /en/boot/permissions
       - title: Code generation
-        text: Preview every file before you generate, then download.
+        text: Import tables or model with AI, then preview backend, Vue 3, and menu SQL files before downloading.
         src: /screenshots/codegen/gen-preview.png
         dark: /screenshots/codegen/gen-preview-dark.png
         alt: The code generation preview dialog
-        label: System / Code generation
+        label: Low-code / Code generation
         link: /en/boot/codegen/
-      - title: Mobile components
-        text: The ms-ui component demo, which you can try right on the docs pages.
+      - title: Mobile components (Live H5)
+        text: Click to launch the live interactive ms-ui H5 phone demo right here with dark and light theme sync.
         src: /readme/uniappx-demo.png
-        alt: The ms-ui component demo
-        label: ms-ui demo
+        alt: Live ms-ui mobile component demo
+        label: ms-ui live H5 demo
         link: /en/uniappx/
         fit: contain
+        liveDemo: true
   # The switches for the three optional modules. The page builds the command from the switches; only the words are here.
   modules:
     title:
       - Three optional modules.
       - Use only what you need
-    lead: You decide at build time which modules go into the JAR, and a module that is in the JAR can still be switched off at startup. Flip the switches and watch the right side change.
+    lead: Pick modules at Maven build time via profiles, or disable bundled modules at startup with environment variables.
     fixed: Always in
     core:
       name: Core
       code: mugsun-boot-core
-      text: Accounts, permissions, tenants and workflows
+      text: Accounts, RBAC, 3-mode tenancy, workflows, and GM/T security
     # short is what the module is called in the comments of the command
     items:
       - key: track
         name: Analytics
         short: analytics
         code: mugsun-boot-track
-        text: Receives, aggregates and replays analytics data
+        text: Ingestion, funnels, Web Vitals, error issues, and replay
       - key: gis
         name: GIS and maps
         short: GIS
         code: mugsun-boot-gis
-        text: Layers, spatial queries and vector tiles
+        text: Layers, spatial queries, vector tiles, and 3D scenes
       - key: ai
         name: AI center
         short: AI
         code: mugsun-boot-ai
-        text: Models, chats and knowledge bases
+        text: Spring AI, RAG knowledge bases, app canvas, and MCP server
     jar: The JAR you get
     menu: The admin console menu
-    menuHint: A module that is off leaves the menu
-    # the names the admin console shows in English
+    menuHint: Disabled modules return 404 and leave the menu automatically
     menuItems:
       - text: Workbench
       - text: Tracking
@@ -237,139 +236,137 @@ landing:
       two: For two modules, build the full package
       off: Then switch {name} off at startup
   # Six built-in features. kind picks the small diagram on the card, demo holds the words in it.
-  # Analytics, GIS and AI are covered by the first screen and the optional modules, so they are not listed again.
   features:
     title:
-      - The usual admin features,
-      - already built
-    lead: They all live in one codebase and work as soon as you sign in to the admin console. Each has its own page in the docs.
+      - Enterprise essentials,
+      - ready out of the box
+    lead: Access control, isolation, workflows, Xinchuang, and security defenses live in one verified 1.0.0 codebase.
     items:
       - kind: perm
-        title: Users and permissions
-        text: Users, roles and menus are managed in the console, and the backend enforces button permissions and data scope.
+        title: RBAC and 6-rule data scope
+        text: Menus, buttons, API paths, and six `@DataScope` row rules are enforced strictly on the backend.
         link: /en/boot/permissions
         demo:
           roles: [Manager, Staff]
           scope: Data scope
           scopes: [Department and sub-departments, Own data only]
       - kind: tenant
-        title: Multi-tenancy
-        text: One database and one set of tables serve many tenants, and queries and updates get the current tenant's condition automatically.
+        title: 3-mode multi-tenancy
+        text: Supports shared `tenant_id` rows, dedicated schemas, and dedicated databases with fail-closed context checks.
         link: /en/boot/tenant/
         demo:
           auto: added for you
       - kind: flow
-        title: Workflows
-        text: Design flows in the browser with conditions, parallel branches and countersigning; an approval step can go to AI for a first review.
+        title: Workflows and AI review
+        text: Visual Warm-Flow designer with conditions, parallel branches, countersigning, and AI pre-review nodes.
         link: /en/boot/features/workflow
         demo:
           nodes: [Start, AI review, if, Approve, End]
           parallel: parallel
       - kind: gen
-        title: Code generation
-        text: Generate backend and frontend code from a table, and preview every file before you generate.
+        title: AI modeling and codegen
+        text: Import tables or describe models in natural language, then preview backend, Vue 3, and menu SQL files.
         link: /en/boot/codegen/
       - kind: gm
-        title: SM crypto and Chinese databases
-        text: SM2 encrypts traffic and SM4 encrypts fields; the database can be switched to KingbaseES or Dameng.
-        link: /en/boot/configuration
+        title: GM/T crypto and multi-DB
+        text: SM2 transit, SM4-GCM field encryption, and HMAC-SM3 blind indexes across five 10M-row verified databases.
+        link: /en/guide/xinchuang
         demo:
           rows:
             - algo: SM2
-              use: transit
+              use: transit & sign
             - algo: SM3
-              use: digest
-            - algo: SM4
-              use: fields
-          db: [PostgreSQL, KingbaseES, Dameng]
+              use: blind index
+            - algo: SM4-GCM
+              use: encrypted cols
+          db: [PostgreSQL, MySQL, openGauss, DM8, KingbaseES]
       - kind: open
-        title: Open platform
-        text: Open your APIs to other systems with API keys or OAuth2, with request signing, rate limits and IP allow-lists.
-        link: /en/boot/open-api
+        title: Security, Open API and MCP
+        text: Bounded Argon2id, TOTP MFA, SM3+SM2 audit hash chains, plus OAuth2, API keys, and authenticated MCP.
+        link: /en/guide/security
         demo:
           again: Sent again unchanged
           replay: replayed request
   # The tech stack is written only here, in tags
   products:
     title:
-      - Use the whole stack,
-      - or just one part
-    lead: mugsun is made of several independent repositories, and each one has its own section in these docs.
+      - Adopt the whole stack,
+      - or just one piece
+    lead: mugsun 1.0.0 is built from independent MIT repositories, each documented and usable on its own.
     docs: Read the docs
     items:
       - name: mugsun-boot
-        role: Backend
-        text: Accounts, permissions, tenants and workflows are in this JAR, with GIS, analytics and AI as optional modules.
+        role: Backend · 1.0.0
+        text: Single executable JAR with RBAC, 3-mode tenancy, workflows, 8 storage providers, and 3 optional modules.
         tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /en/boot/
         repo: https://github.com/mugsun/mugsun-boot
       - name: mugsun-pc
-        role: Admin console
-        text: Ships with pages for system management, workflows and tenant operations, and menus and button permissions come from the backend.
+        role: Admin console · 1.0.0
+        text: 103 verified pages covering system administration, visual designers, GIS, AI center, and analytics.
         tags: [Vue 3, Vite 7, Element Plus, Pinia]
         link: /en/pc/
         repo: https://github.com/mugsun/mugsun-pc
       - name: "@mugsun/track-web"
-        role: Analytics SDK
-        text: Collects page views, clicks and errors in the browser and reports them to the mugsun backend.
+        role: Analytics SDK · 1.0.0
+        text: Lightweight browser SDK (core <=8 KB gzip) with inputs masked by default, replay, and Web Vitals.
         tags: [TypeScript, npm, rrweb]
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile component library
-        text: "A component library for uni-app x: every component page lists props, events and slots, and the ones with a demo can be tried in place."
-        tags: [uni-app x, uvue, uts]
+        role: Mobile UI · v1.0.1
+        text: uni-app x Vapor-mode library with 151 components, 9 scene templates, and live H5 previews in the docs.
+        tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
       - name: mugsun-core
-        role: Shared library
-        text: The unified response body, global exception handling and API encryption, which the backend depends on and you can also use on its own.
-        tags: [BOM, Spring Boot Starter]
+        role: Shared library · 1.0.0
+        text: Published on Maven Central with a BOM, core utilities, and 16 Spring Boot 4 Starters.
+        tags: [BOM, Spring Boot 4 Starter]
         link: /en/core/
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
-        role: Project generator
-        text: Pick a project type and optional modules to download the project as a zip; the mugsun templates are not wired in yet.
+        role: Project generator · In dev
+        text: Spring Initializr wizard for scaffolding projects; currently outputs a generic skeleton and runs locally only.
         tags: [Spring Initializr, In development]
         link: /en/start/
         repo: https://github.com/mugsun/mugsun-start
   start:
     title:
-      - Three commands
-      - to run it locally
-    lead: You only need Docker. The database, Redis, the backend and the admin console all start in containers.
+      - Three commands,
+      - running locally in 5 minutes
+    lead: No JDK or Node required — only Docker. PostgreSQL, Redis, backend, and console all start in containers.
     steps:
-      - title: Clone and start
-        text: The first start builds the images, and how long that takes depends on your network.
-      - title: Get the admin password
-        text: The third command prints the password for admin.
-      - title: Sign in
-        text: Open http://127.0.0.1:8088 and sign in as admin. You must change the password on first sign-in.
+      - title: Clone and launch
+        text: The first run builds images locally and initializes the single-baseline schema automatically.
+      - title: Print the admin password
+        text: The random initial password lives in an isolated volume and is revealed by the third command.
+      - title: Sign in and explore
+        text: Open http://127.0.0.1:8088, sign in as admin, and set a new password on first login.
     action:
-      text: See the full steps
+      text: Source dev & troubleshooting
       link: /en/guide/getting-started
-    # step is the step above that the command belongs to, counting from 0
     lines:
       - comment: Clone the backend repository
         cmd: git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
         step: 0
-      - comment: Build the images and start everything
+      - comment: Build images and start the full 1.0.0 stack
         cmd: docker compose -f docker-compose.full.yml up -d --build
         step: 0
-      - comment: Print the admin password
+      - comment: Print the generated admin password
         cmd: docker compose -f docker-compose.full.yml run --rm init show
         step: 1
     open: Open http://127.0.0.1:8088 and sign in as admin
-  # Six reading tracks, three pages each, to be read in order
+  # Six role-based reading tracks
   paths:
     label: Reading tracks
     title:
       - Start from
-      - what you want to do
-    lead: You don't have to read everything. Pick a track and read its three pages in order.
+      - what you need right now
+    lead: Skip reading cover to cover. Pick a track and reach your goal in minutes.
     items:
-      - title: New to mugsun
-        text: See what's included, then run it on your machine.
+      - title: First time with mugsun
+        text: Understand the stack, launch locally, and try the live demo.
         links:
           - text: Introduction
             link: /en/guide/introduction
@@ -377,10 +374,19 @@ landing:
             link: /en/guide/getting-started
           - text: Architecture
             link: /en/guide/architecture
+          - text: Live demo
+            link: /en/demo
+      - title: Evaluate performance, security & Xinchuang
+        text: Verified benchmarks, compliance controls, and multi-DB proofs.
+        links:
           - text: Benchmarks
             link: /en/guide/benchmark
+          - text: Security & quality
+            link: /en/guide/security
+          - text: Xinchuang & multi-DB
+            link: /en/guide/xinchuang
       - title: Build backend APIs
-        text: From one endpoint to a full set of CRUD endpoints.
+        text: Go from one endpoint to full CRUD and code generation.
         links:
           - text: Your first API
             link: /en/boot/tutorial/first-api
@@ -388,17 +394,17 @@ landing:
             link: /en/boot/tutorial/first-crud
           - text: Code generation
             link: /en/boot/codegen/
-      - title: Build admin console pages
-        text: Start the frontend, then write pages and forms the standard way.
+      - title: Build console & mobile UI
+        text: Start the console dev server or browse live ms-ui components.
         links:
           - text: Development
             link: /en/pc/development
           - text: UI self-check
             link: /en/pc/ui-check
-          - text: Form validation
-            link: /en/pc/form-validation
-      - title: Add analytics to your product
-        text: Install the SDK and send your first event.
+          - text: ms-ui library
+            link: /en/uniappx/
+      - title: Add self-hosted analytics
+        text: Install the SDK, send your first event, and verify privacy.
         links:
           - text: Install & setup
             link: /en/track/install
@@ -406,72 +412,72 @@ landing:
             link: /en/track/first-event
           - text: Privacy
             link: /en/track/privacy
-      - title: Deploy to a server
-        text: The settings to change and the checklist to run before going live.
-        links:
-          - text: Docker deployment
-            link: /en/pc/deploy-docker
-          - text: Configuration
-            link: /en/boot/configuration
-          - text: Security checklist
-            link: /en/boot/security-checklist
-          - text: Performance benchmarks
-            link: /en/guide/benchmark
-      - title: Something went wrong
-        text: Look up the error message first, then check the FAQ.
+      - title: Troubleshoot or go live
+        text: Search errors in seconds or verify your production checklist.
         links:
           - text: Error reference
             link: /en/guide/errors
           - text: FAQ
             link: /en/guide/faq
-          - text: Upgrade guide
-            link: /en/guide/upgrade/
+          - text: Configuration
+            link: /en/boot/configuration
+          - text: Security checklist
+            link: /en/boot/security-checklist
   cta:
-    title: Run it on your machine first
-    text: All you need to try it is Docker. When you want to change the code, start the backend and the admin console separately.
+    title: Launch mugsun 1.0.0 on your machine
+    text: Three Docker commands start the full platform locally, or jump straight into the interactive ms-ui H5 demo.
     actions:
-      - text: Get started
+      - text: 5-min quickstart
         link: /en/guide/getting-started
         theme: brand
+      - text: Try ms-ui live
+        link: /en/demo#ms-ui
+        theme: alt
       - text: View on GitHub
         link: https://github.com/mugsun
         theme: alt
   footer:
-    tagline: An open-source admin platform with analytics, GIS and AI
+    tagline: Open-source full-stack enterprise admin platform · 1.0.0 MIT
     columns:
       - title: Repositories
         links:
           - text: mugsun-boot
-            note: Backend
+            note: Backend 1.0.0
             link: /en/boot/
           - text: mugsun-pc
-            note: Admin console
+            note: Console 1.0.0
             link: /en/pc/
           - text: "@mugsun/track-web"
-            note: Analytics SDK
+            note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile components
+            note: Mobile v1.0.1
             link: /en/uniappx/
           - text: mugsun-core
-            note: Shared library
+            note: Shared 1.0.0
             link: /en/core/
-      - title: Docs
+      - title: Docs & Proof
         links:
-          - text: Introduction
-            link: /en/guide/introduction
           - text: Getting started
             link: /en/guide/getting-started
-          - text: Architecture
-            link: /en/guide/architecture
           - text: Benchmarks
             link: /en/guide/benchmark
+          - text: Security & quality
+            link: /en/guide/security
+          - text: Xinchuang & multi-DB
+            link: /en/guide/xinchuang
+          - text: Error reference
+            link: /en/guide/errors
           - text: FAQ
             link: /en/guide/faq
-          - text: Changelog
-            link: /en/guide/changelog
       - title: More
         links:
+          - text: Live demo
+            link: /en/demo
+          - text: Upgrade guide
+            link: /en/guide/upgrade/
+          - text: Changelog
+            link: /en/guide/changelog
           - text: GitHub
             link: https://github.com/mugsun
           - text: 简体中文

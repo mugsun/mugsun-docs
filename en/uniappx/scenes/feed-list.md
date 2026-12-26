@@ -5,34 +5,52 @@ demo: pages/scene/feed-list
 
 # Message Feed
 
-Full inbox feed template combining live search, segmented filters, pull-to-refresh, swipe actions, and empty states.
+Inbox and notification feed template combining live keyword search, unread filtering, pull-to-refresh, mutually exclusive swipe actions, and undoable deletions.
 
-## Components Used
+## Component Composition
 
-- Header: [Navbar](../components/navbar) · [Search](../components/search) · [Segmented](../components/segmented)
-- List: [Pull Refresh](../components/pull-refresh) · [Swipe Cell](../components/swipe-cell) · [Badge](../components/badge)
-- Feedback: [Action Sheet](../components/action-sheet) · [Snackbar](../components/snackbar) · [Skeleton](../components/skeleton) · [Empty](../components/empty) · [Loading](../components/loading)
+| Component | Tag | Role in this scene |
+| --- | --- | --- |
+| [Navbar](../components/navbar) | `ms-navbar` | Page header with title and optional mark-all-read action |
+| [Search](../components/search) | `ms-search` | Filters messages live by title or summary |
+| [Segmented](../components/segmented) | `ms-segmented` | Toggles between All and Unread message views |
+| [Pull Refresh](../components/pull-refresh) | `ms-pull-refresh` | Handles pull-down sync and scroll events |
+| [Swipe Cell](../components/swipe-cell) | `ms-swipe-cell` | Reveals row actions on left swipe with single-row exclusivity |
+| [Badge](../components/badge) | `ms-badge` | Displays unread count on each thread |
+| [Snackbar](../components/snackbar) | `ms-snackbar` | Bottom undo bar immediately after deleting or archiving |
+| [Skeleton](../components/skeleton) | `ms-skeleton` | Placeholder rows during initial fetch |
+| [Empty](../components/empty) | `ms-empty` | Empty state when search or unread filter yields no matches |
 
-## Key Highlights
+## Interaction Recipe
 
-- Pairs `ms-navbar`, `ms-search`, and `ms-segmented` for instant keyword and unread filtering.
-- Wraps rows in `ms-swipe-cell` for quick swipe actions, backed by an undo `ms-snackbar`.
-- Renders `ms-skeleton` during initial fetch and switches cleanly to `ms-empty` when filtered results are empty.
+- Track `openedId` and bind `:opened="openedId == item['id']"` so opening one swipe cell closes any previously opened row.
+- Cache the removed row snapshot before deleting so the `ms-snackbar` undo button restores it cleanly.
+- Clear `openedId` on `@scroll` so open action trays collapse automatically once the user scrolls.
 
 ## Page Skeleton
 
 ```vue
 <template>
   <view :class="pageClass">
-    <ms-navbar title="Messages" />
+    <ms-navbar title="Messages" :fixed="false" />
     <ms-search v-model="keyword" placeholder="Search messages" />
-    <ms-segmented v-model="filter" :options="filters" />
+    <ms-segmented v-model:value="filterIndex" :options="filters" block />
 
-    <ms-pull-refresh v-model="refreshing" @refresh="onRefresh">
+    <ms-pull-refresh
+      v-model="refreshing"
+      fill
+      @refresh="onRefresh"
+      @scroll="openedId = ''"
+    >
       <ms-skeleton v-if="loading" :rows="4" />
       <ms-empty v-else-if="filtered.length == 0" description="No matching messages" />
       <view v-else>
-        <ms-swipe-cell v-for="item in filtered" :key="item['id']">
+        <ms-swipe-cell
+          v-for="item in filtered"
+          :key="item['id']"
+          :opened="openedId == item['id']"
+          @open="openedId = item['id'] as string"
+        >
           <ms-cell :title="item['title']" :description="item['desc']">
             <template #note>
               <ms-badge v-if="(item['unread'] as number) > 0" :count="item['unread']" />
@@ -45,31 +63,37 @@ Full inbox feed template combining live search, segmented filters, pull-to-refre
       </view>
     </ms-pull-refresh>
 
-    <ms-snackbar v-model:visible="showUndo" content="Message deleted" action-text="Undo" @action="onUndo" />
+    <ms-snackbar
+      v-model:visible="showUndo"
+      content="Message deleted"
+      placement="bottom"
+      action-text="Undo"
+      @action="onUndo"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
-import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui/common/theme'
+import { msThemeClass, syncMsNavBar } from '@/uni_modules/ms-ui'
 
 const pageClass = computed((): string => msThemeClass('feed-page'))
 const keyword = ref('')
-const filter = ref('all')
-const filters: Record<string, any>[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Unread', value: 'unread' },
-]
+const filterIndex = ref(0)
+const filters = ['All', 'Unread']
 const loading = ref(false)
 const refreshing = ref(false)
+const openedId = ref('')
 const showUndo = ref(false)
+const lastRemoved = ref<Record<string, any> | null>(null)
+
 const list = ref<Record<string, any>[]>([
-  { id: '1', title: 'System Notice', desc: 'Deployment completed', unread: 2 },
-  { id: '2', title: 'Approval Reminder', desc: 'One request awaits review', unread: 0 },
+  { id: '1', title: 'System Notice', desc: 'Release 1.0.0 is now available', unread: 2 },
+  { id: '2', title: 'Approval Alert', desc: 'One expense report awaits review', unread: 0 },
 ])
 
 const filtered = computed((): Record<string, any>[] => {
   return list.value.filter((item) => {
-    if (filter.value == 'unread' && (item['unread'] as number) == 0) return false
+    if (filterIndex.value == 1 && (item['unread'] as number) == 0) return false
     return keyword.value.length == 0 || (item['title'] as string).includes(keyword.value)
   })
 })
@@ -81,11 +105,18 @@ function onRefresh(): void {
 }
 
 function onRemove(id: string): void {
+  const found = list.value.find((it) => it['id'] == id) ?? null
+  lastRemoved.value = found
+  openedId.value = ''
   list.value = list.value.filter((it) => it['id'] != id)
   showUndo.value = true
 }
 
 function onUndo(): void {
+  if (lastRemoved.value != null) {
+    list.value = [lastRemoved.value].concat(list.value)
+    lastRemoved.value = null
+  }
   showUndo.value = false
 }
 
@@ -94,3 +125,8 @@ onPageShow(() => {
 })
 </script>
 ```
+
+::: details Cross-platform and customization tips
+- Pair long-press row actions with [Action Sheet](../components/action-sheet) for secondary choices like pin, mute, or mark unread.
+- For inboxes exceeding 200 threads, paginate on the server or swap in [Virtual List](../components/virtual-list) to keep node counts low.
+:::

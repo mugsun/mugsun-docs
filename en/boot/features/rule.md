@@ -1,21 +1,35 @@
 # Rule chains
 
-Rule chains are built on LiteFlow. Several steps are written as one chain and run in sequence or in parallel as the chain defines.
+Rule chains run on LiteFlow, splitting complex business logic into reusable components orchestrated sequentially or in parallel through EL expressions.
 
 ## What it does
 
-- Each step is a component, and components pass data through a context object.
-- A chain is defined with a LiteFlow EL expression; for example, `THEN(a, b, c)` runs three components in order.
-- The backend ships with a sample chain, `tenantInitChain`, which runs three components in order: create role, create department and create admin.
+- Encapsulate each step as a Spring component sharing state through a typed context object.
+- Compose execution graphs with LiteFlow EL syntax such as `THEN(a, b, c)` for sequential runs or `WHEN(a, b)` for parallel runs.
+- Include the built-in `tenantInitChain` sample combining `initRole`, `initDept`, and `initAdmin`.
 
 ## Enable it
 
-Rule chains start with the backend. Chain definitions are read from `classpath:flow/*.el.xml`, as set by `liteflow.rule-source` in `application.yml`.
+Rule chains start automatically with the backend. Rule paths are configured in `application.yml`:
+
+```yaml
+liteflow:
+  rule-source: flow/*.el.xml
+```
+
+All `.el.xml` files under `classpath:flow/` are scanned automatically on startup.
 
 ## Use it
 
-1. Write a component: extend LiteFlow's `NodeComponent` and add `@LiteflowComponent("componentName")`.
-2. Add an `.el.xml` file under `src/main/resources/flow/` and define the chain:
+<div class="ms-steps">
+
+### Write node components
+
+Extend `NodeComponent`, annotate with `@LiteflowComponent("nodeId")`, and read or update your context bean inside `process()`.
+
+### Declare a chain XML file
+
+Add an `.el.xml` file under `src/main/resources/flow/` declaring the EL chain:
 
 ```xml
 <flow>
@@ -25,26 +39,31 @@ Rule chains start with the backend. Chain definitions are read from `classpath:f
 </flow>
 ```
 
-3. Inject `FlowExecutor` into your code and run the chain with `execute2Resp("orderChain", param, ContextClass.class)`.
+### Execute from a service
+
+Inject `FlowExecutor`, call `execute2Resp("orderChain", param, ContextClass.class)`, and verify `isSuccess()`.
+
+</div>
 
 ## Notes
 
-- The admin console has no page for rule chains. Chain definitions are released together with the code.
-- When a chain fails, `LiteflowResponse.isSuccess()` returns false. Check it and handle the failure.
+- Rule chains are packaged and deployed with application code rather than edited online in the admin console.
+- The demo endpoint `POST /system/rule/tenant-init` requires platform super admin and permission `sys:rule:tenant-init`.
+- Chain failures do not throw automatically; always inspect `LiteflowResponse.isSuccess()` and handle errors explicitly.
 
 ## Verify
 
-Call the endpoint of the sample chain:
+Trigger the built-in sample chain as platform super admin:
 
 ```bash
 curl -s -X POST http://localhost:8080/system/rule/tenant-init -H "Authorization: $TOKEN"
 ```
 
 ```json
-{"code":200,"success":true,"data":["初始化默认角色","初始化默认部门","初始化默认管理员"],"msg":"操作成功","dataType":null}
+{"code":200,"success":true,"data":["Init default role","Init default department","Init default admin"],"msg":"Operation succeeded","dataType":null}
 ```
 
-`data` lists the three components in the order they ran. The sample chain only records the steps and writes nothing to the database. You can confirm that the role count is the same before and after:
+The sample chain records step names without writing to the database. Confirm `sys_role` row counts remain unchanged:
 
 ```sql
 SELECT count(*) FROM sys_role WHERE is_deleted = 0;
@@ -54,7 +73,7 @@ SELECT count(*) FROM sys_role WHERE is_deleted = 0;
 
 <div class="ms-cards">
 
-- [Workflow](./workflow) Use workflow for multi-level processes that need human approval.
-- [Features](./) Back to the list of built-in features.
+- [Workflow](./workflow) Use Warm-Flow when processes need human approvals, rejections, or AI pre-checks.
+- [Features](./) Return to the features overview for other built-in modules.
 
 </div>

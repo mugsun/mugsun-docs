@@ -36,8 +36,10 @@ Percentiles and the mean are not computed from every sample. The backend counts 
 
 | Metric | Boundaries |
 | --- | --- |
-| CLS | 0.01 0.025 0.05 0.1 0.25 0.5 1 |
+| CLS (reported in thousandths by SDK) | 0.01 0.025 0.05 0.1 0.25 0.5 1 (raw reported values 10 to 1000) |
 | The other four, in milliseconds | 100 250 500 1000 2500 5000 10000 30000 |
+
+`@mugsun/track-web` `1.0.0` reports CLS multiplied by 1000 and rounded (`0.25` as `250`), matching the backend histogram buckets; the dashboard divides by 1000 when displaying values.
 
 The error is large with few samples. With a single sample of 1200 ms, P75 shows `2125ms`.
 
@@ -139,8 +141,8 @@ The time range goes by the time the backend received the event, the same as [Ove
 | Permission | What it allows |
 | --- | --- |
 | `sys:track-perf:list` | Opening Performance Analysis |
-| `sys:track-error:list` | Opening Error Monitoring and viewing Error details |
-| `sys:track-app:edit` | Restoring the stack. Listing sourcemaps needs this permission |
+| `sys:track-error:list` | Opening Error Monitoring, viewing Error details, and restoring stacks (lists and reads sourcemaps) |
+| `sys:track-app:edit` | Uploading and deleting sourcemaps under Integration |
 | `sys:track-replay:list` `sys:track-replay:view` | Seeing the session replay entry in Error details and playing it. Both are needed |
 | `sys:track-app:list` | Loading the application selector at the top of the page |
 

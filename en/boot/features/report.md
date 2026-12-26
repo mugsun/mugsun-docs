@@ -1,57 +1,79 @@
 # Reports
 
-Reports build charts from built-in datasets. The admin console renders them with ECharts; no report engine is involved.
+Reports combine stateless JSON chart templates with an allowlisted dataset SPI (`SystemAnalyticsPort`) rendered via ECharts. With zero `HttpSession` state and zero raw SQL input, it scales horizontally out of the box.
 
-![Report preview dialog: a pie chart of users by status and a bar chart of users per tenant](/screenshots/features/report.png)
+![Report Preview dialog: pie chart of user statuses and bar chart of users per tenant](/screenshots/features/report.png)
 
 ## What it does
 
-- Create reports under Reports. One report can hold several charts.
-- Each chart picks a built-in dataset and a chart type.
-- Preview a report, which fetches its data live.
+- Compose multi-chart reports (up to 12 charts per report) combining pie, bar, and line views under Reports.
+- Aggregate allowlisted datasets on demand with optional `keyword` and `limit` filters.
+- Fetch a full report bundle in one request (`GET /system/report/summary`) including definitions, rows, totals, and max values.
+- Export stateless CSV (UTF-8 BOM with formula-injection protection) or JSON files directly.
 
-Five built-in read-only statistics are registered. See [architecture](/en/guide/architecture) for the key list.
+Five built-in read-only datasets registered in `LocalSystemAnalyticsPort`:
+
+| Dataset key | Label | Category | Metric |
+| --- | --- | --- | --- |
+| `user_status` | User status | `org` | Active vs. disabled account counts |
+| `tenant_user` | Users per tenant | `tenant` | Account distribution by tenant (platform super admin only) |
+| `dept_user` | Users per department | `org` | Active member counts per department |
+| `role_user` | Users per role | `security` | Assigned user counts per role |
+| `user_growth_7d` | 7-day user growth | `growth` | Daily new account trend over the last 7 days |
 
 ## Enable it
 
-Reports start with the backend and need no extra configuration.
+Reports start automatically with the backend. Definitions are stored in `sys_report`.
 
 ## Use it
 
-1. Open System Settings → Reports, click New and enter a report name.
-2. Add charts, pick a dataset and a chart type for each, and save.
-3. Click Preview in the list.
+<div class="ms-steps">
 
-A new statistic is registered by the service that owns the table. Do not add SQL in the controller.
+### Create a report
+
+Open System Settings → Reports, click **New**, and enter the report name and optional remark.
+
+### Add charts
+
+Add chart items, pick an allowlisted dataset key and chart type for each, and save.
+
+### Preview and export
+
+Click **Preview** in the list to render ECharts live, or call `/system/report/export` to download CSV or JSON.
+
+</div>
+
+To add new metrics, register them in `SystemAnalyticsPort` inside the module that owns the source tables instead of writing ad-hoc SQL in controllers.
 
 ## Notes
 
-- A report can only reference a registered statistic. It cannot contain SQL.
-- Report management and the `tenant_user` dataset are restricted to the platform super admin.
+- Reports only execute registered allowlisted datasets; arbitrary SQL input is never accepted.
+- Report management and the `tenant_user` dataset are platform super admin only (`sys:report:list`, `sys:report:save`, `sys:report:remove`).
+- CSV export prefixes cells starting with `=`, `+`, `-`, or `@` with a single quote to prevent formula injection.
 
 ## Verify
 
-Fetch the users-by-status dataset:
+Preview a dataset directly:
 
 ```bash
 curl -s "http://localhost:8080/system/report/preview-dataset?key=user_status" -H "Authorization: $TOKEN"
 ```
 
 ```json
-{"code":200,"success":true,"data":[{"name":"启用","key":"enabled","value":1}],"msg":"操作成功","dataType":null}
+{"code":200,"success":true,"data":[{"name":"Enabled","key":"enabled","value":1}],"msg":"Operation succeeded","dataType":null}
 ```
 
-The controller does not run the SQL below. `LocalSystemAnalyticsPort` does. For a platform-wide `user_status` query it matches:
+Export the same dataset as CSV (or set `format=json`):
 
-```sql
-SELECT status, count(*) FROM sys_user WHERE is_deleted = 0 GROUP BY status;
+```bash
+curl -s "http://localhost:8080/system/report/export?key=user_status&format=csv" -H "Authorization: $TOKEN"
 ```
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Permissions & attachments](/en/boot/permissions) How endpoint permissions are checked, and who the platform super admin is.
-- [Features](./) Back to the list of built-in features.
+- [Permissions & attachments](/en/boot/permissions) Understand permission checks and platform super admin scope.
+- [Architecture](/en/guide/architecture) Review module boundaries and SPI ports.
 
 </div>

@@ -1,14 +1,16 @@
 ---
 pageClass: ms-first-col-nowrap
+title: 升级指南
+description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移路径与升级核对方法。
 ---
 
 # 升级指南
 
-本章说明各公开仓库的正式版本、数据库基线以及迁移要点。
+本页汇总 `mugsun 1.0.0` 全栈正式版的仓库版本基线、数据库单基线路径与专项升级入口。
 
 ## 各仓版本总览
 
-以下为 `1.0.0` 正式发布后的版本基线（2026-12-26）。
+以下为正式发布版本基线（2026-12-26）：
 
 | 仓库 | 当前版本 | git tag | 分发渠道 |
 | --- | --- | --- | --- |
@@ -16,47 +18,46 @@ pageClass: ms-first-col-nowrap
 | mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
-| mugsun-uniappx-ui | `1.0.0` | `v1.0.0` | GitHub Releases（`uni_modules`） |
+| mugsun-uniappx-ui | `1.0.1`（`ms-ui 2.1.0`） | `v1.0.1` | GitHub Releases / DCloud 插件市场 |
 | mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/) |
 
 `mugsun-core` 与 `mugsun-boot` `1.0.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
 
-`mugsun-boot` 构建时直接从 Maven Central 下载 `mugsun-core` `1.0.0`，无需本地安装。
+`mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 1.0.0`，无需本地安装。
+
+`mugsun-start`（`0.1.0-SNAPSHOT`）与移动端参考骨架 `mugsun-app` 均处于开发中，暂未发布正式版。
 
 ## 专项升级与技术说明
 
-- [Spring Boot 4 与 Jackson 3](./spring-boot-4)：二次开发工程对接 `1.0.0` 时的构件、包名与序列化变更。
-- [后端升级指南](/boot/upgrade)：单基线建库、multipart 白名单、自助注册开关与权限码说明。
+- [Spring Boot 4 与 Jackson 3](./spring-boot-4)：二开工程对接 `1.0.0` 时的构件改名、包路径与序列化规则。
+- [后端升级指南](/boot/upgrade)：单基线建库、multipart 白名单、自助注册默认关闭与权限码说明。
 - [埋点模块升级](/track/upgrade)：埋点库单基线建库、历史 UV 回填与用户时间线索引说明。
-- [隐私与合规](/track/privacy#开启遮罩与过滤)：`@mugsun/track-web` `1.0.0` 的默认遮罩与脱敏配置。
+- [隐私与合规](/track/privacy#开启遮罩与过滤)：`@mugsun/track-web 1.0.0` 默认开启 `maskAllInputs: true` 等隐私约定。
 
-## 数据库迁移
+## 数据库单基线路径
 
-`mugsun-core` 不包含数据库迁移脚本。
+`mugsun-core` 不包含数据库迁移脚本；`mugsun-boot` 主库按六套方言分目录维护 `V1__baseline.sql`：
 
-`mugsun-boot` 主库单基线位于 `mugsun-boot-core/src/main/resources/db/`，按六套方言分目录：
-
-| 方言 | 脚本路径 |
+| 数据库方言 | 主库单基线路径 |
 | --- | --- |
-| PostgreSQL / 金仓 | `db/migration/V1__baseline.sql` |
+| PostgreSQL / 人大金仓 | `db/migration/V1__baseline.sql` |
 | MySQL 8 | `db/migration-mysql/V1__baseline.sql` |
-| openGauss | `db/migration-og/V1__baseline.sql` |
+| openGauss 6.0 | `db/migration-og/V1__baseline.sql` |
 | 达梦 DM8 | `db/migration-dm/V1__baseline.sql` |
-| Oracle | `db/migration-oracle/V1__baseline.sql` |
-| SQL Server | `db/migration-sqlserver/V1__baseline.sql` |
+| Oracle 19c+ / 23c | `db/migration-oracle/V1__baseline.sql` |
+| SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` |
 
-埋点库单基线位于 `mugsun-boot-track` 的 `db/track/migration/T1__baseline.sql`。
+埋点库单基线 `T1__baseline.sql` 位于 `mugsun-boot-track`，分别提供 PG 与 MySQL 8 两套脚本。
 
-用早期开发版建的库不能原地升级，请按[后端升级指南](/boot/upgrade#baseline)重建空库后再启动迁移。
+早期开发版建的库不能原地升级，请按[后端升级指南](/boot/upgrade#baseline)重建空库后再启动迁移。
 
 ## 核对版本
 
-可用以下命令核对仓库 tag 与 npm 发布版本：
+可用以下命令直接核对远端仓库 tag 与 npm 发布版本：
 
 ```bash
 git ls-remote --tags https://github.com/mugsun/mugsun-core.git
 git ls-remote --tags https://github.com/mugsun/mugsun-boot.git
+git ls-remote --tags https://github.com/mugsun/mugsun-uniappx-ui.git
 npm view @mugsun/track-web version
 ```
-
-返回的版本均应与上表 `1.0.0`（tag `v1.0.0`）一致。

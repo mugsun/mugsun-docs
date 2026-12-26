@@ -98,7 +98,7 @@ function onChange3(next: Record<string, any>[]) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| list | `UTSJSONObject[]` | `[]` | 数据列表，顺序调整后通过 `change` 返回新的列表 |
+| list | `Record<string, any>[]` | `[]` | 数据列表，顺序调整后通过 `change` 返回新的列表 |
 | col | `number` | `1` | 列数，`1` 为列表，大于 1 为宫格 |
 | scrollDiff | `number` | `25` | 拖到屏幕边缘时，每次通过 `move` 事件请求滚动的距离（px） |
 | disabled | `boolean` | `false` | 是否禁用 |
@@ -107,7 +107,7 @@ function onChange3(next: Record<string, any>[]) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| change | `list: UTSJSONObject[]` | 松手后触发，`list` 是调整顺序后的列表 |
+| change | `list: Record<string, any>[]` | 松手后触发，`list` 是调整顺序后的列表 |
 | start | — | 开始拖动时触发 |
 | end | — | 拖动结束时触发 |
 | move | `delta: number` | 拖到屏幕上下边缘时触发，`delta` 是建议页面滚动的距离（px），向上为负 |

@@ -1,58 +1,71 @@
 # Scheduled tasks
 
-Scheduled tasks are built on PowerJob. The admin console maintains tasks, the PowerJob Server schedules them, and they run inside the backend process.
+Scheduled tasks integrate with PowerJob. The admin console manages jobs through `JobController` over PowerJob OpenAPI while PowerJob Server schedules execution on backend worker processes.
 
 ## What it does
 
-- Create a task on the Scheduled Tasks page: pick a processor, set a CRON expression or manual trigger, and fill in task parameters.
-- Enable, disable, run once and delete tasks.
-- View recent run instances and their status.
-- Register several PowerJob Server addresses on the Job Servers page.
+- Create, edit, enable, disable, and delete jobs under Scheduled Tasks with `CRON` or manual (`API`) triggers.
+- Trigger any job on demand and inspect the latest 20 execution instances and statuses.
+- Register multiple PowerJob Server endpoints under Job Servers (`/system/job-server`) and switch by environment.
+- Discover every Spring `BasicProcessor` bean automatically via `/system/job/processors`.
 
-The backend ships with three processors:
+Three built-in processors ship in `mugsun-boot-core` (the tracking module adds analytics maintenance processors):
 
-- the sample `DemoProcessor`
-- the log cleaner `LogCleanProcessor`
-- the cache cleaner `CacheEvictProcessor` The tracking module adds its own statistics and maintenance tasks.
+| Processor | Purpose |
+| --- | --- |
+| `DemoProcessor` | Sample job to verify scheduling and parameter passing |
+| `LogCleanProcessor` | Trigger an immediate retention purge for access, error, and operation logs |
+| `CacheEvictProcessor` | Evict allowlisted business Redis cache groups on demand |
 
 ## Enable it
 
-The PowerJob Server is not part of the default Docker setup; deploy it yourself. Then set these environment variables on the backend:
+PowerJob Server is not bundled in the default Docker Compose stack. Deploy PowerJob Server separately and set these environment variables in production:
 
 ```bash
 POWERJOB_ENABLED=true
 POWERJOB_SERVER=127.0.0.1:7700
 POWERJOB_APP_NAME=mugsun
-POWERJOB_OPENAPI_PASSWORD=your-app-password
+POWERJOB_OPENAPI_PASSWORD=<your-app-password>
 ```
 
-| Variable | Meaning |
-| --- | --- |
-| `POWERJOB_ENABLED` | The backend connects to the PowerJob Server only when this is `true`. Default `false` |
-| `POWERJOB_SERVER` | Address of the PowerJob Server, as `host:port` |
-| `POWERJOB_APP_NAME` | App name registered on the server. Default `mugsun` |
-| `POWERJOB_OPENAPI_PASSWORD` | Password of that app on the server. The backend uses it to manage tasks |
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `POWERJOB_ENABLED` | `false` | Set to `true` to enable the PowerJob Worker |
+| `POWERJOB_SERVER` | Empty | PowerJob Server address as `host:port` |
+| `POWERJOB_APP_NAME` | `mugsun` | Application name registered in PowerJob Server |
+| `POWERJOB_OPENAPI_PASSWORD` | `mugsun` | OpenAPI password used by backend management calls |
 
-In `application.yml`, `powerjob.worker.enabled` defaults to false. Set it to true for local development when needed.
+For local development, set `powerjob.worker.enabled: true` in `application-local.yml`.
 
 ## Use it
 
-1. Write a processor: implement PowerJob's `BasicProcessor` and register it as a Spring bean.
-2. Restart the backend. The processor appears in the dropdown on the Scheduled Tasks page.
-3. Create a task, pick the processor and the time expression, save it and enable it.
+<div class="ms-steps">
 
-For simple tasks that run in one process and need no admin console management, use Spring `@Scheduled` instead. See [Your first scheduled job](/en/boot/tutorial/first-job).
+### Implement a processor bean
+
+Implement PowerJob's `BasicProcessor` and register it as a Spring bean, then restart so it appears in the processor dropdown.
+
+### Configure the trigger
+
+Open System Settings → Scheduled Tasks, create a job, select the processor, and enter a 6-field `CRON` expression or manual `API` mode.
+
+### Run and inspect instances
+
+Enable the job or click **Run** immediately, then check instance status (`3` running, `4` failed, `5` succeeded).
+
+</div>
+
+For lightweight single-process tasks that do not need admin console management, use Spring `@Scheduled`; see [Your first scheduled job](/en/boot/tutorial/first-job).
 
 ## Notes
 
-- Saving a task checks that the processor is registered, so a task cannot point to a class that does not exist.
-- The Scheduled Tasks and Job Servers pages are open only to the platform super admin.
+- Saving validates that the processor bean is registered and that any `CRON` expression is valid before calling PowerJob Server.
+- Job server credentials are stored encrypted with SM4-GCM; both Scheduled Tasks and Job Servers are platform super admin only.
+- Management permissions are `sys:job:list`, `sys:job:save`, `sys:job:edit`, `sys:job:run`, and `sys:job:remove`.
 
 ## Verify
 
-If the PowerJob Server is not running, the Scheduled Tasks page says the task service cannot be reached. After you start the server and register its address, the list shows normally.
-
-Click Run on a task and a new instance appears in its run history. Status 5 means success, 4 means failure and 3 means running. The instance is also in the PowerJob Server database:
+When PowerJob Server is stopped, the page returns a clear connection error instead of HTTP 500. Once running, trigger a job and inspect PowerJob's database:
 
 ```sql
 SELECT instance_id, job_id, status, actual_trigger_time
@@ -61,17 +74,13 @@ ORDER BY id DESC
 LIMIT 5;
 ```
 
-`instance_id` is the instance number shown in the run history. `actual_trigger_time` is a timestamp in milliseconds.
-
-The table and column names come from PowerJob's `InstanceInfoDO`. Go by the PowerJob version the backend depends on.
-
-If the server sets `oms.table-prefix`, add that prefix to the table name.
+Status `5` indicates success and `actual_trigger_time` is a millisecond timestamp. Prepend `oms.table-prefix` if configured on PowerJob Server.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Your first scheduled job](/en/boot/tutorial/first-job) For a simple job that needs no admin console, a `@Scheduled` method is enough.
-- [Configuration](/en/boot/configuration) Environment variables and settings the backend reads.
+- [Your first scheduled job](/en/boot/tutorial/first-job) Write a simple `@Scheduled` method when you do not need external scheduling.
+- [Configuration](/en/boot/configuration) Check production environment variables and scheduler settings.
 
 </div>

@@ -151,7 +151,7 @@ Buffer, distance, area and length are all measured in meters on the ground, on t
 | Buffer and Contains in spatial analysis, with a source layer selected and no pasted data | Handed to the layer query and computed in the database | Handed to the layer query's Java path |
 | Everything else in spatial analysis, and any request with `engine=java` | Java path | Java path |
 
-- Without PostGIS means databases such as MySQL or Dameng.
+- Databases without PostGIS (MySQL, openGauss, Dameng, KingbaseES and others) automatically use the Java path; see [Xinchuang & multi-DB](/en/guide/xinchuang).
 - The tag at the top right of the Map page reads PostGIS or Java fallback, which tells whether the database has PostGIS.
 - The layer query APIs and the analysis API both accept `engine=java`, which forces the Java path for diagnostics and comparison.
 - Only the platform super admin can use `engine=java`. For anyone else the request returns 403.

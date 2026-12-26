@@ -1,22 +1,21 @@
 # 空状态
 
-管理后台里没有数据的地方，都用同一个空状态组件 `ArtEmptyState`。它由图标、一句标题或引导和可选的操作按钮组成。
+管理后台的无数据与失败区域统一使用 `ArtEmptyState`，由双色 SVG 插画、引导文案与可选按钮组成。
 
 ## 用在哪里
 
-| 位置 | 没有数据时显示什么 |
+| 位置 | 无数据时显示什么 |
 | --- | --- |
-| 用 `ArtTable` 的列表 | 图标加一句引导。没传引导文字的页面显示「暂无数据」 |
-| AI 中心的「账单记录」 | 图表区显示「近 N 天还没有调用记录」和一句说明 |
+| 使用 `ArtTable` 的列表页 | 自动匹配插画加一句引导，未传引导文字时显示「暂无数据」 |
+| 图表、工作台卡片与 AI 助手 | 根据 `scene` 或文案自动匹配专属双色插画与说明 |
 
-- 引导要告诉人下一步做什么，例如岗位管理的「还没有岗位。点「新增岗位」添加一个」。
-- 搜索后没有结果时换一句话，例如「没有符合条件的岗位。请改名称、编码或类型后再查」。
-- 请求失败可以显示成错误状态，图标变红并写出原因。现在用户管理页这样做。
-- 亮色和暗色下的样子一致。
+- 引导文案须告知下一步操作，例如岗位管理显示「还没有岗位。点「新增岗位」添加一个」。
+- 筛选无结果时切换搜索空态文案，例如「没有符合条件的岗位。请改名称、编码或类型后再查」。
+- 请求失败时设 `error` 或传 `error-message`，自动切换为错误态插画并给出重试按钮，亮暗主题一致。
 
 ## 在列表里用 {#in-table}
 
-列表页给 `ArtTable` 传 `empty-text` 就行，空状态已经内置在表格组件里。
+列表页只需向 `ArtTable` 传入 `empty-text`，空状态已内置于表格组件中：
 
 ```vue
 <ArtTable :data="data" :columns="columns" :empty-text="emptyText" />
@@ -32,20 +31,19 @@ const emptyText = computed(() =>
 
 | 属性或插槽 | 说明 |
 | --- | --- |
-| `empty-text` | 没有数据时的引导文字，默认是「暂无数据」 |
-| `error-message` | 请求失败的原因。传了以后显示成红色图标的错误状态 |
-| `empty-actions` 插槽 | 放操作按钮，例如新增 |
+| `empty-text` | 无数据时的引导文案，默认「暂无数据」 |
+| `error-message` | 请求失败原因，传入后自动切换为错误态插画 |
+| `empty-actions` 插槽 | 放置引导按钮，例如新增或重试 |
 
-- 上面的例子来自岗位管理页，按有没有搜索条件显示两句不同的话。
-- 表格还在加载时不显示空状态。
+- 表格仍在加载时不显示空状态。
 
 ## 在其他地方用 {#standalone}
 
-图表和卡片这类区域没有数据时，直接用 `ArtEmptyState`。
+图表、卡片与独立模块可直接引入 `ArtEmptyState`：
 
 ```vue
 <ArtEmptyState
-  icon="ri:line-chart-line"
+  scene="empty-chart"
   title="近 30 天还没有调用记录"
   description="AI 应用、助手被调用后，这里按天显示 Token 用量"
   size="compact"
@@ -62,21 +60,21 @@ import ArtEmptyState from '@/components/core/others/art-empty-state/index.vue'
 
 | 属性 | 说明 | 默认值 |
 | --- | --- | --- |
-| `icon` | Iconify 图标名 | `ri:inbox-2-line` |
-| `title` | 标题，可以不传 | 空 |
-| `description` | 一句引导 | 空 |
-| `size` | `page` 用在列表和整块区域，`compact` 用在图表和卡片里 | `page` |
-| `error` | 错误状态，图标变红 | `false` |
+| `scene` | 定制插画场景：`empty-data`、`empty-search`、`empty-todo`、`empty-notice`、`empty-chart`、`empty-flow`、`empty-ai`、`error-state` | 按标题与说明自动推断 |
+| `title` | 主标题，可选 | 空 |
+| `description` | 引导说明，也支持通过 `description` 插槽自定义 | 空 |
+| `size` | `page` 用于整页列表，`compact` 用于图表与卡片 | `page` |
+| `error` | 设为 `true` 强制切换错误态插画 `error-state` | `false` |
+| `icon` | 旧版兼容属性，现已由双色 SVG 插画体系接管 | 空 |
 
-- 按钮放在 `actions` 插槽里。
-- 图标 40px，标题 17px，说明 13px。`compact` 下图标 32px，标题 15px。
-- 例子里的文字直接写了中文。正式的页面要用 `$t` 取词条。
+- 操作按钮放在 `actions` 插槽中；`page` 使用中号插画（标题 15px），`compact` 使用小号插画（标题 14px）。
+- 正式页面文案一律通过 `$t` 从多语言词条读取。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [表单校验](/pc/form-validation) 必填和格式提示怎么写。
-- [UI 自检](/pc/ui-check) 提交前在本地跑一遍自动检查。
+- [表单校验](/pc/form-validation) 必填与格式校验提示写法规范。
+- [UI 自检](/pc/ui-check) 提交前在本地跑通界面自检与真链路冒烟。
 
 </div>

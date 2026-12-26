@@ -1,63 +1,75 @@
+---
+title: 常见问题
+description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点隐私、多实例部署与压测复现问题。
+---
+
 # 常见问题
 
-问题按主题分成五组。手里有具体的报错原文时，先查[报错速查](/guide/errors)更快。
+手头有具体报错原文时，优先使用[报错速查](/guide/errors)即时检索更快。
+
+## 按现象 1 秒定位
+
+| 遇到的现象 | 直接看这里 |
+| --- | --- |
+| 不带 `dev` 启动源码 JAR 直接退出 | [不带 dev 启动进程退出](#不带-dev-启动进程直接退出) |
+| 本机 5432 或 6379 端口已被占用 | [5432 或 6379 端口被占用](#port-conflict) |
+| 启动报 `Migration checksum mismatch` | [迁移校验和不一致](#checksum) |
+| 后端重启后接口报「加密报文解密失败」 | [重启后加密报文解密失败](#transport-key) |
+| 切到 MySQL、openGauss、达梦或金仓启动失败 | [如何切换国产数据库与 MySQL](#switch-db) |
+| 新开浏览器标签页提示需要重新登录 | [为什么新开标签页要重新登录](#new-tab-login) |
+| 多实例下部分用户收不到推送或附件打不开 | [多实例站内信与附件签名](#multi-instance) |
+| 想在本机复现压测数据或查看原始脚本 | [如何复现性能压测](#repro-bench) |
 
 ## 产品与许可
 
 ### mugsun 适合什么项目？
 
-适合需要多租户、工作流这类通用功能的中后台项目。埋点分析、GIS 和 AI 用得上哪个就启用哪个。
+适合数据须留内网、需要多租户、工作流与权限体系的中后台项目，埋点、GIS 与 AI 按需开关。
 
-它不是拖拽式的低代码平台，也不是公有云上的埋点服务。各部分是什么、能不能单独使用，见[介绍](/guide/introduction)。
+详细功能边界与选型对比见[介绍](/guide/introduction)。
 
-### 用的是什么许可？
+### 用的是什么开源许可？
 
-后端、管理后台、埋点 SDK 和 ms-ui 都是 MIT 许可，以各仓库的 `LICENSE` 文件为准。
+后端、管理后台、埋点 SDK、`mugsun-core` 与 `ms-ui` 均采用 MIT 许可，以各仓库 `LICENSE` 为准。
 
-管理后台的界面在 art-design-pro（MIT）的基础上修改，分发时要保留仓库里的 `NOTICE` 文件。
+管理后台界面基于 `art-design-pro`（MIT）演进，分发时须保留仓库内的 `NOTICE` 文件。
 
-### 有在线演示吗？
+### 有可以直接体验的在线演示吗？
 
-ms-ui 有，见[在线演示](/demo#ms-ui)。
+移动端组件库 `ms-ui` 提供[在线 H5 实时演示](/demo#ms-ui)，可在浏览器直接操作与扫码体验。
 
-管理后台和埋点看板还没有公网演示站，按[快速开始](/guide/getting-started)在本机启动。
+管理后台暂未部署公网演示站，三条 Docker 命令即可在本机完整运行，见[在线演示](/demo#local)。
 
-### 开源版以什么架构发布？
+### `ms-ui` 的源码和组件数量是多少？
 
-开源版以单体模块化后端 [mugsun-boot](/boot/) 为核心，打成一个可执行 JAR，支持多实例水平扩展。
+源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.1`），含 151 个组件与 9 套场景模板。
 
-GIS、埋点分析和 AI 三个模块可按 Maven Profile 裁剪打包，也可在启动时通过环境变量独立开关。
+文档站提供 120 篇带实时 H5 预览的组件文档与 8 套场景说明，见 [ms-ui 概述](/uniappx/)。
 
-### ms-ui 的源码在哪里？
+## 启动、构建与多库切换
 
-ms-ui 已在 GitHub 以 MIT 许可公开，仓库地址为 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.0`），同时提供文档和在线 H5 演示。
+### 用 Docker 启动还需要本机装 JDK 或 Node 吗？
 
-## 启动与构建
+不需要。[快速开始](/guide/getting-started)中的 `docker-compose.full.yml` 会在容器内完成构建并启动全套服务。
 
-### 用 Docker 启动，还要自己编译吗？
+### 从源码启动需要本地安装 `mugsun-core` 吗？
 
-不用。[快速开始](/guide/getting-started)里的 `docker-compose.full.yml` 会在容器里构建并启动整套系统。
+不需要。`mugsun-core 1.0.0` 已发布到 Maven Central，构建 `mugsun-boot` 时自动下载。
 
-这一组里剩下的问题，都是从源码启动时才会遇到的。
+仅在修改 `mugsun-core` 源码本地联调时，才需在其目录先执行 `mvn clean install -DskipTests`。
 
-### 从源码启动，需要装 mugsun-core 吗？
+### `docker compose up -d` 为什么没启动后端？
 
-不需要。后端依赖 Maven Central 上的发布版 `1.0.0`，直接构建即可。
+两个 Compose 文件职责不同：
 
-只有改 mugsun-core 源码本身时，才需要先在本地安装它。
-
-### `docker compose up -d` 会把后端也启动吗？
-
-要看用的是哪个文件：
-
-| 命令 | 启动什么 |
+| 命令 | 启动范围 |
 | --- | --- |
-| `docker compose up -d` | 只有 PostgreSQL（5432）和 Redis（6379），后端要自己打包运行 |
-| `docker compose -f docker-compose.full.yml up -d` | 整套系统，包括后端和管理后台 |
+| `docker compose up -d` | 仅 PostgreSQL（5432）与 Redis（6379），用于源码本地开发 |
+| `docker compose -f docker-compose.full.yml up -d --build` | 后端、管理后台、PostgreSQL 与 Redis 全套试用环境 |
 
-### 本机的 5432 或 6379 端口被占用了怎么办？
+### 5432 或 6379 端口被占用怎么办？ {#port-conflict}
 
-Compose 和后端读同一组环境变量。换了端口两边一起生效，不用改 yml：
+Compose 与后端共享环境变量，导出新端口后两边自动生效，无需修改 yml：
 
 ```bash
 export MUGSUN_DB_PORT=55432 MUGSUN_REDIS_PORT=56379
@@ -65,206 +77,96 @@ docker compose up -d
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-数据库和 Redis 不在本机时，用下面的变量指过去：
+数据库或 Redis 在远端时，可覆盖 `MUGSUN_DB_URL` 与 `MUGSUN_REDIS_HOST` 等变量，见[配置参考](/boot/configuration)。
 
-| 变量 | 作用 |
-| --- | --- |
-| `MUGSUN_DB_HOST` `MUGSUN_DB_PORT` `MUGSUN_DB_NAME` | 业务库的主机、端口和库名 |
-| `MUGSUN_DB_USERNAME` `MUGSUN_DB_PASSWORD` | 业务库的账号 |
-| `MUGSUN_DB_URL` | 整条 JDBC 地址。设了以后，上面三个地址变量不再起作用 |
-| `MUGSUN_REDIS_HOST` `MUGSUN_REDIS_PORT` | Redis 的主机和端口 |
+### 不带 `dev` 启动，进程直接退出？ {#不带-dev-启动进程直接退出}
 
-埋点库 `mugsun_track` 的地址，按下面的顺序取第一个有值的：
+不激活 `dev`/`test`/`local` 时，后端默认按生产环境执行启动守卫，缺少初始口令或加密密钥会拒绝启动。
 
-1. `TRACK_JDBC_URL`。
-2. `MUGSUN_DB_URL`。沿用它的主机、端口和参数，只把库名换成 `mugsun_track`。
-3. `MUGSUN_DB_HOST` 和 `MUGSUN_DB_PORT`。
-
-`prod` 下业务库只读 `JDBC_URL`，埋点库仍然按这个顺序取。没设 `TRACK_JDBC_URL` 时，它会去读 `MUGSUN_DB_*`。
-
-### Apple Silicon 上第一次 `docker compose up -d` 很慢？
-
-慢多半是因为第一次要拉镜像。
-
-默认的 PostgreSQL 镜像 `ghcr.io/mugsun/postgis-pgvector:16-3.4` 带 arm64 架构，不需要在本机构建。
-
-只有改了 `docker/postgres/Dockerfile`，才需要执行 `docker compose build postgres`。
-
-### `spring-boot:run` 报 `Unable to find a suitable main class`？
-
-旧版本在仓库根目录执行 `mvn -pl mugsun-boot-server -am spring-boot:run` 会报这个错，拉取最新代码即可。
-
-更推荐先打包再运行：
-
-```bash
-./mvnw -pl mugsun-boot-server -am package -DskipTests
-java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
-```
-
-### 启动时读不到本地配置？
-
-本地配置文件是 `config/application-local.yml`，按相对路径加载。启动时的工作目录必须是后端仓库的根目录。
-
-这个文件要自己从示例复制：
-
-```bash
-cp config/application-local.yml.example config/application-local.yml
-```
+本地调试请加 `--spring.profiles.active=dev`，常见启动报错见[报错速查](/guide/errors#startup)。
 
 ### 启动报 `Migration checksum mismatch for migration version 1`？ {#checksum}
 
-该库由早期开发版建立。`1.0.0` 采用单基线 `V1__baseline.sql` 与 `T1__baseline.sql`，旧库校验和对不上。
+库表由 `1.0.0` 之前的多文件旧版建立，与冻结后的单基线 `V1__baseline.sql` 校验和不一致。
 
-早期多文件迁移建的库也会报这个错，后面还跟着几行 `Detected applied migration not resolved locally`。
-
-| 情况 | 做法 |
+| 场景 | 处理办法 |
 | --- | --- |
-| 开发库，数据可以不要 | 执行 `docker compose down -v` 和 `docker compose up -d`，再启动后端重建 |
-| 数据要保留 | 没有现成的原地升级办法。先备份，数据自己导出，重建以后再导入 |
+| 本地开发库（数据可清空） | 执行 `docker compose down -v && docker compose up -d` 后重启后端 |
+| 已有数据需保留 | 先自行备份导出业务数据，重建空库迁移后再导入 |
 
-`down -v` 会删掉开发数据卷，不要对共用的库执行。
+切勿直接修改迁移历史表的校验和，那样会导致基线中新增的表、字段与复合索引缺失，详见[后端升级指南](/boot/upgrade#baseline)。
 
-不要只改迁移历史里的校验和。那样只是让校验通过，基线里新加的表、字段和菜单不会自己出现。
+### 如何切换国产数据库与 MySQL？ {#switch-db}
 
-详见[后端升级指南](/boot/upgrade#baseline)。
+打包时追加目标 Profile（如 `-Pmysql`、`-Pdameng`、`-Pkingbase`、`-Poracle`、`-Psqlserver`）。
 
-### 不带 `dev` 启动，进程直接退出？
+openGauss 须先用 `gsql` 手动执行 `db/migration-og/V1__baseline.sql`；完整步骤与回退边界见[信创与多数据库](/guide/xinchuang)。
 
-启动时没有带 `dev` 这类开发 profile，后端就按生产环境处理，判定规则见[配置参考](/boot/configuration#怎么判定是不是生产)。
+### 只想要核心后端，不要埋点、GIS 或 AI？
 
-生产环境缺少初始口令或字段加密密钥时拒绝启动。本地自测请加上 `--spring.profiles.active=dev`，报错的处理办法见[报错速查](/guide/errors#startup)。
+支持构建期与启动期两层开关：
 
-### 只想要后端的基础部分，不要 GIS 和 AI？
+- 构建期裁剪：打包加 `-Pbasic,'!full'`，仅打入 `mugsun-boot-core`。
+- 运行期关闭：保留完整 JAR，把对应 `MUGSUN_*_ENABLED` 环境变量设为 `false`。
 
-有两种办法：
+详见[架构与可选模块](/guide/architecture#可选模块)。
 
-- 打包时加 `-Pbasic,'!full'`，产物里就没有这两个模块。
-- 保留完整的包，运行时设 `MUGSUN_GIS_ENABLED=false` 和 `MUGSUN_AI_ENABLED=false`。
+## 管理后台与埋点
 
-两种办法的区别见[架构](/guide/architecture#可选模块)。
+### 为什么新开一个标签页要重新登录？ {#new-tab-login}
 
-## 管理后台
+登录令牌默认存在当前标签页的 `sessionStorage`，关闭即清除，用以降低 XSS 长期窃取令牌的风险。
 
-### 为什么新开一个标签页要重新登录？
+语言与界面偏好等非敏感数据仍保存在 `localStorage`，见[本地开发](/pc/development#登录状态存在哪里)。
 
-登录令牌存在 `sessionStorage` 里，只在当前标签页有效，关掉标签页就清除。这样可以降低令牌被 XSS 长期盗用的风险。
+### 埋点会话回放会记录输入框里的内容吗？
 
-语言和用户信息这类不敏感的内容仍然存在 `localStorage` 里，见[登录状态存在哪里](/pc/development#登录状态存在哪里)。
+不会。自动采集从不读取输入框值；`@mugsun/track-web 1.0.0` 会话回放默认开启 `maskAllInputs: true`。
 
-### `pnpm install` 提示找不到 `@mugsun/track-web`？
+所有输入框内容默认遮罩为 `***`，密码框与敏感字段始终禁止录制；页面文本遮罩等选项见[隐私与合规](/track/privacy#开启遮罩与过滤)。
 
-管理后台依赖 npm 上的 `@mugsun/track-web`，正常情况下直接 `pnpm install` 就行，不需要克隆 mugsun-track。
+### URL 里的 `token` 会被埋点上报吗？
 
-装不上时，先检查网络和 npm 镜像。
+不会原文上报。SDK 会自动把 URL 查询参数与 hash 中的 `token`、`access_token`、`code` 等敏感值脱敏为 `***`。
 
-要调试 SDK 的源码时，把 mugsun-track 克隆到同级目录，在 `.npmrc` 里加一行，再执行 `pnpm install`：
+完整脱敏字段清单见[隐私与合规](/track/privacy#url-敏感参数)。
 
-```ini
-@mugsun/track-web=link:../mugsun-track
-```
+### `appKey` 暴露在前端代码里安全吗？
 
-## 埋点
+`appKey` 用于标识上报应用，属于公开标识而非密钥。服务端按 IP 限流、校验报文大小与结构，异常上报见[接入健康](/track/first-event#接入健康)。
 
-### 埋点会采集输入框里的内容吗？
-
-自动采集的点击等事件从不带输入框的值。
-
-会话回放默认是关的。打开以后，页面文字和输入框的值按原文显示，密码框、银行卡和验证码字段始终不录。
-
-要遮掉输入内容，给回放插件传 `maskAllInputs: true`，见[开启遮罩与过滤](/track/privacy#开启遮罩与过滤)。
-
-### 地址里的 token 会被上报吗？
-
-不会按原文上报。SDK 上报的地址里，`token`、`access_token` 和 `code` 这类敏感参数的值会换成 `***`。
-
-hash 里的参数也一样处理。完整的参数清单见 [URL 敏感参数](/track/privacy#url-敏感参数)。
-
-### `appKey` 泄露了怎么办？
-
-`appKey` 本来就写在页面代码里，谁都能看到，它不是密钥。
-
-后端按 IP 限流，限制单次上报的大小，并校验每条事件的格式。被拒绝的上报记在[接入健康](/track/first-event#接入健康)里。
-
-## 部署与运行
-
-### 升级后旧的前端登录不了，返回 40013？
-
-登录、注册和发送验证码都返回 `40013`，提示「请先完成安全验证」。
-
-原因是后端移除了旧的数字图形验证码。验证码开启时，请求必须带 `captchaToken`。
-
-把前端升级到行为验证码的流程，见[后端升级指南](/boot/upgrade#移除旧的数字图形验证码)。
+## 部署、多实例与压测
 
 ### 后端重启后，加密接口报「加密报文解密失败」？ {#transport-key}
 
-后端重启时换了接口传输密钥，已经打开的页面还在用旧密钥，所以加密接口都解不开。
+后端重启后更换了接口传输密钥，而未刷新的页面仍在用旧密钥加密请求。
 
-没有配置 `MUGSUN_API_KEY` 时，密钥保存在 `~/.mugsun/api-transport.key`，重启后继续用，正常不会出这个问题。
+未设 `MUGSUN_API_KEY` 时密钥保存在 `~/.mugsun/api-transport.key`，容器未挂卷或多实例部署会造成不一致。
 
-出现了，通常是密钥文件被删、`MUGSUN_HOME` 变了，或者 Docker 没有给这个目录挂卷。
+刷新浏览器可立即恢复；生产与多实例请统一配置 `MUGSUN_API_KEY`（或挂载共享目录）。
 
-刷新页面就能恢复，管理后台会重新取一次密钥。用 Docker 或多实例部署时，要配置 `MUGSUN_API_KEY`，或者挂一个共享卷。
+### 多实例部署时，站内信收不到或附件链接时好时坏？ {#multi-instance}
 
-### 「定时任务」页提示服务暂时连不上？
+两类高频多实例漏配排查：
 
-默认的 Docker 环境里没有 PowerJob Server，后端连不上调度服务，所以列表是空的。
+| 现象 | 原因与修法 |
+| --- | --- |
+| 部分在线用户收不到站内信推送 | 检查 `mugsun.websocket.sender-type`，须保持默认 `redis` 走发布订阅广播 |
+| 附件下载链接跨实例间歇失效 | 给全部实例配置相同的 `MUGSUN_FILE_SIGN_SECRET`（至少 32 字符） |
+| 覆盖 JetCache 后配置报错 | 保留同级 `type: redis.lettuce` 与 `broadcastChannel: mugsun`，勿手写冲突 `uri` |
 
-要用这个页面，自己部署 PowerJob Server，再配置 `POWERJOB_ENABLED` 等环境变量，见[定时任务](/boot/features/job)。
+Redis 口令中的 `@` `:` `/` `?` `#` `%` 会自动百分号编码，无需手动转义。
 
-只需要简单的单机定时任务时，可以直接用 Spring 的 `@Scheduled`。
+### 「定时任务」页面提示调度服务连不上？
 
-### 多实例部署时，部分用户收不到站内信的推送？
+默认 Compose 未启动 PowerJob Server。如需使用调度中心，请独立部署并设 `POWERJOB_ENABLED=true`，见[定时任务](/boot/features/job)。
 
-消息已经写进库里，但连在另一个实例上的用户收不到实时推送。
+### 为什么登录高并发时可能返回 503？
 
-原因是 `mugsun.websocket.sender-type` 被改成了 `local`，推送只发给本实例上的连接。
+`1.0.0` 使用并发受控 Argon2id（`KdfBoundedPasswordEncoder`），防止高并发登录耗尽虚拟线程内存，见[安全与工程质量](/guide/security)。
 
-保持默认值 `redis`，推送会经 Redis 的发布订阅转发到每个实例。
+### 如何复现性能压测？ {#repro-bench}
 
-### 多实例部署时，附件的下载链接时好时坏？
+`mugsun-boot` 内置可直接运行的混合读写脚本 `k6-prod-benchmark.js` 与五库调优模板 `deploy/db-tuning/`。
 
-同一个下载链接在一个实例上能打开，在另一个实例上打不开。
-
-原因是没有配置 `MUGSUN_FILE_SIGN_SECRET`，每个实例各自随机生成了签名密钥。重启以后旧链接也会失效。
-
-给所有实例配置同一个 `MUGSUN_FILE_SIGN_SECRET`，长度不少于 32 个字符。
-
-### 在一个实例上关掉 GIS 或 AI，其他实例多久生效？
-
-立即生效。系统参数改动以后，会经 Redis 广播通知每个实例清掉本地缓存。
-
-广播依赖 `jetcache.remote.default.broadcastChannel`，默认值是 `mugsun`。覆盖这段配置时不要把它丢掉。
-
-也可以在启动时用环境变量 `MUGSUN_GIS_ENABLED=false` 和 `MUGSUN_AI_ENABLED=false` 关闭。
-
-### 覆盖 JetCache 的配置要注意什么？
-
-一般不用动这段配置。`prod` 和 `demo` 都不覆盖它，Redis 地址由 `REDIS_*` 变量自动合成。
-
-一定要覆盖时，注意三点：
-
-- 在同一级保留 `type: redis.lettuce` 和 `broadcastChannel`。
-- 不要留空的 `jetcache.remote.default:`，否则启动报 `StringIndexOutOfBoundsException`。
-- 尽量不要手写 `uri`。手写的不会被覆盖，但启动时要和 `spring.data.redis` 核对，对不上就拒绝启动。
-
-### Redis 口令里有特殊字符，要自己编码吗？
-
-不用。合成 JetCache 的地址时，口令里的 `@` `:` `/` `?` `#` `%` 会自动做百分号编码。
-
-一键启动的 Compose 生成的口令只有字母和数字。自己设的口令可以带特殊字符。
-
-### openGauss 上迁移执行不了？
-
-启动时 Flyway 还没开始执行迁移就失败了。原因是 Flyway 会执行 `SET ROLE`，而 openGauss 要求这条语句带密码。
-
-openGauss 用 gsql 执行 `db/migration-og` 里的基线 `V1__baseline.sql`，见[后端升级指南](/boot/upgrade#baseline-opengauss)。
-
-openGauss-lite 暂时不能用，V8 脚本在它上面有语法错误。
-
-## 提问之前
-
-先查[报错速查](/guide/errors)和这一页。
-
-还是解决不了，就到对应的仓库提 [Issue](https://github.com/mugsun)，写清楚重现步骤、版本和操作系统。
-
-版本可以写 Maven 或 npm 的版本号，也可以写提交的 SHA。
+完整五库三档实测数据、硬件声明与执行命令见[性能压测基准](/guide/benchmark)。

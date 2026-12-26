@@ -29,7 +29,7 @@ See [Your first event](/en/track/first-event) for wiring up the SDK with the App
 | App name | `appName` | Up to 64 characters | None | Required |
 | Sample rate | `sampleRate` | 1 to 100 | 100 | A percentage, sampled by visitor. 100 collects everything |
 | Enabled | `enabled` | On or off | On | When off, the collection endpoint rejects everything this application sends |
-| Masked selectors | `maskSelectors` | CSS selectors separated by commas | Empty | Matching areas are not collected automatically and are not recorded in replays |
+| Masked selectors | `maskSelectors` | CSS selectors separated by commas | Empty | Excluded from auto-capture and replay (inputs are already masked by default in `1.0.0`) |
 | Data retention period | `retentionDays` | 1 to 3650 days | 90 | How many days events are kept |
 | Session replay | `replayEnabled` | On or off | Off | When on, the SDK starts recording |
 | Replay sample rate | `replaySampleRate` | 0 to 100 | 10 | A percentage. 0 uploads only sessions in which an error occurred |
@@ -102,7 +102,7 @@ Click "Upload sourcemap", pick the application, enter the release and choose the
 
 The release must be exactly the same as `release` passed when the SDK is initialized. Error events find their sourcemaps by it.
 
-The list, uploading and deleting on this tab all need `sys:track-app:edit`. With `sys:track-app:list` alone the list is not shown.
+Uploading and deleting sourcemaps require `sys:track-app:edit`; listing accepts either `sys:track-app:edit` or `sys:track-error:list`.
 
 ## Visual rules
 
@@ -169,8 +169,8 @@ All endpoints are under `/system/track` and require a login. Write operations us
 | `POST /app/remove` | `sys:track-app:edit` | The request body holds `id` |
 | `GET /event-def/page` | `sys:track-app:list` | `appKey` is required. Optionally filtered by `eventName` and `status` |
 | `POST /event-def/submit` | `sys:track-app:edit` | Changes the display name, description, owner and status |
-| `POST /sourcemap/upload` | `sys:track-app:edit` | A form upload with the fields `file` `appKey` `release` |
-| `GET /sourcemap/page` | `sys:track-app:edit` | Optionally filtered by `appKey` and `release` |
+| `POST /sourcemap/upload` | `sys:track-app:edit` | Form upload with fields `file`, `appKey`, and `appRelease` |
+| `GET /sourcemap/page` | `sys:track-app:edit` or `sys:track-error:list` | `appKey` required; optionally filtered by exact `appRelease` |
 | `POST /sourcemap/remove` | `sys:track-app:edit` | The request body holds `id` |
 | `GET /visual/rule/page` | `sys:track-visual:list` | Optionally filtered by `appKey` and `status` |
 | `POST /visual/rule/submit` | `sys:track-visual:edit` | Changes the event name, route, match text and status |

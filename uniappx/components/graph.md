@@ -16,10 +16,9 @@ demo: pages/demo/media/graph
 <template>
   <!-- 树布局 -->
   <ms-graph
-    layout="tree"
+    ref="orgGraph"
     :nodes="orgNodes"
     :edges="orgEdges"
-    :height="320"
     @node-click="onNode"
     @ready="onGraphReady"
   />
@@ -30,6 +29,33 @@ demo: pages/demo/media/graph
 </template>
 
 <script setup lang="ts">
+function buildOrgEdgesV1(): Record<string, any>[] {
+  return [
+    e('ceo', 'product'),
+    e('ceo', 'tech'),
+    e('ceo', 'ops'),
+    e('product', 'design'),
+    e('product', 'research'),
+    e('tech', 'client'),
+    e('tech', 'server'),
+    e('ops', 'growth'),
+  ] as Record<string, any>[]
+}
+
+function buildOrgV1(): Record<string, any>[] {
+  return [
+    n('ceo', 'CEO'),
+    n('product', '产品'),
+    n('tech', '研发'),
+    n('ops', '运营'),
+    n('design', '设计'),
+    n('research', '用研'),
+    n('client', '客户端'),
+    n('server', '服务端'),
+    n('growth', '增长'),
+  ] as Record<string, any>[]
+}
+
 function n(id: string, label: string): Record<string, any> {
   const item: Record<string, any> = {}
   item['id'] = id
@@ -104,8 +130,8 @@ function onGraphReady(_payload: Record<string, any>): void {}
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | layout | `string` | `'tree'` | 布局：tree 树形 / force 力导向 / dagre 分层 |
-| nodes | `UTSJSONObject[]` | `[]` | 节点列表，每项含 `id` 和 `label` |
-| edges | `UTSJSONObject[]` | `[]` | 连线列表，每项含 `source` 和 `target`，值为节点的 `id` |
+| nodes | `Record<string, any>[]` | `[]` | 节点列表，每项含 `id` 和 `label` |
+| edges | `Record<string, any>[]` | `[]` | 连线列表，每项含 `source` 和 `target`，值为节点的 `id` |
 | height | `number` | `320` | 画布高度（px） |
 | fitView | `boolean` | `true` | 布局完成后是否自动缩放到能看到全部节点 |
 
@@ -113,8 +139,8 @@ function onGraphReady(_payload: Record<string, any>): void {}
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| node-click | `payload: UTSJSONObject` | 点击节点时触发，`payload` 含 `index`、`id` 和 `label` |
-| ready | `payload: UTSJSONObject` | 每次绘制完成后触发，`payload` 含节点数 `nodes` 和连线数 `edges` |
+| node-click | `payload: Record<string, any>` | 点击节点时触发，`payload` 含 `index`、`id` 和 `label` |
+| ready | `payload: Record<string, any>` | 每次绘制完成后触发，`payload` 含节点数 `nodes` 和连线数 `edges` |
 
 ## 方法
 

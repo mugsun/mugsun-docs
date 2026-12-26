@@ -15,13 +15,23 @@ demo: pages/demo/media/svg
 ```vue
 <template>
   <!-- 源码与静态路径 -->
-  <ms-svg :source="check" :size="32" :color="tint" @load="onLoad" @error="onError" />
+  <ms-svg
+    :source="check"
+    :size="32"
+    :color="tint"
+    alt="确认矢量图标"
+    pressable
+    haptic
+    @load="onLoad"
+    @error="onError"
+    @click="onSvgPress"
+  />
   <ms-svg :source="star" :size="32" color="#f59e0b" />
   <ms-svg src="/static/demo-vector.svg" :size="32" />
   <!-- 尺寸、着色与缩放模式 -->
   <ms-svg :source="check" :size="16" :color="tint" />
   <ms-svg :source="check" :size="24" :color="tint" />
-  <ms-svg :source="check" :size="40" :color="tint" />
+  <ms-svg :source="check" :size="32" :color="tint" />
 </template>
 
 <script setup lang="ts">
@@ -37,6 +47,10 @@ function onLoad(payload: Record<string, any>) : void {
 
 function onError(_payload: Record<string, any>) : void {
   console.log('onError')
+}
+
+function onSvgPress() : void {
+  console.log('onSvgPress')
 }
 </script>
 ```
@@ -58,5 +72,5 @@ function onError(_payload: Record<string, any>) : void {
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| load | `payload: UTSJSONObject` | 加载成功时触发，`payload` 含 `width` 和 `height` |
-| error | `payload: UTSJSONObject` | 加载失败时触发，`payload.errMsg` 是错误信息 |
+| load | `payload: Record<string, any>` | 加载成功时触发，`payload` 含 `width` 和 `height` |
+| error | `payload: Record<string, any>` | 加载失败时触发，`payload.errMsg` 是错误信息 |

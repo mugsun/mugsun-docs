@@ -17,13 +17,17 @@ Bind the checked and expanded nodes with `v-model:value` and `v-model:folderIds`
   <!-- 基础展开与折叠 -->
   <ms-tree
     v-model:folder-ids="basicFolders"
+    v-model:selected-id="selectedNodeId"
     :list="treeList"
     :checkable="false"
+    :filter-text="filterText"
+    selectable
     @expand-change="onBasicExpand"
     @node-click="onNodeClick"
   />
-  <!-- 勾选与父子联动 -->
+  <!-- 勾选联动与结构化输出 -->
   <ms-tree
+    ref="checkTreeRef"
     v-model:value="checkValue"
     v-model:folder-ids="checkFolders"
     :list="treeList"
@@ -33,20 +37,16 @@ Bind the checked and expanded nodes with `v-model:value` and `v-model:folderIds`
     @change="onCheckChange"
     @node-click="onNodeClick"
   />
-  <!-- 自定义字段与整树禁用 -->
+  <!-- 异步懒加载与失败重试 -->
   <ms-tree
-    v-model:folder-ids="customFolders"
-    :list="customKeyList"
-    :checkable="false"
-    id-key="key"
-    label-key="name"
+    ref="asyncTreeRef"
+    v-model:value="asyncValue"
+    v-model:folder-ids="asyncFolders"
+    :list="asyncList"
+    :load-children="loadAsyncChildren"
+    parent-link
+    @load-error="onLoadError"
     @node-click="onNodeClick"
-  />
-  <ms-tree
-    v-model:folder-ids="disabledFolders"
-    :list="treeList"
-    :value="disabledChecked"
-    disabled
   />
 </template>
 
@@ -64,24 +64,20 @@ function treeNode(
   return node
 }
 
-const checkValue = ref(['1-2-1'] as string[])
-
-const customKeyList = [
-  {
-    key: 'a',
-    name: '文档目录',
-    children: [
-      { key: 'a-1', name: '快速上手' } as Record<string, any>,
-      { key: 'a-2', name: '设计规范' } as Record<string, any>,
-    ] as Record<string, any>[],
-  } as Record<string, any>,
+const asyncList = [
+  { id: 'r1', text: '华东大区（展开 3 级懒加载）', hasChildren: true },
+  { id: 'r2', text: '华南大区（首次模拟失败可重试）', hasChildren: true },
 ] as Record<string, any>[]
 
-const disabledChecked = ref(['1-2-1'] as string[])
+const asyncValue = ref<string[]>([])
 
-const disabledParent = ref(false)
+const checkValue = ref<string[]>(['1-2-1'])
 
-const parentLink = ref(true)
+const disabledParent = ref<boolean>(false)
+
+const filterText = ref<string>('')
+
+const parentLink = ref<boolean>(true)
 
 const treeList = [
   treeNode('1', '研发中心', [
@@ -102,8 +98,12 @@ function onNodeClick(id: string) : void {
   console.log('onNodeClick')
 }
 
-function onCheckChange(ids: string[]) : void {
+function onCheckChange(ids: string[], detail?: Record<string, any>) : void {
   console.log('onCheckChange')
+}
+
+function onLoadError(payload: Record<string, any>) : void {
+  console.log('onLoadError')
 }
 </script>
 ```
@@ -113,7 +113,7 @@ function onCheckChange(ids: string[]) : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| list | `UTSJSONObject[]` | `[]` | Nodes; by default each has `id` and `text`, plus optional `children` and `disabled` |
+| list | `Record<string, any>[]` | `[]` | Nodes; by default each has `id` and `text`, plus optional `children` and `disabled` |
 | value | `string[]` | `[]` | Ids of the checked nodes. Works with `v-model:value` |
 | folderIds | `string[]` | `[]` | Ids of the expanded nodes. Works with `v-model:folderIds`; listing a deep node also expands its ancestors |
 | checkable | `boolean` | `true` | Whether to show checkboxes |

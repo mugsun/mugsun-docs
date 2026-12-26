@@ -15,6 +15,12 @@ demo: pages/demo/feedback/guide
 ```vue
 <template>
   <ms-guide
+    :steps="oneStep"
+    v-model:current="defaultCurrent"
+    @finish="onFinish"
+    @skip="onSkip"
+  />
+  <ms-guide
     :steps="steps"
     v-model:current="current"
     :mode="mode"
@@ -31,11 +37,9 @@ demo: pages/demo/feedback/guide
 <script setup lang="ts">
 type Mode = 'popover' | 'dialog'
 
-const oneStep = [
-  { targetId: 'guide-target-1', title: '搜索入口', content: '点这里可以快速搜索组件与内容。' } as Record<string, any>,
-] as Record<string, any>[]
-
 const current = ref(-1)
+
+const defaultCurrent = ref(-1)
 
 const hideBack = ref(false)
 
@@ -46,6 +50,10 @@ const hideSkip = ref(false)
 const highlightPad = ref(8)
 
 const mode = ref('popover' as Mode)
+
+const oneStep = [
+  { targetId: 'guide-target-1', title: '搜索入口', content: '点这里可以快速搜索组件与内容。' } as Record<string, any>,
+] as Record<string, any>[]
 
 const overlay = ref(true)
 
@@ -66,7 +74,7 @@ function onSkip() : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| steps | `UTSJSONObject[]` | `[]` | 引导步骤，每项含 `targetId`、`title` 和 `content` |
+| steps | `Record<string, any>[]` | `[]` | 引导步骤，每项含 `targetId`、`title` 和 `content` |
 | current | `number` | `-1` | 当前步骤的下标，`-1` 表示不显示，可用 `v-model:current` |
 | mode | `'popover' \| 'dialog'` | `'popover'` | 提示卡位置：`popover` 贴着目标，`dialog` 在屏幕中间 |
 | showOverlay | `boolean` | `true` | 是否显示遮罩 |

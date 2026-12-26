@@ -1,16 +1,16 @@
 # Core 概述
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) 是 mugsun 后端的公共库，由 BOM、基础工具包和多套 Spring Boot 4 Starter 组成。
+[mugsun-core](https://github.com/mugsun/mugsun-core) 是 mugsun 后端的公共库，由 1 个 BOM、1 个核心工具包与 16 个 Starter 构成。
 
-引入后，接口就有了统一的响应格式、全局异常处理和 Sa-Token 注解鉴权。
+引入后，工程直接获得统一响应格式、全局异常处理、Sa-Token 鉴权和常用中间件集成。
 
-它是依赖库，不能单独运行。可以运行的后端是 [mugsun-boot](/boot/)。
+它是依赖库，不能单独启动。需要完整可运行后端时，请看 [mugsun-boot](/boot/)。
 
 ## 安装
 
-当前正式版 `1.0.0`（Spring Boot 4.1 与 Jackson 3）已发 Maven Central，需 JDK 21。
+正式版 `1.0.0` 已发 Maven Central，基于 Spring Boot 4.1 与 Jackson 3，需 JDK 21。
 
-在自己的工程里导入 BOM，再声明要用的 Starter：
+先在 `dependencyManagement` 导入 `mugsun-bom`，再按需引入 Starter：
 
 ```xml
 <dependencyManagement>
@@ -37,12 +37,14 @@
 </dependencies>
 ```
 
-要调试尚未发布的新改动，可先将 `mugsun-core` 安装到本地仓库，再对齐根 `pom.xml` 版本：
+::: details 调试尚未发布的主干代码
+克隆仓库并安装到本地 Maven 仓库，再将工程里的版本号与根 `pom.xml` 对齐：
 
 ```bash
 git clone https://github.com/mugsun/mugsun-core.git && cd mugsun-core
 mvn -B clean install -DskipTests
 ```
+:::
 
 ## 写一个接口
 
@@ -69,7 +71,7 @@ public class BookController {
 }
 ```
 
-查到数据时，响应是这样的：
+查询成功时，接口返回统一结构 `R<T>`：
 
 ```json
 {
@@ -81,38 +83,64 @@ public class BookController {
 }
 ```
 
-`id` 是字符串。超出 ±2^53 的 `Long` 和 `BigInteger` 会序列化成字符串，长整型主键到了浏览器里不会丢精度。
+超出 JavaScript 安全整数范围（±2^53）的 `Long` 与 `BigInteger` 会自动转为字符串，防止前端丢精度。
 
-其他情况不用自己处理，Starter 会转成同一种格式：
+常见异常由全局处理器统一拦截，无需在控制器重复捕获：
 
 | 情况 | HTTP 状态码 | `code` |
 | --- | --- | --- |
-| 抛出 `ServiceException` | 200 | 400，也可以传入别的 `ResultCode` |
+| 抛出 `ServiceException` | 200 | 400（或自定义 `ResultCode`） |
 | 参数校验失败 | 400 | 400 |
 | 未登录 | 401 | 401 |
-| 没有权限或角色，或抛出 `ForbiddenException` | 403 | 403 |
+| 缺少权限或角色，或抛出 `ForbiddenException` | 403 | 403 |
 | 地址不存在 | 404 | 404 |
-| 请求方法不对 | 405 | 400 |
-| 唯一约束冲突（需要 `mugsun-starter-mybatis`） | 400 | 400 |
-| 其他没有捕获的异常 | 500 | 500 |
+| 请求方法不支持 | 405 | 400 |
+| 数据库唯一约束冲突（需 `mugsun-starter-mybatis`） | 400 | 400 |
+| 其他未捕获异常 | 500 | 500 |
 
-没有捕获的异常还会交给 `ErrorLogListener`。实现这个接口并注册成 Bean，就能把错误写进自己的日志表。
+未捕获异常还会回调 `ErrorLogListener`。注册一个自定义 Bean 实现该接口，即可把异常落库。
 
-## 有哪些模块
+## 18 个模块总览
 
-| 模块 | 内容 |
+仓库包含 1 个 BOM、1 个零 Spring 依赖的工具包和 16 个 Starter，所有默认 Bean 都支持同名覆盖。
+
+| 模块 | 作用 |
 | --- | --- |
-| `mugsun-bom` | 锁定本仓库构件和第三方依赖的版本，比如 MyBatis-Flex、Sa-Token 和 JetCache |
-| `mugsun-core-tool` | 统一响应 `R`、业务异常和树形工具，不依赖 Spring |
-| `mugsun-starter-web` | 全局异常处理、注解鉴权和接口加解密，另有大整数序列化和 Excel 工具 |
-| `mugsun-starter-mybatis` | MyBatis-Flex 和实体基类 `BaseEntity`，以及唯一约束冲突的处理 |
-| `mugsun-starter-lock` | [分布式锁](#lock)，有注解和模板两种用法。有 Redis 用 Redis，没有就退回单机锁 |
-| `mugsun-starter-i18n` | [多语言](#i18n)。提示语跟着请求的语言走，代码里的中文提示不用改 |
-| 其他 Starter | 另有 `cache`、`doc`、`excel`、`http`、`mq`、`tx`、`trace`、`observability`、`xss`、`holidays`、`cloud`、`test` 按需引入 |
+| `mugsun-bom` | 锁定 18 个模块及核心第三方依赖版本 |
+| `mugsun-core-tool` | 统一响应 `R`、业务异常、树形工具与跨模块上下文 SPI，零 Spring 依赖 |
+| `mugsun-starter-web` | 全局异常处理、Jackson 3 大整数安全序列化、`@MugsunView` 视图过滤、鉴权与 SM4-GCM 加解密 |
+| `mugsun-starter-mybatis` | MyBatis-Flex 集成、`BaseEntity` 实体基类与多数据库唯一约束冲突处理 |
+| `mugsun-starter-lock` | [分布式锁](#lock)，提供注解与 `LockTemplate`，无 Redis 时自动降级为单机锁 |
+| `mugsun-starter-i18n` | [多语言](#i18n)，按 `Accept-Language` 自动翻译提示语，中文源码无需改动 |
+| `mugsun-starter-cache` | JetCache Redis URI 自动合成、开发态无 Redis 降级与 `RedisScanSupport` |
+| `mugsun-starter-excel` | FastExcel 导入导出，支持流式写出与 `ExcelRowHook` 行级扩展 |
+| `mugsun-starter-doc` | SpringDoc OpenAPI 零样板配置，支持分组与生产默认关闭 |
+| `mugsun-starter-observability` | Actuator 端点 fail-closed 门控与日志凭证出口脱敏 `LogSecretsMasking` |
+| `mugsun-starter-trace` | W3C `traceparent` 与 `X-Trace-Id` 传播，覆盖 Servlet、WebFlux 与 `RestClient` |
+| `mugsun-starter-http` | 基于 `HttpServiceProxyFactory` 的声明式 HTTP 客户端，内置重试与舱壁 |
+| `mugsun-starter-mq` | 统一消息门面（默认关闭），支持本地分发、Redis Stream 消费组与集群广播 |
+| `mugsun-starter-tx` | 分布式事务门面（默认关闭），支持本地事务桥接、Transactional Outbox 与 Seata XID 透传 |
+| `mugsun-starter-xss` | 基于原生 Jsoup 的表单与 JSON 入站 XSS 防护（默认关闭），支持 `@XssIgnore` |
+| `mugsun-starter-holidays` | 中国法定节假日与调休工作日历，支持 YAML 与动态覆写 |
+| `mugsun-starter-cloud` | Spring Cloud、Nacos、OpenFeign 与 Sentinel 适配模块 |
+| `mugsun-starter-test` | PostgreSQL 16 与 Redis 7 Testcontainers 单例容器与集成测试基类 |
 
-Starter 注册的 Bean 都可以覆盖。自己声明一个同类型的 Bean，Starter 的那个就不再生效。
+### BOM 托管的核心版本
 
-## 继承实体基类
+`mugsun-bom` `1.0.0` 锁定核心依赖版本。
+
+构建期由 Enforcer 拦截 Jackson 2 自动配置与旧版 `jdk15on`。
+
+| 分类 | 组件与锁定版本 |
+| --- | --- |
+| 基础平台 | Spring Boot `4.1.3`、JDK `21`、Tomcat `11.0.29` |
+| 序列化 | Jackson 3 `3.1.8`（业务主管道），Jackson 2 `2.21.8`（仅中间件兼容） |
+| 持久层与缓存 | MyBatis-Flex `1.11.8`、JetCache `2.7.9` |
+| 认证与安全 | Sa-Token `1.46.0`、BouncyCastle `1.85.2`（`jdk18on`）、Jsoup `1.23.2` |
+| 业务引擎 | Warm-Flow `1.8.9`、PowerJob `5.1.7`、LiteFlow `2.16.3`、FastExcel `1.3.0` |
+| 治理与测试 | Resilience4j `2.4.0`、SpringDoc `3.1.1`、jqwik `1.9.3` |
+
+## 实体基类与常用工具
 
 ```java
 @Table("book")
@@ -121,21 +149,30 @@ public class Book extends BaseEntity {
 }
 ```
 
-继承 `BaseEntity` 后，实体就有了自动生成的长整型主键 `id`。创建时间、更新时间和逻辑删除标记也由它维护。
+继承 `BaseEntity` 后，实体自动拥有长整型主键 `id`、创建时间、更新时间和逻辑删除标记。
 
-保存前调用 `sanitizeForInsert()`，可以清掉请求体里带进来的时间和删除标记。
+保存前调用 `sanitizeForInsert()`，修改前调用 `sanitizeForUpdate()`，可清除请求体传入的时间与删除标记。
 
-遇到唯一约束冲突时，接口返回「数据已存在，请勿重复提交」。响应里不带 SQL、约束名和字段值。
+数据库触发唯一约束冲突时，接口统一返回「数据已存在，请勿重复提交」，不暴露 SQL、约束名或字段值。
 
-::: details 使用达梦数据库时
-达梦的错误码 -6602、-6612 和 -6625 已经包含在内。
+```java
+// 树构建：节点类实现 INode<T>，第二个参数是根节点 parentId
+List<Menu> tree = TreeUtil.build(menus, 0L);
 
-应用自己在 classpath 根目录放了 `sql-error-codes.xml` 时，会遮住本模块的那份，需要把达梦的条目抄过去。
+// Excel 读写：列映射由 @ExcelProperty 声明（需 mugsun-starter-excel）
+List<BookRow> rows = ExcelUtil.read(file, BookRow.class);
+ExcelUtil.export(response, "图书", "Sheet1", rows, BookRow.class);
+```
+
+::: details 使用达梦数据库处理唯一约束冲突
+模块已内置达梦错误码 `-6602`、`-6612` 与 `-6625`。
+
+若应用在 classpath 根目录放置了自定义 `sql-error-codes.xml`，会覆盖内置文件，请同步补入上述达梦条目。
 :::
 
 ## 加密接口的请求和响应
 
-在接口上加 `@ApiDecrypt` 会解密请求体，加 `@ApiEncrypt` 会加密响应里的 `data`。算法是 SM4-GCM。
+在控制器方法加 `@ApiDecrypt` 解密请求体，加 `@ApiEncrypt` 加密响应里的 `data`，统一使用 SM4-GCM 算法。
 
 ```java
 @ApiDecrypt
@@ -146,26 +183,30 @@ public R<LoginVO> login(@RequestBody LoginDTO dto) {
 }
 ```
 
-请求体要写成 `{"encryptData": "<密文>"}`。响应里的 `data` 是密文，`dataType` 的值是 `ENCRYPT`。
+加密请求体格式为 `{"encryptData": "<密文>"}`；加密响应的 `data` 为密文字符串，`dataType` 为 `ENCRYPT`。
+
+密文编码格式为 `base64(12 字节 IV ‖ 密文 ‖ 16 字节认证标签)`，篡改密文会导致解密失败。
 
 ::: warning 不能代替 HTTPS
-这只是传输混淆。密钥要下发给浏览器，对客户端不保密，密文也不防重放。
+接口传输加密只做传输混淆。对称密钥需要下发到浏览器，对客户端不保密，密文也不防重放，生产必须走 HTTPS。
 :::
 
-密钥不配也能启动，第一次启动时会自动生成一个。用 Docker 或多个实例部署时要自己配置，见[密钥与加密](/boot/crypto-keys#接口传输密钥)。
+密钥留空时，首次启动自动生成 16 字节随机密钥并持久化到 `~/.mugsun/api-transport.key`。
+
+Docker 不挂卷或多实例部署必须手动配置 `mugsun.crypto.api-key`，详情见[接口传输密钥](/boot/crypto-keys#接口传输密钥)。
 
 ## 分布式锁 {#lock}
 
-引入 `mugsun-starter-lock` 后，同一件事在多个实例里同一时刻只有一个在做。不用写配置。
+引入 `mugsun-starter-lock` 后无需额外配置：工程有 Redis 时用 Redis 锁，没有时自动降级为单机锁并打印提示。
 
 ```java
-// 同一个订单同时只能有一个在支付。别的请求最多等 3 秒，等不到就返回「操作正在进行中，请稍后再试」
+// 同一订单只允许并发执行一次支付，其余请求最多等 3 秒
 @DistributedLock(key = "#orderId", waitTime = 3)
 public void pay(Long orderId) {
     // ...
 }
 
-// 定时任务：多个实例里只让一个执行，别的实例这一次直接跳过
+// 定时任务：多实例仅一台执行，其余实例跳过
 @Scheduled(cron = "0 0 3 * * *")
 @DistributedLock(name = "job:log-clean", onFail = LockFailAction.SKIP)
 public void clean() {
@@ -173,67 +214,65 @@ public void clean() {
 }
 ```
 
-工程里有 Redis 就把锁放在 Redis 里，没有就退回单机锁，启动时提醒一句。
+同类内部自调用不会触发 Spring 代理，此时注入 `LockTemplate` 显式调用：
 
-::: warning 部署多个实例要有 Redis
-单机锁只在一个实例内互斥。部署多个实例时要引入 `spring-boot-starter-data-redis`。
+```java
+lockTemplate.run("order:pay:" + orderId, Duration.ofSeconds(3), () -> pay(orderId));
+boolean ran = lockTemplate.tryRun("job:log-clean", this::clean);
+```
 
-生产环境建议配 `mugsun.lock.type=redis`。这样没配 Redis 时会启动失败，不会悄悄退回单机锁。
+| 配置项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `mugsun.lock.type` | `auto` | `auto` 自动检测；`redis` 强制 Redis（缺失则拒绝启动）；`local` 仅单机 |
+| `mugsun.lock.key-prefix` | `lock:` | Redis 锁键前缀（`mugsun-boot` 默认改为 `mugsun:`） |
+| `mugsun.lock.lease-time` | `30s` | 未显式指定租期时的自动续期租期 |
+| `mugsun.lock.retry-interval` | `100ms` | 等待锁时的轮询重试间隔 |
+
+::: warning 多实例部署请锁定 Redis 模式
+单机锁只在当前 JVM 内互斥。多实例生产环境建议配置 `mugsun.lock.type=redis`，防止漏配 Redis 时静默降级。
 :::
-
-注解靠 Spring 代理生效，同一个类里自己调自己不会加锁。这种场合注入 `LockTemplate` 自己调。
-
-租期、续期和全部配置项见仓库的 [README](https://github.com/mugsun/mugsun-core#分布式锁)。
 
 ## 多语言 {#i18n}
 
-引入 `mugsun-starter-i18n` 后，接口返回的提示语跟着请求头 `Accept-Language` 走。不用写配置。
+引入 `mugsun-starter-i18n` 后，响应提示语按请求头 `Accept-Language` 自动翻译，代码里已有中文提示无需重写。
 
-代码里已经写好的中文提示不用改，放一份翻译文件就行。
-
-新建 `src/main/resources/i18n/messages_en.properties`。等号左边写代码里的中文原文，右边写译文：
+在 `src/main/resources/i18n/messages_en.properties` 中写下中文原文与译文：
 
 ```properties
 用户不存在=User not found
 用户 {0} 不存在=User {0} does not exist
 ```
 
-代码照常写：
+控制器和校验注解照常写中文，带变量时用 `I18n.get`：
 
 ```java
-// 整句固定的提示语不用改。英文请求返回 User not found，中文请求返回原文
 throw new ServiceException("用户不存在");
-
-// 带变量的句子用 I18n.get，变量的位置写 {0}、{1}
 throw new ServiceException(I18n.get("用户 {0} 不存在", username));
 ```
 
-几条约定：
+| 规则 | 说明 |
+| --- | --- |
+| 语言识别 | 默认简体中文，有对应翻译文件的语言自动生效，找不到译文时原样返回 |
+| 翻译范围 | 只翻译 `R.msg`，不改写 `R.data`；框架内置提示语自带英文译文 |
+| 数据库文案 | 注册 `MessageProvider` Bean 可从缓存或数据库读取文案，异常时回退到文件 |
+| 后台线程与非 MVC | 定时任务与 WebFlux 场景显式调用 `I18n.negotiate` 与 `I18n.translate` |
 
-- 请求没带 `Accept-Language`，或者带的语言都不支持，用默认语言。默认语言是简体中文。
-- 支持哪些语言不用登记，有翻译文件的语言就支持。
-- 找不到翻译不报错，原样返回。
-- 只翻译统一响应 `R` 里的 `msg`，不动 `data`。
-- 框架自己的提示语自带英文翻译，比如「操作成功」和「没有访问权限」。
-
-前端要在请求头里带 `Accept-Language`。管理后台已经带了，切换界面语言后会跟着变。
-
-校验注解、文案放数据库和全部配置项见仓库的 [README](https://github.com/mugsun/mugsun-core#多语言)。
+前端请求需携带 `Accept-Language` 请求头，管理后台在切换界面语言时已自动透传。
 
 ## 目前的限制
 
-- 需要 Spring Boot 4.1 与 JDK 21，业务 JSON 用 Jackson 3，见 [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4)。
-- `mugsun-starter-web` 只支持 Spring MVC，不支持 WebFlux。
-- 分布式锁等锁时靠定时重试，不保证先来先得。
-- 多语言按整句对翻译。用加号拼出来的句子对不上，要改成 `I18n.get` 的写法才会翻译。
+- 要求 Spring Boot 4.1 与 JDK 21，业务 JSON 统一用 Jackson 3，见 [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4)。
+- `mugsun-starter-web` 仅面向 Spring MVC，`trace` 与 `i18n` 另支持 WebFlux。
+- 分布式锁等锁采用定时轮询重试，不保证严格先来先得，关键写操作须配合数据库唯一约束或乐观锁。
+- 多语言按整句精确匹配，字符串拼接的动态文案须改为 `I18n.get` 占位符写法。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [后端概述](/boot/) mugsun-boot 是这个库最主要的使用者。
-- [架构](/guide/architecture) 各个仓库怎样组合在一起。
-- [版本总览](/guide/upgrade/) 查看 `1.0.0` 各仓发布版本与升级说明。
-- [密钥与加密](/boot/crypto-keys) 接口传输密钥怎么配，前端怎么拿到。
+- [后端概述](/boot/) 查看基于 `mugsun-core` 构建的完整后端 `mugsun-boot`。
+- [架构](/guide/architecture) 了解各个仓库如何协同工作。
+- [版本总览](/guide/upgrade/) 查看 `1.0.0` 全套组件版本与升级路径。
+- [密钥与加密](/boot/crypto-keys) 配置接口传输密钥并了解前端获取方式。
 
 </div>

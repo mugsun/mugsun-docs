@@ -13,35 +13,51 @@ demo: pages/demo/nav/col
 ```vue
 <template>
   <!-- 占比与偏移 -->
+  <ms-col>
+    <view>
+      <text>默认整行（24 栏）</text>
+    </view>
+  </ms-col>
   <ms-col :span="8">
     <view>
-      <text>span 8</text>
+      <text>8 栏</text>
     </view>
   </ms-col>
   <ms-col :span="16">
     <view>
-      <text>span 16</text>
+      <text>16 栏</text>
     </view>
   </ms-col>
-  <ms-col :span="8" :offset="4">
-    <view>
-      <text>offset 4</text>
-    </view>
-  </ms-col>
-  <!-- 间距与嵌套 -->
+  <!-- 间距、嵌套与点击 -->
   <ms-col :span="8">
     <view>
-      <text>gutter 16</text>
+      <text>间距 16</text>
     </view>
   </ms-col>
   <ms-col :span="8">
     <view>
-      <text>gutter 16</text>
+      <text>间距 16</text>
     </view>
   </ms-col>
   <ms-col :span="8">
     <view>
-      <text>gutter 16</text>
+      <text>间距 16</text>
+    </view>
+  </ms-col>
+  <!-- 弹性、排序与响应式断点 -->
+  <ms-col flex="0 0 84px">
+    <view>
+      <text>定宽 84px</text>
+    </view>
+  </ms-col>
+  <ms-col :flex="1">
+    <view>
+      <text>自适应剩余宽度</text>
+    </view>
+  </ms-col>
+  <ms-col :span="12" :push="12">
+    <view>
+      <text>第 1 列（后推 12）</text>
     </view>
   </ms-col>
 </template>

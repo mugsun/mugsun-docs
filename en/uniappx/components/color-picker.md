@@ -12,8 +12,8 @@ demo: pages/demo/form/color-picker
 <!-- demo-snippets:start -->
 ```vue
 <template>
-  <!-- 纯色板 -->
-  <ms-color-picker v-model="baseColor" type="base" @change="onBaseChange" />
+  <!-- {{ cpLocale == 'en-US' ? 'Default (Swatches + Sliders)' : '默认选择（色板 + 滑块）' }} -->
+  <ms-color-picker v-model="baseColor" @change="onBaseChange" @copy="onCopyColor" />
   <!-- 完整模式与透明度 -->
   <ms-color-picker
     ref="pickerRef"
@@ -23,7 +23,7 @@ demo: pages/demo/form/color-picker
     format="rgb"
     @change="onAlphaChange"
   />
-  <!-- 自定义色板、HSL 与禁用 -->
+  <!-- 自定义色板、只读预览与禁用 -->
   <ms-color-picker
     v-model="swatchColor"
     type="base"
@@ -32,22 +32,34 @@ demo: pages/demo/form/color-picker
     :columns="5"
     @pick="onPick"
   />
+  <ms-color-picker
+    v-model="previewOnlyColor"
+    type="base"
+    :show-input="false"
+    @copy="onCopyColor"
+  />
   <ms-color-picker v-model="disabledColor" type="base" :show-preview="false" :disabled="true" />
 </template>
 
 <script setup lang="ts">
 const alphaColor = ref('rgba(0,155,58,0.6)')
 
-const baseColor = ref('#0579ff')
+const baseColor = ref('#007aff')
 
 const customSwatches = ['#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#2563eb']
 
 const disabledColor = ref('#8c9099')
 
+const previewOnlyColor = ref('#129f40')
+
 const swatchColor = ref('#e11d48')
 
 function onBaseChange(value: string) : void {
   console.log('onBaseChange')
+}
+
+function onCopyColor(value: string) : void {
+  console.log('onCopyColor')
 }
 
 function onAlphaChange(value: string) : void {

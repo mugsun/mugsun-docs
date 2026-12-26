@@ -19,7 +19,7 @@ The component does not collapse other open cells for you; do that in the `open` 
   <!-- 基础左滑 -->
   <ms-swipe-cell v-model:opened="singleOpened" @open="onOpen" @close="onClose">
     <template #actions>
-      <view @click="onAction('删除')">
+      <view hover-class="demo-swipe-action--pressed" :hover-start-time="0" :hover-stay-time="70" @click="onAction('删除')">
         <text>删除</text>
       </view>
     </template>
@@ -29,27 +29,27 @@ The component does not collapse other open cells for you; do that in the `open` 
   </ms-swipe-cell>
   <ms-swipe-cell :bordered="false">
     <template #actions>
-      <view @click="onAction('收藏')">
+      <view hover-class="demo-swipe-action--pressed" :hover-start-time="0" :hover-stay-time="70" @click="onAction('收藏')">
         <text>收藏</text>
       </view>
-      <view @click="onAction('删除')">
+      <view hover-class="demo-swipe-action--pressed" :hover-start-time="0" :hover-stay-time="70" @click="onAction('删除')">
         <text>删除</text>
       </view>
     </template>
     <view>
       <text>双操作行</text>
-      <text>左滑露出收藏与删除</text>
+      <text>左滑露出收藏与删除，自动互斥收起他行</text>
     </view>
   </ms-swipe-cell>
   <!-- 双侧动作与命令式控制 -->
   <ms-swipe-cell ref="cmdSwipe" :bordered="false" @open="onOpenSide">
     <template #left>
-      <view @click="onAction('收藏')">
+      <view hover-class="demo-swipe-action--pressed" :hover-start-time="0" :hover-stay-time="70" @click="onAction('收藏')">
         <text>收藏</text>
       </view>
     </template>
     <template #actions>
-      <view @click="onAction('删除')">
+      <view hover-class="demo-swipe-action--pressed" :hover-start-time="0" :hover-stay-time="70" @click="onAction('删除')">
         <text>删除</text>
       </view>
     </template>

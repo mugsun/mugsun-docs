@@ -19,7 +19,6 @@ demo: pages/demo/nav/indexbar
     ref="jumpBar"
     v-model:current="currentIndex"
     :items="cityItems"
-    :height="280"
     @change="onBaseChange"
     @select="onBaseSelect"
     @click="onBaseClick"
@@ -103,9 +102,9 @@ function onDisabledClick(payload: Record<string, any>) : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| items | `UTSJSONObject[]` | `[]` | 列表数据，每项含 `index`（所属索引）、`label` 和可选的 `disabled`；`index` 相同的项归为一组 |
+| items | `Record<string, any>[]` | `[]` | 列表数据，每项含 `index`（所属索引）、`label` 和可选的 `disabled`；`index` 相同的项归为一组 |
 | current | `string` | `''` | 当前索引字符，留空时取第一组，可用 `v-model:current` |
-| indexList | `UTSJSONObject[]` | `[]` | 侧边索引表，每项含 `key` 和 `label`；留空时从 `items` 推导 |
+| indexList | `Record<string, any>[]` | `[]` | 侧边索引表，每项含 `key` 和 `label`；留空时从 `items` 推导 |
 | height | `number` | `360` | 容器高度（px） |
 | showTip | `boolean` | `true` | 拖动侧边索引时是否显示大字提示 |
 | showAnchor | `boolean` | `true` | 是否显示分组标题 |
@@ -116,7 +115,7 @@ function onDisabledClick(payload: Record<string, any>) : void {
 | --- | --- | --- |
 | change | `index: string` | 当前索引切换时触发，来源包括滚动列表、操作侧边索引和调用 `scrollToIndex` |
 | select | `index: string` | 点击或拖动侧边索引时触发，`index` 是选中的索引字符 |
-| click | `payload: UTSJSONObject` | 点击列表行时触发，`payload` 含 `index`、`label` 和 `rowIndex`；禁用的行不触发 |
+| click | `payload: Record<string, any>` | 点击列表行时触发，`payload` 含 `index`、`label` 和 `rowIndex`；禁用的行不触发 |
 | update:current | `value: string` | 当前索引切换时触发，用于 `v-model:current` |
 
 ## 方法

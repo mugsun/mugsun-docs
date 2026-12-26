@@ -23,7 +23,8 @@ demo: pages/demo/feedback/drawer
     placement="left"
     title="快捷入口"
     :items="iconItems"
-    @item-click="onPick"
+    :active-index="activeNavIdx"
+    @item-click="onNavPick"
   />
   <ms-drawer
     v-model:visible="showFooter"
@@ -31,32 +32,41 @@ demo: pages/demo/feedback/drawer
     :items="baseItems"
     @item-click="onPick"
   >
-    <ms-button size="md" theme="primary" block @click="showFooter = false">确定</ms-button>
+    <template #footer>
+      <ms-button size="md" theme="primary" block @click="showFooter = false">确定</ms-button>
+    </template>
   </ms-drawer>
 </template>
 
 <script setup lang="ts">
+const activeNavIdx = ref<number>(0)
+
 const baseItems = [
-  { title: '菜单一' } as Record<string, any>,
-  { title: '菜单二' } as Record<string, any>,
-  { title: '菜单三' } as Record<string, any>,
-  { title: '菜单四' } as Record<string, any>,
+  { title: '工作台概览' } as Record<string, any>,
+  { title: '订单与售后' } as Record<string, any>,
+  { title: '经营数据看板' } as Record<string, any>,
+  { title: '团队权限管理' } as Record<string, any>,
 ] as Record<string, any>[]
 
 const iconItems = [
   { title: '首页', icon: 'home-3-line' } as Record<string, any>,
-  { title: '消息', icon: 'notification-line' } as Record<string, any>,
-  { title: '设置', icon: 'settings-3-line' } as Record<string, any>,
+  { label: '消息中心', icon: 'notification-line', badge: '3' } as Record<string, any>,
+  { title: '系统设置', icon: 'settings-3-line' } as Record<string, any>,
+  { label: '退出空间', icon: 'log-out', tone: 'danger' } as Record<string, any>,
 ] as Record<string, any>[]
 
-const showBase = ref(false)
+const showBase = ref<boolean>(false)
 
-const showFooter = ref(false)
+const showFooter = ref<boolean>(false)
 
-const showLeft = ref(false)
+const showLeft = ref<boolean>(false)
 
 function onPick(index: number) : void {
   console.log('onPick')
+}
+
+function onNavPick(idx: number) : void {
+  console.log('onNavPick')
 }
 </script>
 ```
@@ -69,7 +79,7 @@ function onPick(index: number) : void {
 | visible | `boolean` | `false` | 是否显示 |
 | placement | `'left' \| 'right'` | `'right'` | 从哪一侧弹出 |
 | title | `string` | `''` | 标题 |
-| items | `UTSJSONObject[]` | `[]` | 每项支持 title / icon / disabled |
+| items | `Record<string, any>[]` | `[]` | 每项支持 title / icon / disabled |
 | showOverlay | `boolean` | `true` | 是否显示遮罩 |
 | closeOnOverlayClick | `boolean` | `true` | 点击遮罩是否关闭 |
 | closeOnSelect | `boolean` | `true` | 点菜单项后是否自动关闭 |

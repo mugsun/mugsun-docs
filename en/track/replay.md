@@ -48,7 +48,9 @@ Replays are sensitive data. During playback, every recording block that is read 
 
 The entry is titled `查看会话回放` (view session replay).
 
-When pages contain personal data, turn on masking as described in [Privacy](/en/track/privacy#turning-on-masking-and-filtering) before recording.
+`@mugsun/track-web` `1.0.0` masks all input values by default (`maskAllInputs: true`), while page text is still recorded verbatim.
+
+When pages contain personal data, enable text masking or `data-track-mask` first as described in [Privacy](/en/track/privacy#turning-on-masking-and-filtering).
 
 ## Retention and storage limits
 

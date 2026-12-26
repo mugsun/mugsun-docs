@@ -1,49 +1,49 @@
 # Dictionaries and parameters
 
-Dictionaries keep fixed options such as statuses and types in one place, and pages fetch them by code. Parameters are key-value settings that can be changed in the admin console at any time, and the backend reads them by key.
+Dictionaries centralize fixed option sets such as statuses and types so pages fetch them by code. System parameters store dynamic key-value settings; both sync across instances via two-level JetCache.
 
-![Dictionary page: each dictionary type lists its items with key, sort order and colored tag](/screenshots/features/dict.png)
+![Dictionaries page: dictionary types with child items showing key, sort order, and colored tags](/screenshots/features/dict.png)
 
 ## What it does
 
-| Page | What it stores | Scope | Table |
+| Page | Stored data | Scope | Table |
 | --- | --- | --- | --- |
-| Dictionary | Dictionary types and the items under them | Shared by the whole platform | `sys_dict` |
-| Business Dictionary | A second set of dictionaries with the same structure | One copy per tenant | `sys_dict_biz` |
-| Parameters | Key-value settings | Shared by the whole platform | `sys_param` |
+| Dictionaries | Dictionary types and child items | Platform-wide | `sys_dict` |
+| Business Dictionaries | Tenant-specific option sets | Isolated per tenant | `sys_dict_biz` |
+| Parameters | Key-value runtime parameters | Platform-wide | `sys_param` |
 
-- A dictionary item can have a tag color, and lists in the admin console show the tag in that color.
-- Dictionary items are cached by code, and a page can fetch several codes in one request.
-- A changed parameter needs no restart, and takes effect on every instance at once in a multi-instance deployment.
-- Parameters whose key contains words such as `password` or `secret` never have their value returned by the list or the API.
+- Dictionary items support tag colors rendered automatically in admin console tables.
+- Both `DictService` and `ParamService` use JetCache two-level caching (`BOTH` + `syncLocal`) for immediate multi-instance invalidation.
+- Business dictionaries isolate tenant-specific enumerations from platform defaults.
+- Parameters whose keys contain sensitive keywords hide their plaintext values across list, detail, and value APIs.
 
-Seven dictionaries are built in:
+Seven built-in platform dictionaries:
 
-| Code | Name |
+| Code | Purpose |
 | --- | --- |
-| `user_status` | User status (用户状态) |
-| `user_sex` | User gender (用户性别) |
-| `login_result` | Login result (登录结果) |
-| `notice_category` | Announcement category (通知公告分类) |
-| `feedback_status` | Feedback handling status (反馈处理状态) |
-| `flow_status` | Process instance status (流程实例状态) |
-| `error_log_status` | Error log handling status (错误日志处理状态) |
+| `user_status` | User status |
+| `user_sex` | User gender |
+| `login_result` | Login outcome |
+| `notice_category` | Notice category |
+| `feedback_status` | Feedback handling status |
+| `flow_status` | Workflow instance status |
+| `error_log_status` | Error log handling status |
 
 ## Enable it
 
-Dictionaries and parameters start with the backend and need no configuration.
+Dictionaries and parameters work out of the box. Multi-instance invalidation uses the Redis broadcast channel `jetcache.remote.default.broadcastChannel` (default `mugsun`).
 
 ## Use it
 
 ### Maintain a dictionary
 
-1. Open System Settings → Dictionary, click Add Dictionary, and fill in Dictionary Code and Dictionary Name; this row is the dictionary type.
-2. Click Add Child on that row; the code is already filled in, so enter Dictionary Name and Dictionary Key. The key is stored in business tables, and the name is shown to users.
-3. To show a colored tag in lists, pick a Tag Color for the item.
+1. Open System Settings → Dictionaries and click **Add Dictionary** to create a type with a code and name.
+2. Click **Add Child** on that type row and fill in the label, key value, and optional tag color.
+3. Store only the key value in business tables while displaying labels and colored tags in the UI.
 
 ### Use a dictionary in a page
 
-The admin console fetches items by code with `useDict`, and shows a value as a tag with `ArtDictTag`:
+Use `useDict` in the admin console to load dictionary items and `ArtDictTag` to render colored tags:
 
 ```ts
 import { useDict } from '@/hooks'
@@ -66,64 +66,61 @@ const { user_sex: sexOptions } = useDict(DICT_CODE.USER_SEX)
 <ArtDictTag :code="DICT_CODE.USER_STATUS" :value="row.status" />
 ```
 
-A dictionary key arrives as a string, so convert it as shown above when the business field is a number. `ArtDictTag` shows the raw value when no item matches.
+Dictionary keys come back as strings, so cast numeric fields as shown above. `ArtDictTag` falls back to the raw value if no item matches, and concurrent requests in the same frame are batched into one HTTP call.
 
-Several components using the same code at the same time send only one request. Register a new code in `DICT_CODE` in `src/utils/constants/dict.ts`.
-
-Business dictionaries have no ready-made frontend helper; call `GET /system/dict-biz/dictionary` with the code to fetch the items.
+Register new codes in `DICT_CODE` under `src/utils/constants/dict.ts`. Fetch tenant business dictionaries via `GET /system/dict-biz/dictionary?code=<code>`.
 
 ### Use a dictionary in the backend
 
-Inject `DictService` to fetch items by code, or to translate a key into its name:
+Inject `DictService` to list items or translate a key into its label:
 
 ```java
 List<SysDict> items = dictService.listItems("user_status");
 String label = dictService.translate("user_status", "1");
 ```
 
-`translate` returns the value it was given when no key matches.
+`translate` returns the input unchanged when no item matches. Dictionary entries cache as JSON under the `dict:item:v2:` prefix for safe cross-instance deserialization.
 
 ### Read and write parameters
 
-Open System Settings → Parameters, click Add Parameter, and fill in Parameter Name, Parameter Key and Parameter Value. In the backend, inject `ParamService` and read by key:
+Open System Settings → Parameters and click **Add Parameter** with a name, key, and value. Inject `ParamService` in backend code:
 
 ```java
 String slowMs = paramService.getValue("monitor.access-log.slow-ms");
 ```
 
-It returns `null` when the parameter does not exist, so the caller decides the default. To write a parameter from code, call `setValue`; an existing key is updated and a missing one is added.
+Missing keys return `null` so callers decide defaults. Use `paramService.setValue(key, value)` to upsert a parameter and evict its cache.
 
-![Parameters page: one parameter per row, and the value of one row is shown as hidden](/screenshots/features/param.png)
+![Parameters page: one row per parameter with sensitive values shown as hidden](/screenshots/features/param.png)
 
-When a parameter key contains any of the words below, the list and the API do not return the value, and leaving it blank while editing keeps it unchanged:
+Keys containing any of the keywords below never expose plaintext in list, detail, or `/system/param/value` responses; leave the value blank on edit to preserve it:
 
 ```text
 password  secret  token  accesskey  apikey  security  auth
 ```
 
-Keys such as `security.login.fail-max` match as well, so their values are shown as hidden too.
+Keys such as `security.login.fail-max` are masked the same way.
 
 ## Notes
 
-- Dictionaries and parameters are shared by the whole platform; only the platform super admin can change them, and other tenants can only read. Each tenant maintains its own business dictionaries.
-- The permission codes for saving and deleting are not attached to any menu, so only accounts with the `admin` role (wildcard `*`) can use them.
-- A dictionary code, a dictionary key and a parameter key cannot be changed after creation. A dictionary that is sealed or still has children cannot be deleted.
-- Dictionary items are cached in the memory of each instance. In a multi-instance deployment, other instances see a change after up to one hour.
-- A page that is already open keeps dictionary items in memory, so refresh it to see a dictionary change.
+- Platform dictionaries and parameters are editable only by the platform super admin (read-only for other tenants); business dictionaries are managed per tenant.
+- Write permissions are `sys:dict:save`, `sys:dict:remove`, `sys:param:save`, and `sys:param:remove`.
+- Dictionary codes, item keys, and parameter keys are immutable after creation; sealed dictionaries or types with children cannot be deleted.
+- Open browser tabs cache loaded dictionaries in Pinia until the page is refreshed.
 
 ## Verify
 
-Read the value of one parameter:
+Fetch a non-sensitive parameter value:
 
 ```bash
 curl -s "http://localhost:8080/system/param/value?paramKey=monitor.access-log.slow-ms" -H "Authorization: $TOKEN"
 ```
 
 ```json
-{"code":200,"success":true,"data":"1000","msg":"操作成功","dataType":null}
+{"code":200,"success":true,"data":"1000","msg":"Operation succeeded","dataType":null}
 ```
 
-Dictionary items can be checked with the statement below; `user_status` returns two rows:
+Inspect seeded items in SQL:
 
 ```sql
 SELECT dict_key, dict_value, color
@@ -136,9 +133,9 @@ ORDER BY sort;
 
 <div class="ms-cards">
 
-- [Import an existing table](/en/boot/codegen/import) Pick a dictionary code for a field and the generated page uses `useDict` by itself.
-- [Logs and auditing](./log) The system parameters behind log sampling and retention days.
-- [Tenants and plans](/en/boot/tenant/manage#platform-endpoints) Which endpoints are for the platform super admin only, and which settings tenants can only read.
-- [Your first cache](/en/boot/tutorial/first-cache) How a local cache differs from a two-level cache.
+- [Import existing tables](/en/boot/codegen/import) Bind dictionary codes to columns so generated pages wire up `useDict` automatically.
+- [Logs and auditing](./log) See the system parameters that control access log sampling and retention.
+- [Tenants and plans](/en/boot/tenant/manage) Review platform-level endpoints and tenant read-only boundaries.
+- [Your first cache](/en/boot/tutorial/first-cache) Learn how local caches and two-level JetCache broadcasts work.
 
 </div>
