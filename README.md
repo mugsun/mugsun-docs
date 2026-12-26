@@ -1,18 +1,52 @@
-# mugsun-docs
+<div align="center">
+  <a href="https://docs.mugsun.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://docs.mugsun.com/logo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://docs.mugsun.com/logo.svg" />
+      <img src="https://docs.mugsun.com/logo.svg" alt="Mugsun" width="220" />
+    </picture>
+  </a>
 
-[简体中文](./README.md) · [English](./README_EN.md)
+  <h1>mugsun-docs</h1>
 
-[![Docs CI](https://github.com/mugsun/mugsun-docs/actions/workflows/docs-ci.yml/badge.svg?branch=main)](https://github.com/mugsun/mugsun-docs/actions/workflows/docs-ci.yml)
-[![Deploy docs](https://github.com/mugsun/mugsun-docs/actions/workflows/deploy-docs.yml/badge.svg?branch=main)](https://github.com/mugsun/mugsun-docs/actions/workflows/deploy-docs.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+  <p><strong>Mugsun v1.0.0 开源平台官方中英双语文档站（<a href="https://docs.mugsun.com/">docs.mugsun.com</a>）源码，基于 VitePress 2 构建。</strong></p>
 
-mugsun 文档站 [docs.mugsun.com](https://docs.mugsun.com/) 的源码，用 VitePress 构建。
+  <p>
+    <a href="https://github.com/mugsun/mugsun-docs/releases/latest"><img src="https://img.shields.io/github/v/release/mugsun/mugsun-docs?style=flat-square&color=1d84ff" alt="Release" /></a>
+    <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/docs-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/docs-ci.yml?branch=main&style=flat-square&label=Docs%20CI" alt="Docs CI" /></a>
+    <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/deploy-docs.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/deploy-docs.yml?branch=main&style=flat-square&label=Deploy" alt="Deploy" /></a>
+    <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/security.yml?branch=main&style=flat-square&label=Security" alt="Security" /></a>
+    <img src="https://img.shields.io/badge/VitePress-2-646CFF?style=flat-square&logo=vitepress&logoColor=white" alt="VitePress 2" />
+    <a href="./LICENSE"><img src="https://img.shields.io/github/license/mugsun/mugsun-docs?style=flat-square&color=2ea44f" alt="License: MIT" /></a>
+  </p>
 
-中文页面在根路径，英文页面在 `/en/`，两边的页面一一对应。
+  <p><strong>简体中文</strong> · <a href="./README_EN.md">English</a> &nbsp;|&nbsp; <a href="https://docs.mugsun.com/">在线文档</a> · <a href="https://docs.mugsun.com/en/">English Docs</a> · <a href="https://docs.mugsun.com/guide/getting-started">快速开始</a> · <a href="https://docs.mugsun.com/demo/">组件演示</a> · <a href="./CHANGELOG.md">更新日志</a></p>
+</div>
 
-## 本地预览
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://docs.mugsun.com/screenshots/track/track-overview-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://docs.mugsun.com/readme/track-overview.png" />
+    <img src="https://docs.mugsun.com/readme/track-overview.png" alt="Mugsun 管理后台数据概览（亮暗双主题真实界面）" width="100%" />
+  </picture>
+</p>
 
-需要 Node.js 22 和 pnpm 11。
+<details>
+<summary>查看更多配套预览：ms-ui 嵌入式 H5 组件演示（docs.mugsun.com/demo/）</summary>
+
+<p align="center">
+  <a href="https://docs.mugsun.com/demo/">
+    <img src="https://docs.mugsun.com/readme/uniappx-demo.png" alt="ms-ui 五端组件在线 H5 演示" width="100%" />
+  </a>
+</p>
+
+</details>
+
+本站托管 Mugsun 全栈中英文文档（215 页中文与 215 页英文一一对应），并随构建生成 `llms.txt` 与在线演示。
+
+## 60 秒本地预览与写作
+
+环境要求：Node.js 22 与 pnpm 11。
 
 ```bash
 git clone https://github.com/mugsun/mugsun-docs.git && cd mugsun-docs
@@ -20,95 +54,103 @@ pnpm install --frozen-lockfile
 pnpm run docs:dev
 ```
 
-浏览器打开 <http://localhost:5173>。保存改动后页面会自动刷新。
+浏览器打开 <http://localhost:5173>，保存文件后自动热更新。
 
-启动时不要加 `--host`，开发服务器不应该暴露到网络上。
+启动本地预览时不要加 `--host`，避免将开发服务暴露到局域网。
 
-## 有哪些内容
-
-| 路径 | 内容 |
-| --- | --- |
-| `guide/` | 介绍、快速开始和架构，还有常见问题和升级说明 |
-| `boot/` | 后端的配置、功能和教程 |
-| `pc/` | 管理后台的开发和部署 |
-| `track/` | 埋点 SDK 的接入、插件和隐私说明 |
-| `core/` `start/` `uniappx/` | 公共库、项目生成器和 uni-app x 组件库 |
-| `en/` | 上面所有页面的英文版，路径相同 |
-| `.vitepress/config/` | 站点配置。中文导航在 `zh.ts`，英文导航在 `en.ts` |
-| `public/` | 图片和品牌素材。`public/readme/` 是各仓库 README 用的截图 |
-| `docs/STYLE.md` | 写作规范 |
-
-## 修改文档
-
-1. 改页面前先读[写作规范](./docs/STYLE.md)。
-2. 中文页和 `en/` 下的同名页一起改，结构保持一致。
-3. 新增页面时，在 `zh.ts` 和 `en.ts` 里各加一条导航。
-4. 命令、端口和配置项要对照各仓库 `main` 分支的源码核对。
-5. 在 `CHANGELOG.md` 的 `[Unreleased]` 下加一行说明。
-
-提交前在本地构建一次。站内有死链时，构建会直接报错：
+提交改动前，在本地执行生产构建、中文行宽校验与工作流校验：
 
 ```bash
 pnpm run docs:build
+python3 scripts/check-doc-width.py --all
+python3 scripts/check-workflows.py
 ```
 
-CI 还会检查中文段落的长度。一段不能超过 80 个字，并且要写在同一行里。
+### 写作约定
 
-## 部署
+1. 修改或新增页面前先阅读[写作规范](./docs/STYLE.md)。
+2. 中文页与 `en/` 同名英文页在同一提交中同步更新，保持结构一致。
+3. 新增页面时，同步在 `.vitepress/config/zh.ts` 与 `en.ts` 添加导航。
+4. 命令、端口和配置项须对照各仓库 `main` 分支源码核对。
+5. 中文段落和列表项单行不超过 80 个可见字符，且不要手动折行。
 
-推送到 `main` 后，工作流 `deploy-docs.yml` 会构建站点，并发布到 GitHub Pages。
+<details>
+<summary>生产构建、子路径部署与线上站点配置</summary>
 
-站点的 `base` 由环境变量 `DOCS_BASE` 决定，默认是 `/`，适合挂在域名根路径的站点。
+推送到 `main` 后，`deploy-docs.yml` 会自动构建 `.vitepress/dist` 并发布至 GitHub Pages。
 
-要部署到子路径，构建时改这个变量：
+站点路径由 `DOCS_BASE` 决定（默认 `/`）。部署到子路径或在本地预览构建产物：
 
 ```bash
 DOCS_BASE=/mugsun-docs/ pnpm run docs:build
+pnpm run docs:preview
 ```
 
-构建结果在 `.vitepress/dist`，可以放到任何静态服务器上。
-
-`pnpm run docs:preview` 可以在本地查看构建结果。
-
-<details>
-<summary>线上站点的设置</summary>
-
-| 项 | 值 |
+| 配置项 | 值 |
 | --- | --- |
-| 域名 | `docs.mugsun.com` |
-| DNS | `docs` 的 CNAME 指向 `mugsun.github.io` |
-| 构建用的 Node.js | 22 |
+| 自定义域名 | `docs.mugsun.com`（DNS CNAME 指向 `mugsun.github.io`） |
+| 构建环境 | Node.js 22 + pnpm 11 |
 | `DOCS_BASE` | `/` |
-
-换用 Cloudflare Pages 时，构建命令填 `pnpm run docs:build`，输出目录填 `.vitepress/dist`。
+| 静态输出目录 | `.vitepress/dist`（Cloudflare Pages 可直接复用同一构建命令） |
 
 </details>
 
-## 相关仓库
+<a id="ref-80b6fd46"></a>
 
-| 仓库 | 说明 |
-| --- | --- |
-| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | 后端（`1.0.0`） |
-| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | 管理后台（`1.0.0`） |
-| [mugsun-track](https://github.com/mugsun/mugsun-track) | 浏览器埋点 SDK（`@mugsun/track-web@1.0.0`） |
-| [mugsun-core](https://github.com/mugsun/mugsun-core) | 后端公共库（`1.0.0`） |
-| [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | uni-app x 组件库 ms-ui（`1.0.0`） |
+## 站点架构与构建流水线
 
-## 参与贡献
-
-提交前请读[贡献指南](./CONTRIBUTING.md)。发现文档和实际行为不一致，可以直接开 Issue。
-
-## 许可
-
-MIT，见 [LICENSE](./LICENSE)。品牌字体的许可见 `public/brand/LICENSE-Saira-OFL.txt`。
-
-## English
-
-This is the source of [docs.mugsun.com](https://docs.mugsun.com/en/), built with VitePress. Chinese pages live at the root and English pages under `en/`, one for one.
-
-```bash
-pnpm install --frozen-lockfile
-pnpm run docs:dev
+```mermaid
+flowchart LR
+  n_04c3bf["中英 Markdown 与公共素材（430 页）"] --> n_eeaa08["VitePress 2 构建与 llms.txt"]
+  n_eeaa08 --> n_4fcd04["Docs CI 行宽、死链与安全门禁"]
+  n_4fcd04 --> n_7d7eab["GitHub Pages（docs.mugsun.com）"]
 ```
 
-Pushing to `main` deploys the site to GitHub Pages. When you change a page, change its counterpart in the other language in the same commit.
+## 站点地图与文档分区
+
+| 目录 / 入口 | 线上路由 | 说明 |
+| --- | --- | --- |
+| `guide/` | [快速开始](https://docs.mugsun.com/guide/getting-started) · [架构](https://docs.mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、安全质量、信创多库、报错、FAQ 与升级（12 页×双语） |
+| `guide/benchmark.md` | [性能压测](https://docs.mugsun.com/guide/benchmark) | 五大数据库三档规模压测基准、自适应交互图表与 103 页查询矩阵 |
+| `core/` | [公共库文档](https://docs.mugsun.com/core/) | `mugsun-core`（`v1.0.0`）Maven BOM、核心工具包与 16 个 Starter |
+| `boot/` | [后端文档](https://docs.mugsun.com/boot/) | `mugsun-boot`（`v1.0.0`）权限、多租户、工作流、GIS、AI 与六库方言（40 页×双语） |
+| `pc/` | [管理后台文档](https://docs.mugsun.com/pc/) | `mugsun-pc`（`v1.0.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
+| `track/` | [埋点 SDK 文档](https://docs.mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
+| `uniappx/` | [组件库文档](https://docs.mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.0.1`）`ms-ui` 蒸汽模式五端组件与场景模板（130 页×双语） |
+| `start/` | [项目生成器](https://docs.mugsun.com/start/) | 按业务模块与数据库方言生成标准化工程骨架 |
+| `demo.md` & `public/` | [在线组件演示](https://docs.mugsun.com/demo/) | 嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
+| `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
+| `en/` | [English Site](https://docs.mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（215 页） |
+| `docs/STYLE.md` | 仓库内部 | 文档写作硬指标、术语口径、截图规范与提交前自查清单 |
+
+## 自动化文档质量门禁
+
+| 门禁 | 工作流 / 脚本 | 检查内容 |
+| --- | --- | --- |
+| 中文行宽门禁 | `docs-ci.yml` · `scripts/check-doc-width.py` | 新增或修改的中文段落与列表项单行可见字符 `<= 80`，禁止硬折行 |
+| 站内死链拦截 | `docs-ci.yml` · `docs:build` + `lychee` | VitePress 构建期报错 + 离线 `lychee` 扫描 `.vitepress/dist/**/*.html` |
+| 双语与变更同步 | `docs-ci.yml` · `repo-checks.yml` | 根目录与 `en/` 同构同步，`CHANGELOG.md` 全文每行 `<= 80` 字符 |
+| 密钥与漏洞扫描 | `security.yml` · `scripts/check-vulns.py` | `gitleaks` 全历史密钥扫描、`osv-scanner` 与 `pnpm audit` 高危阻断（含每日定时巡检） |
+| 工作流与自动发布 | `docs-ci.yml` · `deploy-docs.yml` | `check-workflows.py` 校验最小权限与 Action SHA 钉死，合并 `main` 自动发布 Pages |
+
+## Mugsun 开源生态
+
+| 仓库 | 版本 | 定位 |
+| --- | --- | --- |
+| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v1.0.0` | Spring Boot 4 模块化后端（权限、多租户、工作流、埋点、GIS、AI，六库方言） |
+| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.0.0` | Vue 3.5 + Vite 7 + Element Plus 管理后台，动态菜单权限与亮暗双主题 |
+| [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central 公共基座（BOM + 零 Spring 工具包 + 16 个 Spring Boot 4 Starter） |
+| [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
+| [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.0.1` | 原生 uni-app x 蒸汽模式五端 UI 组件库（151 个组件 + 9 套场景模板） |
+| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | `v1.0.0` | 双语文档站 [docs.mugsun.com](https://docs.mugsun.com/) 与 `llms.txt` 源码 |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 11 套 Agent Skills 工程化协作技能包（规划、设计、多库迁移、TDD、巡检与审查） |
+
+> ⭐ **100% MIT 开源。** 如果文档帮你的团队省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。
+
+## 参与贡献与许可
+
+- 提交前请阅读[贡献指南](./CONTRIBUTING.md)与[写作规范](./docs/STYLE.md)。
+- 安全漏洞请按 [SECURITY.md](https://github.com/mugsun/.github/blob/main/SECURITY.md) 私下报告，切勿开启公开 Issue。
+- 本项目采用 [MIT](./LICENSE) 协议开源；品牌字体许可见 [LICENSE-Saira-OFL.txt](./public/brand/LICENSE-Saira-OFL.txt)。
+
+<!-- doc-rev: r1-11a742c0 -->
