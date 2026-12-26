@@ -68,9 +68,9 @@ const copy = computed(() =>
         exportVal: `${(exp.elapsedMs / 1000).toFixed(2)}s · ${Math.round(exp.rowsPerSec).toLocaleString()} rows/s · ${exp.peakHeapDeltaMb} MB heap delta`,
         soakLabel: `${soak.durationMinutes} min soak stability`,
         soakVal: `${soak.k6Summary.totalRequests.toLocaleString()} reqs · ${soak.k6Summary.qps} QPS · ${soak.pinnedThreadCount} pinned virtual threads`,
-        pgNote: `PG 16 L3: P50 ${pgL3.p50Ms} ms / P95 ${pgL3.p95Ms} ms (${pgL3.qps} QPS) · MySQL 8.4 L3: P50 ${mysqlL3.p50Ms} ms / P95 ${mysqlL3.p95Ms} ms`,
+        pgNote: `PG 16 L3: ${pgL3.p50Ms} / ${pgL3.p95Ms} ms (${pgL3.qps} QPS) · MySQL 8.4: ${mysqlL3.p50Ms} / ${mysqlL3.p95Ms} ms`,
         footnote:
-          'Node A = native x86_64 KVM (PG 16, MySQL 8.4); Node B = QEMU ARM64 TCG emulation on openEuler 24.03 (openGauss, DM8, KingbaseES) for 10M-row SQL compatibility and 200 VU zero-error verification. Strict ACID on all 5 DBs.',
+          'Node A: native x86_64 KVM (PG 16, MySQL 8.4). Node B: openEuler 24.03 ARM64 QEMU TCG emulation (openGauss, DM8, KingbaseES) for 10M-row SQL compatibility and 200 VU zero-error verification; do not compare Node B ms directly against Node A.',
       }
     : {
         eyebrow: '千万级真实压测实证 · 零 MOCK',
@@ -85,9 +85,9 @@ const copy = computed(() =>
         exportVal: `${(exp.elapsedMs / 1000).toFixed(2)} 秒 · ${Math.round(exp.rowsPerSec).toLocaleString()} 行/秒 · 堆增量 ${exp.peakHeapDeltaMb} MB`,
         soakLabel: `${soak.durationMinutes} 分钟长稳浸泡`,
         soakVal: `${soak.k6Summary.totalRequests.toLocaleString()} 次请求 · ${soak.k6Summary.qps} QPS · 虚拟线程 Pin ${soak.pinnedThreadCount} 次`,
-        pgNote: `PG 16 千万级 P50 ${pgL3.p50Ms} ms / P95 ${pgL3.p95Ms} ms（${pgL3.qps} QPS）· MySQL 8.4 P50 ${mysqlL3.p50Ms} ms / P95 ${mysqlL3.p95Ms} ms`,
+        pgNote: `PG 16 千万级 ${pgL3.p50Ms} / ${pgL3.p95Ms} ms · MySQL 8.4 ${mysqlL3.p50Ms} / ${mysqlL3.p95Ms} ms`,
         footnote:
-          'Node A 为原生 x86_64 KVM（PG 16、MySQL 8.4）；Node B 为 openEuler 24.03 ARM64 QEMU 软件仿真（openGauss、达梦、金仓），验证千万级 SQL 兼容与 200 VU 零崩溃，绝对毫秒数不与 Node A 直接横比。',
+          'Node A 为原生 x86_64 KVM（PG 16、MySQL 8.4）；Node B 为 openEuler 24.03 ARM64 QEMU 仿真（openGauss、达梦、金仓），验证千万级 SQL 兼容与 200 VU 零崩溃，绝对毫秒数不跨节点横比。',
       },
 )
 </script>

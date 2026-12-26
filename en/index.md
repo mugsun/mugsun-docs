@@ -244,7 +244,7 @@ landing:
     items:
       - kind: perm
         title: RBAC and 6-rule data scope
-        text: Menus, buttons, API paths, and six `@DataScope` row rules are enforced strictly on the backend.
+        text: Menus, buttons, API paths, and six @DataScope row rules are enforced strictly on the backend.
         link: /en/boot/permissions
         demo:
           roles: [Manager, Staff]
@@ -252,7 +252,7 @@ landing:
           scopes: [Department and sub-departments, Own data only]
       - kind: tenant
         title: 3-mode multi-tenancy
-        text: Supports shared `tenant_id` rows, dedicated schemas, and dedicated databases with fail-closed context checks.
+        text: Supports shared tenant_id rows, dedicated schemas, and dedicated databases with fail-closed context checks.
         link: /en/boot/tenant/
         demo:
           auto: added for you

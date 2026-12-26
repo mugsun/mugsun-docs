@@ -233,6 +233,12 @@ const t = computed(() =>
   justify-content: space-between;
 }
 
+.ms-xc-grid3 .ms-xc-db-top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .ms-xc-db-top strong {
   font-size: 13.5px;
   color: var(--vp-c-text-1);
@@ -242,7 +248,8 @@ const t = computed(() =>
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 11px;
-  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  color: #9a3412;
   background: var(--vp-c-brand-soft);
 }
 
@@ -267,5 +274,11 @@ const t = computed(() =>
   font-size: 12px;
   line-height: 1.5;
   color: var(--vp-c-text-2);
+}
+</style>
+
+<style>
+.dark .ms-xc-diag .ms-xc-db-top code {
+  color: #f4a261;
 }
 </style>

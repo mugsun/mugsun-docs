@@ -54,23 +54,25 @@ Each route's primary first-screen API was sampled at least 25 times per scale to
 
 <BenchmarkCharts section="matrix" />
 
-| Database | Scale | Verified Rows | Routes | Sustained QPS | P50 (ms) | P95 (ms) | P99 (ms) | Biz Pass Rate |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PostgreSQL 16 | L1 | 150,418 | 103 | 278.71 | 28.01 | 61.24 | 82.83 | 100.00% |
-| PostgreSQL 16 | L2 | 2,001,501 | 103 | 247.23 | 30.32 | 94.33 | 170.02 | 100.00% |
-| PostgreSQL 16 | L3 | 10,076,926 | 103 | 295.56 | 19.99 | 51.95 | 140.07 | 100.00% |
-| MySQL 8.4 | L1 | 150,401 | 91 | 245.91 | 30.98 | 74.38 | 109.74 | 100.00% |
-| MySQL 8.4 | L2 | 2,003,889 | 91 | 261.16 | 22.75 | 47.67 | 213.41 | 100.00% |
-| MySQL 8.4 | L3 | 10,076,269 | 91 | 248.09 | 22.84 | 59.93 | 220.55 | 100.00% |
-| openGauss 6.0 (Node B) | L1 | 150,401 | 91 | 19.43 | 494.02 | 1882.78 | 2717.37 | 100.00% |
-| openGauss 6.0 (Node B) | L2 | 2,003,889 | 91 | 20.79 | 418.56 | 2101.82 | 4041.76 | 100.00% |
-| openGauss 6.0 (Node B) | L3 | 10,076,269 | 91 | 7.58 | 616.58 | 3985.86 | 27289.23 | 100.00% |
-| Dameng DM8 (Node B) | L1 | 150,401 | 91 | 15.59 | 693.33 | 1900.77 | 2658.60 | 100.00% |
-| Dameng DM8 (Node B) | L2 | 2,003,906 | 91 | 16.24 | 640.27 | 1800.84 | 2820.37 | 100.00% |
-| Dameng DM8 (Node B) | L3 | 10,077,725 | 91 | 13.43 | 720.88 | 2331.30 | 3108.00 | 100.00% |
-| KingbaseES (Node B) | L1 | 150,401 | 91 | 21.32 | 436.37 | 1685.98 | 2860.27 | 100.00% |
-| KingbaseES (Node B) | L2 | 2,003,898 | 91 | 26.16 | 317.94 | 1270.14 | 3364.74 | 100.00% |
-| KingbaseES (Node B) | L3 | 10,071,501 | 91 | 11.22 | 515.69 | 3705.46 | 12236.24 | 100.00% |
+| Database | Scale | Rows | Pages | QPS | P50 / P95 / P99 (ms) | Pass |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| PG 16 | L1 | 150,418 | 103 | 278.71 | 28.01 / 61.24 / 82.83 | 100% |
+| PG 16 | L2 | 2,001,501 | 103 | 247.23 | 30.32 / 94.33 / 170.02 | 100% |
+| PG 16 | L3 | 10,076,926 | 103 | 295.56 | 19.99 / 51.95 / 140.07 | 100% |
+| MySQL 8.4 | L1 | 150,401 | 91 | 245.91 | 30.98 / 74.38 / 109.74 | 100% |
+| MySQL 8.4 | L2 | 2,003,889 | 91 | 261.16 | 22.75 / 47.67 / 213.41 | 100% |
+| MySQL 8.4 | L3 | 10,076,269 | 91 | 248.09 | 22.84 / 59.93 / 220.55 | 100% |
+| openGauss (B) | L1 | 150,401 | 91 | 19.43 | 494.02 / 1882.78 / 2717.37 | 100% |
+| openGauss (B) | L2 | 2,003,889 | 91 | 20.79 | 418.56 / 2101.82 / 4041.76 | 100% |
+| openGauss (B) | L3 | 10,076,269 | 91 | 7.58 | 616.58 / 3985.86 / 27289.23 | 100% |
+| DM8 (B) | L1 | 150,401 | 91 | 15.59 | 693.33 / 1900.77 / 2658.60 | 100% |
+| DM8 (B) | L2 | 2,003,906 | 91 | 16.24 | 640.27 / 1800.84 / 2820.37 | 100% |
+| DM8 (B) | L3 | 10,077,725 | 91 | 13.43 | 720.88 / 2331.30 / 3108.00 | 100% |
+| Kingbase (B) | L1 | 150,401 | 91 | 21.32 | 436.37 / 1685.98 / 2860.27 | 100% |
+| Kingbase (B) | L2 | 2,003,898 | 91 | 26.16 | 317.94 / 1270.14 / 3364.74 | 100% |
+| Kingbase (B) | L3 | 10,071,501 | 91 | 11.22 | 515.69 / 3705.46 / 12236.24 | 100% |
+
+Note: `(B)` denotes Node B QEMU ARM64 emulation; all 15 runs achieved a `100.00%` business-code pass rate.
 
 On native `x86_64`, scaling from 150k to 10.07M rows kept median (P50) latency under 30 ms for both PostgreSQL 16 and MySQL 8.4.
 
@@ -96,16 +98,16 @@ Baseline `EXPLAIN` plans were captured across all five engines before shipping t
 
 <BenchmarkCharts section="opt" />
 
-| Scenario (PG 16 · 10,071,501 Rows) | Before P95 | After P95 | Speedup | Optimization |
+| Scenario (PG 16 · 10.07M) | Before (ms) | After (ms) | Gain | Optimization |
 | --- | ---: | ---: | ---: | --- |
-| API Log page 1 (3M rows) | 358.46 ms | 24.69 ms | 14.52x | Short-TTL `COUNT(*)` cache for large tables |
-| Oper Log deep page 10,000 (4M rows) | 1017.56 ms | 103.64 ms | 9.82x | Deferred join + `COUNT(*)` cache |
-| Oper Log page 1 (4M rows) | 473.91 ms | 49.28 ms | 9.62x | Eliminated 2.8M-row index count scan |
-| Login Log page 1 (1.5M rows) | 157.80 ms | 25.65 ms | 6.15x | Large-table `COUNT(*)` cache + composite index |
-| Error Log status filter (500k rows) | 80.93 ms | 27.26 ms | 2.97x | `idx_error_log_tenant_status_id` |
-| Form Data page 1 (1M rows) | 83.65 ms | 33.83 ms | 2.47x | `idx_form_data_tenant_key_id` + deferred join |
-| Slow API Log filter (3M rows) | 62.17 ms | 26.88 ms | 2.31x | `idx_api_log_tenant_slow_id` |
-| Notice pinned sort (50k rows) | 68.24 ms | 32.96 ms | 2.07x | `idx_notice_tenant_top_id` (111x SQL plan) |
+| API Log p1 (3M) | 358.46 | 24.69 | 14.52x | Short-TTL `COUNT(*)` cache |
+| Oper Log p10,000 (4M) | 1017.56 | 103.64 | 9.82x | Deferred join + `COUNT(*)` cache |
+| Oper Log p1 (4M) | 473.91 | 49.28 | 9.62x | Cut 2.8M-row count scan |
+| Login Log p1 (1.5M) | 157.80 | 25.65 | 6.15x | `COUNT(*)` cache + tenant index |
+| Error Log status (500k) | 80.93 | 27.26 | 2.97x | `idx_error_log_tenant_status_id` |
+| Form Data p1 (1M) | 83.65 | 33.83 | 2.47x | `idx_form_data_tenant_key_id` + join |
+| Slow API Log (3M) | 62.17 | 26.88 | 2.31x | `idx_api_log_tenant_slow_id` |
+| Notice pinned (50k) | 68.24 | 32.96 | 2.07x | `idx_notice_tenant_top_id` (111x SQL) |
 
 The 100k-row streaming CSV export (`GET /system/oper-log/export?maxRows=100000`) verified constant memory:
 
@@ -118,13 +120,13 @@ The stepped breakpoint suite applies an 80% skewed-read and 20% real-write mix f
 
 <BenchmarkCharts section="breakpoint" />
 
-| Database | Scale | Peak QPS | Saturation VU | 200 VU P95 (ms) | Error Rate (All Steps) |
+| Database | Scale | Peak QPS | Knee | 200 VU P95 (ms) | Errors |
 | --- | --- | ---: | ---: | ---: | ---: |
-| PostgreSQL 16 (Node A) | L3 (10M) | 281.38 | 25 VU | 2089.07 | 0.00% |
-| MySQL 8.4 (Node A) | L2 (2M) | 318.20 | 100 VU | 1454.54 | 0.00% |
-| openGauss 6.0 (Node B) | L2 (2M) | 8.89 | 100 VU | 20881.58 | 0.00% |
-| Dameng DM8 (Node B) | L2 (2M) | 14.66 | 150 VU | 13635.89 | 0.00% |
-| KingbaseES (Node B) | L2 (2M) | 8.57 | 10 VU | 28792.67 | 0.00% |
+| PG 16 (A) | L3 (10M) | 281.38 | 25 VU | 2089.07 | 0.00% |
+| MySQL 8.4 (A) | L2 (2M) | 318.20 | 100 VU | 1454.54 | 0.00% |
+| openGauss (B) | L2 (2M) | 8.89 | 100 VU | 20881.58 | 0.00% |
+| DM8 (B) | L2 (2M) | 14.66 | 150 VU | 13635.89 | 0.00% |
+| Kingbase (B) | L2 (2M) | 8.57 | 10 VU | 28792.67 | 0.00% |
 
 The 10× spike run pulsed L3 PostgreSQL 16 from `15 VU` to `150 VU` and back down:
 

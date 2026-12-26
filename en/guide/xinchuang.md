@@ -27,22 +27,24 @@ All primary schema migrations ship as single-baseline `V1__baseline.sql` files g
 
 ### Tier 1: Live-Verified & 10M-Row Benchmarked (5 Databases)
 
-| Database | Verified Version | Maven Profile | Migration Path & Mode | Tables & Routes |
+All `V1__baseline.sql` files live under `mugsun-boot-core/src/main/resources/db/` in the subdirectories below:
+
+| Database | Version | Profile / Driver | Baseline Dir & Mode | Tables & Routes |
 | --- | --- | --- | --- | --- |
-| PostgreSQL | `16.16` | Default | `db/migration/V1__baseline.sql` (Flyway auto) | 112 tables · 103 / 103 routes |
-| MySQL 8 | `8.4.13` (8.0+) | `-Pmysql` | `db/migration-mysql/V1__baseline.sql` (Flyway auto) | 108 tables · 91 / 91 routes + CI smoke |
-| openGauss | `6.0.0` | Default JAR + `opengauss-jdbc` | `db/migration-og/V1__baseline.sql` (`gsql` manual load) | 107 tables · 91 / 91 routes |
-| Dameng DM8 | `DM V8` | `-Pdameng` | `db/migration-dm/V1__baseline.sql` (Flyway auto) | 108 tables · 91 / 91 routes |
-| KingbaseES | `V9` (PG mode) | `-Pkingbase` | Shared `db/migration/V1__baseline.sql` (`FlywayPgCompatConfig`) | 107 tables · 91 / 91 routes |
+| PostgreSQL | `16.16` | Default | `migration/` (Flyway auto) | 112 tables · 103 routes |
+| MySQL 8 | `8.4.13` | `-Pmysql` | `migration-mysql/` (Flyway auto) | 108 tables · 91 routes + CI |
+| openGauss | `6.0.0` | Default + `opengauss-jdbc` | `migration-og/` (`gsql` manual) | 107 tables · 91 routes |
+| Dameng DM8 | `DM V8` | `-Pdameng` | `migration-dm/` (Flyway auto) | 108 tables · 91 routes |
+| KingbaseES | `V9` PG | `-Pkingbase` | `migration/` (`FlywayPgCompatConfig`) | 107 tables · 91 routes |
 
 ### Tier 2: Complete Single-Baseline DDL, Driver Profile & Dialect Support (2 Databases)
 
 These two databases ship complete `V1__baseline.sql` scripts, Maven profiles, runtime `SqlDialect` handling, and static guards, and are not yet part of the 10M-row live benchmark:
 
-| Database | Target Version | Maven Profile | Migration Path & Specifics | Tables |
+| Database | Target | Profile | Baseline Dir & Specifics | Tables |
 | --- | --- | --- | --- | --- |
-| Oracle | 19c+ / 21c / 23c | `-Poracle` | `db/migration-oracle/V1__baseline.sql` (functional unique indexes, empty-string-as-NULL safe) | 109 tables |
-| SQL Server | 2022 | `-Psqlserver` | `db/migration-sqlserver/V1__baseline.sql` (filtered unique indexes, `NVARCHAR`, `GO` batches) | 109 tables |
+| Oracle | 19c+ / 23c | `-Poracle` | `migration-oracle/` (functional unique indexes, empty-as-NULL safe) | 109 |
+| SQL Server | 2022 | `-Psqlserver` | `migration-sqlserver/` (filtered unique indexes, `NVARCHAR`, `GO`) | 109 |
 
 ## Packaging and Switching Steps
 

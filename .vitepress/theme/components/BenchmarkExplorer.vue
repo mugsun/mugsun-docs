@@ -139,9 +139,9 @@ function toggleSort(col: 'route' | 'p50Ms' | 'p95Ms' | 'p99Ms') {
         <strong class="k-val">{{ currentSummary.qps || 0 }}</strong>
       </div>
       <div class="bench-kpi">
-        <span class="k-label">P50 / P95 / P99</span>
-        <strong class="k-val">
-          {{ currentSummary.p50Ms }} / {{ currentSummary.p95Ms }} / {{ currentSummary.p99Ms }} ms
+        <span class="k-label">P50 / P95 / P99 (ms)</span>
+        <strong class="k-val k-val-sm">
+          {{ currentSummary.p50Ms }} / {{ currentSummary.p95Ms }} / {{ currentSummary.p99Ms }}
         </strong>
       </div>
       <div class="bench-kpi">
@@ -255,9 +255,20 @@ function toggleSort(col: 'route' | 'p50Ms' | 'p95Ms' | 'p99Ms') {
 }
 .bench-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 14px;
+}
+.bench-kpi:last-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px) {
+  .bench-kpis {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.8fr) minmax(0, 0.85fr) minmax(0, 1.55fr) minmax(0, 0.95fr);
+  }
+  .bench-kpi:last-child {
+    grid-column: auto;
+  }
 }
 .bench-host-note {
   display: flex;
@@ -278,19 +289,26 @@ function toggleSort(col: 'route' | 'p50Ms' | 'p95Ms' | 'p99Ms') {
   background: var(--vp-c-bg);
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 9px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
 .k-label {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--vp-c-text-2);
+  white-space: nowrap;
 }
 .k-val {
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
   color: var(--vp-c-text-1);
+  white-space: nowrap;
+}
+.k-val-sm {
+  font-size: 12.5px;
 }
 .k-pass {
   color: #15803d;

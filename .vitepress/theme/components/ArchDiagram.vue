@@ -156,6 +156,29 @@ const t = computed(() =>
   gap: 10px;
 }
 
+.ms-arch--v2 .ms-arch__row--modules .ms-arch__node {
+  padding: 10px 10px;
+}
+
+.ms-arch--v2 .ms-arch__row--modules .ms-arch__name {
+  font-size: 12.5px;
+  gap: 4px 5px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.ms-arch--v2 .ms-arch__row--modules .ms-arch__tag {
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.ms-arch--v2 .ms-arch__row--3 .ms-arch__name {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
 .ms-arch__via--always {
   display: inline-block !important;
   margin-top: 6px;

@@ -81,28 +81,54 @@ export function mountSections(root, opts) {
     btn.timer = setTimeout(() => (btn.textContent = opts.ui.copy), 1400)
   }
 
-  /* ----- things come in as they are scrolled to ----- */
+  /* ----- things come in as they are scrolled to (including skipped sections on fast jumps) ----- */
+
+  const rvNodes = $$('[data-rv]')
+
+  const facts = $('#facts')
+  let factsDone = false
+
+  function revealFacts() {
+    if (factsDone || !facts) return
+    factsDone = true
+    facts.classList.add('in')
+    $$('b[data-to]', facts).forEach((b, i) => setTimeout(() => countUp(b, b.dataset.to), 100 + i * 80))
+  }
+
+  function revealAboveFold() {
+    const limit = innerHeight * 0.98
+    for (const node of rvNodes) {
+      if (node.classList.contains('in')) continue
+      if (node.getBoundingClientRect().top <= limit) {
+        node.classList.add('in')
+        seen.unobserve(node)
+      }
+    }
+    if (facts && !factsDone && facts.getBoundingClientRect().top <= limit) {
+      revealFacts()
+    }
+  }
 
   const seen = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (!e.isIntersecting) continue
+        if (!e.isIntersecting && e.boundingClientRect.top > innerHeight) continue
         e.target.classList.add('in')
         seen.unobserve(e.target)
       }
+      revealAboveFold()
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.1 }
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
   )
   watchers.push(seen)
-  for (const node of $$('[data-rv]')) {
+  for (const node of rvNodes) {
     const group = [...node.parentElement.children].filter((c) => c.hasAttribute('data-rv'))
     node.style.setProperty('--rv-d', `${(group.indexOf(node) * 0.08).toFixed(2)}s`)
     seen.observe(node)
   }
+  revealAboveFold()
 
   /* ----- four facts: the numbers count up ----- */
-
-  const facts = $('#facts')
 
   function countUp(node, raw) {
     const str = String(raw ?? '')
@@ -126,8 +152,7 @@ export function mountSections(root, opts) {
   watch(facts, { threshold: 0.35 }, (entries, io) => {
     if (!entries.some((e) => e.isIntersecting)) return
     io.disconnect()
-    facts.classList.add('in')
-    $$('b[data-to]', facts).forEach((b, i) => setTimeout(() => countUp(b, b.dataset.to), 100 + i * 80))
+    revealFacts()
   })
 
   /* ----- the product window ----- */
@@ -510,11 +535,15 @@ export function mountSections(root, opts) {
     queued = true
     requestAnimationFrame(() => {
       queued = false
-      if (!dead) winEnter()
+      if (!dead) {
+        winEnter()
+        revealAboveFold()
+      }
     })
   }
   addEventListener('scroll', onScroll, { passive: true })
   addEventListener('resize', onScroll)
+  addEventListener('hashchange', revealAboveFold)
   winEnter()
 
   return {
@@ -532,6 +561,7 @@ export function mountSections(root, opts) {
       watchers.forEach((io) => io.disconnect())
       removeEventListener('scroll', onScroll)
       removeEventListener('resize', onScroll)
+      removeEventListener('hashchange', revealAboveFold)
     }
   }
 }

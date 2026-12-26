@@ -229,13 +229,13 @@ const soakChart = computed(() => {
   const maxHeap = 800
   const pts = samples.map((s) => ({
     x: 56 + (s.tSec / maxT) * 430,
-    yHeap: 224 - (s.heapMb / maxHeap) * 164,
-    yCpu: 224 - (Math.min(100, s.cpuPct) / 100) * 164,
+    yHeap: 242 - (s.heapMb / maxHeap) * 164,
+    yCpu: 242 - (Math.min(100, s.cpuPct) / 100) * 164,
     ...s,
   }))
   const heapLine = pts.map((p) => `${p.x.toFixed(1)},${p.yHeap.toFixed(1)}`).join(' ')
   const heapArea = pts.length
-    ? `M ${pts[0].x.toFixed(1)},224 L ${pts.map((p) => `${p.x.toFixed(1)},${p.yHeap.toFixed(1)}`).join(' L ')} L ${pts[pts.length - 1].x.toFixed(1)},224 Z`
+    ? `M ${pts[0].x.toFixed(1)},242 L ${pts.map((p) => `${p.x.toFixed(1)},${p.yHeap.toFixed(1)}`).join(' L ')} L ${pts[pts.length - 1].x.toFixed(1)},242 Z`
     : ''
   const cpuLine = pts.map((p) => `${p.x.toFixed(1)},${p.yCpu.toFixed(1)}`).join(' ')
   const minHeap = Math.min(...samples.map((s) => s.heapMb))
@@ -577,34 +577,34 @@ const soakChart = computed(() => {
         </div>
       </div>
 
-      <svg class="ms-bc-svg" viewBox="0 0 920 264" role="img" :aria-label="isEn ? 'Soak test and Chrome frontend chart' : '长稳浸泡与前端性能图'">
+      <svg class="ms-bc-svg" viewBox="0 0 920 282" role="img" :aria-label="isEn ? 'Soak test and Chrome frontend chart' : '长稳浸泡与前端性能图'">
         <!-- Left: JVM Heap & CPU sawtooth -->
-        <rect x="8" y="8" width="496" height="248" rx="10" class="ms-panel-bg" />
-        <text x="256" y="30" text-anchor="middle" class="ms-panel-lbl">
+        <rect x="8" y="8" width="496" height="266" rx="10" class="ms-panel-bg" />
+        <text x="256" y="29" text-anchor="middle" class="ms-panel-lbl">
           {{ isEn ? 'JVM Heap (MB) & CPU (%) — 39 Samples / 10.28 min' : 'JVM 堆内存（MB）与 CPU（%）· 39 个监控采样点' }}
         </text>
+        <rect x="132" y="45" width="12" height="3" rx="1.5" fill="#f9901f" />
+        <text x="150" y="50" class="ms-ax-lbl">{{ isEn ? 'JVM Heap (MB)' : 'JVM 堆 (MB)' }}</text>
+        <line x1="258" y1="46.5" x2="272" y2="46.5" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2" />
+        <text x="278" y="50" class="ms-ax-lbl">{{ isEn ? 'CPU (0–27%)' : 'CPU 占用 (0–27%)' }}</text>
         <g v-for="k in 4" :key="'sk-' + k">
-          <line :x1="56" :y1="224 - (k * 164) / 4" :x2="486" :y2="224 - (k * 164) / 4" class="ms-grid-ln" />
-          <text x="50" :y="228 - (k * 164) / 4" text-anchor="end" class="ms-ax-lbl">{{ k * 200 }}</text>
+          <line :x1="56" :y1="242 - (k * 164) / 4" :x2="486" :y2="242 - (k * 164) / 4" class="ms-grid-ln" />
+          <text x="50" :y="246 - (k * 164) / 4" text-anchor="end" class="ms-ax-lbl">{{ k * 200 }}</text>
         </g>
-        <line x1="56" y1="224" x2="486" y2="224" class="ms-ax-ln" />
+        <line x1="56" y1="242" x2="486" y2="242" class="ms-ax-ln" />
         <path :d="soakChart.heapArea" fill="rgba(249, 144, 31, 0.16)" />
         <polyline fill="none" stroke="#f9901f" stroke-width="2.2" :points="soakChart.heapLine" />
         <polyline fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3" :points="soakChart.cpuLine" />
-        <text x="56" y="242" class="ms-ax-lbl">0m</text>
-        <text x="271" y="242" text-anchor="middle" class="ms-ax-lbl">5m</text>
-        <text x="486" y="242" text-anchor="end" class="ms-ax-lbl">10.3m</text>
-        <rect x="66" y="42" width="10" height="3" fill="#f9901f" />
-        <text x="82" y="47" class="ms-ax-lbl">{{ isEn ? 'JVM Heap (MB)' : 'JVM 堆 (MB)' }}</text>
-        <rect x="190" y="42" width="10" height="3" fill="#38bdf8" />
-        <text x="206" y="47" class="ms-ax-lbl">{{ isEn ? 'CPU (0–27%)' : 'CPU 占用 (0–27%)' }}</text>
+        <text x="56" y="260" class="ms-ax-lbl">0m</text>
+        <text x="271" y="260" text-anchor="middle" class="ms-ax-lbl">5m</text>
+        <text x="486" y="260" text-anchor="end" class="ms-ax-lbl">10.3m</text>
 
         <!-- Right: Chrome L1-L3 warm TTI -->
-        <rect x="520" y="8" width="392" height="248" rx="10" class="ms-panel-bg" />
-        <text x="716" y="30" text-anchor="middle" class="ms-panel-lbl">
+        <rect x="520" y="8" width="392" height="266" rx="10" class="ms-panel-bg" />
+        <text x="716" y="29" text-anchor="middle" class="ms-panel-lbl">
           {{ isEn ? 'Headless Chrome Warm Route TTI (6 Heavy Tables)' : '无头 Chrome 6 大表页热切换首屏 TTI' }}
         </text>
-        <g v-for="(c, i) in soakChart.chromePages" :key="c.scale" :transform="`translate(544, ${54 + i * 62})`">
+        <g v-for="(c, i) in soakChart.chromePages" :key="c.scale" :transform="`translate(544, ${58 + i * 66})`">
           <rect x="0" y="0" width="344" height="50" rx="8" class="ms-chrome-box" />
           <text x="14" y="22" class="ms-db-lbl">
             {{ c.scale }} · {{ isEn ? `Warm ${c.warmMin}–${c.warmMax} ms` : `热切换 ${c.warmMin}–${c.warmMax} ms` }}
@@ -880,9 +880,9 @@ const soakChart = computed(() => {
 }
 
 .ms-hm-cell.is-na {
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
   background: var(--vp-c-bg-soft);
-  font-weight: 400;
+  font-weight: 500;
 }
 </style>
 

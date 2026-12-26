@@ -27,22 +27,24 @@ mugsun 1.0.0 面向全栈国产化与多库交付设计，原生支持国密算�
 
 ### 第一梯队：实机运行与千万级压测验证（5 款）
 
-| 数据库 | 实测版本 | Maven Profile | 迁移路径与方式 | 覆盖表与路由 |
+以下单基线脚本均位于 `mugsun-boot-core/src/main/resources/db/` 下对应子目录：
+
+| 数据库 | 版本 | Profile / 驱动 | 基线目录与方式 | 表与路由 |
 | --- | --- | --- | --- | --- |
-| PostgreSQL | `16.16` | 默认内置 | `db/migration/V1__baseline.sql`（Flyway 自动） | 112 表 · 103 / 103 页 |
-| MySQL 8 | `8.4.13`（8.0+） | `-Pmysql` | `db/migration-mysql/V1__baseline.sql`（Flyway 自动） | 108 表 · 91 / 91 页 + 常驻 CI 冒烟 |
-| openGauss | `6.0.0` | 默认包 + `opengauss-jdbc` | `db/migration-og/V1__baseline.sql`（`gsql` 手动导入） | 107 表 · 91 / 91 页 |
-| 达梦 DM8 | `DM V8` | `-Pdameng` | `db/migration-dm/V1__baseline.sql`（Flyway 自动） | 108 表 · 91 / 91 页 |
-| 人大金仓 | `KingbaseES V9`（PG 模式） | `-Pkingbase` | 复用 `db/migration/V1__baseline.sql`（`FlywayPgCompatConfig`） | 107 表 · 91 / 91 页 |
+| PostgreSQL | `16.16` | 默认内置 | `migration/`（Flyway 自动） | 112 表 · 103 页 |
+| MySQL 8 | `8.4.13` | `-Pmysql` | `migration-mysql/`（Flyway 自动） | 108 表 · 91 页 + CI |
+| openGauss | `6.0.0` | 默认包 + `opengauss-jdbc` | `migration-og/`（`gsql` 手动） | 107 表 · 91 页 |
+| 达梦 DM8 | `DM V8` | `-Pdameng` | `migration-dm/`（Flyway 自动） | 108 表 · 91 页 |
+| 人大金仓 | `V9` PG | `-Pkingbase` | `migration/`（`FlywayPgCompatConfig`） | 107 表 · 91 页 |
 
 ### 第二梯队：完整单基线 DDL、驱动 Profile 与方言适配（2 款）
 
 以下两款提供完整 `V1__baseline.sql`、驱动 Profile 与运行时方言适配，暂未纳入千万级实测：
 
-| 数据库 | 目标版本 | Maven Profile | 迁移路径与专项适配 | 表数量 |
+| 数据库 | 目标版本 | Profile | 基线目录与专项适配 | 表数 |
 | --- | --- | --- | --- | --- |
-| Oracle | 19c+ / 21c / 23c | `-Poracle` | `db/migration-oracle/V1__baseline.sql`（函数唯一索引、空串即 NULL 防护） | 109 表 |
-| SQL Server | 2022 | `-Psqlserver` | `db/migration-sqlserver/V1__baseline.sql`（过滤唯一索引、`NVARCHAR`、`GO` 批处理） | 109 表 |
+| Oracle | 19c+ / 23c | `-Poracle` | `migration-oracle/`（函数唯一索引、空串即 NULL 防护） | 109 表 |
+| SQL Server | 2022 | `-Psqlserver` | `migration-sqlserver/`（过滤唯一索引、`NVARCHAR`、`GO`） | 109 表 |
 
 ## 打包与切换步骤
 

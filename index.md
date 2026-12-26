@@ -244,7 +244,7 @@ landing:
     items:
       - kind: perm
         title: 权限与六级数据范围
-        text: 菜单、按钮、接口路径与六级 `@DataScope` 行级权限全部在后端强制拦截。
+        text: 菜单、按钮、接口路径与六级 @DataScope 行级权限全部在后端强制拦截。
         link: /boot/permissions
         demo:
           roles: [部门主管, 普通员工]
@@ -252,7 +252,7 @@ landing:
           scopes: [本部门及子部门, 仅本人数据]
       - kind: tenant
         title: 三模式多租户
-        text: 支持共享表 `tenant_id`、独立 Schema 与独立数据库三档隔离，缺失上下文自动拒绝。
+        text: 支持共享表 tenant_id、独立 Schema 与独立数据库三档隔离，缺失上下文自动拒绝。
         link: /boot/tenant/
         demo:
           auto: 自动加上

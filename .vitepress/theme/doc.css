@@ -47,10 +47,24 @@
   outline-offset: -1px;
 }
 
-/* Tables: header cells and first-column links stay on one line */
+/* Tables: compact desktop rhythm so wide benchmark/matrix tables fit cleanly without mid-digit clipping */
+.vp-doc table {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 7px 10px;
+}
+
 .vp-doc th,
 .vp-doc td:first-child > a {
   white-space: nowrap;
+}
+
+.vp-doc td code {
+  overflow-wrap: anywhere;
 }
 
 /*
