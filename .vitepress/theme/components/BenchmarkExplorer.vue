@@ -1,0 +1,300 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import benchData from '../../data/benchmark-data.json'
+
+const props = defineProps<{ lang?: 'zh' | 'en' }>()
+const isEn = computed(() => props.lang === 'en')
+
+const selectedDb = ref<string>('postgresql')
+const selectedScale = ref<'L1' | 'L2' | 'L3'>('L3')
+const selectedModule = ref<string>('ALL')
+const keyword = ref<string>('')
+const sortBy = ref<'route' | 'p50Ms' | 'p95Ms' | 'p99Ms'>('p95Ms')
+const sortDesc = ref<boolean>(true)
+
+const dbList = benchData.dbs as Array<{ id: string; label: string; short: string; host: string; color: string }>
+const scales: Array<'L1' | 'L2' | 'L3'> = ['L1', 'L2', 'L3']
+
+const currentDbMeta = computed(() => dbList.find((d) => d.id === selectedDb.value) || dbList[0])
+const currentSummary = computed(() => (benchData.matrix as any)[selectedDb.value]?.[selectedScale.value] || {})
+const currentPages = computed<any[]>(() => (benchData.pagesByDbScale as any)[selectedDb.value]?.[selectedScale.value] || [])
+
+const modules = computed(() => {
+  const set = new Set<string>()
+  for (const p of currentPages.value) set.add(p.module)
+  return ['ALL', ...Array.from(set)]
+})
+
+const filteredPages = computed(() => {
+  const kw = keyword.value.trim().toLowerCase()
+  const list = currentPages.value.filter((p) => {
+    if (selectedModule.value !== 'ALL' && p.module !== selectedModule.value) return false
+    if (!kw) return true
+    return (
+      String(p.route).toLowerCase().includes(kw) ||
+      String(p.title).toLowerCase().includes(kw) ||
+      String(p.api).toLowerCase().includes(kw)
+    )
+  })
+  return [...list].sort((a, b) => {
+    const dir = sortDesc.value ? -1 : 1
+    if (sortBy.value === 'route') return String(a.route).localeCompare(String(b.route)) * dir
+    return (Number(a[sortBy.value] || 0) - Number(b[sortBy.value] || 0)) * dir
+  })
+})
+
+function badgeClass(ms: number) {
+  if (ms < 50) return 'ms-good'
+  if (ms < 120) return 'ms-ok'
+  if (ms < 250) return 'ms-warn'
+  return 'ms-slow'
+}
+
+function toggleSort(col: 'route' | 'p50Ms' | 'p95Ms' | 'p99Ms') {
+  if (sortBy.value === col) sortDesc.value = !sortDesc.value
+  else {
+    sortBy.value = col
+    sortDesc.value = col !== 'route'
+  }
+}
+</script>
+
+<template>
+  <div class="bench-explorer">
+    <div class="bench-controls">
+      <div class="bench-tabs">
+        <button
+          v-for="db in dbList"
+          :key="db.id"
+          type="button"
+          :class="['bench-tab', { active: selectedDb === db.id }]"
+          @click="selectedDb = db.id"
+        >
+          {{ db.label }}
+        </button>
+      </div>
+
+      <div class="bench-subcontrols">
+        <div class="bench-pills">
+          <button
+            v-for="sc in scales"
+            :key="sc"
+            type="button"
+            :class="['bench-pill', { active: selectedScale === sc }]"
+            @click="selectedScale = sc"
+          >
+            {{ sc }}
+          </button>
+        </div>
+
+        <select v-model="selectedModule" class="bench-select" aria-label="Module filter">
+          <option v-for="m in modules" :key="m" :value="m">
+            {{ m === 'ALL' ? (isEn ? 'All Modules' : '全部模块') : m }}
+          </option>
+        </select>
+
+        <input
+          v-model="keyword"
+          type="search"
+          class="bench-input"
+          :placeholder="isEn ? 'Filter route / title / API...' : '搜索路由 / 页面名 / 接口路径...'"
+        />
+      </div>
+    </div>
+
+    <div class="bench-host-note">
+      {{ isEn ? 'Host environment:' : '实测环境：' }}<code>{{ currentDbMeta?.host }}</code>
+    </div>
+
+    <div class="bench-kpis">
+      <div class="bench-kpi">
+        <span class="k-label">{{ isEn ? 'Seeded Rows' : '实查总行数' }}</span>
+        <strong class="k-val">{{ Number(currentSummary.totalRows || 0).toLocaleString() }}</strong>
+      </div>
+      <div class="bench-kpi">
+        <span class="k-label">{{ isEn ? 'Covered Pages' : '覆盖页面数' }}</span>
+        <strong class="k-val">{{ currentSummary.pagesCount || 0 }}</strong>
+      </div>
+      <div class="bench-kpi">
+        <span class="k-label">{{ isEn ? 'Sustained QPS' : '持续 QPS' }}</span>
+        <strong class="k-val">{{ currentSummary.qps || 0 }}</strong>
+      </div>
+      <div class="bench-kpi">
+        <span class="k-label">P50 / P95 / P99</span>
+        <strong class="k-val">
+          {{ currentSummary.p50Ms }} / {{ currentSummary.p95Ms }} / {{ currentSummary.p99Ms }} ms
+        </strong>
+      </div>
+      <div class="bench-kpi">
+        <span class="k-label">{{ isEn ? 'Biz Pass Rate' : '业务码通过率' }}</span>
+        <strong class="k-val">{{ ((currentSummary.bizPassRate || 0) * 100).toFixed(2) }}%</strong>
+      </div>
+    </div>
+
+    <div class="bench-table-wrap">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th @click="toggleSort('route')" class="sortable">{{ isEn ? 'Route' : '页面路由' }}</th>
+            <th>{{ isEn ? 'Page' : '页面名称' }}</th>
+            <th>{{ isEn ? 'Module' : '模块' }}</th>
+            <th>{{ isEn ? 'Primary API' : '首屏主接口' }}</th>
+            <th class="num">{{ isEn ? 'Samples' : '样本' }}</th>
+            <th @click="toggleSort('p50Ms')" class="num sortable">P50 (ms)</th>
+            <th @click="toggleSort('p95Ms')" class="num sortable">P95 (ms)</th>
+            <th @click="toggleSort('p99Ms')" class="num sortable">P99 (ms)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in filteredPages" :key="row.route">
+            <td><code>{{ row.route }}</code></td>
+            <td>{{ row.title }}</td>
+            <td><span class="mod-tag">{{ row.module }}</span></td>
+            <td class="api-cell"><code>{{ row.api }}</code></td>
+            <td class="num">{{ row.samples }}</td>
+            <td class="num">{{ row.p50Ms }}</td>
+            <td class="num">
+              <span :class="['ms-badge', badgeClass(row.p95Ms)]">{{ row.p95Ms }}</span>
+            </td>
+            <td class="num">{{ row.p99Ms }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.bench-explorer {
+  margin: 20px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--vp-c-bg-soft);
+}
+.bench-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.bench-tabs, .bench-subcontrols, .bench-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.bench-tab, .bench-pill {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.bench-tab.active, .bench-pill.active {
+  background: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  color: #fff;
+}
+.bench-select, .bench-input {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+}
+.bench-input {
+  flex: 1;
+  min-width: 180px;
+}
+.bench-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.bench-host-note {
+  font-size: 12.5px;
+  color: var(--vp-c-text-2);
+  margin-bottom: 10px;
+}
+.bench-kpi {
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.k-label {
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+.k-val {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-1);
+}
+.bench-table-wrap {
+  max-height: 460px;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+}
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 !important;
+  font-size: 12.5px;
+  display: table !important;
+}
+.bench-table th, .bench-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  white-space: nowrap;
+}
+.bench-table th {
+  position: sticky;
+  top: 0;
+  background: var(--vp-c-bg-soft);
+  z-index: 1;
+  text-align: left;
+}
+.bench-table th.num, .bench-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sortable {
+  cursor: pointer;
+}
+.api-cell {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mod-tag {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+}
+.ms-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.ms-good { background: #dcfce7; color: #166534; }
+.ms-ok { background: #e0f2fe; color: #075985; }
+.ms-warn { background: #fef3c7; color: #92400e; }
+.ms-slow { background: #fee2e2; color: #991b1b; }
+</style>

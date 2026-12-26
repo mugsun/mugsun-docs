@@ -1,0 +1,20 @@
+# 更新日志
+
+本文件记录 [mugsun-docs](https://github.com/mugsun/mugsun-docs) 仓库与文档站的重要变更。
+站点入口：[docs.mugsun.com](https://docs.mugsun.com/)。
+面向使用者的变更摘要见站内 [更新日志](https://docs.mugsun.com/guide/changelog)，
+源文件是 `guide/changelog.md`。
+
+## [1.0.0] - 2026-12-26
+
+### 发布
+
+- 对齐 Mugsun `1.0.0` 全栈正式版本，中英文文档与站点配置完整上线
+  - 覆盖 `mugsun-boot`、`mugsun-pc`、`mugsun-core`、`@mugsun/track-web` 与 `ms-ui`
+  - 公开 `mugsun-uniappx-ui`（ms-ui）GitHub 源码仓链接与 119 项组件及 8 套场景文档
+  - 更新 Core、后端、埋点 SDK 与升级指南至 Spring Boot 4.1、Jackson 3 与 `1.0.0`
+  - 统一数据库迁移说明至六方言单基线 `V1__baseline.sql` 与埋点 `T1__baseline.sql`
+- 上线五库三档全 103 页性能压测基准中英文档、交互式查询矩阵与 6 张数据图表
+- 上线标准 `llms.txt`、`/en/llms.txt`、`uniappx/llms-full.txt` 及纯 Markdown 镜像
+- 升级站点构建依赖至 `vitepress@2.0.0-alpha.21`（`vite@8.4.6`、`vue@3.5.43`）
+- 完善 Docs CI、repo-checks、安全扫描（gitleaks/osv-scanner/pnpm audit）与部署流

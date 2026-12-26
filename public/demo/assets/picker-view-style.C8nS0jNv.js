@@ -1,0 +1,1 @@
+const r="var(--ms-color-picker-mask-edge, #fffffff2)",a="var(--ms-color-picker-mask-inner, #ffffff99)",f="background-image: linear-gradient(to bottom, "+r+", "+a+"), linear-gradient(to top, "+r+", "+a+");",o="",t="";function e(r){return"height: "+r.toString()+"px;"}export{o as a,t as b,e as c,f as p};

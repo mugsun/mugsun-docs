@@ -1,0 +1,413 @@
+:root {
+  /* One brand orange. Light: links and button bg share brand-1 (white text >= 4.5:1). */
+  --vp-c-brand-1: #b4501c;
+  --vp-c-brand-2: #a84a1c;
+  --vp-c-brand-3: #8a3c16;
+  --vp-c-brand-soft: rgba(180, 80, 28, 0.12);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-bg: var(--vp-c-brand-1);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-button-brand-active-bg: var(--vp-c-brand-3);
+}
+
+.dark {
+  /* Dark: links use a lighter tint of the same orange; buttons keep the light-mode orange so white text stays >= 4.5:1. */
+  --vp-c-brand-1: #e08a4f;
+  --vp-c-brand-2: #b4501c;
+  --vp-c-brand-3: #a84a1c;
+  --vp-c-brand-soft: rgba(224, 138, 79, 0.14);
+  --vp-button-brand-bg: var(--vp-c-brand-2);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-3);
+  --vp-button-brand-active-bg: #8a3c16;
+  /* A deeper ground than the VitePress default, shared by the home page and the docs. */
+  --vp-c-bg: #0d0d10;
+  --vp-c-bg-alt: #09090b;
+  --vp-c-bg-elv: #17171b;
+  --vp-c-bg-soft: #17171b;
+  --vp-c-divider: #26262c;
+  --vp-c-border: #36363e;
+  --vp-code-block-bg: #131317;
+}
+
+.VPNavBarTitle .logo {
+  height: 64px;
+  width: auto;
+  /* match VPNavBar (~64px); no siteTitle text beside logo */
+  margin-right: 0;
+}
+
+/*
+ * The English nav labels are wider than the Chinese ones. From 768px, where the links appear, up to
+ * 960px the bar was wider than the screen and the whole page scrolled sideways. In that range the
+ * search box shrinks to its icon and the links sit closer together.
+ */
+@media (min-width: 768px) and (max-width: 959px) {
+  html:lang(en) .VPNavBarSearch .DocSearch-Button .DocSearch-Button-Placeholder,
+  html:lang(en) .VPNavBarSearch .DocSearch-Button .DocSearch-Button-Keys {
+    display: none;
+  }
+
+  html:lang(en) .VPNavBar .VPNavBarSearch {
+    padding-left: 12px;
+  }
+
+  html:lang(en) .VPNavBarSearch .DocSearch-Button {
+    width: auto;
+    padding: 0 12px;
+  }
+
+  html:lang(en) .VPNavBarMenu .VPNavBarMenuLink,
+  html:lang(en) .VPNavBarMenu .VPFlyout .text {
+    padding: 0 6px;
+  }
+}
+
+/* Right-docked phone preview for uni-app x component demos */
+.ms-demo-phone {
+  position: fixed;
+  top: calc(var(--vp-nav-height, 64px) + 16px);
+  right: 20px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 375px;
+  height: min(796px, calc(100vh - var(--vp-nav-height, 64px) - 32px));
+  max-width: calc(100vw - 24px);
+  font-family: var(--vp-font-family-base);
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-elv);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 20px;
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.ms-demo-phone--landscape {
+  top: auto;
+  bottom: 20px;
+  width: 760px;
+  height: auto;
+  max-width: calc(100vw - 24px);
+}
+
+.ms-demo-phone__toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: linear-gradient(
+    180deg,
+    var(--vp-c-bg-soft) 0%,
+    var(--vp-c-bg-elv) 100%
+  );
+  flex-shrink: 0;
+}
+
+.ms-demo-phone__toolbar-left {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ms-demo-phone__brand {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--vp-c-brand-1);
+}
+
+.ms-demo-phone__hint {
+  font-size: 11px;
+  color: var(--vp-c-text-3);
+}
+
+.ms-demo-phone__toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ms-demo-phone__tool {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.ms-demo-phone__tool:hover,
+.ms-demo-phone__tool--active {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border-color: color-mix(in srgb, var(--vp-c-brand-1) 25%, transparent);
+}
+
+.ms-demo-phone__tool--danger:hover {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  border-color: rgba(225, 29, 72, 0.25);
+}
+
+/* Offline QR code popover anchored below the toolbar */
+.ms-demo-qr {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  z-index: 12;
+  width: 224px;
+  padding: 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  background: var(--vp-c-bg-elv);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.ms-demo-qr__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  margin-bottom: 10px;
+}
+
+.ms-demo-qr__box {
+  display: inline-flex;
+  padding: 8px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.ms-demo-qr__svg {
+  display: block;
+  width: 164px;
+  height: 164px;
+}
+
+.ms-demo-qr__hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--vp-c-text-3);
+}
+
+.ms-demo-qr__footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.ms-demo-qr__url {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-family: var(--vp-font-family-mono);
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.ms-demo-qr__copy {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 35%, transparent);
+  border-radius: 6px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-demo-qr__copy:hover {
+  background: var(--vp-c-brand-1);
+  color: #ffffff;
+}
+
+.ms-demo-phone__bezel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+
+.ms-demo-phone--dark .ms-demo-phone__bezel {
+  background: #0d0d10;
+}
+
+.ms-demo-phone--landscape .ms-demo-phone__bezel {
+  flex: none;
+  height: 375px;
+  max-height: min(375px, calc(100vh - 120px));
+}
+
+.ms-demo-phone__notch {
+  display: none;
+}
+
+.ms-demo-phone__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.ms-demo-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg-elv);
+  color: var(--vp-c-text-1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-demo-fab:hover {
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+}
+
+.ms-demo-fab__icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Reserve dedicated right-hand column for the docked portrait phone so doc content never overlaps */
+@media (min-width: 961px) {
+  body:has(.ms-demo-phone--portrait) .VPDoc .aside {
+    display: none !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc {
+    padding-right: 427px !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc .container {
+    max-width: 100% !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc .content {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc .content-container {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1280px) {
+  .ms-demo-phone--portrait {
+    right: 16px;
+    width: 340px;
+  }
+
+  body:has(.ms-demo-phone--portrait) .VPDoc {
+    padding-right: 384px !important;
+  }
+
+  .ms-demo-phone--landscape {
+    right: 12px;
+    bottom: 12px;
+    transform: scale(0.76);
+    transform-origin: bottom right;
+  }
+}
+
+/* Narrow-screen H5 demo entry (only shown ≤960px) */
+.ms-demo-mobile-bar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25; /* above content, below VPNav (30) */
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--vp-c-bg);
+  border-top: 1px solid var(--vp-c-divider);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.ms-demo-mobile-bar__cta {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 20px;
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-white) !important;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.ms-demo-mobile-bar__sub {
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+
+@media (max-width: 960px) {
+  .ms-demo-phone {
+    display: none;
+  }
+
+  .ms-demo-fab {
+    display: none;
+  }
+
+  .ms-demo-mobile-bar {
+    display: flex;
+  }
+
+  body:has(.ms-demo-mobile-bar) .VPDoc,
+  body:has(.ms-demo-mobile-bar) .VPDocFooter {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
