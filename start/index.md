@@ -1,21 +1,51 @@
 ---
 title: 项目生成器
-description: mugsun-start 1.0.0 四形态工程生成器指南：模块裁剪、七大数据库方言、业务扩展模块、移动端联动、Explore 源码预览、CLI 与单容器部署。
+description: mugsun-start 1.0.0 四形态工程生成器指南：在线入口 start.mugsun.com、模块裁剪、七库方言、Explore 预览、CLI 与单容器自托管。
 ---
 
 # 项目生成器
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun `1.0.0` 官方项目生成器，用于按需裁剪并生成可编译运行的工程。
+[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun `1.0.0` 官方项目生成器，在线入口为 [start.mugsun.com](https://start.mugsun.com)。
 
-生成服务基于 JDK 21、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，不再使用 Spring Initializr。
+在浏览器选择工程形态、数据库方言与模块后，可实时预览源码并一键下载确定性 ZIP。
 
-::: tip 线上站点部署进度
-`start.mugsun.com` 尚未正式上线，当前无法通过公网域名访问。
-
-源码生成引擎、Web 向导、`create-mugsun` CLI 与单容器 Docker 均已实测可用，支持本机或内网自建。
-:::
+生成服务基于 JDK 21、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持直连线上或内网自托管。
 
 ![mugsun-start 中文向导页面：四形态卡片、七大数据库方言、模块选择与目录预览](/readme/start-wizard.png)
+
+## 在线使用与命令行
+
+直接打开 [start.mugsun.com](https://start.mugsun.com) 即可在线生成全部四种可用形态，也可通过 `curl` 或 CLI 直连线上服务。
+
+::: code-group
+
+```bash [cURL 直连线上]
+# 下载独立业务服务（按需勾选 Starter）
+curl -fSL -o demo-service.zip \
+  'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
+
+# 下载全栈平台（PG 16 + AI 模块）
+curl -fSL -o acme-erp.zip \
+  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai'
+
+# 检查线上服务与上游归档状态
+curl -fsS https://start.mugsun.com/healthz
+```
+
+```bash [create-mugsun CLI]
+# 源码构建薄客户端（Node.js 22+；默认直连 https://start.mugsun.com）
+git clone https://github.com/mugsun/mugsun-start.git
+cd mugsun-start/cli && pnpm install && pnpm build
+
+# 交互式初始化（默认连接线上服务，无需传 --server）
+node dist/cli.js
+
+# 非交互预览目录树与警告（不落盘）
+node dist/cli.js order-svc --type starter-service \
+  --starters web,i18n,mybatis,doc --dry-run --yes
+```
+
+:::
 
 ## 四个工程形态
 
@@ -86,16 +116,16 @@ description: mugsun-start 1.0.0 四形态工程生成器指南：模块裁剪、
 - `/starter.zip` 按路径排序并固定时间戳，产出确定性 ZIP，且保留脚本 `0755` 权限。
 - 交付附加项 `dockerCompose`、`dockerfile` 与 `githubCi` 默认开启，可按需关闭。
 
-## 本地联调与部署
+## 本地自托管与部署
 
-按使用场景选择单容器 Docker、本机源码或命令行客户端。
+内网隔离或二次定制时，可用单容器 Docker 或本机源码独立部署生成服务。
 
 ::: code-group
 
 ```bash [单容器 Docker（推荐）]
 git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/deploy
-# 可选：打包同级仓库归档以启用 fullstack / backend / mobile-app
-# ./prepare-archives.sh --mode local
+# 可选：拉取 Release 或打包同级仓库以启用 fullstack / backend / mobile-app
+# ./prepare-archives.sh --mode release
 # 随后取消 docker-compose.yml 中 ./archives:/app/archives:ro 注释
 docker compose up -d --build
 curl -s http://127.0.0.1:8090/healthz
@@ -113,25 +143,18 @@ echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
 ```
 
-```bash [create-mugsun CLI]
-# 源码构建薄客户端（Node.js 22+）
-cd mugsun-start/cli && pnpm install && pnpm build
-
-# 交互式初始化（指向本机或内网生成服务）
-node dist/cli.js --server http://localhost:8090
-
-# 非交互预览（仅打印目录树与警告，不落盘）
-node dist/cli.js order-svc --server http://localhost:8090 \
-  --type starter-service --starters web,i18n,mybatis,doc --dry-run --yes
+```bash [CLI 指向自建服务]
+# 通过 --server / --endpoint 或 MUGSUN_START_ENDPOINT 覆盖默认线上地址
+node dist/cli.js --server http://127.0.0.1:8090
 ```
 
 :::
 
-单容器默认绑定 `127.0.0.1:8090`，非 root 且只读根文件系统（上限 `512m`），可直接接反代。
+单容器默认绑定 `127.0.0.1:8090`，非 root 且只读根文件系统（上限 `512m`），前置 Nginx 或 Caddy 即可上线。
 
 未挂载归档时 `/healthz` 返回 `DEGRADED`（`200`），`starter-service` 仍可离线生成。
 
-::: details 源码模式、Web 构建变量与 cURL 下载示例
+::: details 源码模式与 Web 构建变量
 `server/` 用 `MUGSUN_START_SOURCES_MODE` 切换模板源（支持本地、归档与远端）：
 
 - `local-dir`（默认）：经 `MUGSUN_START_SOURCE_BOOT`、`*_PC`、`*_APP` 指向本地仓。
@@ -141,13 +164,6 @@ node dist/cli.js order-svc --server http://localhost:8090 \
 `web/` 运行 `pnpm dev` 未配置 `VITE_API_BASE` 时自动使用内置模拟数据。
 
 执行 `pnpm build` 时必须显式配置 `VITE_API_BASE`（同源设 `/`）或 `VITE_USE_MOCK=1`。
-
-直接用 `curl` 下载一个独立业务服务压缩包：
-
-```bash
-curl -fSL -o demo-service.zip \
-  'http://localhost:8090/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
-```
 :::
 
 ## HTTP API 与 CLI 参数
@@ -166,7 +182,7 @@ curl -fSL -o demo-service.zip \
 
 ### 常用 CLI 参数
 
-服务地址支持 `--server` / `--endpoint`，或通过 `MUGSUN_START_ENDPOINT` 环境变量指定：
+CLI 默认直连 `https://start.mugsun.com`，可用 `--server`、`--endpoint` 或 `MUGSUN_START_ENDPOINT` 覆盖：
 
 | 参数 | 简写 | 说明 |
 | --- | --- | --- |
@@ -183,9 +199,10 @@ curl -fSL -o demo-service.zip \
 
 ## 当前状态与限制
 
-- `start.mugsun.com` 尚未公网部署，`create-mugsun` 尚未发 npm，请先本地或单容器运行。
+- [start.mugsun.com](https://start.mugsun.com) 已公网开放，全部四种可用形态与上游 `1.0.0` 归档均在线就绪。
+- `create-mugsun` CLI 暂未发 npm，当前从仓库 `cli/` 构建运行，默认直连线上服务。
 - 微服务形态 `cloud`（`mugsun-cloud`）目前为 `planned` 预留位，暂不支持生成。
-- 前后端与移动端形态需准备上游快照，`starter-service` 无需快照即可独立生成。
+- 自托管时前后端与移动端需挂载上游归档，`starter-service` 无需归档即可离线生成。
 
 ## 下一步
 

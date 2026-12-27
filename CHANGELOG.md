@@ -9,6 +9,9 @@
 
 ### 变更
 
+- 同步 `start.mugsun.com` 正式公网 HTTPS 上线状态至全站中英文文档
+  - 转正 `start/index.md` 与 `en/start/index.md` 在线入口、cURL 与 CLI 直连示例
+  - 同步更新首页、升级指南、架构表与双语 README 的线上访问链接
 - 同步更新 `mugsun-start`（`1.0.0`）中英文文档与 2x 桌面端向导截图
   - 重写 `start/index.md` 与 `en/start/index.md`，覆盖四形态、七库方言、CLI 与单容器部署
   - 同步清理首页、介绍、架构、升级指南与 README 中的旧 Spring Initializr 描述

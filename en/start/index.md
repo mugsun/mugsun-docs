@@ -1,21 +1,51 @@
 ---
 title: Project generator
-description: "mugsun-start 1.0.0 project generator with four project types, physical module pruning, 7 database dialects, dedicated biz module, mobile add-on, Explore preview, CLI, and Docker deployment."
+description: "mugsun-start 1.0.0 project generator (start.mugsun.com): four project types, physical module pruning, 7 database dialects, Explore preview, CLI, and single-container Docker self-hosting."
 ---
 
 # Project generator
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) is the official project scaffold generator for mugsun `1.0.0`, producing tailored, ready-to-compile projects on demand.
+[mugsun-start](https://github.com/mugsun/mugsun-start) is the official project scaffold generator for mugsun `1.0.0`, live online at [start.mugsun.com](https://start.mugsun.com).
 
-The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, completely replacing Spring Initializr.
+Choose a project type, database dialect, and optional modules in the browser to preview generated source files and download a deterministic ZIP.
 
-::: tip Hosted site rollout status
-`start.mugsun.com` is not deployed publicly yet, so the public domain is not reachable today.
-
-The source engine (`server/`), web wizard (`web/`), `create-mugsun` CLI (`cli/`), and single-container Docker setup (`deploy/`) are all verified and ready to run locally or on your intranet.
-:::
+The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, usable directly online or self-hosted.
 
 ![mugsun-start English wizard UI showing four project types, seven database dialects, module selection, and directory preview](/readme/start-wizard-en.png)
+
+## Online usage and CLI
+
+Open [start.mugsun.com](https://start.mugsun.com) directly to generate all four active project types, or call the hosted service from `curl` and the CLI.
+
+::: code-group
+
+```bash [cURL (hosted)]
+# Download a standalone service with selected starters
+curl -fSL -o demo-service.zip \
+  'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
+
+# Download a full-stack workspace (PostgreSQL 16 + AI module)
+curl -fSL -o acme-erp.zip \
+  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai'
+
+# Check live service and upstream archive readiness
+curl -fsS https://start.mugsun.com/healthz
+```
+
+```bash [create-mugsun CLI]
+# Build the thin CLI client from source (Node.js 22+; defaults to https://start.mugsun.com)
+git clone https://github.com/mugsun/mugsun-start.git
+cd mugsun-start/cli && pnpm install && pnpm build
+
+# Interactive wizard (connects to start.mugsun.com by default)
+node dist/cli.js
+
+# Non-interactive preview (prints tree and warnings without writing files)
+node dist/cli.js order-svc --type starter-service \
+  --starters web,i18n,mybatis,doc --dry-run --yes
+```
+
+:::
 
 ## Four project types
 
@@ -86,16 +116,16 @@ Before downloading, open "Explore" in the wizard to search the directory tree, j
 - `/starter.zip` writes entries in sorted POSIX order with a fixed timestamp (`2026-01-01T00:00:00Z`) and preserves `0755` permissions on `mvnw` and `*.sh`.
 - Delivery add-ons (`dockerCompose`, `dockerfile`, `githubCi`) default to enabled and can be toggled individually.
 
-## Local setup and deployment
+## Self-hosting and local deployment
 
-Choose single-container Docker, local source development, or the CLI client depending on your workflow.
+For air-gapped intranets or custom templates, run your own generator instance via single-container Docker or from local source.
 
 ::: code-group
 
 ```bash [Single-container Docker (recommended)]
 git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/deploy
-# Optional: pack sibling repos to enable fullstack / backend / mobile-app
-# ./prepare-archives.sh --mode local
+# Optional: fetch release tarballs or pack sibling repos for fullstack / backend / mobile-app
+# ./prepare-archives.sh --mode release
 # Then uncomment ./archives:/app/archives:ro in docker-compose.yml
 docker compose up -d --build
 curl -s http://127.0.0.1:8090/healthz
@@ -113,16 +143,9 @@ echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
 ```
 
-```bash [create-mugsun CLI]
-# Build the thin CLI client from source (Node.js 22+)
-cd mugsun-start/cli && pnpm install && pnpm build
-
-# Interactive wizard pointing at a local or intranet server
-node dist/cli.js --server http://localhost:8090
-
-# Non-interactive preview (prints tree and warnings without writing files)
-node dist/cli.js order-svc --server http://localhost:8090 \
-  --type starter-service --starters web,i18n,mybatis,doc --dry-run --yes
+```bash [Point CLI at self-hosted server]
+# Override the default hosted endpoint via --server / --endpoint or MUGSUN_START_ENDPOINT
+node dist/cli.js --server http://127.0.0.1:8090
 ```
 
 :::
@@ -131,7 +154,7 @@ The Docker Compose service binds `127.0.0.1:8090` by default as a non-root user 
 
 Without mounted upstream archives, `/healthz` reports `DEGRADED` (HTTP `200`) while `starter-service` remains fully operational with zero external dependencies.
 
-::: details Source modes, web build variables, and cURL example
+::: details Source modes and web build variables
 `server/` selects upstream template sources via `MUGSUN_START_SOURCES_MODE` (`local-dir`, `archive-dir`, or `remote-url`):
 
 - `local-dir` (default): point `MUGSUN_START_SOURCE_BOOT`, `MUGSUN_START_SOURCE_PC`, and `MUGSUN_START_SOURCE_APP` to local checkouts.
@@ -141,13 +164,6 @@ Without mounted upstream archives, `/healthz` reports `DEGRADED` (HTTP `200`) wh
 In `web/`, `pnpm dev` uses built-in mock data when `VITE_API_BASE` is unset.
 
 Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-origin) or `VITE_USE_MOCK=1`, otherwise the build fails.
-
-Download a standalone service directly with `curl`:
-
-```bash
-curl -fSL -o demo-service.zip \
-  'http://localhost:8090/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
-```
 :::
 
 ## HTTP API and CLI options
@@ -166,7 +182,7 @@ Every response carries a 26-char ULID `X-Request-Id` header, localizes errors vi
 
 ### Common CLI flags
 
-Once published to npm, invoke via `npx create-mugsun`. Both `--server` and `--endpoint` (plus env `MUGSUN_START_ENDPOINT` / `MUGSUN_START_URL`) override the server URL:
+The CLI connects to `https://start.mugsun.com` by default; override with `--server`, `--endpoint`, or `MUGSUN_START_ENDPOINT` / `MUGSUN_START_URL`:
 
 | Flag | Short | Description |
 | --- | --- | --- |
@@ -183,9 +199,10 @@ See [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs
 
 ## Current status and limitations
 
-- The public site `start.mugsun.com` is not yet live and `create-mugsun` is not published on npm yet; run locally via source, local CLI build, or single-container Docker.
+- [start.mugsun.com](https://start.mugsun.com) is live publicly with all four active project types and `1.0.0` upstream archives ready.
+- The `create-mugsun` CLI is not published on npm yet; build it from `cli/` in the repository and it connects to `https://start.mugsun.com` by default.
 - The `cloud` (`mugsun-cloud`) project type is reserved as `planned` and cannot be generated yet.
-- Generating `fullstack`, `backend`, or `mobile-app` requires upstream snapshots via `local-dir` or `prepare-archives.sh`; `starter-service` works with zero upstream snapshots.
+- For self-hosting, `fullstack`, `backend`, and `mobile-app` require mounted upstream archives, while `starter-service` works offline with zero snapshots.
 
 ## Next steps
 

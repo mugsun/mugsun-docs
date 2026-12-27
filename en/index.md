@@ -327,7 +327,7 @@ landing:
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
         role: Project generator · 1.0.0
-        text: Four-mode generator with module pruning, 7 dialects, live code preview, web wizard, and CLI (hosted site pending).
+        text: Live online wizard at start.mugsun.com with four project types, module pruning, 7 dialects, and code preview.
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /en/start/
         repo: https://github.com/mugsun/mugsun-start
