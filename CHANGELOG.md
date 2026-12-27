@@ -9,6 +9,8 @@
 
 ### 变更
 
+- 更新新版 `start.mugsun.com` 新手友好工作台中英文 2x 线上实拍截图
+  - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为最新界面
 - 同步 `start.mugsun.com` 正式公网 HTTPS 上线状态至全站中英文文档
   - 转正 `start/index.md` 与 `en/start/index.md` 在线入口、cURL 与 CLI 直连示例
   - 同步更新首页、升级指南、架构表与双语 README 的线上访问链接
