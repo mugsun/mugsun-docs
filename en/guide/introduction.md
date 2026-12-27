@@ -33,6 +33,7 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [mugsun-pc](/en/pc/) | Admin console (103 verified pages) | `1.0.0` | Vue 3, Vite 7, Element Plus |
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
 | [ms-ui](/en/uniappx/) | uni-app x UI library (151 components) | `v1.0.4` | uni-app x Vapor mode, uvue, TypeScript |
+| [mugsun-app](/en/app/) | Cross-platform mobile starter (12-page shell) | `1.0.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 16 Starters | `1.0.0` | Maven Central (`com.mugsun`) |
 | [mugsun-start](/en/start/) | Project generator (Split Studio & CLI) | `1.1.0` | JDK 21, Spring Boot 4, Vue 3 |
 
@@ -60,6 +61,7 @@ See [Architecture](/en/guide/architecture) for repository boundaries and two-lay
 | Review 10M-row multi-DB proof for architecture sign-off | [Performance benchmarks](/en/guide/benchmark) | 3 min |
 | Verify domestic DBs, ARM64, and GM/T compliance | [Xinchuang & multi-DB](/en/guide/xinchuang) · [Security & quality](/en/guide/security) | 5 min |
 | Try the mobile UI library right in your browser | [Live demo](/en/demo#ms-ui) | 1 min |
+| Build a 5-platform mobile app (iOS/Android/HarmonyOS/Mini Program/H5) | [mugsun-app quickstart](/en/app/getting-started) | 5 min |
 
 ## Good fit vs. not a fit
 

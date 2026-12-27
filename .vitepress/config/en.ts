@@ -8,7 +8,14 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
       { text: 'Guide', link: '/en/guide/introduction', activeMatch: '/en/guide/' },
       { text: 'Backend', link: '/en/boot/', activeMatch: '/en/boot/' },
       { text: 'Console', link: '/en/pc/', activeMatch: '/en/pc/' },
-      { text: 'Mobile', link: '/en/uniappx/', activeMatch: '/en/uniappx/' },
+      {
+        text: 'Mobile',
+        activeMatch: '^/en/(app|uniappx)/',
+        items: [
+          { text: 'mugsun-app Starter', link: '/en/app/', activeMatch: '/en/app/' },
+          { text: 'ms-ui Components', link: '/en/uniappx/', activeMatch: '/en/uniappx/' },
+        ],
+      },
       { text: 'Benchmarks', link: '/en/guide/benchmark', activeMatch: '/en/guide/benchmark' },
       {
         text: 'More',
@@ -43,6 +50,18 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
       },
     ],
     sidebar: {
+      '/en/app/': [
+        {
+          text: 'Cross-Platform Mobile App',
+          items: [
+            { text: 'Overview', link: '/en/app/' },
+            { text: 'Getting Started & Branding', link: '/en/app/getting-started' },
+            { text: 'Core & Backend Integration', link: '/en/app/core-and-backend' },
+            { text: 'Production & Store Compliance', link: '/en/app/production-compliance' },
+            { text: 'AI Factory & CLI Scaffolds', link: '/en/app/ai-factory' },
+          ],
+        },
+      ],
       '/en/uniappx/': [
         {
           text: 'uni-app x',

@@ -395,12 +395,14 @@ landing:
           - text: Code generation
             link: /en/boot/codegen/
       - title: Build console & mobile UI
-        text: Start the console dev server or browse live ms-ui components.
+        text: Start the console dev server, scaffold a 5-platform app, or browse live ms-ui components.
         links:
           - text: Development
             link: /en/pc/development
           - text: UI self-check
             link: /en/pc/ui-check
+          - text: mugsun-app starter
+            link: /en/app/
           - text: ms-ui library
             link: /en/uniappx/
       - title: Add self-hosted analytics
@@ -453,6 +455,9 @@ landing:
           - text: ms-ui
             note: Mobile v1.0.4
             link: /en/uniappx/
+          - text: mugsun-app
+            note: App Starter 1.0.0
+            link: /en/app/
           - text: mugsun-core
             note: Shared 1.0.0
             link: /en/core/

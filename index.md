@@ -396,12 +396,14 @@ landing:
           - text: 代码生成
             link: /boot/codegen/
       - title: 开发管理后台与移动端
-        text: 跑起前端开发服务，或在文档里直接挑组件。
+        text: 跑起前端开发服务，搭建跨端应用基座或直接挑组件。
         links:
           - text: 本地开发
             link: /pc/development
           - text: UI 自检
             link: /pc/ui-check
+          - text: mugsun-app 应用基座
+            link: /app/
           - text: ms-ui 组件库
             link: /uniappx/
       - title: 接入自托管埋点
@@ -454,6 +456,9 @@ landing:
           - text: ms-ui
             note: 移动端 v1.0.4
             link: /uniappx/
+          - text: mugsun-app
+            note: 应用基座 1.0.0
+            link: /app/
           - text: mugsun-core
             note: 公共库 1.0.0
             link: /core/

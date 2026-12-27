@@ -131,6 +131,9 @@ function classifySection(relPath: string, isEn: boolean): string {
   if (local.startsWith('start/')) {
     return isEn ? 'Project Generator (mugsun-start)' : '项目生成器（mugsun-start）'
   }
+  if (local.startsWith('app/')) {
+    return isEn ? 'Cross-Platform App Foundation (mugsun-app)' : '跨端应用基座（mugsun-app）'
+  }
   if (local.startsWith('uniappx/scenes/')) {
     return isEn ? 'uni-app x (ms-ui) Scene Templates' : 'uni-app x（ms-ui）场景模板'
   }
@@ -152,6 +155,7 @@ function sectionOrder(isEn: boolean): string[] {
         'Product Analytics (@mugsun/track-web)',
         'Core Libraries (mugsun-core)',
         'Project Generator (mugsun-start)',
+        'Cross-Platform App Foundation (mugsun-app)',
         'uni-app x (ms-ui) Guide',
         'uni-app x (ms-ui) Scene Templates',
         'uni-app x (ms-ui) Components',
@@ -164,6 +168,7 @@ function sectionOrder(isEn: boolean): string[] {
         '埋点分析（@mugsun/track-web）',
         'Core 公共库（mugsun-core）',
         '项目生成器（mugsun-start）',
+        '跨端应用基座（mugsun-app）',
         'uni-app x（ms-ui）指南',
         'uni-app x（ms-ui）场景模板',
         'uni-app x（ms-ui）组件',
