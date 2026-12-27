@@ -1,17 +1,17 @@
 ---
 title: 项目生成器
-description: mugsun-start 1.1.0 四形态工程生成器指南：start.mugsun.com 实时双屏工作室、七库方言、可选本地容器、CLI 与单容器自托管。
+description: mugsun-start 1.1.0 四形态工程生成器指南：start.mugsun.com 瑞士规格单、全画幅源码检视器、七库方言、可选本地容器与 CLI。
 ---
 
 # 项目生成器
 
 [mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun 官方项目生成器（元数据 `v1.1.0`），入口为 [start.mugsun.com](https://start.mugsun.com)。
 
-左侧配置工程形态、数据库、模块与本地容器，右侧实时高亮预览源码、行级差异与启动步骤。
+页面采用瑞士规格单版式，一屏完成形态、数据库、模块与本地容器配置，并随时检视源码与步骤。
 
 生成服务基于 JDK 21、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持线上直连或内网自托管。
 
-![mugsun-start 中文双屏工作室：左侧形态、数据库、模块与本地容器配置，右侧实时语法高亮源码预览](/readme/start-wizard.png)
+![mugsun-start 中文规格单：工程形态、项目坐标、数据库、模块与本地容器及底部操作坞](/readme/start-wizard.png)
 
 ## 在线使用与命令行
 
@@ -133,11 +133,11 @@ node dist/cli.js order-svc --type starter-service \
 
 鸿蒙 `harmonyBundleName` 强制校验三段反向域名并拒绝 `com.example.*`，提前拦截提审问题。
 
-### 双屏源码预览与浏览器秒拼下载
+### 全画幅检视器与浏览器秒拼下载
 
-工作台右侧实时渲染关键文件源码，改配后自动高亮改动行，并可展开「目录树」与「启动步骤」。
+点击底部「检视源码与步骤」打开全画幅检视器，切换「源码与目录」「启动步骤」与「CLI 与分享」。
 
-- 单文件预览上限 `256 KiB`，超出在 UTF-8 边界截断，并经 `previewFileCache` 预热缓存关键文件。
+- 「源码与目录」支持语法高亮、改动行金线标示与 `256 KiB` 截断预览，并经 `previewFileCache` 预热。
 - 浏览器通过 Cache API 缓存上游静态分片，在 Web Worker 内免重压秒拼增量补丁后直接保存。
 - 浏览器不支持 Worker 或缓存异常时，自动经 `/api/v1/generate/prepare` 回退到原生下载流。
 - `/starter.zip` 按路径排序并固定时间戳，保留 `mvnw` 与 `*.sh` 的 `0755` 权限，交付项可逐项开关。
@@ -163,7 +163,7 @@ git clone https://github.com/mugsun/mugsun-start.git
 # 1. 启动生成服务（JDK 21，默认 :8090）
 cd mugsun-start/server && ./mvnw spring-boot:run
 
-# 2. 启动 Web 工作室（Node.js 22 + pnpm 11，默认 :3093）
+# 2. 启动 Web 前端（Node.js 22 + pnpm 11，默认 :3093）
 cd ../web && pnpm install
 echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev

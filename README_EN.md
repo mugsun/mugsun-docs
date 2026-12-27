@@ -114,7 +114,7 @@ flowchart LR
 | `track/` | [Analytics SDK Docs](https://docs.mugsun.com/en/track/) | `mugsun-track` (`v1.0.0`) setup, 10 plugins, Web Vitals, privacy, and session replay (15 pages × 2) |
 | `uniappx/` | [UI Library Docs](https://docs.mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.0.4`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
 | `app/` | [Mobile App Docs](https://docs.mugsun.com/en/app/) | `mugsun-app` (`1.0.0`) five-platform Vapor starter, compliance, and AI factory scaffolds (5 pages × 2) |
-| `start/` | [Project Generator](https://docs.mugsun.com/en/start/) | `mugsun-start` (`1.1.0`) split studio [start.mugsun.com](https://start.mugsun.com), local containers, and CLI guide |
+| `start/` | [Project Generator](https://docs.mugsun.com/en/start/) | `mugsun-start` (`1.1.0`) Swiss spec sheet [start.mugsun.com](https://start.mugsun.com), local containers, and CLI guide |
 | `demo.md` & `public/` | [Live Demo Guide](https://docs.mugsun.com/en/demo) · [H5 Playground](https://docs.mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
 | `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | Bilingual `zh.ts`/`en.ts` navigation and build-time `llms.txt` generation |
 | `en/` | [English Portal](https://docs.mugsun.com/en/) | 1:1 English mirror of every documentation section (216 pages) |
@@ -139,7 +139,7 @@ flowchart LR
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central foundation (BOM + zero-Spring core tool + 16 Spring Boot 4 starters) |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | Self-hosted browser analytics SDK (`@mugsun/track-web`: events, Web Vitals, errors & replay) |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.0.4` | Native uni-app x Vapor UI library for 5 platforms (151 components + 9 scene templates) |
-| [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (split studio, local containers & CLI) |
+| [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **Bilingual documentation site [docs.mugsun.com](https://docs.mugsun.com/en/) & `llms.txt` source** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 Agent Skills for AI coding workflows (including `mugsun-ui` Vapor UI, planning, SQL migrations, TDD, patrol & review) |
 

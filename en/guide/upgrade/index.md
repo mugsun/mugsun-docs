@@ -25,7 +25,7 @@ Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1,
 
 `mugsun-boot` downloads `mugsun-core 1.0.0` directly from Maven Central during build, so no local install is needed.
 
-`mugsun-start` (`1.1.0`) is live at [start.mugsun.com](https://start.mugsun.com) with split preview, local containers, and CLI.
+`mugsun-start` (`1.1.0`) is live at [start.mugsun.com](https://start.mugsun.com) with a Swiss spec sheet, full-canvas inspector, local containers, and CLI.
 
 ## Topic guides
 

@@ -9,6 +9,9 @@
 
 ### 变更
 
+- 同步 `mugsun-start` 瑞士印刷规格单与全画幅检视器中英文文档及 2x 截图
+  - 更新 `start/index.md` 与 `en/start/index.md`，同步规格单版式与「检视源码与步骤」说明
+  - 同步主页、介绍、升级指南与双语 README 的界面口径，替换双语新版截图
 - 同步 `mugsun-start` `v1.1.0` 双屏工作室与本地容器编排中英文文档及实拍截图
   - 更新 `start/index.md` 与 `en/start/index.md`，覆盖五项本地容器、`init-env.sh` 与秒拼接口
   - 补充单 IP 限流、安全响应头与 `--endpoint`/`--infra` 说明，更新双语主页与版本表

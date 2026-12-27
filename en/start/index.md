@@ -1,17 +1,17 @@
 ---
 title: Project generator
-description: "mugsun-start 1.1.0 project generator (start.mugsun.com): live-artifact split studio, four project types, 7 database dialects, optional local containers, CLI, and single-container Docker self-hosting."
+description: "mugsun-start 1.1.0 project generator (start.mugsun.com): Swiss editorial spec sheet, full-canvas source inspector, four project types, 7 database dialects, optional local containers, and CLI."
 ---
 
 # Project generator
 
 [mugsun-start](https://github.com/mugsun/mugsun-start) is the official Mugsun scaffold generator (catalog `v1.1.0`), live at [start.mugsun.com](https://start.mugsun.com).
 
-Configure project type, database, modules, and optional local containers on the left while inspecting syntax-highlighted files, line diffs, and launch steps on the right.
+Configure project type, coordinates, database, modules, and optional local containers on a single-screen Swiss spec sheet, then inspect code and steps on demand.
 
 The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, usable online or self-hosted.
 
-![mugsun-start English split studio showing project type, database, modules, and local containers on the left with live syntax-highlighted code preview on the right](/readme/start-wizard-en.png)
+![mugsun-start English Swiss spec sheet showing project type, coordinates, database, modules, local containers, and bottom action dock](/readme/start-wizard-en.png)
 
 ## Online usage and CLI
 
@@ -56,7 +56,7 @@ node dist/cli.js order-svc --type starter-service \
 
 ## Four project types
 
-Project types, platform versions, pruning rules, and local container definitions live in a single declarative `catalog/catalog.json` shared by the server, web studio, and CLI.
+Project types, platform versions, pruning rules, and local container definitions live in a single declarative `catalog/catalog.json` shared by the server, web UI, and CLI.
 
 | Type ID | Name | Description | Upstream source archives |
 | --- | --- | --- | --- |
@@ -133,11 +133,11 @@ Every field aligns with `mugsun-app/scripts/init-app.mjs`, covering display name
 
 HarmonyOS `harmonyBundleName` enforces a 3-segment reverse domain and rejects `com.example.*` prefixes before store submission.
 
-### Split-screen preview and instant ZIP download
+### Full-canvas inspector and instant ZIP download
 
-The right studio pane renders live syntax-highlighted key files with line-level diff badges, plus collapsible File Tree and Run Steps views.
+Click "Inspect Source & Steps" in the bottom dock to open the full-canvas inspector with three tabs: "Source & Files", "Run Steps", and "CLI & Share".
 
-- Single-file preview supports up to `256 KiB` with safe UTF-8 truncation and pre-warms key files via `previewFileCache`.
+- "Source & Files" provides syntax highlighting, gold gutter diff bars, `256 KiB` UTF-8 safe preview, and key-file pre-warming via `previewFileCache`.
 - The browser caches immutable upstream bundles in Cache API and splices lightweight overlays in a Web Worker without recompression.
 - When Worker or Cache API is unavailable, downloads fall back seamlessly to `/api/v1/generate/prepare` and native `GET /starter.zip?rev=...`.
 - `/starter.zip` sorts entries in POSIX order with a fixed timestamp and preserves `0755` permissions on `mvnw` and `*.sh`; delivery files toggle individually.
@@ -163,7 +163,7 @@ git clone https://github.com/mugsun/mugsun-start.git
 # 1. Start the generator service (JDK 21, default :8090)
 cd mugsun-start/server && ./mvnw spring-boot:run
 
-# 2. Start the web studio (Node.js 22 + pnpm 11, default :3093)
+# 2. Start the web UI (Node.js 22 + pnpm 11, default :3093)
 cd ../web && pnpm install
 echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev

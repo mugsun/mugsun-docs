@@ -116,7 +116,7 @@ flowchart LR
 | `track/` | [埋点 SDK 文档](https://docs.mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
 | `uniappx/` | [组件库文档](https://docs.mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.0.4`）`ms-ui` 蒸汽模式五端组件与场景模板（162 页×双语） |
 | `app/` | [跨端应用文档](https://docs.mugsun.com/app/) | `mugsun-app`（`1.0.0`）蒸汽模式五端移动应用基座、合规与 AI 脚手架（5 页×双语） |
-| `start/` | [项目生成器](https://docs.mugsun.com/start/) | `mugsun-start`（`1.1.0`）双屏工作室 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
+| `start/` | [项目生成器](https://docs.mugsun.com/start/) | `mugsun-start`（`1.1.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
 | `demo.md` & `public/` | [在线演示页](https://docs.mugsun.com/demo) · [H5 组件演示](https://docs.mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
 | `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
 | `en/` | [English Site](https://docs.mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（216 页） |
@@ -141,7 +141,7 @@ flowchart LR
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central 公共基座（BOM + 零 Spring 工具包 + 16 个 Spring Boot 4 Starter） |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.0.4` | 原生 uni-app x 蒸汽模式五端 UI 组件库（151 个组件 + 9 套场景模板） |
-| [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（双屏工作室、本地容器与 CLI） |
+| [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **双语文档站 [docs.mugsun.com](https://docs.mugsun.com/) 与 `llms.txt` 源码** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 套 Agent Skills 工程化协作技能包（含 `mugsun-ui` 蒸汽开发、规划、多库迁移、TDD、巡检与审查） |
 
