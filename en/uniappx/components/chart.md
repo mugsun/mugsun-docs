@@ -5,9 +5,11 @@ demo: pages/demo/media/chart
 
 # Chart
 
-Dual-engine cross-platform chart pack: renders via a native 2D Canvas engine on App and WeChat Mini Program (zero `<web-view>`, zero bundle bloat) and mounts Apache ECharts 6 natively on Web.
+Cross-platform chart pack: renders via a zero-dependency native 2D Canvas engine on all five platforms by default, with optional Apache ECharts 6 opt-in on Web.
 
-Install the optional `uni_modules/ms-chart` pack (auto-depends on `ms-ui`) for eight shorthand chart types; `npm install echarts` is only required when compiling Web H5 targets.
+Install `uni_modules/ms-chart` (auto-depends on `ms-ui`) to render all eight shorthand chart types and standard `:option` charts without installing any npm packages.
+
+For advanced Web-only ECharts 6 features, optionally install `echarts` and call `enableMsChartECharts()` in `App.uvue`.
 
 ## Basic usage
 

@@ -72,7 +72,7 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 - [快速开始](/guide/getting-started) 查看本机源码开发与常用端口覆盖参数。
 - [生产部署与上线指南](/guide/production) 准备上公网前的拓扑、密钥脚本与检查清单。
-- [ms-ui 文档](/uniappx/) 查看 120 篇交互组件文档与 8 套场景模板。
+- [ms-ui 文档](/uniappx/) 查看全部 151 篇交互组件文档与 9 套场景模板。
 - [只读演示模式](/boot/demo-mode) 了解公开演示环境的安全隔离与维护方式。
 
 </div>

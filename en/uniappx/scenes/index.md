@@ -6,7 +6,7 @@ title: Scene Templates
 
 Skip wiring a dozen primitives from scratch: `mugsun-uniappx-ui` ships 9 full-page templates with dark mode, safe-area insets, loading/empty states, and back-button handling already built in.
 
-This guide documents the 8 everyday business scenes. Open any page below to interact with it in the right-hand phone preview and copy its starter skeleton straight into your app.
+All 9 templates are documented below. Open any page to interact with it in the right-hand phone preview and copy its starter skeleton straight into your app.
 
 ## Business scene catalog
 
@@ -20,6 +20,7 @@ This guide documents the 8 everyday business scenes. Open any page below to inte
 - [Search Page](./nav-search-header) Sticky search bar, history pills, trending keywords, and clear-history confirmation.
 - [Filter Drawer](./drawer-panel) Draft-mode filter sheet with checkable tags, boolean toggles, and one-tap reset.
 - [Settings Page](./settings) Colored-icon cells, notification toggles, theme/locale sheets, and sign-out dialog.
+- [Performance Lab](./perf-lab) Live FPS monitor, low-end visual degradation, 4K list, and long-doc stress views.
 
 </div>
 
@@ -35,11 +36,11 @@ This guide documents the 8 everyday business scenes. Open any page below to inte
 | [Search Page](./nav-search-header) | Global keyword & history search | `ms-navbar`, `ms-search`, `ms-tag`, `ms-segmented`, `ms-empty` | `pages/scene/nav-search-header.uvue` |
 | [Filter Drawer](./drawer-panel) | Multi-criteria list filtering | `ms-popup`, `ms-segmented`, `ms-tag`, `ms-switch`, `ms-empty` | `pages/scene/drawer-panel.uvue` |
 | [Settings Page](./settings) | Preferences & account actions | `ms-cell-group`, `ms-switch`, `ms-action-sheet`, `ms-modal` | `pages/scene/settings.uvue` |
-| Performance Lab (repo built-in) | Low-end fallback & FPS benchmarks | `ms-blur`, `ms-list-page`, `ms-waterfall`, `ms-markdown`, `ms-floating-panel` | `pages/scene/perf-lab.uvue` |
+| [Performance Lab](./perf-lab) | Low-end fallback & FPS benchmarks | `ms-blur`, `ms-list-page`, `ms-waterfall`, `ms-markdown`, `ms-floating-panel` | `pages/scene/perf-lab.uvue` |
 
-## 9th repository template: Performance Lab
+## Performance Lab
 
-Before shipping to low-end devices, run `pages/scene/perf-lab.uvue` from the repository to benchmark real frame rates and tier fallbacks (kept as an engineering harness rather than a business scene).
+Before shipping to low-end devices, open the [Performance Lab](./perf-lab) template to benchmark real frame rates and adaptive tier fallbacks.
 
 It provides five live stress views: High/Balanced/Low visual degradation, a 4,000-row native list, a 1,000-card waterfall, a 50,000-character document, and 120Hz zero-diff dragging.
 
