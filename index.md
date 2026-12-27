@@ -326,8 +326,8 @@ landing:
         link: /core/
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
-        role: 项目生成器 · 1.0.0
-        text: 在线工程向导 start.mugsun.com，支持四形态脚手架、模块裁剪、七库方言与源码预览。
+        role: 项目生成器 · 1.1.0
+        text: 在线双屏工作室 start.mugsun.com，支持四形态脚手架、七库方言、本地容器与实时预览。
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /start/
         repo: https://github.com/mugsun/mugsun-start

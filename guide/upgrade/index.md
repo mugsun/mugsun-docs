@@ -25,7 +25,7 @@ description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移
 
 `mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 1.0.0`，无需本地安装。
 
-`mugsun-start`（`1.0.0`）已上线 [start.mugsun.com](https://start.mugsun.com)，同时支持 CLI 与单容器自托管。
+`mugsun-start`（`1.1.0`）已上线 [start.mugsun.com](https://start.mugsun.com)，支持双屏预览、本地容器与 CLI。
 
 ## 专项升级与技术说明
 

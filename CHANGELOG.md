@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 同步 `mugsun-start` `v1.1.0` 双屏工作室与本地容器编排中英文文档及实拍截图
+  - 更新 `start/index.md` 与 `en/start/index.md`，覆盖五项本地容器、`init-env.sh` 与秒拼接口
+  - 补充单 IP 限流、安全响应头与 `--endpoint`/`--infra` 说明，更新双语主页与版本表
+  - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为双屏工作室新版
 - 更新 `start.mugsun.com` 企业蓝风格工作台中英文 2x 线上实拍截图
   - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为企业蓝新版
 - 更新新版 `start.mugsun.com` 新手友好工作台中英文 2x 线上实拍截图

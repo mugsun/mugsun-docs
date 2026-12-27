@@ -22,7 +22,7 @@ PostgreSQL and Redis are the only default runtime dependencies, with clean Maven
 | [@mugsun/track-web](/en/track/) | Browser product analytics SDK, decoupled from admin console | npm `@mugsun/track-web` |
 | [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 16 Starters | Maven Central `com.mugsun` |
 | [ms-ui](/en/uniappx/) | uni-app x Vapor-mode component library, backend-agnostic | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
-| [mugsun-start](/en/start/) | Four-mode generator, module pruning, and live preview | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
+| [mugsun-start](/en/start/) | Four-mode scaffolding, local containers, and live preview | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
 
 `mugsun-boot` runs on JDK 21, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 1.0.0` directly from Maven Central.
 

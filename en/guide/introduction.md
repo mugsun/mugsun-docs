@@ -34,7 +34,7 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
 | [ms-ui](/en/uniappx/) | uni-app x UI library (151 components) | `v1.0.4` | uni-app x Vapor mode, uvue, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 16 Starters | `1.0.0` | Maven Central (`com.mugsun`) |
-| [mugsun-start](/en/start/) | Project generator (Web & CLI) | `1.0.0` | JDK 21, Spring Boot 4, Vue 3 |
+| [mugsun-start](/en/start/) | Project generator (Split Studio & CLI) | `1.1.0` | JDK 21, Spring Boot 4, Vue 3 |
 
 Every repository is MIT-licensed. Adopt the complete platform, or import `mugsun-core`, `@mugsun/track-web`, or `ms-ui` independently.
 

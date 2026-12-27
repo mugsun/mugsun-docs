@@ -36,7 +36,7 @@ mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
 | [ms-ui](/uniappx/) | uni-app x 组件库（151 组件） | `v1.0.4` | uni-app x 蒸汽模式、uvue、TypeScript |
 | [mugsun-core](/core/) | 后端公共 BOM 与 16 套 Starter | `1.0.0` | Maven Central（`com.mugsun`） |
-| [mugsun-start](/start/) | 项目生成器（Web 与 CLI） | `1.0.0` | JDK 21、Spring Boot 4、Vue 3 |
+| [mugsun-start](/start/) | 项目生成器（双屏工作室与 CLI） | `1.1.0` | JDK 21、Spring Boot 4、Vue 3 |
 
 每个仓库都遵循 MIT 许可，既可整套落地，也可单独引入 `mugsun-core`、`@mugsun/track-web` 或 `ms-ui`。
 
