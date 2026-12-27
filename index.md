@@ -326,9 +326,9 @@ landing:
         link: /core/
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
-        role: 项目生成器 · 开发中
-        text: 基于 Spring Initializr 的在线工程向导，目前仍输出通用骨架，暂未部署公网。
-        tags: [Spring Initializr, 开发中]
+        role: 项目生成器 · 1.0.0
+        text: 支持四形态脚手架、模块裁剪、七库方言与实时代码预览，提供向导与 CLI（公网部署中）。
+        tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /start/
         repo: https://github.com/mugsun/mugsun-start
   start:

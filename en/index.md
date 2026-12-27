@@ -326,9 +326,9 @@ landing:
         link: /en/core/
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
-        role: Project generator · In dev
-        text: Spring Initializr wizard for scaffolding projects; currently outputs a generic skeleton and runs locally only.
-        tags: [Spring Initializr, In development]
+        role: Project generator · 1.0.0
+        text: Four-mode generator with module pruning, 7 dialects, live code preview, web wizard, and CLI (hosted site pending).
+        tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /en/start/
         repo: https://github.com/mugsun/mugsun-start
   start:

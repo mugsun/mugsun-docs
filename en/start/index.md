@@ -1,107 +1,199 @@
+---
+title: Project generator
+description: "mugsun-start 1.0.0 project generator with four project types, physical module pruning, 7 database dialects, dedicated biz module, mobile add-on, Explore preview, CLI, and Docker deployment."
+---
+
 # Project generator
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) is the project generator for mugsun (`0.1.0-SNAPSHOT`), built on Spring Initializr.
+[mugsun-start](https://github.com/mugsun/mugsun-start) is the official project scaffold generator for mugsun `1.0.0`, producing tailored, ready-to-compile projects on demand.
 
-After picking a project type and optional modules, it previews the directory layout and produces a downloadable archive.
+The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, completely replacing Spring Initializr.
 
-::: warning In development — not live yet
-`/starter.zip` currently outputs a generic Spring Boot skeleton and does not bundle mugsun `1.0.0` templates yet.
+::: tip Hosted site rollout status
+`start.mugsun.com` is not deployed publicly yet, so the public domain is not reachable today.
 
-`start.mugsun.com` is not deployed yet. To run or build on mugsun today, clone `mugsun-boot` directly and follow [Getting started](/en/guide/getting-started).
+The source engine (`server/`), web wizard (`web/`), `create-mugsun` CLI (`cli/`), and single-container Docker setup (`deploy/`) are all verified and ready to run locally or on your intranet.
 :::
 
-![Wizard UI](/readme/start-wizard-en.png)
+![mugsun-start English wizard UI showing four project types, seven database dialects, module selection, and directory preview](/readme/start-wizard-en.png)
 
-The screenshot above shows the wizard running locally with built-in mock metadata.
+## Four project types
 
-## Recommended way to start today
+All project types, platform versions, and pruning rules live in a single declarative `catalog/catalog.json` shared by the server, web wizard, and CLI.
 
-To start a mugsun `1.0.0` project now, clone `mugsun-boot` and bring up the full stack with Docker Compose:
+| Type ID | Name | Description | Upstream source archives |
+| --- | --- | --- | --- |
+| `fullstack` | Full-Stack Platform (default) | Tailored `mugsun-boot` + `mugsun-pc` workspace with optional `mugsun-app` client and custom biz module | `boot`, `pc` (optional `app`) |
+| `backend` | Backend Platform | Modular `mugsun-boot` backend with selective modules, 7 dialects, custom biz module, and optional `mugsun-app` | `boot` (optional `app`) |
+| `starter-service` | Standalone Service | Greenfield Spring Boot 4 service on Maven Central `com.mugsun:mugsun-bom:1.0.0` with 16 cherry-pickable starters | None (works offline) |
+| `mobile-app` | Cross-Platform Mobile App | Pre-initialized `mugsun-app` (uni-app x Vapor) five-platform project aligned with all `init-app.mjs` options | `app` |
 
-```bash
-git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
-docker compose -f docker-compose.full.yml run --rm init show
+`cloud` (`mugsun-cloud` microservices suite) is reserved in `catalog/catalog.json` as `planned` and currently returns `400`.
+
+## Key capabilities
+
+### Physical module pruning
+
+`fullstack` and `backend` always include six core platform capabilities (RBAC & multi-tenancy, GM/T security & audit, workflow, low-code, Open API, and ops).
+
+The three optional business modules (`gis`, `track`, and `ai`) can be combined freely without Maven single-profile limitations.
+
+- Backend pruning deletes unselected module directories, coupled tests, and Surefire executions, then rewrites root `pom.xml` and `mugsun-boot-server/pom.xml`.
+- Admin console pruning deletes `modules/gis`, `modules/track`, or `modules/ai`, strips matching npm dependencies, and updates `VITE_ENABLE_*` flags.
+
+### Dedicated `<artifactId>-biz` business module
+
+For `fullstack` and `backend`, the generator keeps core `com.mugsun.boot` packages and `V1__baseline.sql` untouched.
+
+Instead, it adds a dedicated `<artifactId>-biz` Maven module using your custom `groupId`, `artifactId`, and `bizPackage`.
+
+The module registers components via `AutoConfiguration.imports` and includes a `@SaCheckLogin` `/biz/info` sample endpoint plus a Jackson 3 unit test.
+
+### Seven database dialects and compatibility guards
+
+Seven database dialects are supported out of the box, generating matching JDBC dependencies, `mugsun-dialect.yml`, JDBC URL templates, and Docker Compose files.
+
+| Dialect ID | Database | Default port | Migration mode | Analytics DB |
+| --- | --- | ---: | --- | --- |
+| `postgresql` | PostgreSQL 16 (default) | `5432` | Auto Flyway (`db/migration`) | Supported |
+| `mysql` | MySQL 8.4 (8.0+) | `3306` | Auto Flyway (`db/migration-mysql`) | Supported |
+| `dameng` | Dameng DM8 | `5236` | Auto Flyway (`db/migration-dm`) | Separate DB |
+| `opengauss` | openGauss 6 | `5432` | Generates `scripts/init-db.sh` (`gsql` + `db/migration-og`) | Separate DB |
+| `kingbase` | KingbaseES 9 | `54321` | Generates `scripts/init-db.sh` (`ksql` + `db/migration`) | Separate DB |
+| `oracle` | Oracle 23c (19c+) | `1521` | Auto Flyway (`db/migration-oracle`) | Separate DB |
+| `sqlserver` | SQL Server 2022 | `1433` | Auto Flyway (`db/migration-sqlserver`) | Separate DB |
+
+When options hit dialect constraints, generation stays non-blocking while surfacing structured warnings and writing safe defaults:
+
+- Enabling `track` on a non-PG/MySQL database emits `TRACK_UNSUPPORTED_DATABASE`, sets `MUGSUN_TRACK_ENABLED=false`, and documents `TRACK_JDBC_URL`.
+- Selecting `opengauss` or `kingbase` emits `FLYWAY_MANUAL_INIT_REQUIRED`, disables Flyway, and bundles an executable `scripts/init-db.sh`.
+- Enabling `gis` or `ai` on a non-PG dialect emits `DIALECT_EXTENSION_FALLBACK` noting Java spatial / keyword search fallback.
+- Selecting `mybatis`, `cache`, `cloud`, or `test` in `starter-service` auto-wires test-scoped H2, mock cache, or offline test config so `mvnw test` passes offline.
+
+### Mobile app integration (`mugsun-app`)
+
+Generate a standalone `mobile-app` or toggle `includeApp` on `fullstack` / `backend` to scaffold a pre-configured `mobile/` client alongside the backend.
+
+Every field aligns with `mugsun-app/scripts/init-app.mjs`, covering display name, `appSlug`, backend adapter (`mugsun-boot`, `rest`, `mock`), API URL, and store compliance settings.
+
+HarmonyOS `harmonyBundleName` enforces a 3-segment reverse domain and rejects `com.example.*` prefixes before store submission.
+
+### Live Explore preview and deterministic ZIP
+
+Before downloading, open "Explore" in the wizard to search the directory tree, jump to key files, and inspect real generated source code.
+
+- Single-file preview supports up to `256 KiB` with safe UTF-8 truncation and blocks binary files and path traversal.
+- `/starter.zip` writes entries in sorted POSIX order with a fixed timestamp (`2026-01-01T00:00:00Z`) and preserves `0755` permissions on `mvnw` and `*.sh`.
+- Delivery add-ons (`dockerCompose`, `dockerfile`, `githubCi`) default to enabled and can be toggled individually.
+
+## Local setup and deployment
+
+Choose single-container Docker, local source development, or the CLI client depending on your workflow.
+
+::: code-group
+
+```bash [Single-container Docker (recommended)]
+git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/deploy
+# Optional: pack sibling repos to enable fullstack / backend / mobile-app
+# ./prepare-archives.sh --mode local
+# Then uncomment ./archives:/app/archives:ro in docker-compose.yml
+docker compose up -d --build
+curl -s http://127.0.0.1:8090/healthz
 ```
 
-See [Getting started](/en/guide/getting-started) for ports, credentials, and running from source.
+```bash [Run from source]
+git clone https://github.com/mugsun/mugsun-start.git
 
-## Run the generator locally
+# 1. Start the generator service (JDK 21, default :8090)
+cd mugsun-start/server && ./mvnw spring-boot:run
 
-To try the generator source locally or contribute, run the server and wizard UI as follows.
-
-<div class="ms-steps">
-
-### Start the generator server
-
-The server lives in `server/` (Spring Boot 3 + Spring Initializr) and requires JDK 21:
-
-```bash
-git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/server
-./mvnw spring-boot:run
-```
-
-It listens on port `8090` by default; override with `MUGSUN_START_PORT`.
-
-### Download a skeleton archive
-
-```bash
-curl -o demo.zip 'http://localhost:8090/starter.zip?type=mugsun-backend'
-```
-
-### Start the wizard UI
-
-The UI lives in `web/` (Vue 3 + Element Plus) and requires Node.js 22 and pnpm 11:
-
-```bash
-cd mugsun-start/web
-pnpm install
+# 2. Start the web wizard (Node.js 22 + pnpm 11, default :3093)
+cd ../web && pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
 ```
 
-Open <http://localhost:3093>. By default the wizard uses built-in mock data and does not require the backend.
+```bash [create-mugsun CLI]
+# Build the thin CLI client from source (Node.js 22+)
+cd mugsun-start/cli && pnpm install && pnpm build
 
-</div>
+# Interactive wizard pointing at a local or intranet server
+node dist/cli.js --server http://localhost:8090
 
-To connect the UI to your local server, put `VITE_API_BASE=http://localhost:8090` in `web/.env.local` and restart `pnpm dev`.
+# Non-interactive preview (prints tree and warnings without writing files)
+node dist/cli.js order-svc --server http://localhost:8090 \
+  --type starter-service --starters web,i18n,mybatis,doc --dry-run --yes
+```
 
-## Options and endpoints
+:::
 
-| Option | Current values |
-| --- | --- |
-| Project type | `mugsun-backend` (backend only), `mugsun-fullstack` (backend + frontend) |
-| Optional modules | `gis`, `track`, `ai` (core system & auth modules are always included) |
-| Database | PostgreSQL only for now |
+The Docker Compose service binds `127.0.0.1:8090` by default as a non-root user with `read_only: true` and a `512m` memory limit, ready behind Nginx or Caddy.
+
+Without mounted upstream archives, `/healthz` reports `DEGRADED` (HTTP `200`) while `starter-service` remains fully operational with zero external dependencies.
+
+::: details Source modes, web build variables, and cURL example
+`server/` selects upstream template sources via `MUGSUN_START_SOURCES_MODE` (`local-dir`, `archive-dir`, or `remote-url`):
+
+- `local-dir` (default): point `MUGSUN_START_SOURCE_BOOT`, `MUGSUN_START_SOURCE_PC`, and `MUGSUN_START_SOURCE_APP` to local checkouts.
+- `archive-dir`: mount `.tar.gz` snapshots and `SHA256SUMS` generated by `deploy/prepare-archives.sh --mode local|release` read-only.
+- `remote-url`: fetch and verify release tarballs via `MUGSUN_START_SOURCE_*_URL` and optional `*_SHA256`.
+
+In `web/`, `pnpm dev` uses built-in mock data when `VITE_API_BASE` is unset.
+
+Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-origin) or `VITE_USE_MOCK=1`, otherwise the build fails.
+
+Download a standalone service directly with `curl`:
+
+```bash
+curl -fSL -o demo-service.zip \
+  'http://localhost:8090/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
+```
+:::
+
+## HTTP API and CLI options
+
+### Endpoints
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /metadata/client` | Standard Initializr metadata (send `Accept: application/vnd.initializr.v2.2+json`) |
-| `GET /api/v1/metadata` | Metadata used by the wizard UI |
-| `POST /api/v1/preview` | Returns the generated file tree for selected options |
-| `GET /starter.zip`, `POST /starter.zip` | Generates and downloads the archive (returns 429 + `Retry-After` over concurrency cap) |
+| `GET /api/v1/metadata` | Returns full `catalog.json` metadata plus `sourcesReady`, with `ETag` and `304` support |
+| `POST /api/v1/preview` | Returns directory tree, summary, `keyFiles`, warnings, next steps, and CLI / `curl` commands |
+| `POST /api/v1/preview/file` | Previews a single generated text file (up to `256 KiB`; rejects binaries and path traversal) |
+| `GET /starter.zip`, `POST /starter.zip` | Streams a deterministic ZIP (Query, JSON, or form; returns `429` + `Retry-After` over concurrency cap) |
+| `GET /healthz` | Returns service health (`UP` / `DEGRADED` / `DOWN`), catalog version, and source readiness |
 
-::: details Build variables for the wizard UI
-Running `pnpm build` requires setting one of the two variables below or the build fails:
+Every response carries a 26-char ULID `X-Request-Id` header, localizes errors via `Accept-Language`, and never leaks host paths or stack traces.
 
-| Variable | Description |
-| --- | --- |
-| `VITE_API_BASE` | Backend URL; use `/` for same-origin deployment or a full origin for cross-origin |
-| `VITE_USE_MOCK` | Set to `1` to build a mock-data demo; takes precedence over `VITE_API_BASE` |
+### Common CLI flags
 
-Both variables are baked in at build time (for example in `web/.env.production.local`) and require a rebuild after changes.
-:::
+Once published to npm, invoke via `npx create-mugsun`. Both `--server` and `--endpoint` (plus env `MUGSUN_START_ENDPOINT` / `MUGSUN_START_URL`) override the server URL:
 
-## Current limitations
+| Flag | Short | Description |
+| --- | --- | --- |
+| `--type <id>` | `-t` | Project type: `fullstack`, `backend`, `starter-service`, or `mobile-app` |
+| `--group-id` / `--artifact-id` | `-g` / `-a` | Maven coordinates and project directory identity |
+| `--package-name` / `--biz-package` | `-p` / — | Base package (`starter-service`) or custom business package (`fullstack` / `backend`) |
+| `--database <db>` | `-d` | One of the 7 database dialect IDs (default `postgresql`) |
+| `--modules` / `--starters` | `-m` / `-s` | Comma-separated platform modules or `mugsun-core` starters (repeatable) |
+| `--include-app` / `--app-*` | — | Bundle `mugsun-app` and configure name, slug, adapter, and store compliance |
+| `--no-docker-compose` / `--no-dockerfile` / `--no-github-ci` | — | Disable individual delivery or CI files |
+| `--dry-run` / `--yes` / `--force` | — / `-y` / `-f` | Preview without writing, skip prompts, or extract into a non-empty directory |
 
-- Still at `0.1.0-SNAPSHOT`; `/starter.zip` produces a generic Spring Boot skeleton without mugsun code.
-- No hosted instance exists yet; `start.mugsun.com` is not live.
-- Only PostgreSQL is selectable; no Maven artifacts, npm packages, or Docker images are published.
+See [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs/api-contract.md) in `mugsun-start` for full request schemas, error codes, and CLI mappings.
+
+## Current status and limitations
+
+- The public site `start.mugsun.com` is not yet live and `create-mugsun` is not published on npm yet; run locally via source, local CLI build, or single-container Docker.
+- The `cloud` (`mugsun-cloud`) project type is reserved as `planned` and cannot be generated yet.
+- Generating `fullstack`, `backend`, or `mobile-app` requires upstream snapshots via `local-dir` or `prepare-archives.sh`; `starter-service` works with zero upstream snapshots.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Launch the full mugsun `1.0.0` stack with Docker Compose.
-- [Backend overview](/en/boot/) Inspect `mugsun-boot` modules and Maven build profiles.
+- [Getting started](/en/guide/getting-started) Launch the full mugsun `1.0.0` stack locally with three Docker commands.
+- [Core libraries](/en/core/) Explore all 16 Spring Boot 4 starters available in `starter-service`.
+- [Xinchuang & multi-DB](/en/guide/xinchuang) Review seven-database dialect support and domestic DB setup.
+- [Backend overview](/en/boot/) Inspect `mugsun-boot` module layout and development conventions.
 
 </div>
