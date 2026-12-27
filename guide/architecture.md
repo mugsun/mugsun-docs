@@ -22,6 +22,7 @@ mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK，零后端强绑定 | npm 包 `@mugsun/track-web` |
 | [mugsun-core](/core/) | 统一响应、异常处理、缓存与分布式锁等 16 套 Starter | Maven Central `com.mugsun` |
 | [ms-ui](/uniappx/) | uni-app x 蒸汽模式组件库，不依赖后端 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
+| [mugsun-app](/app/) | 五端跨端移动应用基座（认证、合规、离线队列与 AI 脚手架） | 12 页工程骨架，支持 `mock` / `rest` / `mugsun-boot` |
 | [mugsun-start](/start/) | 四形态项目脚手架、模块裁剪与源码预览 | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
 
 `mugsun-boot` 基于 JDK 21、Spring Boot 4.1 与 Jackson 3，自动拉取 `mugsun-core`。

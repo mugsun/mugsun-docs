@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 新增 `mugsun-app` 跨端移动应用基座中英双语文档分区（`/app/` 与 `/en/app/`）
+  - 覆盖概述、快速开始与换牌、核心与后端对接、生产上架合规与 AI 工厂共 10 页
+  - 升级顶栏「移动端」为下拉菜单，同步 `llms.txt` 分组及介绍、架构、首页入口
+  - 基于 `mugsun-uniappx-ui` 重编 `public/demo/`（同步新版暗金全出血 Logo）
 - 更新 `start.mugsun.com` 企业蓝风格工作台中英文 2x 线上实拍截图
   - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为企业蓝新版
 - 更新新版 `start.mugsun.com` 新手友好工作台中英文 2x 线上实拍截图

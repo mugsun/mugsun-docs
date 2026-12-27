@@ -113,6 +113,7 @@ flowchart LR
 | `pc/` | [Admin Console Docs](https://docs.mugsun.com/en/pc/) | `mugsun-pc` (`v1.0.0`) Vue 3 development, dynamic permissions, UI checks, and Docker deploy (14 pages × 2) |
 | `track/` | [Analytics SDK Docs](https://docs.mugsun.com/en/track/) | `mugsun-track` (`v1.0.0`) setup, 10 plugins, Web Vitals, privacy, and session replay (15 pages × 2) |
 | `uniappx/` | [UI Library Docs](https://docs.mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.0.4`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
+| `app/` | [Mobile App Docs](https://docs.mugsun.com/en/app/) | `mugsun-app` (`1.0.0`) five-platform Vapor starter, compliance, and AI factory scaffolds (5 pages × 2) |
 | `start/` | [Project Generator](https://docs.mugsun.com/en/start/) | `mugsun-start` (`1.0.0`) online generator [start.mugsun.com](https://start.mugsun.com), CLI, and Docker deployment guide |
 | `demo.md` & `public/` | [Live Demo Guide](https://docs.mugsun.com/en/demo) · [H5 Playground](https://docs.mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
 | `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | Bilingual `zh.ts`/`en.ts` navigation and build-time `llms.txt` generation |

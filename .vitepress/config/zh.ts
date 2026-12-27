@@ -8,7 +8,14 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
       { text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
       { text: '后端', link: '/boot/', activeMatch: '/boot/' },
       { text: '管理后台', link: '/pc/', activeMatch: '/pc/' },
-      { text: '移动端', link: '/uniappx/', activeMatch: '/uniappx/' },
+      {
+        text: '移动端',
+        activeMatch: '^/(app|uniappx)/',
+        items: [
+          { text: 'mugsun-app 应用基座', link: '/app/', activeMatch: '/app/' },
+          { text: 'ms-ui 组件库', link: '/uniappx/', activeMatch: '/uniappx/' },
+        ],
+      },
       { text: '性能基准', link: '/guide/benchmark', activeMatch: '/guide/benchmark' },
       {
         text: '更多',
@@ -243,6 +250,18 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         {
           text: '项目生成器',
           items: [{ text: '概述', link: '/start/' }],
+        },
+      ],
+      '/app/': [
+        {
+          text: '跨端移动应用',
+          items: [
+            { text: '概述', link: '/app/' },
+            { text: '快速开始与换牌', link: '/app/getting-started' },
+            { text: '核心能力与后端对接', link: '/app/core-and-backend' },
+            { text: '生产能力与上架过审', link: '/app/production-compliance' },
+            { text: 'AI 工厂与脚手架', link: '/app/ai-factory' },
+          ],
         },
       ],
       '/uniappx/': [
