@@ -9,6 +9,8 @@
 
 ### 变更
 
+- 更新 `start.mugsun.com` 企业蓝风格工作台中英文 2x 线上实拍截图
+  - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为企业蓝新版
 - 更新新版 `start.mugsun.com` 新手友好工作台中英文 2x 线上实拍截图
   - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为最新界面
 - 同步 `start.mugsun.com` 正式公网 HTTPS 上线状态至全站中英文文档
