@@ -1,113 +1,112 @@
-# 快速开始与换牌
+# 快速开始与项目初始化
 
-克隆 `mugsun-app` 后无需启动后端，默认 `mock` 模式十秒内即可在浏览器或模拟器中运行完整流程。
+克隆 `mugsun-app` 后默认使用 `mock` 适配器，无需启动后端即可运行完整流程。
 
 ## 准备环境
 
-- 安装 Node.js 22 或更高版本（用于运行内置门禁、单测、脚手架与 MCP 服务）。
-- 安装 HBuilderX 5.34 或更高版本（用于编译和运行 uni-app x 蒸汽模式工程）。
+- 安装 Node.js 22.15 或更高版本（用于门禁脚本、单测、脚手架与 MCP 服务）。
+- 安装 HBuilderX 5.33 或更高版本（建议 5.39+，用于编译运行蒸汽模式工程）。
 
 ## 克隆并运行体检
 
 ```bash
 git clone https://github.com/mugsun/mugsun-app.git
 cd mugsun-app
-npm run check:all
 npm run doctor
+npm run check:all
 ```
 
-`npm run check:all` 会依次执行 8 项静态门禁和全量原生单元测试，零第三方依赖，不需要 `npm install`。
+`npm run check:all` 零第三方依赖，无需执行 `npm install`。
 
-用 HBuilderX 打开工程目录，直接运行到 Web、微信小程序、iOS、Android 或鸿蒙即可体验。
+它会依次执行 7 项静态门禁与 `tests/*.test.mjs` 原生单元测试。
 
-## 导出独立业务工程
+用 HBuilderX 打开仓库根目录，直接运行到 Web、微信小程序或 iOS/Android 基座即可体验。
 
-基于基座开启新项目时，推荐用 `init:app` 导出干净工程并自动写入名称、包名和后端模式。
+## 切换后端适配器
+
+将 `config/env.local.example.ts` 复制为 `config/env.local.ts`（已加入 `.gitignore`）。
+
+也可以直接修改 `config/env.ts` 中的 `adapter` 与对应服务地址：
+
+- `mock`：默认模式，内置离线模拟数据与流式 AI 回复。
+- `rest`：对接通用 REST 服务，配置 `restBaseUrl`。
+- `mugsun-boot`：对接 `mugsun-boot` 移动端接口，配置 `bootBaseUrl`。
+
+微信小程序会读取 `uni.getAccountInfoSync().miniProgram.envVersion` 自动映射环境。
+
+`develop`、`trial`、`release` 分别对应 `dev`、`staging`、`prod`。
+
+## 一键初始化独立工程
+
+基于模板开新项目时，运行 `npm run init:app` 进入交互式向导或直接传参：
 
 ```bash
-npm run init:app -- --out ../my-shop-app --name "我的商城" --adapter rest
-```
-
-也可以运行不带参数的 `npm run init:app` 进入交互式向导。导出时自动保留 `unpackage/res/icons/` 图标资产。
-
-若要精简开发调试台等可选单元，使用 `cleanup` 工具先预览再执行：
-
-```bash
-npm run cleanup -- --list
-npm run cleanup -- --unit devtools --dry-run
-```
-
-## 一键换肤换牌
-
-使用 `npm run brand` 一次修改应用名、品牌主色、预设风格、主体备案信息与后端地址。命令完全幂等，不修改 `manifest.json`。
-
-```bash
-npm run brand -- \
-  --name "悦宠商城" \
-  --name-en "PetJoy" \
-  --primary "#10B981" \
-  --company "悦宠科技" \
+npm run init:app -- \
+  --name "我的应用" \
+  --slug my-app \
   --adapter mugsun-boot \
-  --api "https://api.petjoy.com"
+  --prod-url https://api.example.com \
+  --appid __UNI__YOURID \
+  --mp-appid wxYOURREALAPPID \
+  --harmony-bundle com.yourcompany.yourapp \
+  --company "你的公司主体名称" \
+  --icp "京ICP备XXXXXXXX号-1A" \
+  --email "support@example.com" \
+  --clean-demo \
+  --dry-run
 ```
 
 | 常用参数 | 作用 |
 | --- | --- |
-| `--name` / `--name-en` | 同步更新中英文应用名称与合规展示名 |
-| `--primary` | 写入默认自定义品牌主色（严格校验 `#RRGGBB`） |
-| `--preset` | 切换内置色盘：`default`、`obsidian`、`wechat`、`indigo` |
-| `--company` / `--icp` / `--email` | 更新关于页与隐私协议中的主体、备案与联系信息 |
-| `--share-url` | 设置分享落地基址（强制 `https://`） |
-| `--adapter` / `--api` | 切换后端适配器并更新环境地址与白名单域名 |
+| `--name` / `--slug` | 更新应用名称与工程标识（同步 `manifest.json` 与 `package.json`） |
+| `--adapter` | 切换适配器：`mock`、`rest` 或 `mugsun-boot` |
+| `--prod-url` / `--staging-url` / `--dev-url` | 分别写入对应环境地址（也支持 `--base-url`） |
+| `--appid` / `--mp-appid` | 写入 uni-app AppID 与微信小程序 AppID |
+| `--harmony-bundle` | 生成本机 `harmony-configs/AppScope/app.json5` 包名 |
+| `--company` / `--icp` / `--email` | 更新 `config/compliance.ts` 主体、备案与联系邮箱 |
+| `--clean-demo` | 清理模板演示数据与示例内容 |
 | `--dry-run` | 仅预览待改动文件，不写入磁盘 |
 
-## 一键生成五端图标
+脚本按 `PROD_CONFIG`、`STAGING_CONFIG`、`DEV_CONFIG` 隔离写入，不误改本地开发地址。
 
-准备一张 `1024×1024` 源图，用 `gen:icons` 自动产出全平台图标并更新 `manifest.json` 图标配置。
+## 同步上游组件库与校验锁文件
 
-```bash
-npm run gen:icons -- --src ./brand-1024.png
-npm run gen:icons -- --src ./brand-1024.png --dry-run
-```
+仓库内置 `ms-ui`（`2.1.0`）、`ms-kits`（`2.0.0`）与 `ms-markdown`（`2.0.0`）。
 
-生成的 App 端 `1024×1024` 图标自动去除 Alpha 透明通道，避免苹果 App Store 提审触发 ITMS-90717 拒审。
-
-工具同时生成 `static/logo.png`、`static/favicon.png` 及鸿蒙分层桌面图标 `layered_image.json`。
-
-## 按需安装扩展包与同步组件库
-
-默认工程只携带 `ms-ui`、`ms-kits` 与 `ms-webview`。其余 7 个官方扩展包按需安装，保持小程序主包精简。
+`uni_modules/.ms-ui-sync.json` 记录了 363 个文件的 SHA-256 哈希，防止误改组件源码。
 
 ```bash
-npm run addon -- list
-npm run addon -- add ms-chart,ms-markdown
-npm run addon -- remove ms-chart
-```
-
-| 扩展包 | 用途 |
-| --- | --- |
-| `ms-chart` | 零依赖 Canvas 2D 图表（折线、柱状、饼图等） |
-| `ms-markdown` | 流式 Markdown 渲染，适合 AI 对话与公告详情 |
-| `ms-editor` | 移动端富文本与 Markdown 编辑器 |
-| `ms-camera` | 相机取景、拍照与录像容器 |
-| `ms-graph` | 关系图与拓扑视图 |
-| `ms-blur` | 跨端毛玻璃模糊容器 |
-| `ms-svg` | 矢量 SVG 渲染 |
-| `ms-webview` | 带 HTTPS 白名单校验的内置网页容器（默认已装） |
-
-从上游 `mugsun-uniappx-ui` 升级组件或校验本地文件是否被误改时，运行同步命令：
-
-```bash
-npm run sync:ui -- --verify
+# 离线校验 SHA-256 锁完整性（已纳入 check:all）
 npm run check:ui
+
+# 对比并验证上游组件库（优先本地同级仓，回落 GitHub 远端）
+npm run sync:ui -- --verify
+npm run sync:ui -- --ref main --dry-run
+```
+
+`sync-ui.mjs` 支持 `--source`、`--ref`、`--remote` 与 `--check` 参数。
+
+离线校验与预览可加 `--offline`、`--verify` 与 `--dry-run`。
+
+## 多端自动化 E2E 回归
+
+仓库 `scripts/e2e/` 提供 Web 与原生蒸汽端回归脚本：
+
+```bash
+# Web (Chrome) 全链路回归（先启动 HBuilderX Web 预览）
+node scripts/e2e/web-e2e.mjs --url http://localhost:5173 --out ./unpackage/e2e-web
+
+# Android 真机 / iOS 模拟器 17 页巡检（配合 HBuilderX vapor devtools）
+node scripts/e2e/native-vapor-e2e.mjs --platform android --serial <adbSerial> --port <devtoolsPort>
+node scripts/e2e/native-vapor-e2e.mjs --platform ios --port <devtoolsPort>
 ```
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [核心能力与后端对接](/app/core-and-backend) 了解内置业务 Hooks、组件积木与 `mugsun-boot` 接口契约。
-- [生产能力与上架过审](/app/production-compliance) 查看支付、推送、生物识别与五端提审自检项。
-- [AI 工厂与脚手架](/app/ai-factory) 用脚手架生成新页面、新标签页与完整 CRUD 模块。
+- [核心能力与后端对接](/app/core-and-backend) 查看 11 个 Hooks、离线队列与 `mugsun-boot` 接口契约。
+- [生产能力与上架过审](/app/production-compliance) 查看合规配置、安全模块与四商店提审门禁。
+- [AI 工厂与脚手架](/app/ai-factory) 使用 10 工具本地 MCP 服务与 3 个代码生成器。
 
 </div>

@@ -1,85 +1,91 @@
 # 核心能力与后端对接
 
-`mugsun-app` 将移动端高频逻辑收口在 `core/` 目录，全部以深路径按需导入，不产生未引用代码体积。
+`mugsun-app` 将移动端高频基础能力收口在 `core/` 目录，全部按深路径导入，不建桶文件。
 
-## 六大高频开发原语
+## 11 个核心 Hooks
 
-| 模块路径 | 核心导出 | 适用场景 |
+`core/hooks/` 内置 11 个可复用 Hook：
+
+| 文件路径 | 主要导出 | 职责 |
 | --- | --- | --- |
-| `core/hooks/useDict.ts` | `useDict`、`defineStaticDict`、`registerDictFetcher`、`createBootDictFetcher` | 字典双层缓存、防并发合并、标签主题与筛选项生成 |
-| `core/hooks/useCountdown.ts` | `useCountdown`、`formatDuration` | `Date.now()` 锚定倒计时、跨页 `persistKey` 恢复，防后台漂移 |
-| `core/hooks/useOptimistic.ts` | `useOptimistic` | 点赞/收藏/开关瞬时生效、序号防竞态回滚、断网自动入离线队列 |
-| `core/hooks/useRealtime.ts` | `useRealtime`、`createUniSocketAdapter` | WebSocket 指数退避重连、断网暂停、心跳保活、断线缓冲冲刷 |
-| `core/utils/validator.ts` | `rules`、`validateValue`、`validateObject`、`isValidChinaIdCard` | 直插 `<ms-form :rules>` 的双语校验规则，含 18 位身份证校验位 |
-| `core/platform/native.ts` | `copyTextWithFeedback`、`scanQrCode`、`pickImages`、`downloadAndPreviewFile` 等 7 项 | 隐私门控、权限前置、HTTPS 白名单下载与 Web 优雅降级 |
+| `useAppUpdate.ts` | `useAppUpdate`、`initMiniProgramUpdateWatcher`、`validateUpdateUrl` | 小程序更新监听、版本检查与安全跳转 |
+| `useAsyncAction.ts` | 异步动作封装 | 防重复提交与加载态管理 |
+| `useDeepLink.ts` | 深链解析与跳转 | 自定义 Scheme 解析与安全路由跳转 |
+| `useDraft.ts` | 表单草稿持久化 | 页面输入自动暂存与恢复 |
+| `useEventBus.ts` | `emitAppEvent`、`onAppEvent` | 跨组件轻量事件总线（如全局 Snackbar） |
+| `useI18n.ts` | `useI18n` | 中英双语读取与 `uni.setLocale` 同步 |
+| `useListPage.ts` | 分页列表状态管理 | 下拉刷新、触底加载与状态切换 |
+| `useNetwork.ts` | 网络状态监听 | 在线/离线检测与状态订阅 |
+| `usePageLifecycle.ts` | 页面生命周期封装 | 统一 `onLoad`/`onPageShow`/`onBackPress` |
+| `usePermission.ts` | 权限判定辅助 | 基于用户角色与权限码判断显隐 |
+| `useUpload.ts` | 文件上传辅助 | 图片选择与上传进度管理 |
 
-`core/hooks/` 共内置 20 个 Hooks，均按深路径按需导入：
+## 其他核心模块
 
-- 请求与列表：`useRequest`、`useListPage`、`useAsyncAction`、`useUpload`。
-- 表单与交互：`useFormGuard`、`useDraft`、`useShare`、`useEventBus`。
-- 路由与运行时：`useDeepLink`、`usePageLifecycle`、`useI18n`、`useNetwork`、`usePermission`。
-- 更新与运营：`useAppUpdate`、`useSubscribeMessage`、`useFeatureFlag`。
+| 目录或文件 | 作用 |
+| --- | --- |
+| `core/http/index.ts` | `createHttpClient`、并发 Loading 引用计数、401 单飞刷新与 GET 去重 |
+| `core/http/sse.ts` | `createSseStream`、`createMockSseStream`、UTF-8 分片解码与真实 `abort()` |
+| `core/http/fault.ts` | 开发期故障注入器（弱网延迟、下次 `401`/`500`、模拟断网） |
+| `core/offline/queue.ts` | `enqueueOfflineMutation`、`drainOfflineQueue`、`useOfflineQueue` 离线乐观队列 |
+| `core/storage/index.ts` | 命名空间前缀隔离、Schema 版本迁移、TTL 过期、配额驱逐与安全存储插槽 |
+| `core/store/{app,auth,setting}.ts` | 全局应用态、认证会话态与外观/隐私/语言设置状态 |
+| `core/router/index.ts` | 强类型路由封装（基于 `config/routes.ts` 单一真源） |
+| `core/utils/{canonical,format,plain}.ts` | ID 归一化、时间格式化与 Proxy 剥离等纯函数 |
 
-表单上传可用 `createMsUploadRequest()` 直接绑定 `<ms-upload :custom-request>`。
+离线队列 `core/offline/queue.ts` 支持 `feed:like`、`feed:bookmark` 与站内信/公告已读四类操作。
 
-上传适配器自动继承鉴权头、401 单飞刷新与实时进度回调。
+恢复联网后自动幂等回放并支持翻转抵消与指数退避重试；遇 `401` 立即暂停保留队列。
 
-离线队列 `core/offline/queue.ts` 支持按 `kind` 调 `registerOfflineHandler` 扩展。
+## 统一页面壳组件
 
-## 五个官方业务积木组件
+`components/app-page/app-page.uvue` 是主包内唯一的共用页面壳组件，基于 `ms-page` v2 封装。
 
-`components/app-*` 提供五个已通过五端蒸汽编译验证的复用组件，脚手架生成的页面默认基于它们组装。
+- 统一托管导航栏、四态（`ready`/`loading`/`empty`/`error`）、骨架屏与页级错误边界。
+- 挂载 `ms-tabbar`、`ms-feedback-host`、隐私弹窗（`ms-privacy-modal`）与 `ms-snackbar`。
+- 集成 `msBrandVars()` 任意品牌主色与亮暗主题类，宽屏下自动居中限宽。
+- Android 端按页面活跃态挂载 `ms-permission-banner`；开发态显示侧边调试入口。
+- 暴露 `activateFeedbackHost`、`setPageActive` 与 `openPrivacy` 等方法。
+- 支持 `handlePrivacyBackPress`、`handleBackPress` 与 `scrollToTop` 调用。
+- 提供 `#navbar-right`、`#header`、`#loading`、`#footer`、`#overlay` 与默认插槽。
 
-| 组件 | 核心用途 | 主要属性与插槽 |
-| --- | --- | --- |
-| `app-page` | 页面统一壳层（导航栏、状态页、底部栏、调试球） | `routePath`、`title`、`status`、`beforeBack`、`#loading`、`#footer` |
-| `app-hero-card` | 双层 `__sheen` 品牌头图卡，兼容 Android 蒸汽 | `tone`（`brand`/`obsidian`/`surface`）、`eyebrow`、`title`、`badges`、`#action` |
-| `app-metric-strip` | 2 至 4 列等宽纯 Flex 指标条，适配窄屏不溢出 | `items`、`columns`、`dense`、`@select` |
-| `app-filter-bar` | 防抖搜索框 + 横向筛选胶囊 + 统计栏 | `v-model`、`filters`（直连 `useDict.getOptions()`）、`activeFilter`、`@search` |
-| `app-section-card` | 分组标题 + 悬浮圆角卡，内置骨架态 | `title`、`subtitle`、`actionText`、`padded`、`loading`、`#footer` |
+## 切换后端适配器与 HTTP 客户端
 
-## 切换后端适配器
+在 `config/env.ts` 修改 `adapter` 即可在 `mock`、`rest` 与 `mugsun-boot` 间切换。
 
-在 `config/env.ts` 中修改 `adapter` 即可在 `mock`、`rest` 与 `mugsun-boot` 之间切换，业务页代码不变。
-
-```ts
-// config/env.ts
-export const APP_ENV_DEFAULT = {
-  adapter: 'mugsun-boot',
-  baseUrl: 'https://api.example.com',
-  uploadPath: '/system/file/upload',
-}
-```
-
-新业务模块可直接调用 `getHttpClient()` 或使用 `npm run gen:api` 生成强类型接口，无需修改 `core/adapter/`。
+业务接口通过 `getHttpClient()` 或 `getActiveAdapter()` 发起，不直接调用 `uni.request`。
 
 ## 对接 mugsun-boot 真实契约
 
-`core/adapter/mugsun-boot.ts` 按 `mugsun-boot` 真实 Controller 协议实现认证、业务与实时通道桥接。
+`core/adapter/mugsun-boot.ts` 按 `mugsun-boot` 移动端 Controller（`/app/*`）实现对接：
 
-- 令牌直接写入 `Authorization: <token>`，不加 `Bearer ` 前缀；业务雪花 ID 统一使用 `string`。
-- 激活 `mugsun-boot` 适配器时，自动注册 `createBootDictFetcher()`，支持 `SysDict` 与常见字典字段映射。
-- 登录支持行为滑块验证码、短信登录与强制改密，支持注入 SM2/SM4 国密加密钩子。
+- 请求头使用裸 `Authorization: <token>`，不加 `Bearer ` 前缀；租户场景附加 `X-Tenant-Id`。
+- 严格解包 `R<T>`（`code == 200 && success !== false`），并识别限流 `40012`。
+- 所有雪花 ID 出口经 `normalizeId()` 统一转为 `string`。
+- 滑块验证 `moveX` 按底图原始宽度换算，轨迹经 `throttleCaptchaTracks()` 采样上限 `120` 点。
 
-| 能力 | 接口路径 | 对应桥接函数 |
+| 能力 | 接口路径 | 对应适配器方法 |
 | --- | --- | --- |
-| 账号登录 / 短信登录 | `POST /auth/login`、`POST /auth/sms-code`、`POST /auth/sms-login` | `getActiveAdapter()` |
-| 修改密码 / 会话信息 | `POST /auth/update-password`、`GET /auth/info` | `getActiveAdapter()` |
-| 字典查询与批量预加载 | `GET /system/dict/dictionary?code=<type>`、`POST /system/dict/batch` | `createBootDictFetcher()` |
-| 文件上传 | `POST /system/file/upload` | `createMsUploadRequest()` |
-| 实时推送通道 | `WS /ws/message?token=<saToken>`（`ping`/`pong` 心跳） | `createBootRealtimeOptions()` |
-| 意见反馈与内容举报 | `POST /system/feedback/submit` | `createBootFeedbackReporter()` |
-| 埋点事件批量上报 | `POST /track/collect` | `createBootTrackTransport()` |
-| AI 流式对话与停止 | `POST /system/ai/chat/stream`、`POST /system/ai/chat/stop` | `streamAiChat` / `stopAiChat` |
+| 滑块验证码生成与校验 | `GET /app/captcha/generate`、`POST /app/captcha/check` | `getCaptcha` / `verifyCaptcha` |
+| SM2 公钥获取 | `GET /app/auth/sm2-public-key` | `login`（开启国密时自动调用） |
+| 登录 / 二次验证 / 刷新 / 退出 | `POST /app/auth/login`、`/app/auth/two-factor`、`/app/auth/refresh`、`/app/auth/logout` | `login` / `verifyTwoFactor` / `logout` |
+| 当前会话与首页聚合 | `GET /app/auth/me`、`GET /app/home` | `getProfile` / `getHome`（支持 SWR 缓存） |
+| 待办列表与详情 | `GET /app/todos`、`GET /app/todos/{taskId}` | `getTodos` / `getDetail(id, 'todo')` |
+| 站内信列表 / 详情 / 标已读 | `GET /app/inbox/messages`、`/{id}`、`POST /{messageId}/read` | `getMessages` / `getDetail` / `markMessageRead` |
+| 公告列表 / 详情 / 标已读 | `GET /app/inbox/notices`、`/{id}`、`POST /{id}/read` | `getNotices` / `getDetail` / `markNoticeRead` |
 
-运行 `npm run check:boot` 可自动将客户端路径与本地 `mugsun-boot` Controller 源码比对，防止接口漂移。
+SSE 流式对话默认关闭，在 `config/env.ts` 配置 `aiStreamPath` 后由 `createSseStream()` 接管。
+
+点赞、收藏、短信登录、微信登录、改密与注销在默认适配器中返回 `501`，按实际后端扩展。
+
+运行 `npm run check:boot` 可自动将适配器路径与本地 `mugsun-boot` 源码比对，防止接口漂移。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [生产能力与上架过审](/app/production-compliance) 查看支付、推送、生物识别与五端审核保护机制。
-- [AI 工厂与脚手架](/app/ai-factory) 用 OpenAPI 生成接口或一键创建完整业务模块。
+- [生产能力与上架过审](/app/production-compliance) 查看合规配置、安全边界与提审检查项。
+- [AI 工厂与脚手架](/app/ai-factory) 使用代码生成器与 MCP 工具加速业务开发。
 - [后端接口概览](/boot/) 查阅 `mugsun-boot` 服务端权限、多租户与对象存储说明。
 
 </div>

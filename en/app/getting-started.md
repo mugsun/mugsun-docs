@@ -1,113 +1,110 @@
-# Getting started & branding
+# Getting started & initialization
 
-After cloning `mugsun-app`, mock mode runs the full authentication, compliance and DevTools flow in seconds without starting a backend.
+After cloning `mugsun-app`, the default `mock` adapter runs the full flow without starting a backend.
 
 ## Prerequisites
 
-- Node.js 22 or newer (for static gates, unit tests, scaffolds and the MCP server).
-- HBuilderX 5.34 or newer (to compile and run uni-app x Vapor Mode projects).
+- Node.js 22.15 or newer (for gates, unit tests, scaffolds and the MCP server).
+- HBuilderX 5.33 or newer (5.39+ recommended to compile and run Vapor Mode projects).
 
 ## Clone and run self-checks
 
 ```bash
 git clone https://github.com/mugsun/mugsun-app.git
 cd mugsun-app
-npm run check:all
 npm run doctor
+npm run check:all
 ```
 
-`npm run check:all` runs all 8 static gates and the full native test suite with zero npm dependencies, so `npm install` is not required.
+`npm run check:all` has zero third-party npm dependencies, so `npm install` is not required.
 
-Open the folder in HBuilderX and run on Web, WeChat Mini Program, iOS, Android or HarmonyOS.
+It runs all 7 static gates followed by the native `tests/*.test.mjs` test suite.
 
-## Export a standalone project
+Open the repository root in HBuilderX and run directly on Web, WeChat Mini Program, iOS or Android.
 
-When starting a new app from the starter, use `init:app` to export a clean project with your app name, package settings and backend mode.
+## Switch backend adapters
+
+Copy `config/env.local.example.ts` to `config/env.local.ts` (already ignored by `.gitignore`).
+
+You can also edit `adapter` and the matching base URL in `config/env.ts`:
+
+- `mock`: Default mode with built-in offline fixtures and streaming mock AI replies.
+- `rest`: Standard REST backend configured through `restBaseUrl`.
+- `mugsun-boot`: Connects to `mugsun-boot` mobile endpoints via `bootBaseUrl`.
+
+On WeChat Mini Program, `uni.getAccountInfoSync().miniProgram.envVersion` maps environments automatically.
+
+`develop`, `trial` and `release` map to `dev`, `staging` and `prod`.
+
+## Initialize a standalone project
+
+When starting a new app from the template, run `npm run init:app` interactively or pass flags:
 
 ```bash
-npm run init:app -- --out ../my-shop-app --name "My Shop" --adapter rest
-```
-
-Run `npm run init:app` with no flags for the interactive wizard. Export preserves `unpackage/res/icons/` icon assets automatically.
-
-To strip optional units such as DevTools, preview and apply with `cleanup`:
-
-```bash
-npm run cleanup -- --list
-npm run cleanup -- --unit devtools --dry-run
-```
-
-## One-command branding
-
-Use `npm run brand` to update app names, primary brand color, theme preset, legal entity info and API base URL in one idempotent pass without touching `manifest.json`.
-
-```bash
-npm run brand -- \
-  --name "PetJoy" \
-  --name-en "PetJoy" \
-  --primary "#10B981" \
-  --company "PetJoy Tech" \
+npm run init:app -- \
+  --name "My App" \
+  --slug my-app \
   --adapter mugsun-boot \
-  --api "https://api.petjoy.com"
+  --prod-url https://api.example.com \
+  --appid __UNI__YOURID \
+  --mp-appid wxYOURREALAPPID \
+  --harmony-bundle com.yourcompany.yourapp \
+  --company "Your Company Ltd." \
+  --icp "ICP-XXXXXXXX-1A" \
+  --email "support@example.com" \
+  --clean-demo \
+  --dry-run
 ```
 
 | Flag | Effect |
 | --- | --- |
-| `--name` / `--name-en` | Updates Chinese and English app display names and compliance strings |
-| `--primary` | Sets the default custom primary color (strict `#RRGGBB` validation) |
-| `--preset` | Switches built-in preset: `default`, `obsidian`, `wechat`, or `indigo` |
-| `--company` / `--icp` / `--email` | Updates operator, ICP filing and support email in About and legal pages |
-| `--share-url` | Configures the base share URL (`https://` enforced) |
-| `--adapter` / `--api` | Switches backend adapter and updates environment URLs and host allowlist |
+| `--name` / `--slug` | Updates app display name and package slug (`manifest.json` and `package.json`) |
+| `--adapter` | Selects backend adapter: `mock`, `rest` or `mugsun-boot` |
+| `--prod-url` / `--staging-url` / `--dev-url` | Sets per-environment base URLs (`--base-url` also supported) |
+| `--appid` / `--mp-appid` | Writes the uni-app AppID and WeChat Mini Program AppID |
+| `--harmony-bundle` | Writes local `harmony-configs/AppScope/app.json5` bundle name |
+| `--company` / `--icp` / `--email` | Updates operator, ICP filing and contact email in `config/compliance.ts` |
+| `--clean-demo` | Removes template demo data and sample content |
 | `--dry-run` | Previews affected files without writing to disk |
 
-## Generate five-platform icons
+Updates are scoped to `PROD_CONFIG`, `STAGING_CONFIG` and `DEV_CONFIG` without overwriting local dev URLs.
 
-Prepare one `1024×1024` source image and run `gen:icons` to produce all platform icons and update icon slots in `manifest.json`.
+## Sync UI library and verify integrity lock
 
-```bash
-npm run gen:icons -- --src ./brand-1024.png
-npm run gen:icons -- --src ./brand-1024.png --dry-run
-```
+The repository vendors `ms-ui` (`2.1.0`), `ms-kits` (`2.0.0`) and `ms-markdown` (`2.0.0`).
 
-App `1024×1024` icons are exported as opaque RGB without an alpha channel to satisfy Apple App Store ITMS-90717 checks.
-
-The command also outputs `static/logo.png`, `static/favicon.png` and HarmonyOS layered icon assets (`layered_image.json`).
-
-## Manage addons and sync ms-ui
-
-The starter includes `ms-ui`, `ms-kits` and `ms-webview` by default. The remaining 7 official addons install on demand to keep the mini-program main package lean.
+`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 363 files to prevent unintended edits.
 
 ```bash
-npm run addon -- list
-npm run addon -- add ms-chart,ms-markdown
-npm run addon -- remove ms-chart
-```
-
-| Addon | Purpose |
-| --- | --- |
-| `ms-chart` | Zero-dependency Canvas 2D charts (line, bar, pie, etc.) |
-| `ms-markdown` | Streaming Markdown rendering for AI chat and notices |
-| `ms-editor` | Mobile rich-text and Markdown editor |
-| `ms-camera` | Camera preview, photo capture and video recording |
-| `ms-graph` | Graph and topology visualization |
-| `ms-blur` | Cross-platform frosted glass blur container |
-| `ms-svg` | Vector SVG rendering |
-| `ms-webview` | Built-in WebView with HTTPS host allowlist (pre-installed) |
-
-To upgrade components from upstream `mugsun-uniappx-ui` or verify local integrity against SHA-256 locks:
-
-```bash
-npm run sync:ui -- --verify
+# Offline SHA-256 lock check (included in check:all)
 npm run check:ui
+
+# Verify or preview sync from upstream (prefers sibling repo, falls back to GitHub)
+npm run sync:ui -- --verify
+npm run sync:ui -- --ref main --dry-run
+```
+
+`sync-ui.mjs` supports `--source`, `--ref`, `--remote`, `--check`, `--offline`, `--verify` and `--dry-run`.
+
+## Multi-platform E2E regression
+
+Regression scripts for Web and native Vapor targets live in `scripts/e2e/`:
+
+```bash
+# Web (Chrome) regression (start HBuilderX Web preview first)
+node scripts/e2e/web-e2e.mjs --url http://localhost:5173 --out ./unpackage/e2e-web
+
+# Android device / iOS simulator 17-page patrol (with HBuilderX vapor devtools)
+node scripts/e2e/native-vapor-e2e.mjs --platform android --serial <adbSerial> --port <devtoolsPort>
+node scripts/e2e/native-vapor-e2e.mjs --platform ios --port <devtoolsPort>
 ```
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Core & backend integration](/en/app/core-and-backend) Explore the built-in hooks, `app-*` blocks and `mugsun-boot` contract.
-- [Production & store compliance](/en/app/production-compliance) Review payment, push, biometrics and store submission checklists.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Generate pages, tabs and full CRUD slices in one command.
+- [Core & backend integration](/en/app/core-and-backend) Explore the 11 hooks, offline queue and `mugsun-boot` contract.
+- [Production & store compliance](/en/app/production-compliance) Review compliance config, security helpers and release gates.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Use the 10-tool MCP server and 3 zero-dependency generators.
 
 </div>

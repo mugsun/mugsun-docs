@@ -8,10 +8,10 @@ It ships with 4 tab pages and 13 subpackage pages covering auth, AI chat, store 
 
 <div class="ms-cards">
 
-- [Getting started & branding](/en/app/getting-started) Run mock mode in minutes, apply branding, generate icons and manage addons.
+- [Getting started & initialization](/en/app/getting-started) Run mock mode in minutes, initialize a project, switch adapters and verify UI locks.
 - [Core & backend integration](/en/app/core-and-backend) Explore the 11 core hooks, offline queue and the live `mugsun-boot` API contract.
-- [Production & store compliance](/en/app/production-compliance) Five-platform updates, payment guardrails, push, biometrics, UGC safety and store checklists.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Use built-in skills, the 10-tool local MCP server and zero-dependency code generators.
+- [Production & store compliance](/en/app/production-compliance) Bilingual offline compliance, URL allowlist, redaction and four-store release gates.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Use 4 built-in skills, the 10-tool local MCP server and 3 zero-dependency code generators.
 
 </div>
 
@@ -56,8 +56,8 @@ Every `.uvue` and `.ts` file is checked by `npm run check:vapor` to prevent cros
 
 <div class="ms-cards">
 
-- [Getting started & branding](/en/app/getting-started) Clone the starter and customize branding and icons with one command.
-- [ms-ui component docs](/en/uniappx/) Browse all 151 components with props, events and live H5 demos.
+- [Getting started & initialization](/en/app/getting-started) Clone the starter and run `doctor` and `check:all` to get started.
+- [ms-ui component docs](/en/uniappx/) Browse 137 core components (151 docs pages incl. kits and templates) and live H5 demos.
 - [Architecture](/en/guide/architecture) See how `mugsun-app` connects to the backend, admin console and analytics.
 
 </div>

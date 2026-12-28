@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
-  "defaultViewport": [1440, 900],
+  "defaultViewport": [
+    1440,
+    900
+  ],
   "defaultDsf": 2,
   "screenshots": [
     {
@@ -129,10 +132,25 @@
       "lang": "zh",
       "auth": true,
       "actions": [
-        { "type": "click", "selector": "button:has-text('编排'), button:has-text('设计')" }
+        {
+          "type": "waitFor",
+          "selector": "button:has-text('编排'), button:has-text('设计')"
+        },
+        {
+          "type": "click",
+          "selector": "button:has-text('编排'), button:has-text('设计')"
+        },
+        {
+          "type": "waitFor",
+          "selector": ".vue-flow__node"
+        },
+        {
+          "type": "click",
+          "selector": ".vue-flow__node:has-text('生成摘要')"
+        }
       ],
-      "readySelector": ".art-page-view",
-      "waitMs": 2000
+      "readySelector": ".props input, .props textarea",
+      "waitMs": 1800
     },
     {
       "id": "ai-app-orchestration-dark",
@@ -143,10 +161,25 @@
       "lang": "zh",
       "auth": true,
       "actions": [
-        { "type": "click", "selector": "button:has-text('编排'), button:has-text('设计')" }
+        {
+          "type": "waitFor",
+          "selector": "button:has-text('编排'), button:has-text('设计')"
+        },
+        {
+          "type": "click",
+          "selector": "button:has-text('编排'), button:has-text('设计')"
+        },
+        {
+          "type": "waitFor",
+          "selector": ".vue-flow__node"
+        },
+        {
+          "type": "click",
+          "selector": ".vue-flow__node:has-text('生成摘要')"
+        }
       ],
-      "readySelector": ".art-page-view",
-      "waitMs": 2000
+      "readySelector": ".props input, .props textarea",
+      "waitMs": 1800
     },
     {
       "id": "system-menu",
@@ -179,10 +212,17 @@
       "lang": "zh",
       "auth": true,
       "actions": [
-        { "type": "click", "selector": "button:has-text('预览')" }
+        {
+          "type": "waitFor",
+          "selector": "button:has-text('预览')"
+        },
+        {
+          "type": "click",
+          "selector": "button:has-text('预览')"
+        }
       ],
       "readySelector": ".el-dialog, [role='dialog']",
-      "waitMs": 1200
+      "waitMs": 1500
     },
     {
       "id": "gen-preview-dark",
@@ -193,10 +233,17 @@
       "lang": "zh",
       "auth": true,
       "actions": [
-        { "type": "click", "selector": "button:has-text('预览')" }
+        {
+          "type": "waitFor",
+          "selector": "button:has-text('预览')"
+        },
+        {
+          "type": "click",
+          "selector": "button:has-text('预览')"
+        }
       ],
       "readySelector": ".el-dialog, [role='dialog']",
-      "waitMs": 1200
+      "waitMs": 1500
     },
     {
       "id": "captcha-dialog",
@@ -207,9 +254,20 @@
       "lang": "zh",
       "auth": false,
       "actions": [
-        { "type": "fill", "selector": "input[placeholder*='账号'], input[placeholder*='用户名'], input[placeholder*='Account']", "value": "demo" },
-        { "type": "fill", "selector": "input[type='password']", "value": "placeholder" },
-        { "type": "click", "selector": ".login-submit-btn:visible, button[type='submit']:visible" }
+        {
+          "type": "fill",
+          "selector": "input[placeholder*='账号'], input[placeholder*='用户名'], input[placeholder*='Account']",
+          "value": "demo"
+        },
+        {
+          "type": "fill",
+          "selector": "input[type='password']",
+          "value": "placeholder"
+        },
+        {
+          "type": "click",
+          "selector": ".login-submit-btn:visible, button[type='submit']:visible"
+        }
       ],
       "readySelector": ".captcha-dialog, [role='dialog']",
       "waitMs": 1500,
@@ -275,7 +333,12 @@
       "theme": "light",
       "lang": "zh",
       "auth": true,
-      "actions": [{ "type": "click", "selector": "button:has-text('编辑'), button:has-text('配置')" }],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "button:has-text('编辑'), button:has-text('配置')"
+        }
+      ],
       "readySelector": ".el-dialog, .el-drawer",
       "waitMs": 1200
     },
@@ -330,43 +393,387 @@
       "auth": true,
       "waitMs": 1400
     },
-    { "id": "feature-cache", "output": "public/screenshots/features/cache.png", "category": "DOC_PC_RECAPTURE", "route": "/system/cache", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-dict", "output": "public/screenshots/features/dict.png", "category": "DOC_PC_RECAPTURE", "route": "/system/dict", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-log-oper-verify", "output": "public/screenshots/features/log-oper-verify.png", "category": "DOC_PC_RECAPTURE", "route": "/system/log", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-message", "output": "public/screenshots/features/message.png", "category": "DOC_PC_RECAPTURE", "route": "/system/message", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-monitor", "output": "public/screenshots/features/monitor.png", "category": "DOC_PC_RECAPTURE", "route": "/system/monitor", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1600 },
-    { "id": "feature-notify", "output": "public/screenshots/features/notify.png", "category": "DOC_PC_RECAPTURE", "route": "/system/notify-template", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-param", "output": "public/screenshots/features/param.png", "category": "DOC_PC_RECAPTURE", "route": "/system/param", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-report", "output": "public/screenshots/features/report.png", "category": "DOC_PC_RECAPTURE", "route": "/system/report", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-search", "output": "public/screenshots/features/search.png", "category": "DOC_PC_RECAPTURE", "route": "/dashboard/console", "theme": "light", "lang": "zh", "auth": true, "actions": [{ "type": "press", "key": "Control+k" }], "readySelector": ".el-dialog, [role='dialog']", "waitMs": 1000 },
-    { "id": "feature-serial-number", "output": "public/screenshots/features/serial-number.png", "category": "DOC_PC_RECAPTURE", "route": "/system/serial-number", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-session-client", "output": "public/screenshots/features/session-client.png", "category": "DOC_PC_RECAPTURE", "route": "/system/client", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-session-online", "output": "public/screenshots/features/session-online.png", "category": "DOC_PC_RECAPTURE", "route": "/system/online", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "feature-storage", "output": "public/screenshots/features/storage.png", "category": "DOC_PC_RECAPTURE", "route": "/system/oss", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "gis-lab-heatmap", "output": "public/screenshots/gis/gis-lab-heatmap.png", "category": "DOC_PC_RECAPTURE", "route": "/gis/lab", "theme": "light", "lang": "zh", "auth": true, "readySelector": "canvas", "waitMs": 2800 },
-    { "id": "ai-knowledge-detail", "output": "public/screenshots/pc/ai-knowledge-detail.png", "category": "DOC_PC_RECAPTURE", "route": "/ai/knowledge", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1600 },
-    { "id": "ai-knowledge-hit-test", "output": "public/screenshots/pc/ai-knowledge-hit-test.png", "category": "DOC_PC_RECAPTURE", "route": "/ai/knowledge", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1600 },
-    { "id": "flow-graph-designer", "output": "public/screenshots/pc/flow-graph-designer.png", "category": "DOC_PC_RECAPTURE", "route": "/system/flow-graph", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1800 },
-    { "id": "lowcode-forms", "output": "public/screenshots/pc/lowcode-forms.png", "category": "DOC_PC_RECAPTURE", "route": "/system/online-form", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "open-platform-api-keys", "output": "public/screenshots/pc/open-platform-api-keys.png", "category": "DOC_PC_RECAPTURE", "route": "/open-platform/api-key", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "open-platform-oauth-clients", "output": "public/screenshots/pc/open-platform-oauth-clients.png", "category": "DOC_PC_RECAPTURE", "route": "/open-platform/oauth-client", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "system-roles", "output": "public/screenshots/pc/system-roles.png", "category": "DOC_PC_RECAPTURE", "route": "/system/role", "theme": "light", "lang": "zh", "auth": true, "readySelector": ".el-table__row, tbody tr", "waitMs": 1400 },
-    { "id": "workflow-approval-center", "output": "public/screenshots/pc/workflow-approval-center.png", "category": "DOC_PC_RECAPTURE", "route": "/system/flow-center", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "workflow-definitions", "output": "public/screenshots/pc/workflow-definitions.png", "category": "DOC_PC_RECAPTURE", "route": "/system/flow-def", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1400 },
-    { "id": "tenant-list", "output": "public/screenshots/tenant/tenant-list.png", "category": "DOC_PC_RECAPTURE", "route": "/saas/tenant", "theme": "light", "lang": "zh", "auth": true, "readySelector": ".el-table__row, tbody tr", "waitMs": 1400 },
-    { "id": "tenant-package", "output": "public/screenshots/tenant/tenant-package.png", "category": "DOC_PC_RECAPTURE", "route": "/saas/tenant-package", "theme": "light", "lang": "zh", "auth": true, "readySelector": ".el-table__row, tbody tr", "waitMs": 1400 },
-    { "id": "track-event", "output": "public/screenshots/track-event.png", "category": "DOC_PC_RECAPTURE", "route": "/track/event", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1800 },
-    { "id": "track-app", "output": "public/screenshots/track/track-app.png", "category": "DOC_PC_RECAPTURE", "route": "/track/app", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1600 },
-    { "id": "track-error", "output": "public/screenshots/track/track-error.png", "category": "DOC_PC_RECAPTURE", "route": "/track/error", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1600 },
-    { "id": "track-funnel", "output": "public/screenshots/track/track-funnel.png", "category": "DOC_PC_RECAPTURE", "route": "/track/funnel", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1800 },
-    { "id": "track-journey", "output": "public/screenshots/track/track-journey.png", "category": "DOC_PC_RECAPTURE", "route": "/track/journey", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1800 },
-    { "id": "track-journey-en", "output": "public/screenshots/track/track-journey-en.png", "category": "DOC_PC_RECAPTURE", "route": "/track/journey", "theme": "light", "lang": "en", "auth": true, "waitMs": 1800 },
-    { "id": "track-page-rank-entry", "output": "public/screenshots/track/track-page-rank-entry.png", "category": "DOC_PC_RECAPTURE", "route": "/track/overview", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1800 },
-    { "id": "track-page-rank-entry-en", "output": "public/screenshots/track/track-page-rank-entry-en.png", "category": "DOC_PC_RECAPTURE", "route": "/track/overview", "theme": "light", "lang": "en", "auth": true, "waitMs": 1800 },
-    { "id": "track-replay-masked", "output": "public/screenshots/track/track-replay-masked.png", "category": "DOC_PC_RECAPTURE", "route": "/track/replay", "theme": "light", "lang": "zh", "auth": true, "waitMs": 2000 },
-    { "id": "track-retention", "output": "public/screenshots/track/track-retention.png", "category": "DOC_PC_RECAPTURE", "route": "/track/retention", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1800 },
-    { "id": "track-user", "output": "public/screenshots/track/track-user.png", "category": "DOC_PC_RECAPTURE", "route": "/track/user", "theme": "light", "lang": "zh", "auth": true, "waitMs": 1600 },
-    { "id": "track-visual-inspect", "output": "public/screenshots/track/track-visual-inspect.png", "category": "DOC_PC_RECAPTURE", "route": "/track/replay", "theme": "light", "lang": "zh", "auth": true, "waitMs": 2000 },
+    {
+      "id": "feature-cache",
+      "output": "public/screenshots/features/cache.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/cache",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-dict",
+      "output": "public/screenshots/features/dict.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/dict",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-log-oper-verify",
+      "output": "public/screenshots/features/log-oper-verify.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/log",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-message",
+      "output": "public/screenshots/features/message.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/message",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-monitor",
+      "output": "public/screenshots/features/monitor.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/monitor",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1600
+    },
+    {
+      "id": "feature-notify",
+      "output": "public/screenshots/features/notify.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/notify-template",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-param",
+      "output": "public/screenshots/features/param.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/param",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-report",
+      "output": "public/screenshots/features/report.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/report",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-search",
+      "output": "public/screenshots/features/search.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/dashboard/console",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "actions": [
+        {
+          "type": "press",
+          "key": "Control+k"
+        }
+      ],
+      "readySelector": ".el-dialog, [role='dialog']",
+      "waitMs": 1000
+    },
+    {
+      "id": "feature-serial-number",
+      "output": "public/screenshots/features/serial-number.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/serial-number",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-session-client",
+      "output": "public/screenshots/features/session-client.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/client",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-session-online",
+      "output": "public/screenshots/features/session-online.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/online",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "feature-storage",
+      "output": "public/screenshots/features/storage.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/oss",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "gis-lab-heatmap",
+      "output": "public/screenshots/gis/gis-lab-heatmap.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/gis/lab",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "readySelector": "canvas",
+      "waitMs": 2800
+    },
+    {
+      "id": "ai-knowledge-detail",
+      "output": "public/screenshots/pc/ai-knowledge-detail.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/ai/knowledge",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1600
+    },
+    {
+      "id": "ai-knowledge-hit-test",
+      "output": "public/screenshots/pc/ai-knowledge-hit-test.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/ai/knowledge",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1600
+    },
+    {
+      "id": "flow-graph-designer",
+      "output": "public/screenshots/pc/flow-graph-designer.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/flow-graph",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "lowcode-forms",
+      "output": "public/screenshots/pc/lowcode-forms.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/online-form",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "open-platform-api-keys",
+      "output": "public/screenshots/pc/open-platform-api-keys.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/open-platform/api-key",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "open-platform-oauth-clients",
+      "output": "public/screenshots/pc/open-platform-oauth-clients.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/open-platform/oauth-client",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "system-roles",
+      "output": "public/screenshots/pc/system-roles.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/role",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "readySelector": ".el-table__row, tbody tr",
+      "waitMs": 1400
+    },
+    {
+      "id": "workflow-approval-center",
+      "output": "public/screenshots/pc/workflow-approval-center.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/flow-center",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "workflow-definitions",
+      "output": "public/screenshots/pc/workflow-definitions.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/system/flow-def",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1400
+    },
+    {
+      "id": "tenant-list",
+      "output": "public/screenshots/tenant/tenant-list.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/saas/tenant",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "readySelector": ".el-table__row, tbody tr",
+      "waitMs": 1400
+    },
+    {
+      "id": "tenant-package",
+      "output": "public/screenshots/tenant/tenant-package.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/saas/tenant-package",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "readySelector": ".el-table__row, tbody tr",
+      "waitMs": 1400
+    },
+    {
+      "id": "track-event",
+      "output": "public/screenshots/track-event.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/event",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-app",
+      "output": "public/screenshots/track/track-app.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/app",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1600
+    },
+    {
+      "id": "track-error",
+      "output": "public/screenshots/track/track-error.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/error",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1600
+    },
+    {
+      "id": "track-funnel",
+      "output": "public/screenshots/track/track-funnel.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/funnel",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-journey",
+      "output": "public/screenshots/track/track-journey.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/journey",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-journey-en",
+      "output": "public/screenshots/track/track-journey-en.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/journey",
+      "theme": "light",
+      "lang": "en",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-page-rank-entry",
+      "output": "public/screenshots/track/track-page-rank-entry.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/overview",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-page-rank-entry-en",
+      "output": "public/screenshots/track/track-page-rank-entry-en.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/overview",
+      "theme": "light",
+      "lang": "en",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-replay-masked",
+      "output": "public/screenshots/track/track-replay-masked.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/replay",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 2000
+    },
+    {
+      "id": "track-retention",
+      "output": "public/screenshots/track/track-retention.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/retention",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1800
+    },
+    {
+      "id": "track-user",
+      "output": "public/screenshots/track/track-user.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/user",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 1600
+    },
+    {
+      "id": "track-visual-inspect",
+      "output": "public/screenshots/track/track-visual-inspect.png",
+      "category": "DOC_PC_RECAPTURE",
+      "route": "/track/replay",
+      "theme": "light",
+      "lang": "zh",
+      "auth": true,
+      "waitMs": 2000
+    },
     {
       "id": "gis-basemap-empty",
       "output": "public/screenshots/gis/gis-basemap-empty.png",

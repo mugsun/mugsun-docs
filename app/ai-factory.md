@@ -1,99 +1,93 @@
 # AI 工厂与脚手架
 
-`mugsun-app` 为开发者和 AI 编程助手提供规划引擎、本地 MCP 服务、7 套可执行技能与全套零依赖代码脚手架。
+`mugsun-app` 提供零第三方依赖的本地 MCP 服务、规则与技能文件、3 个代码生成器及静态门禁。
 
-## 一句话规划需求蓝图
+## 本地 MCP 自省服务
 
-动笔写代码前，先运行 `npm run plan` 获取推荐配方、目录分包、需安装的扩展包、原生权限与 12 维边界清单。
+启动命令为 `npm run mcp`（执行 `node tools/mcp-server.mjs`），当前共注册 **10** 个工具：
 
-```bash
-npm run plan -- "做一个设备巡检工单模块，支持拍照上传、离线提交、扫码核销和图表统计"
-```
-
-如果需求面向全新 App 冷启动，规划引擎会自动把 `npm run brand` 排在脚手架命令第一步，并按意图匹配所需 Hooks。
-
-## 本地 MCP 架构师服务
-
-仓库根目录已预置 `.mcp.json`，支持在支持 MCP 的编辑器或 AI 工具中直接拉起 `npm run mcp`。
-
-| 工具分组 | 代表工具 | 作用 |
-| --- | --- | --- |
-| 架构与规划 | `plan_feature`、`get_recipe`、`recommend_addons`、`get_architecture` | 规划分包、配方、20 个 Hooks、业务积木与按需扩展包 |
-| 组件精准核查 | `get_components`、`inspect_component`、`list_addons`、`get_tokens` | 基于 `web-types.json` 查精确 Props、事件、插槽，杜绝猜属性 |
-| 代码实时验毒 | `check_code_snippet`、`verify_vapor`、`verify_component_usage`、`check_page_contract` | 写完即检蒸汽模式红线、CSS 守卫与页面契约 |
-| 脚手架与发布 | `scaffold_module`、`scaffold_tab`、`scaffold_page`、`apply_brand`、`plan_cleanup`、`check_release` | 安全预览与生成模块、标签页、单页与品牌配置 |
-
-## 七套可执行技能
-
-技能源目录位于 `mugsun-app/.agents/skills/`，覆盖构建、配方、组件、视觉工艺、蒸汽红线、后端联调与提审。
-
-| 技能目录 | 负责领域 |
+| 工具名 | 作用 |
 | --- | --- |
-| `mugsun-app-build` | 端到端需求规划、换牌、目录选型与交付闭环 |
-| `mugsun-app-recipes` | 电商、看板、巡检、社区、审批、消息、AI 对话、表单 8 类业务配方 |
-| `mugsun-app-ms-ui` | `ms-ui` / `ms-kits` / 4 个 `app-*` 积木的组件选型与精准用法 |
-| `mugsun-app-ui-craft` | 排版、间距、宽屏自适应、暗黑模式与多端视觉细节 |
-| `mugsun-app-vapor-redlines` | 蒸汽模式标准 TS 规范与五端真机 CSS 避坑红线 |
-| `mugsun-app-backend` | REST / `mugsun-boot` 对接、OpenAPI 生成、离线队列与实时通道 |
-| `mugsun-app-ship` | 一键换牌、图标生成、合规自检与多端上架提审流程 |
+| `get_routes` | 返回 `config/routes.ts` 与 `pages.json` 路由表、`RouteParamMap`、权限与 TabBar |
+| `get_components` | 扫描 `app-*`、`uni_modules/ms-ui` 与 `uni_modules/ms-kits` 可用组件清单 |
+| `get_apis` | 扫描 `api/` 接口模块，返回导出函数清单与支持的后端适配器 |
+| `get_tokens` | 读取 `ms-ui` 扁平 CSS 变量（`--ms-*`）与编译期 SCSS 令牌（`$ms-*`） |
+| `verify_vapor` | 对单文件或全仓执行蒸汽模式静态红线与 `web-types.json` 体检 |
+| `check_page_contract` | 校验双登记路由、`usePageLifecycle`、`inheritAttrs:false`、蒸汽红线与双语门禁 |
+| `inspect_component` | 直连 `ms-ui 2.1.0` `llms-index.json` 与 `web-types.json` 查精确 Props/Events/Slots |
+| `verify_component_usage` | 校验 `.uvue` 中 `<ms-*>` 的属性名、枚举值与 `#slot` 合法性 |
+| `scaffold_module` | 一键生成 CRUD 垂直切片（API + 列表/详情/表单 3 页 + 路由与双语登记），默认预览 |
+| `search_uniappx_docs` | 检索 DCloud 官方 uni-app x 文档索引（支持本地缓存与离线降级） |
 
-修改技能后运行同步与反幻觉校验，确保与 `.hbuilderx/uni-agent/skills/` 完全镜像且引用的文件路径全部存在：
+`search_uniappx_docs` 检索 DCloud 官方文档（共 654 篇）。
+
+索引源为 `https://doc.dcloud.net.cn/uni-app-x/llms.txt`。
+
+## 仓库内置 AI 规则与技能
+
+| 路径 | 用途 |
+| --- | --- |
+| `AGENTS.md`（`CLAUDE.md` 软链） | 仓库规范、蒸汽模式红线与安全边界 |
+| `llms.txt` | 面向 AI 工具的工程结构与关键入口索引 |
+| `.cursor/rules/mugsun-app-vapor.mdc` | Cursor 蒸汽模式编码规则 |
+| `.hbuilderx/uni-agent/skills/` | 4 套 DCloud `uni-agent` 技能 |
+| `uni_modules/ms-ui/{web-types.json,LLM.md,SKILL.md,llms.txt}` | `ms-ui 2.1.0` 组件元数据与文档索引 |
+
+内置技能位于 `.hbuilderx/uni-agent/skills/`：
+
+包含 `app-architecture`、`backend-adapter`、`ms-ui-guide` 与 `vapor-redlines`。
+
+## 3 个零依赖代码生成器
+
+严禁手写 `pages.json` 与 `config/routes.ts`，统一通过脚手架生成并自动同步双语字典。
 
 ```bash
-npm run sync:skills
-npm run check:skills
+# 1. 新增合规分包单页（自动双登记 routes.ts、pages.json 与 i18n/index.ts）
+npm run gen:page -- --subpkg demo --name report --title "业务报表" --auth --dry-run
+
+# 2. 一键生成完整 CRUD 模块（api + list/detail/form 三页 + 路由与双语登记）
+npm run gen:module -- --subpkg order --entity order --title "订单" --title-en "Order" --auth --dry-run
+
+# 3. 从 OpenAPI 3.0 生成纯 TS 强类型接口（只输出 export type，禁用 interface）
+npm run gen:api -- --input scripts/fixtures/sample-openapi.json --out api/generated.ts
 ```
 
-## 四大代码脚手架
+`gen:page` 支持 `--subpkg`、`--name`、`--title`、`--title-en`、`--auth` 与 `--dry-run`。
 
-严禁手写 `pages.json` 与 `config/routes.ts` 路由注册，统一通过脚手架生成并自动同步双语字典。
+`gen:module` 支持 `--subpkg`、`--entity`、`--title`、`--title-en`、`--auth` 与预览。
 
-```bash
-# 1. 新增主包底部标签页（支持 --position before-mine）
-npm run gen:tab -- --name orders --title "订单" --title-en "Orders" --icon receipt
+`gen:api` 支持 `--input`（本地 JSON 或 URL）与 `--out`（省略时输出到标准输出）。
 
-# 2. 新增合规分包单页
-npm run gen:page -- --subpkg demo --name report --title "业务报表" --auth
+## 静态门禁与环境体检
 
-# 3. 一键生成完整 CRUD 模块（API + 列表 + 详情 + 表单）
-npm run gen:module -- --subpkg order --entity order --title "订单" --title-en "Order" --auth
-
-# 4. 从 OpenAPI 3.0 或 Swagger 2.0 生成强类型 API 与伴生 Mock
-npm run gen:api -- --input openapi.json --out api/order.ts --with-mock
-```
-
-所有脚手架命令均支持 `--dry-run` 预演。
-
-生成页面默认复用 `app-hero-card`、`app-metric-strip` 与 `app-filter-bar`。
-
-表单与筛选自动接入 `app-section-card`、`useDict` 与 `validator`。
-
-## 全量门禁与体检
-
-每次提交代码前运行全量检查，一次性完成 8 项静态门禁与全部原生单元测试：
+每次提交前运行环境体检与全量门禁：
 
 ```bash
-npm run check:all
 npm run doctor
+npm run check:all
 ```
 
-| 门禁命令 | 检查内容 |
+`npm run check:all` 依次执行 7 项静态门禁与 `node --test tests/*.test.mjs`（8 个测试文件）：
+
+| 命令 | 检查内容 |
 | --- | --- |
-| `check:vapor` | 蒸汽模式 TS 红线、7 条五端真机 CSS 守卫与 `web-types.json` 属性校验 |
-| `check:i18n` | 中英双语键 100% 对齐与模板零硬编码中文 |
-| `check:routes` | `config/tabs.ts`、`config/routes.ts`、`pages.json` 三处路由强一致 |
-| `check:secrets` | 密钥、证书与敏感配置文件泄漏扫描 |
-| `check:ui` | `uni_modules/ms-*` 同步锁 SHA-256 完整性校验 |
-| `check:boot` | 核对 `mugsun-boot` 适配器路径防止后端接口漂移 |
-| `check:skills` | 7 套技能镜像一致与文档路径零幻觉引用校验 |
-| `check:release` | 图标规范、占位符、合规页面与发布前阻塞项检查 |
+| `npm run check:vapor` | 蒸汽模式 TS 红线、五端 CSS 守卫与 `web-types.json` 属性校验 |
+| `npm run check:i18n` | 中英双语键对齐与模板零硬编码中文 |
+| `npm run check:routes` | `config/routes.ts` 与 `pages.json` 路由强一致 |
+| `npm run check:secrets` | 密钥、证书与敏感配置文件泄漏扫描 |
+| `npm run check:ui` | 离线校验 `uni_modules/.ms-ui-sync.json` SHA-256 完整性 |
+| `npm run check:boot` | 将适配器路径与本地 `mugsun-boot` Controller 源码比对 |
+| `npm run check:release:template` | 校验发布结构项完整，占位符输出 `[TEMPLATE-TODO]` |
+| `npm test` | 运行 `tests/*.test.mjs` Node 原生单元测试 |
+
+发版前另行运行 `npm run check:release` 与 `npm run check:mp-budget`。
 
 ## 下一步
 
 <div class="ms-cards">
 
-- [快速开始与换牌](/app/getting-started) 马上克隆并跑通你的第一个跨端模块。
-- [核心能力与后端对接](/app/core-and-backend) 查看脚手架生成代码所调用的核心 Hooks。
-- [生产能力与上架过审](/app/production-compliance) 在交付前完成五端合规与提审自查。
+- [快速开始与项目初始化](/app/getting-started) 克隆工程并运行 `doctor` 与 `check:all`。
+- [核心能力与后端对接](/app/core-and-backend) 查看脚手架生成代码所依赖的核心 Hooks。
+- [生产能力与上架过审](/app/production-compliance) 在交付前完成四商店合规与体积检查。
 
 </div>

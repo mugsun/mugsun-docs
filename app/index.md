@@ -8,10 +8,10 @@ mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模�
 
 <div class="ms-cards">
 
-- [快速开始与换牌](/app/getting-started) 五分钟跑通本地 Mock，完成换牌、换图标与扩展包管理。
+- [快速开始与项目初始化](/app/getting-started) 五分钟跑通本地 Mock，完成初始化、适配器切换与组件校验。
 - [核心能力与后端对接](/app/core-and-backend) 查看 11 个核心 Hooks、离线乐观队列与 `mugsun-boot` 接口契约。
-- [生产能力与上架过审](/app/production-compliance) 五端更新、支付护栏、推送、生物识别、内容安全与提审自检。
-- [AI 工厂与脚手架](/app/ai-factory) 使用内置技能、10 工具本地 MCP 服务与一键代码生成命令。
+- [生产能力与上架过审](/app/production-compliance) 内置双语离线合规、外链白名单、脱敏与四商店提审门禁。
+- [AI 工厂与脚手架](/app/ai-factory) 使用 4 套技能、10 工具本地 MCP 服务与 3 个代码生成器。
 
 </div>
 
@@ -56,8 +56,8 @@ mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模�
 
 <div class="ms-cards">
 
-- [快速开始与换牌](/app/getting-started) 克隆工程，用一条命令完成品牌定制与图标生成。
-- [ms-ui 组件文档](/uniappx/) 查看全部 151 个组件的属性、事件与在线 H5 演示。
+- [快速开始与项目初始化](/app/getting-started) 克隆工程并运行 `doctor` 与 `check:all` 完成初始化。
+- [ms-ui 组件文档](/uniappx/) 查看 137 个核心组件（151 篇含套装与场景文档）与 H5 演示。
 - [架构说明](/guide/architecture) 查看 `mugsun-app` 与后端、管理后台和埋点服务的协作方式。
 
 </div>
