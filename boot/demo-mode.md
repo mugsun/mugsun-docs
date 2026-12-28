@@ -5,7 +5,7 @@
 防护分两层：应用层拦截所有非白名单写请求，数据库层切换为最小权限账号，即使绕过应用层也会被数据库拒绝。
 
 ::: warning 仅支持 PostgreSQL
-当前只读演示模式仅面向 PostgreSQL，其余数据库方言暂不开启。本地直接试用请看[在线演示](/demo)。
+当前只读演示模式仅面向 PostgreSQL，其余数据库方言暂不开启。本机完整启动请看[在线演示](/demo)。
 :::
 
 ## 准备账号与示例数据 {#prepare}
@@ -236,7 +236,7 @@ java -jar mugsun-boot-server/target/mugsun-boot.jar \
 
 <div class="ms-cards">
 
-- [在线演示](/demo) 本机 Docker 试用与移动端 `ms-ui` 实时交互预览。
+- [在线演示](/demo) 本机 Docker 一键启动与移动端 `ms-ui` 实时交互预览。
 - [安全清单](/boot/security-checklist) 上线前逐项执行只读检查。
 - [Docker 部署](/pc/deploy-docker) 配置管理后台网关与可信网段。
 - [内容安全策略（CSP）](/pc/csp) 了解演示站拦截模式 CSP 细节。

@@ -43,7 +43,7 @@ Before going public, follow [Production & go-live](/en/guide/production) to inje
 | Common need | How |
 | --- | --- |
 | Change port or allow LAN access | Set `MUGSUN_HTTP_PORT` (default `8088`) and `MUGSUN_HTTP_BIND=0.0.0.0` |
-| Change timezone or wipe trial data | Set `MUGSUN_TZ`; run `docker compose -f docker-compose.full.yml down -v` |
+| Change timezone or wipe local data | Set `MUGSUN_TZ`; run `docker compose -f docker-compose.full.yml down -v` |
 | Switch to MySQL or a domestic DB | Add the target Maven profile from [Xinchuang & multi-DB](/en/guide/xinchuang) |
 | Try the mobile library first | Open the [Live demo](/en/demo#ms-ui) directly in your browser |
 

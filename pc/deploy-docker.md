@@ -4,7 +4,7 @@
 
 镜像内置 `/api` 与 WebSocket 代理、`.gz` 预压缩及 CSP 响应头。
 
-如果只想先在本机试用整套系统，直接用[快速开始](/guide/getting-started)的一键 Docker Compose 命令更省事。
+如果只想先在本机跑起整套系统，直接用[快速开始](/guide/getting-started)的一键 Docker Compose 命令更省事。
 
 ## 构建并运行
 

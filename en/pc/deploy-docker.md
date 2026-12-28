@@ -2,7 +2,7 @@
 
 Build `mugsun-pc` into a production-hardened non-root Nginx image (`uid 101`) shipping zero `.map` or `eval`, precompressed `.gz` assets, WebSocket `/api` proxying, and CSP headers.
 
-For a quick local trial of the entire stack, the single Docker Compose command in [Getting started](/en/guide/getting-started) gets you running faster.
+To run the entire stack locally in minutes, the single Docker Compose command in [Getting started](/en/guide/getting-started) gets you running faster.
 
 ## Build and run
 

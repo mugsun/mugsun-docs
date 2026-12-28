@@ -79,6 +79,7 @@ async function submitOrder(): Promise<void> {
 ::: details Cross-platform tips and gotchas
 - `duration` defaults to `-1`, resolving to persistent (`0`) for `loading` and `2000ms` for all other themes.
 - Without `show-overlay`, the root layer sets `pointer-events: none` so background taps pass through unimpeded even while a toast is visible.
+- On App/Web, register `ms-feedback-dialog` in `pages.json` (`disableScroll: true`) for full custom UI above tabBar; otherwise it falls back to `<ms-feedback-host />` or native `uni.showToast` (see [Setup & Troubleshooting](/en/uniappx/troubleshooting)).
 - When using `<ms-toast>` in template alongside imperative calls, import the `showMsToast` alias to avoid Vue `<script setup>` easycom name shadowing.
 - On WeChat Mini Program native fallback, icon toasts longer than 14 display units automatically downgrade to `icon: 'none'` to prevent clipped captions.
 - Top and bottom placements automatically add system safe-area padding, and HarmonyOS remounts the inner box when message length changes to clear residual multiline height.

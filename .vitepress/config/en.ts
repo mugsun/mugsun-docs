@@ -68,6 +68,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           text: 'uni-app x',
           items: [
             { text: 'Overview', link: '/en/uniappx/' },
+            { text: 'Setup & Troubleshooting', link: '/en/uniappx/troubleshooting' },
             { text: 'Scene Templates', link: '/en/uniappx/scenes/' },
           ],
         },

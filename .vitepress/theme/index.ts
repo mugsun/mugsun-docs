@@ -9,6 +9,7 @@ import DemoPhone from './components/DemoPhone.vue'
 import ErrorLookup from './components/ErrorLookup.vue'
 import HomeBenchBand from './components/HomeBenchBand.vue'
 import HomeLanding from './components/HomeLanding.vue'
+import IconCatalog from './components/IconCatalog.vue'
 import InlinePhoneDemo from './components/InlinePhoneDemo.vue'
 import MsIcon from './components/MsIcon.vue'
 import SecurityDefenseDiagram from './components/SecurityDefenseDiagram.vue'
@@ -42,6 +43,7 @@ export default {
     app.component('ErrorLookup', ErrorLookup)
     app.component('HomeBenchBand', HomeBenchBand)
     app.component('HomeLanding', HomeLanding)
+    app.component('IconCatalog', IconCatalog)
     app.component('InlinePhoneDemo', InlinePhoneDemo)
     app.component('MsIcon', MsIcon)
     app.component('SecurityDefenseDiagram', SecurityDefenseDiagram)

@@ -60,6 +60,12 @@ registerIconFont('iconfont', {
 </script>
 ```
 
+## 内置 388 个离线图标速查
+
+支持按标准名或常用别名检索，点击图标卡片即可复制 `<ms-icon>` 标签或图标名。
+
+<IconCatalog />
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |

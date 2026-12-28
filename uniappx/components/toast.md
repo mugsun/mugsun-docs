@@ -79,6 +79,7 @@ async function submitOrder(): Promise<void> {
 ::: details 跨端提示与避坑
 - `duration` 默认 `-1`：`loading` 自动保持常驻不自动关闭，其余主题默认 `2000ms` 后收起。
 - 未开启 `show-overlay` 时根层启用 `pointer-events: none` 放行点击，防止提示期间卡死整页交互。
+- App/Web 需注册 `ms-feedback-dialog`（`disableScroll: true`），否则回退原生提示，见[接入清单与排障](/uniappx/troubleshooting)。
 - 页面中同时写 `<ms-toast>` 与命令式调用时，请导入 `showMsToast` 别名，避免 `<script setup>` 遮蔽组件。
 - 微信小程序命令式降级原生提示时，若带图标且超过 7 个汉字会自动切 `icon: 'none'` 防止文字截断。
 - 顶部与底部展示自动叠加系统安全区；鸿蒙端切换短文案自动重建内容盒，消除残余高度。

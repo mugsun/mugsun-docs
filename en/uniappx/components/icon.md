@@ -60,6 +60,12 @@ registerIconFont('iconfont', {
 </script>
 ```
 
+## Browse all 388 offline icons
+
+Search by canonical name or common alias, then click any tile to copy the `<ms-icon>` tag or icon name.
+
+<IconCatalog />
+
 ## Props
 
 | Prop | Type | Default | Description |

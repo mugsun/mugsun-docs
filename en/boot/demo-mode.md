@@ -5,7 +5,7 @@ Read-only demo mode publishes a public mugsun instance where visitors can sign i
 Enforcement spans two layers: the backend rejects non-allowlisted writes, and database connections switch to least-privilege accounts so even bypassed writes fail at the database level.
 
 ::: warning PostgreSQL only
-Read-only demo mode currently supports PostgreSQL only; other database dialects are not enabled. For a local trial, see [Live demo](/en/demo).
+Read-only demo mode currently supports PostgreSQL only; other database dialects are not enabled. To run the full stack locally, see [Live demo](/en/demo).
 :::
 
 ## Prepare accounts and sample data {#prepare}
@@ -214,7 +214,7 @@ Before publishing an internet-facing demo, add as needed: daily sample-data rese
 
 <div class="ms-cards">
 
-- [Live demo](/en/demo) Local Docker trial and interactive `ms-ui` mobile preview.
+- [Live demo](/en/demo) Local Docker quickstart and interactive `ms-ui` mobile preview.
 - [Security checklist](/en/boot/security-checklist) Read-only pre-launch checks.
 - [Docker deployment](/en/pc/deploy-docker) Admin console container and gateway CIDRs.
 - [Content Security Policy](/en/pc/csp) Blocking CSP configuration used in demo mode.

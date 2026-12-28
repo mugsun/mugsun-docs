@@ -270,6 +270,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           text: 'uni-app x',
           items: [
             { text: '概述', link: '/uniappx/' },
+            { text: '接入清单与排障', link: '/uniappx/troubleshooting' },
             { text: '场景模板', link: '/uniappx/scenes/' },
           ],
         },

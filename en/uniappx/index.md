@@ -40,6 +40,7 @@ Tap the phone stage below to switch between the home, button, form, chart, and s
 
 <div class="ms-cards">
 
+- [Setup & Troubleshooting](/en/uniappx/troubleshooting) Complete `theme.json`, dialog page, WeChat `usingComponents`, and doctor CLI checklist.
 - [Button](/en/uniappx/components/button) Everyday actions with zero-jitter loading, tap throttling, and SMS countdowns.
 - [Form](/en/uniappx/components/form) Centralized `model` binding, concurrent async validation, and scroll-to-first-error.
 - [Config Provider](/en/uniappx/components/config-provider) Scoped light/dark themes, brand colors, large-font scale, locale, and perf tiers.
@@ -55,7 +56,9 @@ Tap the phone stage below to switch between the home, button, form, chart, and s
 
 ### 1. Install components and enable Vapor mode
 
-Import `ms-ui` in HBuilderX from the [DCloud Plugin Market](https://ext.dcloud.net.cn/plugin?name=ms-ui); installing any optional extension pack pulls in `ms-ui` automatically.
+For a new project, start directly from the pre-configured [mugsun-app](/en/app/) starter template to skip manual boilerplate.
+
+For existing apps, import `ms-ui` in HBuilderX from the [DCloud Plugin Market](https://ext.dcloud.net.cn/plugin?name=ms-ui); installing any optional extension pack pulls in `ms-ui` automatically.
 
 Alternatively, clone [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) and copy `uni_modules/ms-ui` plus any optional packs into your project.
 
@@ -98,22 +101,35 @@ onLaunch(() => {
 
 ### 3. Drop tags directly into any page
 
-Components under `uni_modules` register automatically via easycom—write `ms-*` tags with no manual imports and theme tokens apply right away:
+Components under `uni_modules` register automatically via easycom—wrap your page in `<ms-page>` to enable dark mode, brand presets, and large-font scaling by default:
 
 ```vue
 <template>
-  <ms-config-provider primary="#5050d0">
+  <ms-page title="Home">
     <ms-button theme="primary" @click="save">Save</ms-button>
     <ms-button variant="outline" size="sm">Cancel</ms-button>
-  </ms-config-provider>
+    <template #overlay>
+      <ms-feedback-host />
+    </template>
+  </ms-page>
 </template>
 
 <script setup lang="ts">
+import { showMsToast, syncMsNavBar } from '@/uni_modules/ms-ui'
+
+onPageShow(() => {
+  syncMsNavBar()
+})
+
 function save(): void {
-  uni.showToast({ title: 'Saved', icon: 'none' })
+  showMsToast({ message: 'Saved', type: 'success' })
 }
 </script>
 ```
+
+If you skip `<ms-page>`, bind `:class="msThemeClass('page')"` on the root `<view>`.
+
+Run `node uni_modules/ms-ui/scripts/ms-ui-doctor.mjs . --print-snippets` for copy-pasteable `theme.json`, `ms-feedback-dialog`, and WeChat MP `usingComponents`, or open [Setup & Troubleshooting](/en/uniappx/troubleshooting).
 
 </div>
 
@@ -238,13 +254,6 @@ The core package requests zero sensitive permissions. Heavy or store-compliance 
 | `ms-markdown` | `1.1.0` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
 | `ms-svg` | `1.1.0` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
 | `ms-webview` | `1.1.0` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
-| [Auth Bar](/en/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
-| [China Input](/en/uniappx/components/china-input) | `ms-china-input` · ms-kits |
-| [Pay Sheet](/en/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |
-| [Permission Banner](/en/uniappx/components/permission-banner) | `ms-permission-banner` · ms-kits |
-| [Privacy Modal](/en/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
-| [Share Sheet](/en/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
-
 
 ## Complete component index (151 pages)
 
@@ -397,7 +406,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Feedback Host](/en/uniappx/components/feedback-host) | `ms-feedback-host` |
 | [Floating Panel](/en/uniappx/components/floating-panel) | `ms-floating-panel` |
 
-### Media & Advanced (7)
+### Media & Advanced (15)
 
 | Component | Tag |
 | --- | --- |
@@ -416,6 +425,17 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Prompts](/en/uniappx/components/prompts) | `ms-prompts` |
 | [Thinking](/en/uniappx/components/thinking) | `ms-thinking` |
 | [Voice Input](/en/uniappx/components/voice-input) | `ms-voice-input` |
+
+### Compliance Kits (6)
+
+| Component | Tag |
+| --- | --- |
+| [Auth Bar](/en/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
+| [China Input](/en/uniappx/components/china-input) | `ms-china-input` · ms-kits |
+| [Pay Sheet](/en/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |
+| [Permission Banner](/en/uniappx/components/permission-banner) | `ms-permission-banner` · ms-kits |
+| [Privacy Modal](/en/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
+| [Share Sheet](/en/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
 
 ### Optional extension packs (8)
 

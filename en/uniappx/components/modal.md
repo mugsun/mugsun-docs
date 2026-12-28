@@ -96,7 +96,8 @@ function onRename(val: string): void {
 - Content longer than 160 characters (or `scrollable` enabled) automatically wraps in a fixed-height `scroll-view` capped at 45% of viewport height so action buttons never clip off screen.
 - While async confirmation is running, the close button, overlay tap, Escape key, and Android back button are locked automatically to prevent mid-request dismissal.
 - `beforeConfirmTimeout` defaults to `15000` ms so stalled requests automatically release the loading lock instead of freezing the dialog.
-- For imperative dialogs without template markup, pair `<ms-feedback-host />` with `msModal()` from `@/uni_modules/ms-ui`.
+- For imperative dialogs without template markup, import `showMsModal()` from `@/uni_modules/ms-ui` (avoids `<ms-modal>` easycom shadowing).
+- Register `ms-feedback-dialog` in `pages.json` on App/Web to render above tabBar, or mount `<ms-feedback-host />` as fallback; see [Setup & Troubleshooting](/en/uniappx/troubleshooting).
 :::
 
 ## Props

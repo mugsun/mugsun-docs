@@ -36,14 +36,14 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 </div>
 
-::: warning 仅用于本机试用
+::: warning 仅用于本机快速运行
 正式上线请按[生产部署与上线](/guide/production)注入独立密钥与反代规则，并核对[安全清单](/boot/security-checklist)。
 :::
 
 | 常见调整 | 操作方式 |
 | --- | --- |
 | 换端口或局域网访问 | 设 `MUGSUN_HTTP_PORT`（默认 `8088`）与 `MUGSUN_HTTP_BIND=0.0.0.0` |
-| 改时区或重置试用库 | 设 `MUGSUN_TZ`；执行 `docker compose -f docker-compose.full.yml down -v` |
+| 改时区或重置本地库 | 设 `MUGSUN_TZ`；执行 `docker compose -f docker-compose.full.yml down -v` |
 | 切换 MySQL 或国产库 | 按[信创与多数据库](/guide/xinchuang)追加对应 Maven Profile |
 | 先看移动端组件效果 | 直接打开[在线演示](/demo#ms-ui)实时交互，无需装任何工具 |
 

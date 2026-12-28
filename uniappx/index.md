@@ -40,6 +40,7 @@
 
 <div class="ms-cards">
 
+- [接入清单与排障](/uniappx/troubleshooting) 一次配齐暗黑、弹窗页、小程序 `usingComponents` 与体检脚本。
 - [Button 按钮](/uniappx/components/button) 高频操作按钮，内置无抖动加载、防连点节流与验证码倒计时。
 - [Form 表单](/uniappx/components/form) 支持集中 `model`、并发异步校验与校验失败自动滚动定位。
 - [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗主题、品牌色、字号缩放与性能分级。
@@ -55,7 +56,9 @@
 
 ### 1. 安装组件并确认蒸汽模式
 
-在 HBuilderX 中通过 [DCloud 插件市场](https://ext.dcloud.net.cn/plugin?name=ms-ui) 一键导入 `ms-ui`；导入任意扩展包时会自动安装核心依赖。
+新建业务工程可直接克隆已预配好的 [mugsun-app](/app/) 应用基座，省去手动拼装配置。
+
+已有工程可在 HBuilderX 通过 [DCloud 插件市场](https://ext.dcloud.net.cn/plugin?name=ms-ui) 一键导入 `ms-ui`；扩展包会自动拉入核心依赖。
 
 也可以克隆 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) 仓库，将 `uni_modules/ms-ui` 及所需扩展包复制到项目目录。
 
@@ -98,22 +101,39 @@ onLaunch(() => {
 
 ### 3. 直接在页面写组件标签
 
-`uni_modules` 下的组件由 easycom 自动按需注册，无需手动 `import`，直接写标签即可看到跟随主题变化的界面：
+`uni_modules` 组件由 easycom 自动按需注册，无需手动 `import`。
+
+用 `<ms-page>` 包裹页面即可默认开启暗黑、品牌预设与适老化大字：
 
 ```vue
 <template>
-  <ms-config-provider primary="#5050d0">
+  <ms-page title="首页">
     <ms-button theme="primary" @click="save">保存</ms-button>
     <ms-button variant="outline" size="sm">取消</ms-button>
-  </ms-config-provider>
+    <template #overlay>
+      <ms-feedback-host />
+    </template>
+  </ms-page>
 </template>
 
 <script setup lang="ts">
+import { showMsToast, syncMsNavBar } from '@/uni_modules/ms-ui'
+
+onPageShow(() => {
+  syncMsNavBar()
+})
+
 function save(): void {
-  uni.showToast({ title: '已保存', icon: 'none' })
+  showMsToast({ message: '已保存', type: 'success' })
 }
 </script>
 ```
+
+未使用 `<ms-page>` 时，请在页面根 `<view>` 绑定 `:class="msThemeClass('page')"`。
+
+装完可运行 `ms-ui-doctor.mjs . --print-snippets` 获取完整配置片段。
+
+完整 `theme.json`、`ms-feedback-dialog` 与小程序 `usingComponents` 见 [接入清单与排障](/uniappx/troubleshooting)。
 
 </div>
 
@@ -244,13 +264,6 @@ page { --ms-color-primary: #5050d0; }
 | `ms-markdown` | `1.1.0` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
 | `ms-svg` | `1.1.0` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
 | `ms-webview` | `1.1.0` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
-| [Auth Bar 登录协议栏](/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
-| [China Input 证件车牌输入](/uniappx/components/china-input) | `ms-china-input` · ms-kits |
-| [Pay Sheet 收银台](/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |
-| [Permission Banner 权限说明浮层](/uniappx/components/permission-banner) | `ms-permission-banner` · ms-kits |
-| [Privacy Modal 隐私弹窗](/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
-| [Share Sheet 分享海报面板](/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
-
 
 ## 全部组件索引（151 篇）
 
@@ -403,7 +416,7 @@ page { --ms-color-primary: #5050d0; }
 | [Feedback Host 反馈宿主](/uniappx/components/feedback-host) | `ms-feedback-host` |
 | [Floating Panel 浮动面板](/uniappx/components/floating-panel) | `ms-floating-panel` |
 
-### 媒体与高级交互（7）
+### 媒体与高级交互（15）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -422,6 +435,17 @@ page { --ms-color-primary: #5050d0; }
 | [Prompts 提示词胶囊](/uniappx/components/prompts) | `ms-prompts` |
 | [Thinking 深度思考](/uniappx/components/thinking) | `ms-thinking` |
 | [Voice Input 语音输入](/uniappx/components/voice-input) | `ms-voice-input` |
+
+### 业务合规套件（6）
+
+| 组件 | 标签 |
+| --- | --- |
+| [Auth Bar 登录协议栏](/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
+| [China Input 证件车牌输入](/uniappx/components/china-input) | `ms-china-input` · ms-kits |
+| [Pay Sheet 收银台](/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |
+| [Permission Banner 权限说明浮层](/uniappx/components/permission-banner) | `ms-permission-banner` · ms-kits |
+| [Privacy Modal 隐私弹窗](/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
+| [Share Sheet 分享海报面板](/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
 
 ### 可选扩展包（8）
 

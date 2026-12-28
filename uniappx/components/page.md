@@ -69,7 +69,7 @@ function onDemoNavbarBack(): void {
 
 - 弹窗、抽屉与 `<ms-feedback-host />` 建议放入 `#overlay` 槽，避免切态销毁或裁切。
 - 使用 `beforeBack` 时，在页面 `onBackPress` 中调用 `handleBackPress(e)` 接入拦截。
-- 设 `auto-theme` 可自动同步暗色、品牌主题与字号缩放，无需额外包裹容器。
+- `autoTheme` 默认为 `true`，开箱自动同步暗色、品牌预设与字号缩放；需关闭时传 `:auto-theme="false"`。
 
 ## Props
 
@@ -88,7 +88,7 @@ function onDemoNavbarBack(): void {
 | navbarTransparent | `boolean` | `false` | 导航栏透明模式（开启时悬浮于内容之上） |
 | navbarFixed | `boolean \| null` | `null` | 导航栏是否固定定位（`null` 时跟随 `navbarTransparent`） |
 | surface | `'page' \| 'card'` | `'page'` | 页面背景层：`page`（灰底）或 `card`（卡片白底） |
-| autoTheme | `boolean` | `false` | 自动在根节点挂载 `msThemeClass()`（暗色、品牌预设、适老化大字），免去外包 `<view>` |
+| autoTheme | `boolean` | `true` | 自动在根节点挂载 `msThemeClass()`（暗色、品牌预设、适老化大字），免去外包 `<view>` |
 | scrollable | `boolean` | `true` | 内容区是否内置纵向 `<scroll-view>` 滚动 |
 | scrollTop | `number` | `0` | 纵向滚动位置 px（`scrollable` 为 `true` 时生效） |
 | scrollIntoView | `string` | `''` | 滚动至指定子元素 `id`（`scrollable` 为 `true` 时生效） |

@@ -96,7 +96,9 @@ function onRename(val: string): void {
 - 正文超过 160 字或显式传 `scrollable` 时自动切入定高 `scroll-view`（上限为视口高度 45%），防止底部操作按钮被挤出屏幕。
 - 异步确认加载期间自动锁定关闭按钮、遮罩点击、Esc 键与 Android 返回键，防止请求未完成时误关弹窗。
 - `beforeConfirmTimeout` 默认 `15000`ms，若接口挂起超时会自动解除加载锁，不会永久卡死界面。
-- 需要零模板直接弹窗时，也可配合页面中的 `<ms-feedback-host />` 调用命令式 `msModal()`。
+- 零模板弹窗请导入 `showMsModal()`（避免与 `<ms-modal>` 同名遮蔽）。
+- App/Web 注册 `ms-feedback-dialog` 可覆盖 tabBar；未注册请挂 `<ms-feedback-host />`。
+- 完整注册片段见[接入清单与排障](/uniappx/troubleshooting)。
 :::
 
 ## Props

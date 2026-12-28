@@ -167,7 +167,7 @@ Special characters in Redis passwords (`@`, `:`, `/`, `?`, `#`, `%`) are percent
 
 ### Why does the Scheduled Tasks page say the scheduler is unreachable?
 
-The default trial Compose does not run PowerJob Server. Deploy PowerJob Server separately and set `POWERJOB_ENABLED=true`; see [Scheduled tasks](/en/boot/features/job).
+The default full-stack Compose does not run PowerJob Server. Deploy PowerJob Server separately and set `POWERJOB_ENABLED=true`; see [Scheduled tasks](/en/boot/features/job).
 
 ### Why can heavy login bursts return HTTP 503?
 

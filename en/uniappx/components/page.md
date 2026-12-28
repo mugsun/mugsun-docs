@@ -69,7 +69,7 @@ function onDemoNavbarBack(): void {
 
 - Mount modals, sheets, and `<ms-feedback-host />` inside the `#overlay` slot so overlays are never clipped by `<scroll-view>` or destroyed when `status` changes.
 - When using `beforeBack`, forward your page's `onBackPress` handler to `handleBackPress(e)` to guard system hardware back presses as well.
-- Enable `auto-theme` to bind dark mode, brand presets, and font-scale classes directly on `<ms-page>` without an extra wrapper `<view>`.
+- `autoTheme` defaults to `true`, binding dark mode, brand presets, and font-scale classes directly on `<ms-page>`; pass `:auto-theme="false"` to opt out.
 
 ## Props
 
@@ -88,7 +88,7 @@ function onDemoNavbarBack(): void {
 | navbarTransparent | `boolean` | `false` | Renders a transparent floating navbar over page content |
 | navbarFixed | `boolean \| null` | `null` | Pins the navbar in fixed position (`null` follows `navbarTransparent`) |
 | surface | `'page' \| 'card'` | `'page'` | Background surface tone (`page` neutral canvas or `card` elevated surface) |
-| autoTheme | `boolean` | `false` | Automatically attaches `msThemeClass()` (dark mode, brand preset, font scale) on the root element |
+| autoTheme | `boolean` | `true` | Automatically attaches `msThemeClass()` (dark mode, brand preset, font scale) on the root element |
 | scrollable | `boolean` | `true` | Wraps body content in a vertical `<scroll-view>` |
 | scrollTop | `number` | `0` | Controlled vertical scroll offset in px (effective when `scrollable` is `true`) |
 | scrollIntoView | `string` | `''` | Target child element `id` to scroll into view (effective when `scrollable` is `true`) |
