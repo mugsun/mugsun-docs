@@ -2,8 +2,18 @@ import { defineConfig } from 'vitepress'
 import { generateLlmsArtifacts } from './llms'
 import { taskLists } from './task-lists'
 
-/** Site root default for docs.mugsun.com; use DOCS_BASE=/mugsun-docs/ only for github.io project path. */
+/** Site root default for mugsun.com; use DOCS_BASE=/mugsun-docs/ only for github.io project path. */
 const base = process.env.DOCS_BASE ?? '/'
+const SITE_ORIGIN = 'https://mugsun.com'
+
+function canonicalUrl(relativePath: string): string | null {
+  if (!relativePath || relativePath === '404.md') return null
+  const clean = relativePath
+    .replace(/(^|\/)index\.md$/, '$1')
+    .replace(/\.md$/, '')
+  const cleanBase = base.endsWith('/') ? base : `${base}/`
+  return `${SITE_ORIGIN}${cleanBase}${clean}`
+}
 
 export const shared = defineConfig({
   // Browser tab / SEO title. Nav bar text is hidden via siteTitle: false
@@ -13,7 +23,15 @@ export const shared = defineConfig({
   base,
   cleanUrls: true,
   sitemap: {
-    hostname: 'https://docs.mugsun.com',
+    hostname: SITE_ORIGIN,
+  },
+  transformHead({ pageData }) {
+    const url = canonicalUrl(pageData.relativePath)
+    if (!url) return
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+    ]
   },
   // Dark is the default look. The switch in the nav bar still offers light.
   appearance: 'dark',
@@ -39,11 +57,17 @@ export const shared = defineConfig({
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'mugsun' }],
     // Social cards require an absolute image URL
-    ['meta', { property: 'og:image', content: 'https://docs.mugsun.com/brand/banners/github-og-1200x630.png' }],
+    ['meta', { property: 'og:image', content: `${SITE_ORIGIN}/brand/banners/github-og-1200x630.png` }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'theme-color', content: '#111111' }],
     // The home page hides what scrolls into view later; it must know before the first paint that scripts run.
     ['script', {}, "document.documentElement.classList.add('js')"],
+    // Mirror shared .mugsun.com theme cookie into VitePress storage before check-dark-mode runs (zero flash).
+    [
+      'script',
+      {},
+      "(function(){try{var h=location.hostname;if(h==='mugsun.com'||h.endsWith('.mugsun.com')){var m=document.cookie.match(/(?:^|;\\s*)mugsun_theme=(dark|light)(?:;|$)/);if(m)localStorage.setItem('vitepress-theme-appearance',m[1]);}}catch(e){}})();",
+    ],
   ],
   themeConfig: {
     // Logo already ships MS mark + MUGSUN wordmark; hide duplicate <span>mugsun</span>

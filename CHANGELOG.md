@@ -9,6 +9,10 @@
 
 ### 变更
 
+- 主站规范域名迁移至 `mugsun.com`，统一顶栏入口与跨子域主题语言同步
+  - 将 `sitemap`、`og:image`、`robots.txt`、`llms.txt` 与演示源迁至 `mugsun.com`
+  - 顶栏调整为 6 项直达 `start.mugsun.com`（同标签打开），同步升级双语首页主按钮
+  - 新增 `.mugsun.com` Cookie 预渲染同步与 `scripts/deploy-aliyun.sh` 原子发布脚本
 - 同步 `mugsun-start` 瑞士印刷规格单与全画幅检视器中英文文档及 2x 截图
   - 更新 `start/index.md` 与 `en/start/index.md`，同步规格单版式与「检视源码与步骤」说明
   - 同步主页、介绍、升级指南与双语 README 的界面口径，替换双语新版截图

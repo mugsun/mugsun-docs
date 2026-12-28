@@ -16,7 +16,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           { text: 'ms-ui 组件库', link: '/uniappx/', activeMatch: '/uniappx/' },
         ],
       },
-      { text: '性能基准', link: '/guide/benchmark', activeMatch: '/guide/benchmark' },
+      { text: '创建工程', link: 'https://start.mugsun.com/', target: '_self', rel: '', noIcon: true },
       {
         text: '更多',
         items: [
@@ -25,12 +25,13 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
             items: [
               { text: '埋点 SDK', link: '/track/', activeMatch: '/track/' },
               { text: 'Core 公共库', link: '/core/', activeMatch: '/core/' },
-              { text: '项目生成器', link: '/start/', activeMatch: '/start/' },
+              { text: '生成器文档', link: '/start/', activeMatch: '/start/' },
             ],
           },
           {
             text: '实证与体验',
             items: [
+              { text: '性能基准', link: '/guide/benchmark' },
               { text: '安全与工程质量', link: '/guide/security' },
               { text: '信创与多数据库', link: '/guide/xinchuang' },
               { text: '生产部署与上线', link: '/guide/production' },

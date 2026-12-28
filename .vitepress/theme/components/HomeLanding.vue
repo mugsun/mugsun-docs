@@ -22,10 +22,23 @@ let sectionsHandle: { setTheme(dark: boolean): void; destroy(): void; setLivePau
 
 const MODES = ['track', 'gis', 'ai'] as const
 
+const sameSite = (link?: string) => !!link && /^https:\/\/(?:[a-z0-9-]+\.)?mugsun\.com(?:\/|$|\?|#)/i.test(link)
 const external = (link?: string) => !!link && /^(https?:)?\/\//.test(link)
 const href = (link?: string) => (!link ? undefined : external(link) ? link : withBase(link))
-const target = (link?: string) => (external(link) ? '_blank' : undefined)
-const rel = (link?: string) => (external(link) ? 'noopener' : undefined)
+const opensNewTab = (link?: string, explicitTarget?: string) => {
+  if (explicitTarget) return explicitTarget !== '_self'
+  return external(link) && !sameSite(link)
+}
+const target = (link?: string, explicitTarget?: string) =>
+  explicitTarget
+    ? explicitTarget === '_self'
+      ? undefined
+      : explicitTarget
+    : opensNewTab(link)
+      ? '_blank'
+      : undefined
+const rel = (link?: string, explicitTarget?: string) =>
+  opensNewTab(link, explicitTarget) ? 'noopener' : undefined
 const pad = (n: number) => String(n).padStart(2, '0')
 const lines = (v: string | string[]) => (Array.isArray(v) ? v : [v])
 
@@ -216,8 +229,8 @@ onBeforeUnmount(() => {
               class="btn"
               :class="a.theme === 'brand' ? 'btn-main' : 'btn-alt'"
               :href="href(a.link)"
-              :target="target(a.link)"
-              :rel="rel(a.link)"
+              :target="target(a.link, a.target)"
+              :rel="rel(a.link, a.target)"
             >
               {{ a.text }}
               <svg
@@ -752,8 +765,8 @@ onBeforeUnmount(() => {
             class="btn"
             :class="a.theme === 'brand' ? 'btn-main' : 'btn-alt'"
             :href="href(a.link)"
-            :target="target(a.link)"
-            :rel="rel(a.link)"
+            :target="target(a.link, a.target)"
+            :rel="rel(a.link, a.target)"
           >
             {{ a.text }}
             <svg

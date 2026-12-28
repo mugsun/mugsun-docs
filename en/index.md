@@ -27,11 +27,11 @@ landing:
       ai: AI
     lead: Backend and admin console ship together, proven by 10M-row five-database benchmarks, GM/T security, and 103-route real-UI E2E. Leave out optional modules you don't need.
     actions:
+      - text: Create project
+        link: https://start.mugsun.com/?lang=en
+        theme: brand
       - text: 5-min quickstart
         link: /en/guide/getting-started
-        theme: brand
-      - text: Benchmarks
-        link: /en/guide/benchmark
         theme: alt
       - text: Try ms-ui live
         link: /en/demo#ms-ui
@@ -429,14 +429,14 @@ landing:
     title: Launch mugsun 1.0.0 on your machine
     text: Three Docker commands start the full platform locally, or jump straight into the interactive ms-ui H5 demo.
     actions:
+      - text: Create project
+        link: https://start.mugsun.com/?lang=en
+        theme: brand
       - text: 5-min quickstart
         link: /en/guide/getting-started
-        theme: brand
+        theme: alt
       - text: Try ms-ui live
         link: /en/demo#ms-ui
-        theme: alt
-      - text: View on GitHub
-        link: https://github.com/mugsun
         theme: alt
   footer:
     tagline: Open-source full-stack enterprise admin platform · 1.0.0 MIT

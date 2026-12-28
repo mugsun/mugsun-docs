@@ -26,11 +26,11 @@ landing:
       ai: AI
     lead: 后端与管理后台配套交付，千万级五库压测、国密等保与 103 页真 UI E2E 实证。埋点、GIS 与 AI 按需打包，用不到的可以不带。
     actions:
+      - text: 创建工程
+        link: https://start.mugsun.com/
+        theme: brand
       - text: 5 分钟快速开始
         link: /guide/getting-started
-        theme: brand
-      - text: 性能压测基准
-        link: /guide/benchmark
         theme: alt
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
@@ -430,14 +430,14 @@ landing:
     title: 现在就在本机跑起来看看
     text: 三条 Docker 命令即可体验全套 1.0.0 平台，也可以先在浏览器点开 ms-ui 实时演示。
     actions:
+      - text: 创建工程
+        link: https://start.mugsun.com/
+        theme: brand
       - text: 5 分钟快速开始
         link: /guide/getting-started
-        theme: brand
+        theme: alt
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
-        theme: alt
-      - text: 在 GitHub 上查看
-        link: https://github.com/mugsun
         theme: alt
   footer:
     tagline: 开源企业级全栈中后台平台 · 1.0.0 MIT

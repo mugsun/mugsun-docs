@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { encodeQrSvg } from './qr-svg'
 
-const LIVE_DEMO_ORIGIN = 'https://docs.mugsun.com'
+const LIVE_DEMO_ORIGIN = 'https://mugsun.com'
 const DEMO_THEME_STORAGE_KEY = 'ms-demo-theme'
 
 const props = withDefaults(

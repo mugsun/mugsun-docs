@@ -16,7 +16,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           { text: 'ms-ui Components', link: '/en/uniappx/', activeMatch: '/en/uniappx/' },
         ],
       },
-      { text: 'Benchmarks', link: '/en/guide/benchmark', activeMatch: '/en/guide/benchmark' },
+      { text: 'Create', link: 'https://start.mugsun.com/?lang=en', target: '_self', rel: '', noIcon: true },
       {
         text: 'More',
         items: [
@@ -25,12 +25,13 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
             items: [
               { text: 'Analytics SDK', link: '/en/track/', activeMatch: '/en/track/' },
               { text: 'Core libraries', link: '/en/core/', activeMatch: '/en/core/' },
-              { text: 'Project generator', link: '/en/start/', activeMatch: '/en/start/' },
+              { text: 'Generator docs', link: '/en/start/', activeMatch: '/en/start/' },
             ],
           },
           {
             text: 'Proof & Demo',
             items: [
+              { text: 'Benchmarks', link: '/en/guide/benchmark' },
               { text: 'Security & quality', link: '/en/guide/security' },
               { text: 'Xinchuang & multi-DB', link: '/en/guide/xinchuang' },
               { text: 'Production & go-live', link: '/en/guide/production' },
