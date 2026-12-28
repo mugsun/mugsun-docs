@@ -141,6 +141,8 @@ node dist/cli.js order-svc --type starter-service \
 - 浏览器通过 Cache API 缓存上游静态分片，在 Web Worker 内免重压秒拼增量补丁后直接保存。
 - 浏览器不支持 Worker 或缓存异常时，自动经 `/api/v1/generate/prepare` 回退到原生下载流。
 - `/starter.zip` 按路径排序并固定时间戳，保留 `mvnw` 与 `*.sh` 的 `0755` 权限，交付项可逐项开关。
+- 在 `*.mugsun.com` 启用 64px 统一导航及 `.mugsun.com` 主题与语言 Cookie 预绘制同步。
+- 支持默认关闭、环境变量驱动的 51.LA V6 与 Clarity 统计，表单输入自动 `data-clarity-mask`。
 
 ## 本地自托管与部署
 

@@ -32,13 +32,17 @@ description: 在浏览器直接交互体验 ms-ui H5 演示，或用 Docker 在�
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
+默认拉取 GHCR 多架构预构建镜像免编译启动；如需从源码重建镜像，请追加 `--build`。
+
 打开 <http://127.0.0.1:8088>，用 `admin` 和最后一条命令打印的口令登录。
 
-![登录后看到的工作台](/screenshots/pc-workbench.png)
+![零位图左右分屏白标登录舞台](/screenshots/pc-login.png)
+
+![登录后看到的 2:1 现代工作台](/screenshots/pc-workbench.png)
 
 登录后推荐按以下顺序体验：
 
@@ -64,7 +68,9 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 </div>
 
-完整命令与放行规则见[只读演示模式](/boot/demo-mode)。
+仓库 `deploy/demo/` 已内置一键部署套件，含 GHCR 预构建镜像拉取与 Caddy 2 自动 HTTPS。
+
+完整命令、一键重置与放行规则见[只读演示模式](/boot/demo-mode)。
 
 ## 下一步
 
@@ -72,7 +78,7 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 - [快速开始](/guide/getting-started) 查看本机源码开发与常用端口覆盖参数。
 - [生产部署与上线指南](/guide/production) 准备上公网前的拓扑、密钥脚本与检查清单。
-- [ms-ui 文档](/uniappx/) 查看全部 151 篇交互组件文档与 9 套场景模板。
+- [ms-ui 文档](/uniappx/) 查看 137 个核心组件（共 151 篇实时交互文档页）与 9 套场景模板。
 - [只读演示模式](/boot/demo-mode) 了解公开演示环境的安全隔离与维护方式。
 
 </div>

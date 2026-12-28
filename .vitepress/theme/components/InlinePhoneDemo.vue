@@ -25,7 +25,7 @@ const isEn = computed(() => (lang.value || '').toLowerCase().startsWith('en'))
 const presets = computed(() =>
   isEn.value
     ? [
-        { label: 'Home', path: 'pages/index/index', note: '151 components & 9 scenes index' },
+        { label: 'Home', path: 'pages/index/index', note: '137 core components (151 docs pages) & 9 scenes' },
         { label: 'Button', path: 'pages/demo/basic/button', note: 'Themes, variants, sizes & loading' },
         { label: 'Form', path: 'pages/demo/form/form', note: 'Validation, inputs & submit bar' },
         { label: 'Chart', path: 'pages/demo/media/chart', note: 'Line, bar, pie & radar charts' },
@@ -216,8 +216,8 @@ onBeforeUnmount(() => {
         <p class="ms-ipd-lead">
           {{
             isEn
-              ? 'Built from mugsun-uniappx-ui (ms-ui 1.0.4, 151 components & 9 scenes). Switch pages or toggle dark mode live.'
-              : '由 mugsun-uniappx-ui（ms-ui 1.0.4，151 个组件与 9 套场景）实时编译，可直接切换页面与深浅色主题。'
+              ? 'Built from mugsun-uniappx-ui (ms-ui 1.0.3, 137 core components / 151 docs pages & 9 scenes). Switch pages or toggle dark mode live.'
+              : '由 mugsun-uniappx-ui（ms-ui 1.0.3，137 个核心组件 / 151 篇文档页与 9 套场景）实时编译，可直接切换页面与深浅色主题。'
           }}
         </p>
 

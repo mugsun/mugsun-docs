@@ -1,23 +1,29 @@
 # Workbench
 
-The workbench is the landing screen after sign-in, bringing together tenant stats, pending approvals, announcements, release notes, and a dockable AI assistant drawer.
+The workbench is the landing screen after sign-in, using a full-width `2:1` asymmetric layout: a unified identity and tenant context bar on top, metrics, trends, and work queue on the left canvas, and utility cards on the right rail.
 
 ![The workbench after sign-in](/screenshots/pc-workbench.png)
 
 ## What is on the workbench
 
+Data comes from `GET /api/system/workbench/overview`, organized across the context strip and two columns:
+
 | Area | Content |
 | --- | --- |
-| Stat cards | User, department, and role totals plus your open tasks; click any card to jump to its page |
-| User Status Distribution | Breakdown of active and disabled users in the current tenant |
-| Users per Tenant | Bar chart of user counts across tenants |
-| My Todos | Up to 6 workflow tasks awaiting your action |
-| Announcements | Latest 6 announcements with unread count next to the title |
-| Changelog | Current frontend build version and latest 6 release records |
-| Shortcuts | Personal quick links to frequently used pages |
+| Context strip (top) | Time-aware greeting, handle, highest-priority role badge, current tenant badge, last login summary, and enabled module pills |
+| KPI tiles (left row 1) | User, department, and role totals plus open todos (with active rate and dept average); click any tile to navigate |
+| 7-day activity trend (left row 2) | Line chart from `activity7d` tracking operations and logins with `todayOperCount` / `todayLoginCount` summary |
+| User status donut (left row 3, left) | Active vs. disabled user breakdown in the current tenant (brand blue for active, neutral gray for disabled) |
+| Tenant / dept ranking (left row 3, right) | Horizontal ranked progress bars for `tenantUser` and `deptUser`; super admins or all-tenant view can toggle between them |
+| My Todos / Recent Ops (left row 4) | Tabbed card switching between workflow todos and `myRecentOps`; defaults to Recent Ops when there are no todos |
+| Shortcuts (right row 1) | Personal quick links to frequently used pages with inline editing |
+| Announcements (right row 2) | Latest 6 announcements with pinned tag and unread badge next to the title |
+| Changelog (right row 3) | Current frontend build version and latest 6 release records |
 
-- Stat cards and User Status Distribution reflect only the current tenant.
-- "Users per Tenant" is shown only to the platform super admin or when viewing all tenants; platform tenant `000000` displays as "Platform" when unnamed.
+- The tenant badge reads `currentTenantId`, `currentTenantName`, and `tenantViewAll` so it stays unified with the header user menu.
+- Last login metadata reads `myLastLogin` (time, IP, location, browser, OS); loopback addresses display as localhost.
+- Tenant distribution is shown only to platform super admins or in all-tenant view; unnamed platform tenant `000000` displays as Platform.
+- KPI tiles, user status distribution, and department distribution reflect only the current tenant.
 
 ## Changelog card
 

@@ -25,7 +25,7 @@ landing:
       track: analytics
       gis: GIS
       ai: AI
-    lead: Backend and admin console ship together, proven by 10M-row five-database benchmarks, GM/T security, and 103-route real-UI E2E. Leave out optional modules you don't need.
+    lead: Backend and admin console ship together, proven by 10M-row five-database benchmarks, GM/T security, and 103-route real-UI E2E. Zero-raster white-labeling works out of the box; optional modules stay trimmable.
     actions:
       - text: Create project
         link: https://start.mugsun.com/?lang=en
@@ -36,7 +36,7 @@ landing:
       - text: Try ms-ui live
         link: /en/demo#ms-ui
         theme: alt
-    note: All you need to try it is Docker. Three commands launch the full admin console locally.
+    note: Only Docker is required. Pull prebuilt GHCR multi-arch images and launch the full console in ~60 seconds.
     # The globe on the right of the first screen and the panel under it. The numbers come from a local demo environment.
     globe:
       hint: Drag to turn the globe
@@ -116,13 +116,13 @@ landing:
       label: Median P50 latency across all 103 routes on 10.07M-row PostgreSQL 16 with 100% pass rate
     - value: 5 databases
       label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
-    - value: 151 components
-      label: ms-ui cross-platform library with 9 scene templates and 151 interactive H5 docs pages
+    - value: 137 components
+      label: ms-ui v1.0.3 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
     - value: 100%
       label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
     title: Inspect real screens, or tap live H5
-    lead: Real 1.0.0 screenshots from a local run; switch to Mobile components to interact with the live ms-ui H5 demo right inside the window.
+    lead: Real 1440×900 @2x screenshots from a local run with light/dark switching; open Mobile components to interact with live ms-ui H5 right here.
     more: Read the docs
     list: Preview
     theme:
@@ -130,50 +130,57 @@ landing:
       dark: Dark
       light: Light
     items:
-      - title: Workbench
-        text: Key metrics, workflow tasks, announcements, version log, and the AI assistant drawer in one place.
+      - title: White-label Login Stage
+        text: Zero-raster frosted-glass micro-vector artwork. Edit authStage.ts and systemInfo to rebrand in one minute, auto-adapting to theme and brand color.
+        src: /screenshots/pc-login.png
+        dark: /screenshots/pc-login-dark.png
+        alt: mugsun 1.0.0 zero-raster split-screen white-label login stage
+        label: Auth / White-label Login Stage
+        link: /en/guide/brand
+      - title: 2:1 Modern Workbench
+        text: 7-day activity trend, department user distribution, personal recent actions, unified tenant/identity header, and dockable AI assistant drawer.
         src: /screenshots/pc-workbench.png
         dark: /screenshots/pc-workbench-dark.png
-        alt: mugsun 1.0.0 admin console workbench
+        alt: mugsun 1.0.0 admin console 2:1 full-width workbench
         label: Workbench
         link: /en/pc/workbench
       - title: Analytics overview
-        text: Traffic trends, sources, and top pages on one screen, dogfooding the browser SDK out of the box.
+        text: The console dogfoods the browser SDK into an isolated database — traffic trends, sources, and top pages stay strictly self-hosted.
         src: /readme/track-overview-en.png
         dark: /screenshots/track/track-overview-dark-en.png
         alt: The analytics overview page
         label: Analytics / Overview
         link: /en/track/
       - title: Map workspace
-        text: Draw points, lines, and polygons, save scenes, and switch between 2D OpenLayers and 3D Cesium.
+        text: Draw points, lines, and polygons, save scenes, and switch between 2D OpenLayers and 3D Cesium backed by PostGIS.
         src: /screenshots/gis/gis-workspace.png
         dark: /screenshots/gis/gis-workspace-dark.png
         alt: The GIS map workspace
         label: GIS / Map
         link: /en/pc/gis
       - title: AI app orchestration
-        text: Wire LLMs, knowledge bases, and MCP tools on a visual canvas with quotas and token billing.
+        text: Wire LLMs, RAG knowledge bases, and MCP tools on a visual canvas with quota alerts and token billing.
         src: /screenshots/pc/ai-app-orchestration.png
         dark: /screenshots/pc/ai-app-orchestration-dark.png
         alt: The app orchestration canvas with node properties on the right
         label: AI Center / App orchestration
         link: /en/pc/designer#ai-app-orchestration
       - title: Menus and permissions
-        text: Maintain routes, button grants, and API scopes in one place; the console renders what the backend returns.
+        text: Routes, buttons, and API scopes are served from the backend and enforced alongside 6-rule @DataScope row isolation.
         src: /readme/system-menu.png
         dark: /screenshots/pc/system-menu-dark.png
         alt: The menu management page under System
         label: System / Menus
         link: /en/boot/permissions
       - title: Code generation
-        text: Import tables or model with AI, then preview backend, Vue 3, and menu SQL files before downloading.
+        text: Import tables or model with AI, then preview Java, Vue 3, and menu SQL files individually before downloading.
         src: /screenshots/codegen/gen-preview.png
         dark: /screenshots/codegen/gen-preview-dark.png
         alt: The code generation preview dialog
         label: Low-code / Code generation
         link: /en/boot/codegen/
       - title: Mobile components (Live H5)
-        text: Click to launch the live interactive ms-ui H5 phone demo right here with dark and light theme sync.
+        text: Click to launch the live interactive ms-ui v1.0.3 H5 phone demo right here with dark and light theme sync.
         src: /readme/uniappx-demo.png
         alt: Live ms-ui mobile component demo
         label: ms-ui live H5 demo
@@ -219,6 +226,7 @@ landing:
         mod: gis
       - text: System Settings
         current: true
+      - text: Tenant
       - text: Open Platform
       - text: AI Center
         mod: ai
@@ -282,7 +290,7 @@ landing:
           db: [PostgreSQL, MySQL, openGauss, DM8, KingbaseES]
       - kind: open
         title: Security, Open API and MCP
-        text: Bounded Argon2id, TOTP MFA, SM3+SM2 audit hash chains, plus OAuth2, API keys, and authenticated MCP.
+        text: Bounded Argon2id, TOTP MFA, SM3+SM2 audit chains, sanitized errors, plus OAuth2, API keys, and authenticated MCP.
         link: /en/guide/security
         demo:
           again: Sent again unchanged
@@ -314,11 +322,17 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.0.4
-        text: uni-app x Vapor-mode library with 151 components, 9 scene templates, and live H5 previews in the docs.
+        role: Mobile UI · v1.0.3
+        text: uni-app x Vapor-mode library with 137 core components, 151 live H5 docs pages, and 9 scene templates.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
+      - name: mugsun-app
+        role: Mobile Starter · 1.0.0
+        text: Vapor-mode starter built on ms-ui with 4-tab / 18-route shell, offline queue, appearance studio, and AI MCP gate.
+        tags: [uni-app x, ms-ui, TypeScript]
+        link: /en/app/
+        repo: https://github.com/mugsun/mugsun-app
       - name: mugsun-core
         role: Shared library · 1.0.0
         text: Published on Maven Central with a BOM, core utilities, and 16 Spring Boot 4 Starters.
@@ -334,11 +348,11 @@ landing:
   start:
     title:
       - Three commands,
-      - running locally in 5 minutes
-    lead: No JDK or Node required — only Docker. PostgreSQL, Redis, backend, and console all start in containers.
+      - running locally in 60 seconds
+    lead: No JDK or Node required — only Docker. Pulls prebuilt GHCR multi-arch images by default with zero local compile.
     steps:
       - title: Clone and launch
-        text: The first run builds images locally and initializes the single-baseline schema automatically.
+        text: Pulls GHCR 1.0.0 multi-arch images and initializes the baseline schema automatically; add --build to rebuild from source.
       - title: Print the admin password
         text: The random initial password lives in an isolated volume and is revealed by the third command.
       - title: Sign in and explore
@@ -350,8 +364,8 @@ landing:
       - comment: Clone the backend repository
         cmd: git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
         step: 0
-      - comment: Build images and start the full 1.0.0 stack
-        cmd: docker compose -f docker-compose.full.yml up -d --build
+      - comment: Pull GHCR prebuilt images and launch (add --build to compile from source)
+        cmd: docker compose -f docker-compose.full.yml up -d
         step: 0
       - comment: Print the generated admin password
         cmd: docker compose -f docker-compose.full.yml run --rm init show
@@ -377,7 +391,7 @@ landing:
           - text: Live demo
             link: /en/demo
       - title: Evaluate performance, security & Xinchuang
-        text: Verified benchmarks, compliance controls, and multi-DB proofs.
+        text: Verified benchmarks, compliance controls, multi-DB proofs, and white-label docs.
         links:
           - text: Benchmarks
             link: /en/guide/benchmark
@@ -385,6 +399,8 @@ landing:
             link: /en/guide/security
           - text: Xinchuang & multi-DB
             link: /en/guide/xinchuang
+          - text: Brand & white-label
+            link: /en/guide/brand
       - title: Build backend APIs
         text: Go from one endpoint to full CRUD and code generation.
         links:
@@ -453,7 +469,7 @@ landing:
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.0.4
+            note: Mobile v1.0.3
             link: /en/uniappx/
           - text: mugsun-app
             note: App Starter 1.0.0

@@ -13,8 +13,10 @@ With Docker (Compose v2.17+), three commands launch the complete backend, admin 
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml up -d
 ```
+
+Pulls prebuilt multi-arch GHCR images with zero local compilation. Add `--build` when rebuilding from modified source code.
 
 Checkpoint: `docker compose -f docker-compose.full.yml ps` shows all containers as `Up (healthy)`.
 

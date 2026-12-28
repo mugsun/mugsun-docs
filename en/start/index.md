@@ -141,6 +141,8 @@ Click "Inspect Source & Steps" in the bottom dock to open the full-canvas inspec
 - The browser caches immutable upstream bundles in Cache API and splices lightweight overlays in a Web Worker without recompression.
 - When Worker or Cache API is unavailable, downloads fall back seamlessly to `/api/v1/generate/prepare` and native `GET /starter.zip?rev=...`.
 - `/starter.zip` sorts entries in POSIX order with a fixed timestamp and preserves `0755` permissions on `mvnw` and `*.sh`; delivery files toggle individually.
+- On `*.mugsun.com`, shares the 64px unified navigation bar and pre-paint theme/language cookies across subdomains (defaulting to dark without white flash).
+- Ships opt-in, env-driven 51.LA V6 and Microsoft Clarity analytics (disabled by default, zero hardcoded IDs, `data-clarity-mask` on form inputs).
 
 ## Self-hosting and local deployment
 

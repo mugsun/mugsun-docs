@@ -44,7 +44,9 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### `ms-ui` 的源码、组件数量与 HBuilderX 版本要求？
 
-源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.4`），含 151 个组件与 9 套场景模板。
+源码以 MIT 开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.3`），含 151 组件与 9 套模板。
+
+151 个组件由 137 个核心组件、6 个合规组件与 8 个扩展包组成。
 
 需 `HBuilderX 5.38+`（推荐 `5.39+`）并开启蒸汽模式；文档站全量收录 151 篇组件页，见 [ms-ui 概述](/uniappx/)。
 
@@ -52,7 +54,7 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### 用 Docker 启动还需要本机装 JDK 或 Node 吗？
 
-不需要。[快速开始](/guide/getting-started)中的 `docker-compose.full.yml` 会在容器内完成构建并启动全套服务。
+不需要。[快速开始](/guide/getting-started)中的 `docker-compose.full.yml` 默认直接拉取 GHCR 多架构预构建镜像并启动全套服务。
 
 ### 从源码启动需要本地安装 `mugsun-core` 吗？
 
@@ -73,7 +75,7 @@ PowerJob、MinIO、外部向量库与第三方短信均按需接入，默认开�
 | 命令 | 启动范围 |
 | --- | --- |
 | `docker compose up -d` | 仅 PostgreSQL（5432）与 Redis（6379），用于源码本地开发 |
-| `docker compose -f docker-compose.full.yml up -d --build` | 后端、管理后台、PostgreSQL 与 Redis 全套试用环境 |
+| `docker compose -f docker-compose.full.yml up -d` | 拉取 GHCR 预构建镜像，起后端、管理后台、PostgreSQL 与 Redis（加 `--build` 改从源码构建） |
 
 ### 5432 或 6379 端口被占用怎么办？ {#port-conflict}
 

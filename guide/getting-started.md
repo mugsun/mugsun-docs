@@ -13,8 +13,10 @@ description: 三条 Docker 命令 5 分钟在本机启动 mugsun 1.0.0，或从�
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml up -d
 ```
+
+默认拉取 GHCR 多架构预构建镜像，免本地编译；改源码后可加 `--build` 重新构建。
 
 看到 `docker compose -f docker-compose.full.yml ps` 全为 `Up (healthy)` 即完成启动。
 

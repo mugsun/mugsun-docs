@@ -44,7 +44,7 @@ There is no public hosted admin console yet; three Docker commands run the full 
 
 ### Where is the `ms-ui` source, component count, and required HBuilderX version?
 
-Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.4`), containing 151 components and 9 scene templates.
+Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.3`), containing 137 core components, 6 compliance components, and 8 addons (151 total) plus 9 scene templates.
 
 It requires `HBuilderX 5.38+` (recommended `5.39+`) in Vapor mode; this site hosts all 151 interactive component pages and 9 scene guides under [ms-ui overview](/en/uniappx/).
 
@@ -52,7 +52,7 @@ It requires `HBuilderX 5.38+` (recommended `5.39+`) in Vapor mode; this site hos
 
 ### Do I need JDK or Node installed for the Docker quickstart?
 
-No. `docker-compose.full.yml` in [Getting started](/en/guide/getting-started) builds and launches the entire stack inside containers.
+No. `docker-compose.full.yml` in [Getting started](/en/guide/getting-started) pulls prebuilt multi-arch GHCR images by default and launches the entire stack without local compilation.
 
 ### Do I need to build `mugsun-core` locally first?
 
@@ -73,7 +73,7 @@ The two Compose files serve different purposes:
 | Command | Services started |
 | --- | --- |
 | `docker compose up -d` | PostgreSQL (5432) and Redis (6379) only, for running from source |
-| `docker compose -f docker-compose.full.yml up -d --build` | Complete stack including backend, console, PostgreSQL, and Redis |
+| `docker compose -f docker-compose.full.yml up -d` | Pulls GHCR prebuilt images for backend, console, PostgreSQL, and Redis (add `--build` to rebuild from source) |
 
 ### Port 5432 or 6379 is already in use? {#port-conflict}
 

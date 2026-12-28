@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28",
+  "note": "Initial baseline pinned to previous already-synced SHAs so check-upstream-sync.py reports current drift until Phase 4 runs --update-baseline.",
+  "repos": {
+    "mugsun-pc": {
+      "path": "../mugsun-pc",
+      "lastSyncedSha": "bb6d5aafb43f353fb63b0ff633e4b33244d27fff"
+    },
+    "mugsun-boot": {
+      "path": "../mugsun-boot",
+      "lastSyncedSha": "1ffc631884948dfb2c729c065fdf0f08ee6c155b"
+    },
+    "mugsun-app": {
+      "path": "../mugsun-app",
+      "lastSyncedSha": "3296fb0009ba9a05d2de04f6f4778117c45b59a1"
+    },
+    "mugsun-start": {
+      "path": "../mugsun-start",
+      "lastSyncedSha": "fa770fb98f410901eea10d89b06ab33f2dcf4c69"
+    },
+    "mugsun-uniappx-ui": {
+      "path": "../mugsun-uniappx-ui",
+      "lastSyncedSha": "25bccc8ed5a420060e75e8806e9db81349875ead"
+    },
+    "mugsun-track": {
+      "path": "../mugsun-track",
+      "lastSyncedSha": "01c6afdbbeaea5b5a18caf51ddd6bb761dfbd34d"
+    },
+    "mugsun-core": {
+      "path": "../mugsun-core",
+      "lastSyncedSha": "71b33db62f3a5071f9b2a3bdab0d74af636b6fc5"
+    },
+    "mugsun-skills": {
+      "path": "../mugsun-skills",
+      "lastSyncedSha": "ff5053448c164dfadb03a6570dc39e63c606c318"
+    }
+  },
+  "rules": [
+    {
+      "id": "pc-auth-whitelabel",
+      "repo": "mugsun-pc",
+      "globs": [
+        "src/config/index.ts",
+        "src/config/modules/authStage.ts",
+        "src/views/auth/**",
+        "src/components/core/others/art-ambient-backdrop/**",
+        "src/components/core/views/exception/**",
+        "src/components/core/layouts/art-screen-lock/**"
+      ],
+      "docs": [
+        "index.md",
+        "en/index.md",
+        "pc/development.md",
+        "en/pc/development.md",
+        "pc/empty-state.md",
+        "en/pc/empty-state.md",
+        "guide/brand.md",
+        "en/guide/brand.md"
+      ],
+      "homepageSections": [
+        "showcase",
+        "features",
+        "paths"
+      ],
+      "screenshots": [
+        "pc-login",
+        "pc-login-dark",
+        "captcha-dialog"
+      ]
+    },
+    {
+      "id": "pc-workbench",
+      "repo": "mugsun-pc",
+      "globs": [
+        "src/views/dashboard/**"
+      ],
+      "docs": [
+        "pc/workbench.md",
+        "en/pc/workbench.md",
+        "index.md",
+        "en/index.md",
+        "demo.md",
+        "en/demo.md"
+      ],
+      "homepageSections": [
+        "showcase"
+      ],
+      "screenshots": [
+        "pc-workbench",
+        "pc-workbench-dark"
+      ]
+    },
+    {
+      "id": "pc-system",
+      "repo": "mugsun-pc",
+      "globs": [
+        "src/views/system/**"
+      ],
+      "docs": [
+        "pc/index.md",
+        "en/pc/index.md",
+        "boot/permissions.md",
+        "en/boot/permissions.md",
+        "boot/codegen/*.md",
+        "en/boot/codegen/*.md",
+        "boot/tenant/*.md",
+        "en/boot/tenant/*.md",
+        "boot/features/*.md",
+        "en/boot/features/*.md"
+      ],
+      "homepageSections": [
+        "showcase"
+      ],
+      "screenshots": [
+        "system-menu",
+        "system-menu-dark",
+        "system-roles",
+        "gen-preview",
+        "gen-preview-dark",
+        "tenant-list",
+        "tenant-package"
+      ]
+    },
+    {
+      "id": "pc-gis",
+      "repo": "mugsun-pc",
+      "globs": [
+        "modules/gis/**"
+      ],
+      "docs": [
+        "pc/gis.md",
+        "en/pc/gis.md",
+        "pc/gis-basemap.md",
+        "en/pc/gis-basemap.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "showcase"
+      ],
+      "screenshots": [
+        "gis-workspace",
+        "gis-workspace-dark",
+        "gis-lab-heatmap",
+        "gis-map"
+      ]
+    },
+    {
+      "id": "pc-track",
+      "repo": "mugsun-pc",
+      "globs": [
+        "modules/track/**"
+      ],
+      "docs": [
+        "track/*.md",
+        "en/track/*.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "showcase"
+      ],
+      "screenshots": [
+        "track-overview",
+        "track-overview-en",
+        "track-overview-dark",
+        "track-overview-dark-en",
+        "track-perf",
+        "track-replay"
+      ]
+    },
+    {
+      "id": "pc-ai",
+      "repo": "mugsun-pc",
+      "globs": [
+        "modules/ai/**"
+      ],
+      "docs": [
+        "pc/ai-center.md",
+        "en/pc/ai-center.md",
+        "pc/designer.md",
+        "en/pc/designer.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "showcase"
+      ],
+      "screenshots": [
+        "ai-app-orchestration",
+        "ai-app-orchestration-dark",
+        "ai-knowledge-detail",
+        "ai-knowledge-hit-test"
+      ]
+    },
+    {
+      "id": "boot-deploy-scaffold",
+      "repo": "mugsun-boot",
+      "globs": [
+        "docker-compose*.yml",
+        "deploy/demo/**",
+        "scripts/customize.py"
+      ],
+      "docs": [
+        "index.md",
+        "en/index.md",
+        "demo.md",
+        "en/demo.md",
+        "guide/getting-started.md",
+        "en/guide/getting-started.md",
+        "guide/faq.md",
+        "en/guide/faq.md",
+        "boot/index.md",
+        "en/boot/index.md",
+        "boot/demo-mode.md",
+        "en/boot/demo-mode.md"
+      ],
+      "homepageSections": [
+        "hero",
+        "start"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "boot-workbench",
+      "repo": "mugsun-boot",
+      "globs": [
+        "mugsun-boot-core/src/main/java/com/mugsun/boot/workbench/**"
+      ],
+      "docs": [
+        "pc/workbench.md",
+        "en/pc/workbench.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "showcase"
+      ],
+      "screenshots": [
+        "pc-workbench",
+        "pc-workbench-dark"
+      ]
+    },
+    {
+      "id": "boot-captcha",
+      "repo": "mugsun-boot",
+      "globs": [
+        "mugsun-boot-core/src/main/resources/captcha/**"
+      ],
+      "docs": [
+        "boot/captcha.md",
+        "en/boot/captcha.md",
+        "pc/captcha.md",
+        "en/pc/captcha.md"
+      ],
+      "homepageSections": [],
+      "screenshots": [
+        "captcha-dialog"
+      ]
+    },
+    {
+      "id": "app-core",
+      "repo": "mugsun-app",
+      "globs": [
+        "pages.json",
+        "core/offline/**",
+        "core/hooks/**",
+        "tools/mcp-server.mjs",
+        "subpackages/**",
+        "README*.md"
+      ],
+      "docs": [
+        "app/*.md",
+        "en/app/*.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "products"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "start-web",
+      "repo": "mugsun-start",
+      "globs": [
+        "web/src/**",
+        "deploy/**"
+      ],
+      "docs": [
+        "start/index.md",
+        "en/start/index.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "products"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "uniappx-version",
+      "repo": "mugsun-uniappx-ui",
+      "globs": [
+        "package.json",
+        "uni_modules/ms-ui/package.json",
+        "CHANGELOG.md",
+        "README*.md"
+      ],
+      "docs": [
+        "index.md",
+        "en/index.md",
+        "uniappx/index.md",
+        "en/uniappx/index.md",
+        "app/index.md",
+        "en/app/index.md",
+        ".vitepress/theme/components/InlinePhoneDemo.vue"
+      ],
+      "homepageSections": [
+        "facts",
+        "showcase",
+        "products",
+        "footer"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "track-sdk",
+      "repo": "mugsun-track",
+      "globs": [
+        "package.json",
+        "packages/**",
+        "README*.md"
+      ],
+      "docs": [
+        "track/*.md",
+        "en/track/*.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "products"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "core-lib",
+      "repo": "mugsun-core",
+      "globs": [
+        "pom.xml",
+        "README*.md"
+      ],
+      "docs": [
+        "core/index.md",
+        "en/core/index.md",
+        "index.md",
+        "en/index.md"
+      ],
+      "homepageSections": [
+        "products"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "skills-catalog",
+      "repo": "mugsun-skills",
+      "globs": [
+        "*/SKILL.md",
+        "README*.md"
+      ],
+      "docs": [
+        "README.md",
+        "README_EN.md",
+        "guide/introduction.md",
+        "en/guide/introduction.md"
+      ],
+      "homepageSections": [],
+      "screenshots": []
+    }
+  ],
+  "versionAssertions": [
+    {
+      "id": "ms-ui-version",
+      "sourceType": "json",
+      "sourceFile": "../mugsun-uniappx-ui/uni_modules/ms-ui/package.json",
+      "jsonKey": "version",
+      "docs": [
+        "index.md",
+        "en/index.md",
+        "uniappx/index.md",
+        "en/uniappx/index.md",
+        "app/index.md",
+        "en/app/index.md",
+        "guide/introduction.md",
+        "en/guide/introduction.md",
+        "guide/faq.md",
+        "en/guide/faq.md",
+        "guide/changelog.md",
+        "en/guide/changelog.md",
+        "README.md",
+        "README_EN.md",
+        ".vitepress/theme/components/InlinePhoneDemo.vue"
+      ],
+      "pattern": "(?:ms-ui[^\\n]{0,40}?|仓库\\s+`?v?|repo\\s+`?v?)(1\\.\\d+\\.\\d+)"
+    }
+  ],
+  "countAssertions": {
+    "skillsRepo": "../mugsun-skills",
+    "pcUnitTestDocs": [
+      {
+        "file": "guide/security.md",
+        "pattern": "(\\d{3,4})\\s*项单测"
+      },
+      {
+        "file": "en/guide/security.md",
+        "pattern": "(\\d{3,4})\\s*unit tests"
+      },
+      {
+        "file": "pc/index.md",
+        "pattern": "(\\d{3,4})\\s*项单测"
+      },
+      {
+        "file": "en/pc/index.md",
+        "pattern": "(\\d{3,4})\\s*unit tests"
+      }
+    ]
+  },
+  "homepageParityKeys": [
+    "facts",
+    "showcase.items",
+    "products.items",
+    "features.items",
+    "paths.items",
+    "modules.menuItems"
+  ]
+}

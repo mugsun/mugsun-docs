@@ -2,16 +2,16 @@
 
 mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模板。一套标准 TypeScript 代码同时面向五个平台。
 
-它默认只保留 12 个基础页面和 2 个底部标签页。认证、合规、离线队列与开发调试台已经内置，业务页面按需生成。
+它内置 4 个底部标签页与 13 个分包页（含认证、AI 对话、合规、外观工作室与调试台），并附带离线乐观队列。
 
 ## 从哪里开始
 
 <div class="ms-cards">
 
 - [快速开始与换牌](/app/getting-started) 五分钟跑通本地 Mock，完成换牌、换图标与扩展包管理。
-- [核心能力与后端对接](/app/core-and-backend) 查看 20 个 Hooks、业务积木组件与 `mugsun-boot` 真实接口契约。
+- [核心能力与后端对接](/app/core-and-backend) 查看 11 个核心 Hooks、离线乐观队列与 `mugsun-boot` 接口契约。
 - [生产能力与上架过审](/app/production-compliance) 五端更新、支付护栏、推送、生物识别、内容安全与提审自检。
-- [AI 工厂与脚手架](/app/ai-factory) 使用 7 套可执行技能、本地 MCP 服务与一键代码生成命令。
+- [AI 工厂与脚手架](/app/ai-factory) 使用内置技能、10 工具本地 MCP 服务与一键代码生成命令。
 
 </div>
 
@@ -20,26 +20,26 @@ mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模�
 | 项目 | 说明 |
 | --- | --- |
 | 引擎与语言 | uni-app x 蒸汽模式（Vapor Mode + Bytecode）、纯标准 TypeScript |
-| 组件库 | 官方 `ms-ui`（`1.0.4`）+ `ms-kits`，8 个可选扩展包按需安装 |
-| 覆盖平台 | iOS、Android、HarmonyOS NEXT、微信小程序、Web（H5） |
+| 组件库 | 仓库内置 `ms-ui`（`2.1.0`）+ `ms-kits` + `ms-markdown`；开源组件文档见 `mugsun-uniappx-ui`（`v1.0.3`） |
+| 覆盖平台 | iOS、Android、HarmonyOS NEXT（待真机实测）、微信小程序、Web（H5） |
 | 后端适配器 | 内置 `mock`、`rest`、`mugsun-boot` 三态切换，零后端即可运行 |
-| 工具链依赖 | 全部 CLI 脚手架、门禁脚本与 MCP 服务基于 Node.js 22+，零第三方 npm 依赖 |
+| 工具链依赖 | 全部 CLI 脚手架、门禁脚本与 MCP 服务基于 Node.js 22.15+，零第三方 npm 依赖 |
 | 开源许可 | MIT，源码位于 [mugsun/mugsun-app](https://github.com/mugsun/mugsun-app) |
 
-## 目录分层与 12 页骨架
+## 目录分层与 17 页应用骨架
 
 工程将框架基础层与业务开发层物理隔离，升级基础能力时尽量不干扰业务代码。
 
 | 目录 | 职责 | 说明 |
 | --- | --- | --- |
-| `core/` | 请求、路由、状态、存储、支付、安全、平台桥与 20 个 Hooks | 框架核心区，业务按深路径导入 |
-| `config/` | `env.ts`、`tabs.ts`、`routes.ts`、`compliance.ts` | 单一真源配置，按项目修改 |
+| `core/` | 请求、SSE、离线队列 `offline/queue.ts`、路由、存储、安全与 11 个 Hooks | 框架核心区，业务按深路径导入 |
+| `config/` | `env.ts`、`routes.ts`、`compliance.ts` | 单一真源配置，按项目修改 |
 | `api/` | 业务接口层，直接消费 `getHttpClient()` 或生成客户端 | 业务开发区 |
-| `components/app-*` | `app-page` 及 4 个通用业务卡片与筛选积木 | 业务组件统一 `app-` 前缀 |
-| `pages/` | 主包仅含 `home` 与 `mine` 2 个标签页，保持主包精简 | 新增标签页用 `npm run gen:tab` |
-| `subpackages/` | 登录、设置、隐私中心、注销、改密、协议、WebView、404、调试台共 10 页 | 新增业务页用 `gen:page` 或 `gen:module` |
-| `uni_modules/ms-*` | `ms-ui`、`ms-kits` 与按需安装的扩展包，带 SHA-256 同步锁 | 用 `sync:ui` 和 `addon` 管理 |
-| `scripts/` 与 `tools/` | 8 项静态门禁、代码脚手架、换牌换图标工具与本地 MCP 服务 | 零第三方依赖 |
+| `components/app-page` | 统一页面壳，集成 `ms-page` v2、反馈宿主与开发期调试入口 | 主包共用外壳组件 |
+| `pages/` | 主包 4 个标签页：`home`、`discover`、`inbox`、`mine`（另含反馈弹窗页） | `pages.json` 主包共 5 条路由 |
+| `subpackages/` | `auth`、`ai`、`dev`、`settings`（5 页）、`common`（5 页），共 13 页 | 含外观工作室、合规与 Pro DevTools |
+| `uni_modules/ms-*` | `ms-ui`、`ms-kits`、`ms-markdown`，带 SHA-256 同步锁 | 用 `npm run sync:ui` 管理 |
+| `scripts/` 与 `tools/` | 门禁脚本、代码生成器、`check-i18n` 与 10 工具本地 MCP 服务 | 零第三方依赖 |
 
 ## 蒸汽模式编码约束
 
