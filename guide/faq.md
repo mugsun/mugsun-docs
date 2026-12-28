@@ -44,7 +44,7 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### `ms-ui` 的源码、组件数量与 HBuilderX 版本要求？
 
-源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.0.4`），含 151 个组件与 9 套场景模板。
+源码以 MIT 许可开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.1.0`），含 151 个组件与 9 套场景模板。
 
 需 `HBuilderX 5.38+`（推荐 `5.39+`）并开启蒸汽模式；文档站全量收录 151 篇组件页，见 [ms-ui 概述](/uniappx/)。
 

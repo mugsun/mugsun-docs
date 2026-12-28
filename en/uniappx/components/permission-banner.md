@@ -76,6 +76,7 @@ function onSetting(info: { permissions: string[] }): void {
 | description | `string` | `''` | Alias for `desc`; takes precedence over `desc` when non-empty |
 | descriptions | `Record<string, PermissionGuideEntry>` | `{}` | Custom `{ title, desc }` map keyed by Android permission name to override or extend the 14 built-in presets |
 | autoHideMs | `number` | `0` | Auto-dismiss delay in milliseconds after manual display (`0` disables auto-hide) |
+| tone | `'default' \| 'primary' \| 'warning' \| 'danger'` | `'default'` | Visual semantic tone: `default` elevated card, `primary` soft tint, `warning` soft amber, or `danger` soft red |
 | zIndex | `number` | `0` | Overlay z-index (`0` delegates to the global overlay stack) |
 | haptic | `boolean` | `true` | Triggers light haptic feedback when tapping close or opening settings |
 | customClass | `string` | `''` | Extra CSS class appended to the root container |

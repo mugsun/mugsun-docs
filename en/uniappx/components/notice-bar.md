@@ -5,9 +5,9 @@ demo: pages/demo/feedback/notice-bar
 
 # Notice Bar
 
-`ms-notice-bar` is a notice bar. A single message shows on one line with an ellipsis, and several messages can rotate vertically. An action label and a close button are optional.
+`ms-notice-bar` is a compact (`38px`, borderless) notice bar supporting single-line ellipsis, horizontal marquee scrolling, multi-line wrapping, and vertical rotation.
 
-There is no horizontal marquee, because uni-app x does not support `@keyframes` on the App platform.
+Combine optional action copy, trailing icons, and a close button for announcements or status alerts.
 
 ## Basic usage
 
@@ -83,6 +83,9 @@ function onNoticeClick() : void {
 | direction | `'horizontal' \| 'vertical'` | `'horizontal'` | Display: horizontal (one line) / vertical (rotating) |
 | content | `string` | `''` | Notice text |
 | list | `string[]` | `[]` | Several notices for vertical rotation; `content` is used when empty |
+| wrapable | `boolean` | `false` | Wraps long text onto multiple lines in horizontal mode (takes precedence over `scrollable`) |
+| scrollable | `boolean` | `false` | Enables smooth horizontal marquee scrolling for overflowing copy |
+| speed | `number` | `50` | Horizontal marquee speed in px/s |
 | closable | `boolean` | `false` | Whether closable |
 | icon | `string` | `'megaphone-line'` | Name of the icon on the left |
 | showIcon | `boolean` | `true` | Whether to show the left icon; also hidden when icon is empty |

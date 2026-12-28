@@ -314,7 +314,7 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.0.4
+        role: Mobile UI · v1.1.0
         text: uni-app x Vapor-mode library with 151 components, 9 scene templates, and live H5 previews in the docs.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
@@ -453,7 +453,7 @@ landing:
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.0.4
+            note: Mobile v1.1.0
             link: /en/uniappx/
           - text: mugsun-app
             note: App Starter 1.0.0

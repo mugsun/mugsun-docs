@@ -9,6 +9,11 @@
 
 ### 变更
 
+- 同步 `mugsun-uniappx-ui` 至 `v1.1.0`，更新中英文组件文档、演示与预览图
+  - 更新 `InlinePhoneDemo`、移动端首页与站内更新日志至 `v1.1.0`，补充新语义令牌
+    与 `0.5px` 光学发丝线说明
+  - 同步 `button`、`modal`、`divider`、`overlay`、`form`、`form-item`、`card`、
+    `title`、`permission-banner`、`notice-bar` 等双语组件默认行为与新增属性
 - 新增 `mugsun-app` 跨端移动应用基座中英双语文档分区（`/app/` 与 `/en/app/`）
   - 覆盖概述、快速开始与换牌、核心与后端对接、生产上架合规与 AI 工厂共 10 页
   - 升级顶栏「移动端」为下拉菜单，同步 `llms.txt` 分组及介绍、架构、首页入口

@@ -76,6 +76,7 @@ function onSetting(info: { permissions: string[] }): void {
 | description | `string` | `''` | `desc` 的别名，非空时优先于 `desc` |
 | descriptions | `Record<string, PermissionGuideEntry>` | `{}` | 自定义权限说明映射表（`{ title, desc }`），覆盖或扩展内置 14 项 Android 预设 |
 | autoHideMs | `number` | `0` | 手动展示后的自动收起延迟（ms），`0` 表示不自动收起 |
+| tone | `'default' \| 'primary' \| 'warning' \| 'danger'` | `'default'` | 视觉语义风格：`default` 浮层卡片 / `primary` 柔和主色 / `warning` 警告柔底 / `danger` 危险柔底 |
 | zIndex | `number` | `0` | 浮层层级，`0` 时由全局弹层栈自动分配 |
 | haptic | `boolean` | `true` | 点击关闭或前往设置按钮时是否触发轻触觉反馈 |
 | customClass | `string` | `''` | 自定义根节点外部样式类 |

@@ -115,6 +115,9 @@ function onPickCity() : void {
 | action | `string` | `''` | 行尾文字按钮，如「获取验证码」；标签在上方时排在标签行右侧 |
 | actionDisabled | `boolean` | `false` | 是否禁用行尾文字按钮，禁用时置灰且不触发 `action` |
 | errorMessage | `string` | `''` | 外部传入的错误文案（如接口返回）；非空时判校验失败，置空后收起 |
+| showErrorMessage | `boolean \| null` | `null` | 项级错误文案显示开关，`null` 跟随 `ms-form` |
+| errorIcon | `boolean \| null` | `null` | 项级错误图标开关，`null` 跟随 `ms-form`（默认关闭） |
+| errorAlign | `'auto' \| 'left' \| 'right' \| ''` | `''` | 错误文案对齐：`auto` / `left` / `right`，留空跟随 `ms-form` |
 | fieldBox | `'' \| 'auto' \| 'show' \| 'hide'` | `''` | 控制内嵌输入框是否保留外框，留空跟随 `ms-form` |
 
 ## 事件

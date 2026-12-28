@@ -99,8 +99,8 @@ function onSendCode(): void {
 | --- | --- | --- | --- |
 | theme | `'default' \| 'primary' \| 'brand' \| 'danger' \| 'error' \| 'success' \| 'warning' \| 'light'` | `'primary'` | 主题色（`brand`/`error` 自动归一） |
 | variant | `'solid' \| 'soft' \| 'outline' \| 'dashed' \| 'text'` | `'solid'` | 样式变体 |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸（未传时继承外层 `ms-config-provider`） |
-| shape | `'round' \| 'rectangle' \| 'square' \| 'circle'` | `'round'` | 外形：胶囊、圆角矩形、小圆角、圆形 |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸（`md` 默认 `40px` 高、`14px/500` 字重；未传时继承 `ms-config-provider`） |
+| shape | `'round' \| 'rectangle' \| 'square' \| 'circle'` | `'rectangle'` | 外形：圆角矩形（`8px` 圆角，默认）、胶囊、方形、圆形 |
 | block | `boolean` | `false` | 是否通栏宽度 |
 | ghost | `boolean` | `false` | 幽灵按钮（透明底描边，适合深色或图片底） |
 | disabled | `boolean` | `false` | 是否禁用 |

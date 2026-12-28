@@ -77,10 +77,19 @@ function closeCustom() : void {
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | 是否显示 |
-| closable | `boolean` | `true` | 点击遮罩是否关闭 |
-| zIndex | `number` | `1000` | 层级 z-index |
+| visible / modelValue | `boolean` | `false` | 是否显示，支持 `v-model` 与 `v-model:visible` |
+| closable | `boolean` | `true` | 点击遮罩或按 Esc 是否关闭 |
+| zIndex | `number` | `0` | 层级 z-index（`0` 时由全局弹层栈自动分配） |
 | dim | `'light' \| 'normal' \| 'heavy'` | `'normal'` | 遮罩深浅：light 浅 / normal 常规 / heavy 深 |
+| duration | `number` | `200` | 过渡时长（ms） |
+| blur | `boolean` | `false` | 开启背景毛玻璃虚化（Web / 小程序生效） |
+| lockScroll | `boolean` | `true` | 是否锁定背景滚动 |
+| keepAlive | `boolean` | `false` | 关闭后是否保留插槽子树 |
+| showClose | `boolean` | `false` | 是否展示快捷关闭圆形按钮 |
+| closePosition | `'bottom' \| 'top-right'` | `'bottom'` | 关闭按钮位置 |
+| fullScreen | `boolean` | `true` | Web 端是否从 `top: 0` 完整覆盖原生导航栏 |
+| haptic | `boolean` | `true` | 是否启用轻触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 

@@ -5,9 +5,9 @@ demo: pages/demo/feedback/notice-bar
 
 # Notice Bar 通知栏
 
-`ms-notice-bar` 是通知栏。单条内容显示为一行，超出部分省略；多条内容可以纵向轮播。还可以带操作文字和关闭按钮。
+`ms-notice-bar` 是轻量通知栏（默认 `38px` 无边框），支持单行省略、横向跑马灯、多行折行与纵向轮播。
 
-uni-app x 在 App 平台不支持 `@keyframes`，所以没有横向滚动的跑马灯效果。
+可按需组合操作文字、右侧图标与关闭按钮，适配公告播报与告警提醒场景。
 
 ## 基础用法
 
@@ -83,6 +83,9 @@ function onNoticeClick() : void {
 | direction | `'horizontal' \| 'vertical'` | `'horizontal'` | 显示方式：horizontal 单行显示 / vertical 纵向轮播 |
 | content | `string` | `''` | 通知文字 |
 | list | `string[]` | `[]` | 多条通知，用于纵向轮播；为空时使用 `content` |
+| wrapable | `boolean` | `false` | 是否开启多行折行展示（仅横向生效，与 `scrollable` 互斥时优先 `wrapable`） |
+| scrollable | `boolean` | `false` | 是否开启横向跑马灯平滑循环滚动 |
+| speed | `number` | `50` | 横向跑马灯滚动速率（px/s） |
 | closable | `boolean` | `false` | 是否可关闭 |
 | icon | `string` | `'megaphone-line'` | 左侧图标名 |
 | showIcon | `boolean` | `true` | 是否显示左侧图标；icon 为空时也隐藏 |

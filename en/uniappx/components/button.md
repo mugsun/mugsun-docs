@@ -99,8 +99,8 @@ function onSendCode(): void {
 | --- | --- | --- | --- |
 | theme | `'default' \| 'primary' \| 'brand' \| 'danger' \| 'error' \| 'success' \| 'warning' \| 'light'` | `'primary'` | Semantic color (`brand`/`error` normalized automatically) |
 | variant | `'solid' \| 'soft' \| 'outline' \| 'dashed' \| 'text'` | `'solid'` | Visual variant |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Size (inherits from `ms-config-provider` when omitted) |
-| shape | `'round' \| 'rectangle' \| 'square' \| 'circle'` | `'round'` | Corner shape: pill, rounded, square, or circle |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Size (`md` is `40px` tall with `14px/500` text; inherits from `ms-config-provider` when omitted) |
+| shape | `'round' \| 'rectangle' \| 'square' \| 'circle'` | `'rectangle'` | Corner shape: rounded rectangle (`8px` radius, default), pill, square, or circle |
 | block | `boolean` | `false` | Full container width |
 | ghost | `boolean` | `false` | Transparent surface with border for dark/image backdrops |
 | disabled | `boolean` | `false` | Disables interaction |

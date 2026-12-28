@@ -2,7 +2,7 @@
 
 从零面向 uni-app x 蒸汽模式编写的五端 UI 组件库，采用标准 TypeScript，所有组件标签统一以 `ms-` 开头。
 
-仓库 `v1.0.4` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
+仓库 `v1.1.0` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
 
 本站已完整收录全部 151 篇组件文档与 9 套场景模板，手机框实时运行最新 H5 演示。
 
@@ -160,6 +160,10 @@ function onStart(): void {
 
 三层底色分别对应 `--ms-color-bg-page`、`--ms-color-bg` 与 `--ms-color-bg-muted`。
 
+`v1.1.0` 新增 `--ms-color-control-border` 与 `--ms-color-placeholder` 令牌，亮暗灰阶保持单调。
+
+同时新增 `--ms-color-danger/success/warning-text` 语义文本色，全库分割线默认使用 `0.5px` 光学发丝线。
+
 App 蒸汽端有两条约束：CSS 变量不可嵌套引用另一条 `var()`，同一变量的明暗取值须保持相同颜色格式。
 
 ### 全局明暗切换与导航栏同步
@@ -224,22 +228,22 @@ page { --ms-color-primary: #5050d0; }
 
 ## 仓库组成与扩展包总览
 
-仓库 `v1.0.4` 含核心包 `ms-ui`（137 组件）、`ms-kits`（6 组件）与 8 个扩展包，共 151 组件。
+仓库 `v1.1.0` 含核心包 `ms-ui`（137 组件）、`ms-kits`（6 组件）与 8 个扩展包，共 151 组件。
 
 核心包不引入相机、网页容器等敏感权限；按需导入任意扩展包时，HBuilderX 会自动安装 `ms-ui`。
 
 | 模块 | 版本 | 组件数 | 定位与覆盖范围 |
 | --- | --- | --- | --- |
-| `ms-ui`（核心包） | `1.0.4` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已全量收录 137 篇） |
-| `ms-kits`（业务合规） | `1.0.4` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
-| `ms-blur` | `1.0.4` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
-| `ms-camera` | `1.0.4` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
-| `ms-chart` | `1.0.4` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，五端零依赖原生 2D Canvas，Web 可选 ECharts 6 |
-| `ms-editor` | `1.0.4` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
-| `ms-graph` | `1.0.4` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
-| `ms-markdown` | `1.0.4` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
-| `ms-svg` | `1.0.4` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
-| `ms-webview` | `1.0.4` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
+| `ms-ui`（核心包） | `1.1.0` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已全量收录 137 篇） |
+| `ms-kits`（业务合规） | `1.1.0` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
+| `ms-blur` | `1.1.0` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
+| `ms-camera` | `1.1.0` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
+| `ms-chart` | `1.1.0` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，五端零依赖原生 2D Canvas，Web 可选 ECharts 6 |
+| `ms-editor` | `1.1.0` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
+| `ms-graph` | `1.1.0` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
+| `ms-markdown` | `1.1.0` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
+| `ms-svg` | `1.1.0` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
+| `ms-webview` | `1.1.0` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
 | [Auth Bar 登录协议栏](/uniappx/components/auth-bar) | `ms-auth-bar` · ms-kits |
 | [China Input 证件车牌输入](/uniappx/components/china-input) | `ms-china-input` · ms-kits |
 | [Pay Sheet 收银台](/uniappx/components/pay-sheet) | `ms-pay-sheet` · ms-kits |

@@ -107,6 +107,8 @@ function onApiConflict(): void {
 
 ::: details 跨端提示与避坑
 - 默认 `labelAlign` 为 `'left'`、`labelWidth` 为 `88`，刚好容纳四字标签与必填星号不折行。
+- 表单统一 `14px/24px` 字号与 `44px/66px` 对称行高，大字模式自动等比放大。
+- 报错态右列 `4px` 衔接并原地替代 `help` 提示，支持 `errorIcon` 与 `errorAlign` 继承。
 - 仅同步规则调 `validate()`，含异步规则调 `validateAsync()`，内置单调序号防连点竞态。
 - `scroll-to-first-error` 默认页面滚动；嵌在自定义 `scroll-view` 内监听 `@scroll-error`。
 - 表单内放 `form-type="submit"` 按钮会自动联动提交并走 `validateAsync()`。
@@ -122,6 +124,8 @@ function onApiConflict(): void {
 | labelWidth | `number` | `88` | 标签列宽度（px） |
 | colon | `boolean` | `false` | 标签后是否显示冒号 |
 | showErrorMessage | `boolean` | `true` | 是否在表单项下方展示错误文案 |
+| errorIcon | `boolean` | `false` | 校验失败时是否在错误文案前显示告警图标（子项可继承覆盖） |
+| errorAlign | `'auto' \| 'left' \| 'right'` | `'auto'` | 错误文案对齐方式：`auto` 跟随内容对齐 / `left` / `right` |
 | disabled | `boolean` | `false` | 整表禁用并向下透传给子输入控件 |
 | readonly | `boolean` | `false` | 整表只读并向下透传给子输入控件 |
 | fieldBox | `'auto' \| 'show' \| 'hide'` | `'auto'` | 内部输入控件外框策略（卡片内默认自动去框） |

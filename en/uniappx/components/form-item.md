@@ -115,6 +115,9 @@ function onPickCity() : void {
 | action | `string` | `''` | Trailing text button label (such as sending a code); aligns right of the label when `labelAlign` is `top` |
 | actionDisabled | `boolean` | `false` | Whether the trailing action button is disabled |
 | errorMessage | `string` | `''` | External error message (for example from an API); non-empty marks the item invalid and clears when emptied |
+| showErrorMessage | `boolean \| null` | `null` | Item-level error visibility override (`null` inherits from `ms-form`) |
+| errorIcon | `boolean \| null` | `null` | Item-level error alert icon override (`null` inherits from `ms-form`, default `false`) |
+| errorAlign | `'auto' \| 'left' \| 'right' \| ''` | `''` | Error copy alignment (`auto` / `left` / `right`; empty inherits from `ms-form`) |
 | fieldBox | `'' \| 'auto' \| 'show' \| 'hide'` | `''` | Overrides input border visibility inside this item; empty follows `ms-form` |
 
 ## Events

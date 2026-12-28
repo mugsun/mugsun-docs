@@ -107,6 +107,7 @@ function onApiConflict(): void {
 
 ::: details Cross-platform tips and gotchas
 - Default label layout is `labelAlign="left"` and `labelWidth={88}` so four-character labels with required asterisks stay on one line.
+- Rows follow a unified `14px/24px` typography scale and `44px/66px` symmetric row height (scaling automatically in large-font mode), with errors replacing `help` in place at `4px` spacing.
 - Call `validate()` for synchronous checks and `validateAsync()` whenever async rules exist; a monotonic sequence guard prevents race conditions on rapid taps.
 - `scroll-to-first-error` calls `uni.pageScrollTo` by default; if the form lives inside a custom `scroll-view`, listen to `@scroll-error` to scroll your container.
 - Placing `<ms-button form-type="submit">` inside `<ms-form>` hooks into native submit and runs `validateAsync()` automatically.
@@ -122,6 +123,8 @@ function onApiConflict(): void {
 | labelWidth | `number` | `88` | Label column width (px) |
 | colon | `boolean` | `false` | Append colon after labels |
 | showErrorMessage | `boolean` | `true` | Render validation errors under items |
+| errorIcon | `boolean` | `false` | Show alert icon before validation error copy (inherited by items) |
+| errorAlign | `'auto' \| 'left' \| 'right'` | `'auto'` | Error message alignment: `auto` (matches contentAlign), `left`, or `right` |
 | disabled | `boolean` | `false` | Disables all nested form controls |
 | readonly | `boolean` | `false` | Sets all nested form controls to read-only |
 | fieldBox | `'auto' \| 'show' \| 'hide'` | `'auto'` | Inner input border behavior (`auto` hides boxes in cards) |

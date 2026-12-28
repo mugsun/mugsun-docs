@@ -109,7 +109,7 @@ function onRename(val: string): void {
 | confirmText | `string` | `''` | Confirm button text (defaults to localized Confirm) |
 | cancelText | `string` | `''` | Cancel button text (defaults to localized Cancel) |
 | showCancel | `boolean` | `false` | Displays the cancel button |
-| buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | Footer button direction |
+| buttonLayout | `'flush' \| 'inset' \| 'horizontal' \| 'vertical'` | `'flush'` | Footer button layout: `flush` full-width hairline (default, `horizontal` alias), `inset` padded buttons, or `vertical` stack |
 | theme | `'default' \| 'danger' \| 'error'` | `'default'` | Confirm button semantic theme |
 | closeBtn | `boolean` | `false` | Displays top-right close button |
 | closeOnOverlayClick | `boolean` | `false` | Dismisses on overlay tap (alias `closeOnClickOverlay` also supported) |

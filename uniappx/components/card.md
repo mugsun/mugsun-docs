@@ -9,7 +9,7 @@ demo: pages/demo/display/card
 
 ## 基础用法
 
-传入 `image` 显示封面图，缺省时不占位；可通过 `bordered` 与 `shadow` 控制外轮廓层次。
+传入 `image` 显示封面图，缺省时不占位；`shadow` 亮色采用无外边框轻投影，可选 `headerBorder` 加标题分隔线。
 
 ```vue
 <template>
@@ -100,7 +100,11 @@ function onStatusTap(): void {
 | statusIcon | `string` | `''` | 右上角状态图标名，留空不渲染 |
 | radius | `'md' \| 'lg'` | `'lg'` | 圆角档位 |
 | bordered | `boolean` | `false` | 是否显示描边 |
-| shadow | `boolean` | `false` | 是否显示投影 |
+| headerBorder | `boolean` | `false` | 是否在标题区下方显示 `0.5px` 光学分隔细线 |
+| shadow | `boolean` | `false` | 是否显示投影（亮色无外边框轻投影，暗色保留微高光描边） |
+| clickable | `boolean` | `false` | 是否开启整卡按压缩放与可点光标（不影响 `@click` 触发） |
+| haptic | `boolean` | `true` | 可点击或点状态图标时是否触发轻触觉反馈 |
+| customClass | `string` | `''` | 外部自定义样式类 |
 
 ## 事件
 

@@ -20,7 +20,7 @@ It ships with a clean 12-page, 2-tab shell. Authentication, compliance flows, an
 | Item | Details |
 | --- | --- |
 | Engine & language | uni-app x Vapor Mode (Bytecode), standard TypeScript |
-| Component library | Official `ms-ui` (`1.0.4`) + `ms-kits`, plus 8 on-demand addon packages |
+| Component library | Official `ms-ui` (`1.1.0`) + `ms-kits`, plus 8 on-demand addon packages |
 | Target platforms | iOS, Android, HarmonyOS NEXT, WeChat Mini Program, Web (H5) |
 | Backend adapters | Built-in `mock`, `rest` and `mugsun-boot` adapters; works without a backend |
 | Tooling runtime | Node.js 22+ for all CLI scaffolds, gates and the MCP server, zero npm dependencies |

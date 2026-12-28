@@ -49,6 +49,11 @@ function onTitleClick() : void {
 | level | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | `'h1'` | Heading level, `h1` to `h6` |
 | lines | `number` | `0` | Maximum number of lines before truncation; `0` for no limit |
 | align | `'left' \| 'center' \| 'right'` | `'left'` | Alignment |
+| tone | `'default' \| 'secondary' \| 'tertiary' \| 'primary'` | `'default'` | Semantic text tone: primary text, secondary, tertiary muted, or brand primary |
+| clickable | `boolean` | `false` | Shows press state and pointer cursor (does not block `@click`) |
+| haptic | `boolean` | `true` | Light haptic feedback when `clickable` is true |
+| selectable | `boolean` | `false` | Allows long-press text selection and copy |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 

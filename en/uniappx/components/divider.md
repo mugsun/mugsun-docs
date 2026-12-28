@@ -5,7 +5,7 @@ demo: pages/demo/basic/divider
 
 # Divider
 
-`ms-divider` is a divider line, horizontal or vertical, solid or dashed.
+`ms-divider` is a horizontal or vertical divider with `0.5px` optical hairlines enabled by default, supporting solid, dashed, and dotted styles.
 
 It can carry text placed left, center or right, or custom content through the default slot.
 
@@ -35,9 +35,14 @@ It can carry text placed left, center or right, or custom content through the de
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | layout | `'horizontal' \| 'vertical'` | `'horizontal'` | Direction: horizontal or vertical |
+| direction | `'horizontal' \| 'vertical' \| ''` | `''` | Direction alias equivalent to `layout` |
 | align | `'left' \| 'center' \| 'right'` | `'center'` | Text position |
-| dashed | `boolean` | `false` | Whether dashed |
+| dashed | `boolean` | `false` | Whether dashed (legacy shorthand taking precedence over `lineStyle`) |
+| lineStyle | `'solid' \| 'dashed' \| 'dotted'` | `'solid'` | Line style: solid, dashed, or dotted |
+| hairline | `boolean` | `true` | Enables `0.5px` optical hairline (`scaleY(0.5)` / `scaleX(0.5)`) |
+| spacing | `'none' \| 'sm' \| 'md' \| 'lg'` | `'none'` | Built-in symmetric margin (vertical for horizontal dividers, horizontal for vertical) |
 | text | `string` | `''` | Text on the divider |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Slots
 

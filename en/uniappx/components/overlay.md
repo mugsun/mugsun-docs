@@ -77,10 +77,19 @@ function closeCustom() : void {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| visible | `boolean` | `false` | Whether visible |
-| closable | `boolean` | `true` | Whether tapping the mask closes it |
-| zIndex | `number` | `1000` | z-index |
+| visible / modelValue | `boolean` | `false` | Visibility (`v-model` and `v-model:visible`) |
+| closable | `boolean` | `true` | Dismisses on mask tap or Escape key |
+| zIndex | `number` | `0` | Layer z-index (`0` auto-allocates from the global overlay stack) |
 | dim | `'light' \| 'normal' \| 'heavy'` | `'normal'` | Mask darkness: light / normal / heavy |
+| duration | `number` | `200` | Transition duration (ms) |
+| blur | `boolean` | `false` | Enables backdrop blur on Web and Mini Program |
+| lockScroll | `boolean` | `true` | Locks background page scroll while visible |
+| keepAlive | `boolean` | `false` | Keeps slot subtree mounted after closing |
+| showClose | `boolean` | `false` | Displays a circular quick-close button |
+| closePosition | `'bottom' \| 'top-right'` | `'bottom'` | Quick-close button position |
+| fullScreen | `boolean` | `true` | Covers native navigation bar from `top: 0` on Web |
+| haptic | `boolean` | `true` | Light haptic feedback |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 

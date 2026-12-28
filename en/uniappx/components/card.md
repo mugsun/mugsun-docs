@@ -9,7 +9,7 @@ Structured content card with cover image, title, subtitle, body content, status 
 
 ## Basic Usage
 
-Provide `image` to render a top cover; omit it to start directly from the title. Combine `bordered` and `shadow` to control elevation.
+Provide `image` to render a top cover; omit it to start directly from the title. `shadow` renders a borderless light-mode elevation shadow, and `headerBorder` adds a `0.5px` hairline under the header.
 
 ```vue
 <template>
@@ -100,7 +100,11 @@ function onStatusTap(): void {
 | statusIcon | `string` | `''` | Top-right status icon name (hidden when empty) |
 | radius | `'md' \| 'lg'` | `'lg'` | Corner radius preset |
 | bordered | `boolean` | `false` | Show card border |
-| shadow | `boolean` | `false` | Apply card elevation shadow |
+| headerBorder | `boolean` | `false` | Show a `0.5px` optical hairline below the header |
+| shadow | `boolean` | `false` | Apply elevation shadow (borderless in light mode, subtle highlight rim in dark mode) |
+| clickable | `boolean` | `false` | Enable whole-card press scale and pointer cursor (does not block `@click`) |
+| haptic | `boolean` | `true` | Light haptic feedback on card or status icon tap |
+| customClass | `string` | `''` | Extra root CSS class |
 
 ## Events
 

@@ -44,7 +44,7 @@ There is no public hosted admin console yet; three Docker commands run the full 
 
 ### Where is the `ms-ui` source, component count, and required HBuilderX version?
 
-Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.0.4`), containing 151 components and 9 scene templates.
+Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.1.0`), containing 151 components and 9 scene templates.
 
 It requires `HBuilderX 5.38+` (recommended `5.39+`) in Vapor mode; this site hosts all 151 interactive component pages and 9 scene guides under [ms-ui overview](/en/uniappx/).
 

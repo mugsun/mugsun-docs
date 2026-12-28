@@ -109,7 +109,7 @@ function onRename(val: string): void {
 | confirmText | `string` | `''` | 确认按钮文字（留空跟随当前语言默认「确定」） |
 | cancelText | `string` | `''` | 取消按钮文字（留空跟随当前语言默认「取消」） |
 | showCancel | `boolean` | `false` | 是否显示取消按钮 |
-| buttonLayout | `'horizontal' \| 'vertical'` | `'horizontal'` | 按钮排布方向 |
+| buttonLayout | `'flush' \| 'inset' \| 'horizontal' \| 'vertical'` | `'flush'` | 操作栏排布：`flush` 通栏发丝线（默认，`horizontal` 为兼容别名）/ `inset` 留白按钮 / `vertical` 竖排 |
 | theme | `'default' \| 'danger' \| 'error'` | `'default'` | 确认按钮主题 |
 | closeBtn | `boolean` | `false` | 是否显示右上角关闭按钮 |
 | closeOnOverlayClick | `boolean` | `false` | 点击遮罩是否关闭（亦兼容别名 `closeOnClickOverlay`） |
