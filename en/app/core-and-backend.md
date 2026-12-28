@@ -1,78 +1,90 @@
 # Core & backend integration
 
-`mugsun-app` consolidates high-frequency mobile logic under `core/`. Every module is imported by deep path so unused code is never bundled.
+`mugsun-app` consolidates reusable mobile primitives under `core/`. Modules are imported by deep path with no barrel files.
 
-## Six core business primitives
+## 11 core hooks
 
-| Module path | Key exports | Use case |
+`core/hooks/` provides 11 reusable hooks:
+
+| File path | Key exports | Responsibility |
 | --- | --- | --- |
-| `core/hooks/useDict.ts` | `useDict`, `defineStaticDict`, `registerDictFetcher`, `createBootDictFetcher` | Two-layer dictionary cache, in-flight deduplication, tag themes and filter options |
-| `core/hooks/useCountdown.ts` | `useCountdown`, `formatDuration` | `Date.now()` anchored countdown with `persistKey` recovery, immune to background drift |
-| `core/hooks/useOptimistic.ts` | `useOptimistic` | Instant optimistic UI mutation, monotonic rollback guard and offline queue fallback |
-| `core/hooks/useRealtime.ts` | `useRealtime`, `createUniSocketAdapter` | WebSocket with exponential backoff, offline pause/resume, heartbeat and send buffer |
-| `core/utils/validator.ts` | `rules`, `validateValue`, `validateObject`, `isValidChinaIdCard` | Bilingual `<ms-form :rules>` factory including ISO 7064 Mod 11-2 ID card verification |
-| `core/platform/native.ts` | `copyTextWithFeedback`, `scanQrCode`, `pickImages`, `downloadAndPreviewFile`, etc. (7 APIs) | Privacy-gated, permission-checked native bridge with HTTPS allowlist and Web fallback |
+| `useAppUpdate.ts` | `useAppUpdate`, `initMiniProgramUpdateWatcher`, `validateUpdateUrl` | Mini-program update watcher, version check and safe URL opening |
+| `useAsyncAction.ts` | Async action wrapper | Duplicate-submit guard and loading state |
+| `useDeepLink.ts` | Deep-link parser and navigator | Custom scheme parsing and guarded route navigation |
+| `useDraft.ts` | Form draft persistence | Automatic input autosave and restoration |
+| `useEventBus.ts` | `emitAppEvent`, `onAppEvent` | Lightweight cross-component bus (e.g. global Snackbar) |
+| `useI18n.ts` | `useI18n` | Bilingual lookup synchronized with `uni.setLocale` |
+| `useListPage.ts` | Paginated list state | Pull-to-refresh, infinite scroll and view states |
+| `useNetwork.ts` | Network status watcher | Online/offline detection and subscriptions |
+| `usePageLifecycle.ts` | Page lifecycle helper | Unified `onLoad`/`onPageShow`/`onBackPress` handling |
+| `usePermission.ts` | Permission helper | Role and permission-code visibility checks |
+| `useUpload.ts` | Upload helper | Image picking and upload progress tracking |
 
-Alongside these six modules, `core/hooks/` ships `useRequest`, `useListPage`, `useFormGuard`, `useDraft`, `useAsyncAction`, `useUpload`, `useShare`, `useDeepLink`, `useEventBus`, `usePageLifecycle`, `useI18n`, `useNetwork`, `usePermission`, `useAppUpdate`, `useSubscribeMessage`, and `useFeatureFlag` — 20 hooks in total.
+## Other core modules
 
-Bind file uploads to `<ms-upload :custom-request>` using `createMsUploadRequest()` from `core/http/upload-adapter.ts` to inherit auth headers, single-flight 401 refresh and upload progress automatically.
+| Path | Responsibility |
+| --- | --- |
+| `core/http/index.ts` | `createHttpClient`, ref-counted loading, single-flight 401 refresh and GET dedupe |
+| `core/http/sse.ts` | `createSseStream`, `createMockSseStream`, chunked UTF-8 decoding and real `abort()` |
+| `core/http/fault.ts` | Dev fault injector (slow latency, next `401`/`500`, simulated offline) |
+| `core/offline/queue.ts` | `enqueueOfflineMutation`, `drainOfflineQueue`, `useOfflineQueue` optimistic queue |
+| `core/storage/index.ts` | Namespaced prefix, schema versioning, TTL, quota eviction and secure-storage slot |
+| `core/store/{app,auth,setting}.ts` | App state, auth session state and appearance/privacy/locale settings |
+| `core/router/index.ts` | Typed router wrapper backed by `config/routes.ts` |
+| `core/utils/{canonical,format,plain}.ts` | Pure helpers for ID normalization, formatting and Proxy stripping |
 
-Extend `core/offline/queue.ts` for any domain action by registering a handler with `registerOfflineHandler(kind, fn)`.
+`core/offline/queue.ts` handles four mutation kinds: `feed:like`, `feed:bookmark`, message-read and notice-read.
 
-## Five built-in `app-*` building blocks
+On reconnect it replays idempotently with toggle cancellation and exponential backoff, pausing on `401` to preserve items.
 
-`components/app-*` provides five reusable blocks verified across all five Vapor targets and composed automatically by the CLI scaffolds.
+## Shared page shell component
 
-| Component | Purpose | Key props and slots |
-| --- | --- | --- |
-| `app-page` | Unified page shell (navbar, status states, tabbar, dev fab) | `routePath`, `title`, `status`, `beforeBack`, `#loading`, `#footer` |
-| `app-hero-card` | Dual-layer `__sheen` hero card safe on Android Vapor | `tone` (`brand`/`obsidian`/`surface`), `eyebrow`, `title`, `badges`, `#action` |
-| `app-metric-strip` | 2-to-4 column pure-Flex metric strip safe on 320px screens | `items`, `columns`, `dense`, `@select` |
-| `app-filter-bar` | Debounced search bar + horizontal filter chips + count bar | `v-model`, `filters` (accepts `useDict.getOptions()`), `activeFilter`, `@search` |
-| `app-section-card` | Section heading + elevated rounded card with skeleton state | `title`, `subtitle`, `actionText`, `padded`, `loading`, `#footer` |
+`components/app-page/app-page.uvue` is the single shared page shell in the main package, built on `ms-page` v2.
 
-## Switching backend adapters
+- Manages navbar, four view states (`ready`/`loading`/`empty`/`error`), skeleton loading and page error boundaries.
+- Mounts `ms-tabbar`, `ms-feedback-host`, `ms-privacy-modal` and `ms-snackbar`.
+- Applies `msBrandVars()` custom brand colors, light/dark theme classes and centered wide-screen max width.
+- Mounts `ms-permission-banner` on active Android pages and the side dev-inspector trigger in dev mode.
+- Exposes `activateFeedbackHost`, `setPageActive`, `handlePrivacyBackPress`, `handleBackPress`, `openPrivacy` and `scrollToTop`.
+- Provides `#navbar-right`, `#header`, `#loading`, `#footer`, `#overlay` and default slots.
 
-Change `adapter` in `config/env.ts` to switch between `mock`, `rest`, and `mugsun-boot` without editing page code.
+## Switching adapters and HTTP client
 
-```ts
-// config/env.ts
-export const APP_ENV_DEFAULT = {
-  adapter: 'mugsun-boot',
-  baseUrl: 'https://api.example.com',
-  uploadPath: '/system/file/upload',
-}
-```
+Change `adapter` in `config/env.ts` to switch between `mock`, `rest` and `mugsun-boot`.
 
-New business modules call `getHttpClient()` directly or use `npm run gen:api` to generate typed clients without modifying `core/adapter/`.
+API modules call `getHttpClient()` or `getActiveAdapter()` instead of calling `await uni.request(...)` directly.
 
 ## Live `mugsun-boot` API contract
 
-`core/adapter/mugsun-boot.ts` implements authentication, business APIs and realtime channels against the real `mugsun-boot` controllers.
+`core/adapter/mugsun-boot.ts` matches the `mugsun-boot` mobile controllers under `/app/*`:
 
-- Tokens are sent in `Authorization: <token>` without a `Bearer ` prefix, and Snowflake IDs are always typed as `string`.
-- Activating the `mugsun-boot` adapter automatically registers `createBootDictFetcher()`, mapping `SysDict` fields and standard dictionary payloads.
-- Login supports behavioral slider captcha, SMS verification login, forced password changes and pluggable SM2/SM4 encryption hooks.
+- Sends bare `Authorization: <token>` without a `Bearer ` prefix, plus optional `X-Tenant-Id`.
+- Unwraps `R<T>` strictly (`code == 200 && success !== false`), handling rate-limit `40012` and forced password changes.
+- Normalizes every Snowflake ID to `string` via `normalizeId()`.
+- Scales slider `moveX` to natural image width and throttles tracks to at most `120` points via `throttleCaptchaTracks()`.
 
-| Capability | Endpoint | Bridge helper |
+| Capability | Endpoint | Adapter method |
 | --- | --- | --- |
-| Password & SMS login | `POST /auth/login`, `POST /auth/sms-code`, `POST /auth/sms-login` | `getActiveAdapter()` |
-| Password update & session | `POST /auth/update-password`, `GET /auth/info` | `getActiveAdapter()` |
-| Dictionary fetch & batch preload | `GET /system/dict/dictionary?code=<type>`, `POST /system/dict/batch` | `createBootDictFetcher()` |
-| File upload | `POST /system/file/upload` | `createMsUploadRequest()` |
-| Realtime WebSocket channel | `WS /ws/message?token=<saToken>` (`ping`/`pong` heartbeat) | `createBootRealtimeOptions()` |
-| Feedback & UGC report | `POST /system/feedback/submit` | `createBootFeedbackReporter()` |
-| Analytics batch collect | `POST /track/collect` | `createBootTrackTransport()` |
-| AI streaming chat & stop | `POST /system/ai/chat/stream`, `POST /system/ai/chat/stop` | `streamAiChat` / `stopAiChat` |
+| Captcha generate & verify | `GET /app/captcha/generate`, `POST /app/captcha/check` | `getCaptcha` / `verifyCaptcha` |
+| SM2 public key | `GET /app/auth/sm2-public-key` | `login` (when SM2 is enabled) |
+| Login / 2FA / refresh / logout | `POST /app/auth/login`, `/app/auth/two-factor`, `/app/auth/refresh`, `/app/auth/logout` | `login` / `verifyTwoFactor` / `logout` |
+| Session & home summary | `GET /app/auth/me`, `GET /app/home` | `getProfile` / `getHome` (with SWR cache) |
+| Todo list & detail | `GET /app/todos`, `GET /app/todos/{taskId}` | `getTodos` / `getDetail(id, 'todo')` |
+| Messages list / detail / read | `GET /app/inbox/messages`, `/{id}`, `POST /{messageId}/read` | `getMessages` / `getDetail` / `markMessageRead` |
+| Notices list / detail / read | `GET /app/inbox/notices`, `/{id}`, `POST /{id}/read` | `getNotices` / `getDetail` / `markNoticeRead` |
 
-Run `npm run check:boot` to compare client paths against local `mugsun-boot` controller source and catch contract drift early.
+SSE chat streaming is disabled by default; set `aiStreamPath` in `config/env.ts` to enable `createSseStream()`.
+
+Like, bookmark, SMS login, WeChat login, password change and account deletion return `501` until wired to your backend.
+
+Run `npm run check:boot` to compare adapter paths against local `mugsun-boot` source and prevent contract drift.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Production & store compliance](/en/app/production-compliance) Review payment, push, biometrics and five-platform store guardrails.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Generate typed OpenAPI clients or full CRUD modules.
-- [Backend overview](/en/boot/) Read the `mugsun-boot` documentation for permissions, tenancy and object storage.
+- [Production & store compliance](/en/app/production-compliance) Review compliance config, security guards and release gates.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Speed up feature delivery with generators and MCP tools.
+- [Backend overview](/en/boot/) Read the `mugsun-boot` docs for RBAC, tenancy and storage.
 
 </div>

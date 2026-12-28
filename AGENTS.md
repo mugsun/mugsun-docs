@@ -21,10 +21,25 @@ python3 scripts/check-doc-width.py --all
 python3 scripts/check-workflows.py
 python3 scripts/check-vulns.py selftest
 python3 scripts/check-vulns.py ignores
+python3 scripts/check-upstream-sync.py --strict
 ```
 
 - `pnpm run docs:build` 会在出现站内死链时直接报错。
 - 中文文档每个段落与列表项须写在同一行内，可见字符数不超过 80。
+- `check-upstream-sync.py` 在缺少兄弟仓时自动跳过 git 漂移检查；本机可加 `--require-all`。
+
+## 截图资产与基线纪律
+
+- `public/screenshots/` 与 `public/readme/` 资产须在清单登记，禁止留存孤儿图。
+- 清单文件为 `scripts/screenshots.manifest.json`，分四类维护。
+- `HOMEPAGE_SHOWCASE`：首页展示，PC 统一 `1440×900 @2x`（`2880×1800`）。
+- `DOC_PC_RECAPTURE`：可从 `:3006` 重拍的文档截图。
+- `SKIP_SIMULATED_ERROR`：刻意构造的空态或报错图，严禁覆盖。
+- `OTHER_REPO_IMAGE`：来自其他仓库的图，严禁从 `:3006` 覆盖。
+- `capture-screenshots.mjs` 禁止硬编码密码或削弱验证码守卫。
+- 鉴权仅支持环境变量、`--creds-file` 或 `--storage-state`。
+- `scripts/sync-baseline.json` 须与文档及截图改动同提交更新。
+- 核验通过后再运行 `check-upstream-sync.py --update-baseline`。
 
 ## Workflow 与安全规范
 

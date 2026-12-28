@@ -71,7 +71,7 @@ High line coverage alone is easy to game with weak assertions. To guarantee secu
 | --- | --- | --- |
 | Backend tests | JUnit 5 + jqwik property-based tests | 364 test classes, 1,465+ tests CI-green |
 | Backend mutation testing | PITest (13 core security classes) | **100%** mutation coverage and **100%** test strength |
-| Frontend mutation testing | StrykerJS (`http/error.ts`, `http/lang.ts`) | **90%** break threshold (95% high), 871 unit tests |
+| Frontend mutation testing | StrykerJS (`http/error.ts`, `http/lang.ts`) | **90%** break threshold (95% high), 919 unit tests (106 test files) |
 | Static security analysis | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`, zero findings |
 | Vulnerability & secret scan | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVEs, 0 hardcoded secrets |
 | Supply-chain provenance | CycloneDX SBOM + Sigstore OIDC Attestation | Signed artifacts produced in CI |

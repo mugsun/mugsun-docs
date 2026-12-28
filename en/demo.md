@@ -32,13 +32,17 @@ There is no public hosted admin console yet. With Docker (Compose v2.17+), you c
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
+This pulls prebuilt GHCR multi-arch images by default with zero compilation; append `--build` to rebuild from source.
+
 Open <http://127.0.0.1:8088> and sign in with `admin` and the password printed by the last command.
 
-![Workbench shown after signing in](/screenshots/pc-workbench.png)
+![Zero-raster split-screen white-label login stage](/screenshots/pc-login.png)
+
+![2:1 modern workbench shown after signing in](/screenshots/pc-workbench.png)
 
 Recommended tour after signing in:
 
@@ -64,6 +68,8 @@ To share a public preview without exposing mutations, enable the backend read-on
 
 </div>
 
+The repo's `deploy/demo/` ships a turnkey kit with prebuilt GHCR image pulls, Caddy 2 auto-HTTPS, and one-command reset.
+
 See [Read-only demo mode](/en/boot/demo-mode) for commands, allow-listed routes, and operational guardrails.
 
 ## Next steps
@@ -72,7 +78,7 @@ See [Read-only demo mode](/en/boot/demo-mode) for commands, allow-listed routes,
 
 - [Getting started](/en/guide/getting-started) Run from source or customize ports and timezones.
 - [Production & go-live](/en/guide/production) Topology, secret generation, and interactive launch checklist.
-- [ms-ui overview](/en/uniappx/) Browse all 151 interactive component pages and 9 scene guides.
+- [ms-ui overview](/en/uniappx/) Browse 137 core components (151 interactive docs pages) and 9 scene guides.
 - [Read-only demo mode](/en/boot/demo-mode) Configure a safe public demo environment.
 
 </div>

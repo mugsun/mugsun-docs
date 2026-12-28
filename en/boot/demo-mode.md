@@ -17,6 +17,20 @@ Once demo mode is active, no accounts can be created or passwords changed. Prepa
 3. Sign in once as the visitor and set the public password (skipping this blocks the visitor on forced first-login password change).
 4. Leave `security.password.expire-days` at `0` and seed the data you want to showcase.
 
+## Turnkey public demo deploy kit {#turnkey-deploy}
+
+The `deploy/demo/` kit (designed for `demo.mugsun.com`) pulls prebuilt multi-arch GHCR `1.0.0` images with zero local Maven or Node compilation:
+
+```bash
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+./deploy/demo/deploy-demo.sh --domain demo.mugsun.com
+```
+
+- Bundles a `Caddyfile` for automatic HTTPS, HSTS, security headers, and edge `X-Forwarded-For` stripping.
+- Minimum sizing is `2 vCPU / 4 GB RAM` (`4 vCPU / 8 GB RAM` recommended); `--local` runs domain-free local smoke tests.
+- Writes `0600`-mode `~/.mugsun-demo.env` outside the repo with three random 32-char low-privilege DB passwords; reruns are idempotent.
+- Reset cleanly with `./deploy/demo/reset-demo.sh --env-file ~/.mugsun-demo.env` (add `--soft` for zero-downtime log and Redis DB 4 cleanup).
+
 ## Deploy with Docker {#docker}
 
 Layer `docker-compose.demo.yml` on top of `docker-compose.full.yml` to share the existing data volumes.
@@ -39,8 +53,10 @@ echo "MUGSUN_DEMO_FRONT_URL=https://demo.example.com" >> ~/mugsun-demo.env
 
 ```bash
 docker compose --env-file ~/mugsun-demo.env \
-  -f docker-compose.full.yml -f docker-compose.demo.yml up -d --build
+  -f docker-compose.full.yml -f docker-compose.demo.yml up -d
 ```
+
+Pulls prebuilt GHCR images by default; add `--build` when rebuilding from source.
 
 </div>
 

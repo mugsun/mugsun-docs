@@ -35,13 +35,15 @@ export MUGSUN_INIT_PASSWORD='<admin 初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-```bash [Docker 整套运行]
+```bash [Docker 整套运行（GHCR 预构建）]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
 :::
+
+`docker-compose.full.yml` 默认直接拉取 GHCR 多架构预构建镜像（`1.0.0`），改动源码后可追加 `--build` 重新构建。
 
 访问 `curl http://localhost:8080/ping` 有响应即启动成功；开发态接口文档在 <http://localhost:8080/swagger-ui/index.html>。
 
@@ -57,11 +59,26 @@ docker compose -f docker-compose.full.yml run --rm init show
 | `mugsun-boot-ai` | 可选 AI：Spring AI `2.0.3`、模型管理、知识库、应用编排与鉴权 MCP Server | `MUGSUN_AI_ENABLED` |
 | `mugsun-boot-server` | 启动入口与打包模块，默认打入全部四个业务模块 | 入口 |
 
-只需打包核心模块时，通过 Maven Profile 裁剪（其余单模块组合如 `-Pgis-only,'!full'` 见[架构](/guide/architecture#可选模块)）：
+只需要打包核心模块时，通过 Maven Profile 裁剪（其余单模块组合如 `-Pgis-only,'!full'` 见[架构](/guide/architecture#可选模块)）：
 
 ```bash
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
+
+### 一键重命名包名与裁剪 CLI {#customize-cli}
+
+仓库内置零外部依赖的 Python 3 脚手架 `scripts/customize.py`，用于生成自有坐标和包名的独立工程。
+
+```bash
+python3 scripts/customize.py \
+  --group-id com.acme.erp --artifact-id acme-erp --name "Acme ERP" \
+  --package com.acme.erp --modules ai --db postgresql --output /tmp/acme-erp
+```
+
+- `--modules` 支持 `all|none|gis,track,ai`，`--db` 指定方言，支持 `--dry-run` 预览。
+- 重写 Maven 坐标与 Java 根包名，同时保留上游 `com.mugsun:mugsun-bom` 依赖。
+- 同步更新 `AutoConfiguration.imports`、`@MapperScan`、`Dockerfile` 与 Helm Chart。
+- 公开只读演示站一键部署套件（GHCR + Caddy 2 自动 HTTPS + 定时重置）见[只读演示模式](/boot/demo-mode#turnkey-deploy)。
 
 ## 内置核心功能
 

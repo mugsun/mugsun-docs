@@ -102,7 +102,9 @@ Always keep `SLIDER`, `WORD_CLICK`, or `JIGSAW` enabled alongside them in produc
 
 ## Replace default assets before launch
 
-Default backgrounds (12), rotation images (16), icons (44), and the 477-word list are public in the open-source repo. Replace them with private assets and rotate periodically:
+Default backgrounds (24), rotation images (28), icons (60), and the 477-word list are public in the open-source repo. Replace them with private assets and rotate periodically:
+
+`rot-01..16` are 240×240 and `rot-17..28` are full-bleed 480×270 16:9 images cropped to a circle on the server; bundled backgrounds and icons are re-encoded for smaller package size.
 
 | Asset | Property | Production guidance |
 | --- | --- | --- |

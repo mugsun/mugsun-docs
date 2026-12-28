@@ -33,13 +33,15 @@ export MUGSUN_INIT_PASSWORD='<initial admin password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-```bash [Full Docker Compose stack]
+```bash [Full Docker Compose stack (GHCR prebuilt)]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
 :::
+
+`docker-compose.full.yml` pulls prebuilt multi-arch GHCR images (`1.0.0`) by default; add `--build` to rebuild from modified source code.
 
 A response from `curl http://localhost:8080/ping` confirms startup; dev API docs are available at <http://localhost:8080/swagger-ui/index.html>.
 
@@ -60,6 +62,21 @@ To package only the core module, switch Maven profiles (see [Architecture](/en/g
 ```bash
 ./mvnw -pl mugsun-boot-server -am package -DskipTests -Pbasic,'!full'
 ```
+
+### Package Rename and Pruning CLI {#customize-cli}
+
+A zero-dependency Python 3 script at `scripts/customize.py` generates a standalone project with your own Maven coordinates and Java root package:
+
+```bash
+python3 scripts/customize.py \
+  --group-id com.acme.erp --artifact-id acme-erp --name "Acme ERP" \
+  --package com.acme.erp --modules ai --db postgresql --output /tmp/acme-erp
+```
+
+- Supports `--modules all|none|gis,track,ai`, `--db` (single dialect or `all`), `--dry-run`, `--interactive`, and `--force`.
+- Rewrites Maven coordinates and Java root packages while preserving upstream `com.mugsun:mugsun-bom` dependencies.
+- Updates `AutoConfiguration.imports`, `@MapperScan`, `logback-spring.xml`, `Dockerfile`, and the Helm chart in place.
+- For the turnkey public demo deployment kit (GHCR + Caddy 2 auto-HTTPS + reset script), see [Read-only demo mode](/en/boot/demo-mode#turnkey-deploy).
 
 ## Built-in capabilities
 

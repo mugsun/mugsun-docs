@@ -15,6 +15,7 @@ import SecurityDefenseDiagram from './components/SecurityDefenseDiagram.vue'
 import TenantDataScopeDiagram from './components/TenantDataScopeDiagram.vue'
 import TrackPipelineDiagram from './components/TrackPipelineDiagram.vue'
 import XinchuangMatrixDiagram from './components/XinchuangMatrixDiagram.vue'
+import { initDocsAnalytics } from './analytics'
 import { useTaskChecks } from './task-checks'
 import './custom.css'
 import './doc.css'
@@ -54,9 +55,63 @@ export default {
         (_m, pre, rest) => `${pre}uniappx${rest === '.html' ? '/' : rest || '/'}`,
       )
     if (typeof window !== 'undefined') {
-      const { pathname, search, hash } = window.location
+      const { pathname, search, hash, hostname } = window.location
       const next = legacy(pathname)
       if (next !== pathname) window.location.replace(next + search + hash)
+
+      const analytics = initDocsAnalytics()
+      let syncLang: ((pathOrUrl?: string) => void) | null = null
+
+      // Sync dark/light theme and locale across mugsun.com & *.mugsun.com via shared cookie.
+      if (hostname === 'mugsun.com' || hostname.endsWith('.mugsun.com')) {
+        const writeSiteCookie = (name: string, value: string) => {
+          try {
+            document.cookie = `${name}=${value}; Domain=.mugsun.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure`
+          } catch {
+            // ignore restricted cookie environments
+          }
+        }
+        const localeFromPath = (pathOrUrl: string): 'en' | 'zh-CN' => {
+          try {
+            const p = new URL(pathOrUrl, window.location.origin).pathname
+            return /^\/en(?:\/|$)/.test(p) ? 'en' : 'zh-CN'
+          } catch {
+            return /^\/en(?:\/|$)/.test(pathOrUrl) ? 'en' : 'zh-CN'
+          }
+        }
+        let lastTheme: string | null = null
+        let lastLang: string | null = null
+        const syncTheme = () => {
+          const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+          if (theme !== lastTheme) {
+            lastTheme = theme
+            writeSiteCookie('mugsun_theme', theme)
+          }
+        }
+        syncLang = (pathOrUrl = window.location.pathname) => {
+          const lang = localeFromPath(pathOrUrl)
+          if (lang !== lastLang) {
+            lastLang = lang
+            writeSiteCookie('mugsun_lang', lang)
+          }
+        }
+        syncTheme()
+        syncLang()
+        const observer = new MutationObserver(syncTheme)
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['class'],
+        })
+      }
+
+      if (syncLang || analytics.enabled) {
+        const prevAfterRouteChange = router.onAfterRouteChange
+        router.onAfterRouteChange = async (to) => {
+          await prevAfterRouteChange?.(to)
+          syncLang?.(to)
+          analytics.onRouteChange(to)
+        }
+      }
     }
     router.onBeforeRouteChange = (to) => {
       const [path, rest = ''] = to.split(/(?=[?#])/)

@@ -18,14 +18,14 @@ Baseline versions for the `1.0.0` GA release (2026-12-26):
 | mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
-| mugsun-uniappx-ui | `1.0.3` (`ms-ui 2.1.0`) | `v1.0.3` | GitHub Releases / DCloud Plugin Market |
+| mugsun-uniappx-ui | `1.1.0` (`ms-ui 1.1.0`) | `v1.1.0` | GitHub Releases / DCloud Plugin Market |
 | mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/en/) |
 
 Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1, and Jackson 3.
 
 `mugsun-boot` downloads `mugsun-core 1.0.0` directly from Maven Central during build, so no local install is needed.
 
-`mugsun-start` (`1.0.0`) is live at [start.mugsun.com](https://start.mugsun.com), and also supports CLI and single-container self-hosting.
+`mugsun-start` (`1.1.0`) is live at [start.mugsun.com](https://start.mugsun.com) with a Swiss spec sheet, full-canvas inspector, local containers, and CLI.
 
 ## Topic guides
 

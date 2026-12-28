@@ -24,18 +24,18 @@ landing:
       track: 埋点
       gis: GIS
       ai: AI
-    lead: 后端与管理后台配套交付，千万级五库压测、国密等保与 103 页真 UI E2E 实证。埋点、GIS 与 AI 按需打包，用不到的可以不带。
+    lead: 后端与管理后台配套交付，千万级五库压测、国密等保与 103 页真 UI E2E 实证。零位图白标体系开箱即换，埋点、GIS 与 AI 按需打包或热关闭。
     actions:
+      - text: 创建工程
+        link: https://start.mugsun.com/
+        theme: brand
       - text: 5 分钟快速开始
         link: /guide/getting-started
-        theme: brand
-      - text: 性能压测基准
-        link: /guide/benchmark
         theme: alt
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
         theme: alt
-    note: 试用只需 Docker，三条命令即可在本机打开完整管理后台。
+    note: 只需 Docker，拉取 GHCR 多架构镜像，三条命令约 60 秒在本机打开完整管理后台。
     # 首屏右侧的地球和它下面的面板。数字取自本地演示环境。
     globe:
       hint: 拖动可以转动地球
@@ -115,13 +115,13 @@ landing:
       label: PG 16 在 1,007 万行全 103 页下实测 P50 延迟，业务码 100% 通过
     - value: 5 大数据库
       label: PG、MySQL、openGauss、达梦与金仓千万级压测零报错，另含 Oracle 与 SQL Server 方言
-    - value: 151 个组件
-      label: ms-ui 跨端组件库含 9 套场景模板，文档站已全量收录 151 篇实时 H5 交互页
+    - value: 137 个组件
+      label: ms-ui v1.1.0 核心跨端组件（含套装与扩展共 151 篇实时 H5 交互文档页）
     - value: 100%
       label: 13 个核心安全类 PITest 变异测试通过率，0 严重 CVE 与 103 页真 UI E2E
   showcase:
     title: 先看看真实界面，再点开 H5 试试
-    lead: 界面截图均取自 1.0.0 本地运行环境；切到「移动端组件」可直接在窗口里交互操作 ms-ui。
+    lead: 截图均按 1440×900 @2x 取自本地运行环境，支持亮暗双主题切换；切到「移动端组件」可直接在窗口里操作 ms-ui。
     more: 查看文档
     list: 界面预览
     theme:
@@ -129,50 +129,57 @@ landing:
       dark: 深色
       light: 浅色
     items:
-      - title: 工作台
-        text: 统计指标、待办审批、通知公告、版本记录与 AI 助手统一聚合在首屏。
+      - title: 白标登录舞台
+        text: 零位图毛玻璃微立体矢量插画，改写 authStage.ts 与 systemInfo 一分钟换品牌，亮暗与主色自适应。
+        src: /screenshots/pc-login.png
+        dark: /screenshots/pc-login-dark.png
+        alt: mugsun 1.0.0 零位图左右分屏白标登录舞台
+        label: 认证 / 白标登录舞台
+        link: /guide/brand
+      - title: 2:1 现代工作台
+        text: 聚合七日活跃趋势、部门用户分布、个人最近操作、统一租户身份头与右侧 AI 助手抽屉。
         src: /screenshots/pc-workbench.png
         dark: /screenshots/pc-workbench-dark.png
-        alt: mugsun 1.0.0 管理后台工作台
+        alt: mugsun 1.0.0 管理后台 2:1 全宽工作台
         label: 系统工作台
         link: /pc/workbench
       - title: 数据概览
-        text: 访问趋势、流量来源与热门页面集中展示，管理后台自身已接入埋点 SDK。
+        text: 后台自身接入埋点 SDK 并写入独立库，访问趋势、来源与热门页面集中展示，数据不出内网。
         src: /readme/track-overview.png
         dark: /screenshots/track/track-overview-dark.png
         alt: 埋点分析的数据概览页
         label: 埋点分析 / 数据概览
         link: /track/
       - title: 地图工作台
-        text: 在地图上绘制点、线、面，保存场景并叠加业务图层，支持二维与三维切换。
+        text: 在地图上绘制点、线、面，保存场景并叠加业务图层，支持二维 OpenLayers 与三维 Cesium 切换。
         src: /screenshots/gis/gis-workspace.png
         dark: /screenshots/gis/gis-workspace-dark.png
         alt: GIS 地图工作台
         label: 地理信息 / 地图
         link: /pc/gis
       - title: AI 应用编排
-        text: 在画布上串联大模型、知识库与 MCP 工具，支持配额预警与账单追踪。
+        text: 在画布上串联大模型、RAG 知识库与 MCP 工具，内置配额预警与 Token 账单追踪。
         src: /screenshots/pc/ai-app-orchestration.png
         dark: /screenshots/pc/ai-app-orchestration-dark.png
         alt: AI 应用编排画布与节点属性面板
         label: AI 中心 / 应用编排
         link: /pc/designer#ai-应用编排
       - title: 菜单与权限
-        text: 菜单路由、按钮与接口权限均在后台配置，前端完全按后端下发结果渲染。
+        text: 路由、按钮与接口三层权限均在后台配置并由服务端下发，配合六级 @DataScope 行级拦截。
         src: /readme/system-menu.png
         dark: /screenshots/pc/system-menu-dark.png
         alt: 系统管理的菜单管理页
         label: 系统管理 / 菜单管理
         link: /boot/permissions
       - title: 代码生成
-        text: 支持表导入与 AI 建模，生成前逐个文件预览后端、前端与菜单 SQL。
+        text: 支持表导入与 AI 辅助建模，生成前逐文件预览 Java、Vue 3 与菜单 SQL 产物。
         src: /screenshots/codegen/gen-preview.png
         dark: /screenshots/codegen/gen-preview-dark.png
         alt: 代码生成的预览窗口
         label: 低代码 / 代码生成
         link: /boot/codegen/
       - title: 移动端组件（实时 H5）
-        text: 点击立即在窗口内交互体验 ms-ui 实时 H5 演示，支持亮暗主题切换。
+        text: 点击立即在窗口内交互体验 ms-ui v1.1.0 实时 H5 演示，支持亮暗主题同步。
         src: /readme/uniappx-demo.png
         alt: ms-ui 移动端组件库实时演示
         label: ms-ui 实时 H5 演示
@@ -282,7 +289,7 @@ landing:
           db: [PostgreSQL, MySQL, openGauss, 达梦, 金仓]
       - kind: open
         title: 安全防线、开放平台与 MCP
-        text: Argon2id、TOTP 多因素认证、SM3 审计哈希链与 OAuth2 / API Key / MCP 鉴权。
+        text: Argon2id、TOTP MFA、SM3 审计哈希链、收敛报错防泄漏与 OAuth2 / API Key / MCP 鉴权。
         link: /guide/security
         demo:
           again: 原样再发一次
@@ -315,10 +322,16 @@ landing:
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
         role: 移动端组件库 · v1.1.0
-        text: uni-app x 蒸汽模式组件库，含 151 组件与 9 套场景模板，文档站支持实时 H5 体验。
+        text: uni-app x 蒸汽模式组件库，含 137 核心组件、151 篇实时 H5 交互文档页与 9 套场景模板。
         tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
+      - name: mugsun-app
+        role: 跨端应用基座 · 1.0.0
+        text: 基于蒸汽模式与 ms-ui，内置 4 Tab / 18 路由骨架、离线队列、外观工作室与 AI 门禁。
+        tags: [uni-app x, ms-ui, TypeScript]
+        link: /app/
+        repo: https://github.com/mugsun/mugsun-app
       - name: mugsun-core
         role: 公共库 · 1.0.0
         text: 已发布 Maven Central，提供统一响应、异常、缓存与分布式锁等 16 套 Starter。
@@ -326,19 +339,19 @@ landing:
         link: /core/
         repo: https://github.com/mugsun/mugsun-core
       - name: mugsun-start
-        role: 项目生成器 · 1.0.0
-        text: 在线工程向导 start.mugsun.com，支持四形态脚手架、模块裁剪、七库方言与源码预览。
+        role: 项目生成器 · 1.1.0
+        text: 瑞士规格单界面 start.mugsun.com，支持四形态、七库方言、本地容器与源码检视。
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /start/
         repo: https://github.com/mugsun/mugsun-start
   start:
     title:
       - 三条命令，
-      - 5 分钟在本机跑起来
-    lead: 无需装 JDK 或 Node，只需安装 Docker。数据库、Redis、后端与管理后台全在容器里启动。
+      - 60 秒在本机跑起来
+    lead: 无需装 JDK 或 Node，只需安装 Docker。默认拉取 GHCR 多架构预构建镜像，免本地编译。
     steps:
       - title: 克隆并一键启动
-        text: 首次运行会自动构建前后端镜像并完成数据库基线初始化。
+        text: 直接拉取 GHCR 1.0.0 多架构镜像并完成数据库基线初始化；改源码可追加 --build 重建。
       - title: 打印管理员口令
         text: 随机初始口令保存在隔离卷里，执行第三条命令即可查看。
       - title: 登录并体验
@@ -351,8 +364,8 @@ landing:
       - comment: 克隆后端仓库
         cmd: git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
         step: 0
-      - comment: 构建镜像并启动整套 1.0.0 环境
-        cmd: docker compose -f docker-compose.full.yml up -d --build
+      - comment: 拉取 GHCR 预构建镜像并启动（改源码可加 --build）
+        cmd: docker compose -f docker-compose.full.yml up -d
         step: 0
       - comment: 查看自动生成的管理员口令
         cmd: docker compose -f docker-compose.full.yml run --rm init show
@@ -378,7 +391,7 @@ landing:
           - text: 在线演示
             link: /demo
       - title: 评估性能、安全与信创
-        text: 选型评审必看的压测、等保与多库实证。
+        text: 选型评审必看的压测、等保、多库与单点白标实证。
         links:
           - text: 性能压测基准
             link: /guide/benchmark
@@ -386,6 +399,8 @@ landing:
             link: /guide/security
           - text: 信创与多数据库
             link: /guide/xinchuang
+          - text: 品牌与白标定制
+            link: /guide/brand
       - title: 开发后端接口
         text: 从第一个接口写到权限、多租户与代码生成。
         links:
@@ -430,14 +445,14 @@ landing:
     title: 现在就在本机跑起来看看
     text: 三条 Docker 命令即可体验全套 1.0.0 平台，也可以先在浏览器点开 ms-ui 实时演示。
     actions:
+      - text: 创建工程
+        link: https://start.mugsun.com/
+        theme: brand
       - text: 5 分钟快速开始
         link: /guide/getting-started
-        theme: brand
+        theme: alt
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
-        theme: alt
-      - text: 在 GitHub 上查看
-        link: https://github.com/mugsun
         theme: alt
   footer:
     tagline: 开源企业级全栈中后台平台 · 1.0.0 MIT

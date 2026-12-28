@@ -62,7 +62,7 @@ Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend 
 | `pnpm dev` / `pnpm serve` | Start the Vite dev server / preview the `dist/` bundle |
 | `pnpm build` / `pnpm typecheck` | Type-check and build / type-check only |
 | `pnpm gen:api` | Generate `src/types/api/openapi.d.ts` from `/v3/api-docs` |
-| `pnpm test` | Run Vitest unit and property tests (871 tests) |
+| `pnpm test` | Run Vitest unit and property tests (919 tests) |
 | `pnpm test:mutation` | Run StrykerJS mutation tests (90% threshold on HTTP error & i18n) |
 | `pnpm test:ui-check` | Run backend-free [UI self-check](/en/pc/ui-check) (ZH/EN × light/dark) |
 | `pnpm test:smoke` | Live golden smoke test (zero mock: login, WS handshake, core pages) |
@@ -99,6 +99,29 @@ Place core views in `src/views/`, or optional modules in `modules/<name>/` behin
 </div>
 
 To disable any of the three built-in optional modules, see [Turn off optional modules](/en/pc/#turn-off-optional-modules).
+
+## White-label branding and auth stage {#white-label}
+
+Rebranding requires zero raster image edits: update `systemInfo.name` (and optional `systemInfo.logo`) in `src/config/index.ts`.
+
+When `name` is not `Mugsun` and `logo` is unset, `src/utils/brand/brandMeta.ts` automatically renders a 1–2 character theme-colored monogram badge in `AuthBrandLogo` and `ArtLogo`.
+
+Configure authentication page layout and artwork in `src/config/modules/authStage.ts` (`AppConfig.authStage`):
+
+| Field | Options and behavior | Default |
+| --- | --- | --- |
+| `layout` | `'split'` (generous split-screen) or `'center'` (minimal centered card) | `'split'` |
+| `pattern` | Backdrop texture: `'grid'`, `'fluted'`, `'minimal'`, or `'custom'` | `'grid'` |
+| `heroStyle` | Split hero: `'artwork'`, `'minimal'`, or `'custom'` | `'artwork'` |
+| `heroImage` | `{ light?: string; dark?: string }` override when `heroStyle` is `'custom'` | Unset |
+| `customImage` | `{ light?: string; dark?: string }` override when `pattern` is `'custom'` | Unset |
+| `headline` | Split headline (i18n key or literal text) | `'login.leftView.title'` |
+| `subtitle` | Split subtitle (i18n key or literal text) | `'login.leftView.subTitle'` |
+| `copyright` | Footer copyright text; set `false` or empty string to hide | `'© 2026 Mugsun'` |
+
+- Login, 403/404/500 exception pages, `ArtScreenLock`, OAuth/social/privacy companion pages, and the Settings drawer all share zero-image HTML/CSS frosted glass with inline lightweight SVG.
+- Core components: `AuthHeroArtwork`, `ArtExceptionArtwork`, `ArtAmbientBackdrop`, and `SettingPreviewThumb`.
+- `vite.config.ts` enables `lightningcss` downleveling (`chrome100`, `safari15.4`) alongside `compat-fallback.scss` static fallbacks for `color-mix()`.
 
 ## Access mode and CORS
 

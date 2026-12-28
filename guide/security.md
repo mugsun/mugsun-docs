@@ -73,7 +73,7 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 | --- | --- | --- |
 | 后端单元测试 | JUnit 5 + jqwik 属性测试 | 364 个测试类，1,465+ 用例 CI 全绿 |
 | 核心安全变异测试 | PITest（13 个高危安全核心类） | **100%** 变异覆盖率与 **100%** 测试强度 |
-| 前端核心变异测试 | StrykerJS（`http/error.ts`、`http/lang.ts`） | **90%** 熔断门禁（高优线 95%），871 项单测 |
+| 前端核心变异测试 | StrykerJS（`http/error.ts`、`http/lang.ts`） | **90%** 熔断门禁（高优线 95%），919 项单测（106 个测试文件） |
 | 静态安全扫描 | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`，零告警阻断合并 |
 | 依赖与镜像安全 | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVE，0 硬编码密钥 |
 | 供应链溯源 | CycloneDX SBOM + Sigstore OIDC Attestation | 构建产物随 CI 自动签名存证 |

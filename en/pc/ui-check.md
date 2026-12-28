@@ -9,6 +9,7 @@ Follow the three-step local check below before committing changes to forms, dial
 | Spec file | Coverage |
 | --- | --- |
 | `form-layout.spec.ts` | Walks discovered routes, submits add/edit dialogs empty and checks validation messages and labels have no overlap or clipping |
+| `auth-ux.spec.ts` | Asserts 60fps zero-jitter Account/SMS switching (`drift <= 0.5px`, `CLS === 0`), zero static photos, palette sync, non-black dark surface, keyboard roving, 3-viewport zero overflow, and Register/Forget-Password pages |
 | `standalone-apps.spec.ts` | Opens every standalone `createApp` app and asserts zero console errors |
 | `ai-drawer-focus.spec.ts` | Verifies AI assistant drawer focus entry, Tab focus ring and Esc focus return |
 | `feedback-attachment.spec.ts` | Checks the feedback attachment column and image preview dialog |

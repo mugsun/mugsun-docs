@@ -413,6 +413,10 @@ See [Xinchuang & multi-DB](/en/guide/xinchuang) for exact build commands.
 
 ## Admin Console Messages
 
+Backend errors from JSON parsing, rule chains, exports, IO, and upstream APIs return sanitized user-facing messages instead of leaking raw exception strings or stack traces.
+
+Password validation failures list the exact missing character classes, and parameter errors such as `ParamService` raise unified business exceptions.
+
 When a backend error includes `msg`, the console shows it directly (except 401). Without `msg`, HTTP codes map as follows:
 
 | Console Message | HTTP Status | Resolution |

@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { encodeQrSvg } from './qr-svg'
 
-const LIVE_DEMO_ORIGIN = 'https://docs.mugsun.com'
+const LIVE_DEMO_ORIGIN = 'https://mugsun.com'
 const DEMO_THEME_STORAGE_KEY = 'ms-demo-theme'
 
 const props = withDefaults(
@@ -25,7 +25,7 @@ const isEn = computed(() => (lang.value || '').toLowerCase().startsWith('en'))
 const presets = computed(() =>
   isEn.value
     ? [
-        { label: 'Home', path: 'pages/index/index', note: '151 components & 9 scenes index' },
+        { label: 'Home', path: 'pages/index/index', note: '137 core components (151 docs pages) & 9 scenes' },
         { label: 'Button', path: 'pages/demo/basic/button', note: 'Themes, variants, sizes & loading' },
         { label: 'Form', path: 'pages/demo/form/form', note: 'Validation, inputs & submit bar' },
         { label: 'Chart', path: 'pages/demo/media/chart', note: 'Line, bar, pie & radar charts' },

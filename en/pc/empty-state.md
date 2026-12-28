@@ -50,6 +50,8 @@ const emptyText = computed(() =>
 | `empty-actions` slot | Action buttons such as Add or Retry |
 
 - Passing `:loading="loading"` keeps the empty state hidden while fetching so it never flickers.
+- `ArtEmptyState` spans full CSS Grid width (`grid-column: 1 / -1`) and centers vertically inside flex cards and drawers (`.art-card:has(> .art-empty-state)`).
+- `ArtIllustration` declares static fallbacks before `@supports (color: color-mix(...))` for older browser engines.
 
 ## Elsewhere {#standalone}
 

@@ -1,21 +1,21 @@
 ---
 title: 项目生成器
-description: mugsun-start 1.0.0 四形态工程生成器指南：在线入口 start.mugsun.com、模块裁剪、七库方言、Explore 预览、CLI 与单容器自托管。
+description: mugsun-start 1.1.0 四形态工程生成器指南：start.mugsun.com 瑞士规格单、全画幅源码检视器、七库方言、可选本地容器与 CLI。
 ---
 
 # 项目生成器
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun `1.0.0` 官方项目生成器，在线入口为 [start.mugsun.com](https://start.mugsun.com)。
+[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun 官方项目生成器（元数据 `v1.1.0`），入口为 [start.mugsun.com](https://start.mugsun.com)。
 
-在浏览器选择工程形态、数据库方言与模块后，可实时预览源码并一键下载确定性 ZIP。
+页面采用瑞士规格单版式，一屏完成形态、数据库、模块与本地容器配置，并随时检视源码与步骤。
 
-生成服务基于 JDK 21、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持直连线上或内网自托管。
+生成服务基于 JDK 21、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持线上直连或内网自托管。
 
-![mugsun-start 中文向导页面：四形态卡片、七大数据库方言、模块选择与目录预览](/readme/start-wizard.png)
+![mugsun-start 中文规格单：工程形态、项目坐标、数据库、模块与本地容器及底部操作坞](/readme/start-wizard.png)
 
 ## 在线使用与命令行
 
-直接打开 [start.mugsun.com](https://start.mugsun.com) 即可在线生成全部四种可用形态，也可通过 `curl` 或 CLI 直连线上服务。
+直接打开 [start.mugsun.com](https://start.mugsun.com) 即可在线生成四种工程形态，也可用 `curl` 或 CLI 直连线上服务。
 
 ::: code-group
 
@@ -24,9 +24,12 @@ description: mugsun-start 1.0.0 四形态工程生成器指南：在线入口 st
 curl -fSL -o demo-service.zip \
   'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
 
-# 下载全栈平台（PG 16 + AI 模块）
+# 下载全栈平台（PG 16 + AI + RustFS 对象存储 + PowerJob）
 curl -fSL -o acme-erp.zip \
-  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai'
+  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai&infraServices=minio,powerjob'
+
+# 解压后生成随机口令并启动本地依赖容器
+unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up -d
 
 # 检查线上服务与上游归档状态
 curl -fsS https://start.mugsun.com/healthz
@@ -37,8 +40,12 @@ curl -fsS https://start.mugsun.com/healthz
 git clone https://github.com/mugsun/mugsun-start.git
 cd mugsun-start/cli && pnpm install && pnpm build
 
-# 交互式初始化（默认连接线上服务，无需传 --server）
+# 交互式初始化（默认连接线上服务，无需传 --endpoint）
 node dist/cli.js
+
+# 非交互生成全栈平台并编排本地对象存储与定时任务
+node dist/cli.js acme-erp --type fullstack --database postgresql \
+  --modules ai --infra minio,powerjob --yes
 
 # 非交互预览目录树与警告（不落盘）
 node dist/cli.js order-svc --type starter-service \
@@ -49,7 +56,7 @@ node dist/cli.js order-svc --type starter-service \
 
 ## 四个工程形态
 
-所有形态、版本与裁剪规则统一声明在 `catalog/catalog.json`，服务端、向导与 CLI 共用同一真源。
+工程形态、版本号、裁剪规则与本地容器清单统一声明在 `catalog/catalog.json`，三端共用同一真源。
 
 | 形态 ID | 名称 | 说明 | 上游源码依赖 |
 | --- | --- | --- | --- |
@@ -58,13 +65,13 @@ node dist/cli.js order-svc --type starter-service \
 | `starter-service` | 独立业务服务 | 基于 Maven Central `com.mugsun:mugsun-bom:1.0.0` 从零生成，自由勾选 16 个 Starter | 无（离线可用） |
 | `mobile-app` | 跨端移动应用 | 基于 `mugsun-app`（uni-app x 蒸汽模式）预初始化五端工程，对齐 `init-app.mjs` 参数 | `app` |
 
-`cloud`（`mugsun-cloud` 微服务套件）在 `catalog.json` 中预留为 `planned`，请求返回 `400`。
+`cloud`（`mugsun-cloud` 微服务套件）在 `catalog/catalog.json` 中预留为 `planned`，请求返回 `400`。
 
 ## 核心能力
 
 ### 可选模块物理裁剪
 
-`fullstack` 与 `backend` 默认自带 6 项核心平台能力，覆盖权限多租户、国密审计、工作流与低代码等模块。
+`fullstack` 与 `backend` 默认自带 6 项核心平台能力，覆盖权限多租户、国密审计、工作流与低代码。
 
 `gis`、`track` 与 `ai` 三个业务模块支持任意组合勾选，不再受限于原有的单一 Maven Profile。
 
@@ -81,7 +88,7 @@ node dist/cli.js order-svc --type starter-service \
 
 ### 七大数据库方言与冲突提示
 
-生成器内置 7 套数据库方言，自动写入对应驱动坐标、`mugsun-dialect.yml`、JDBC 模板与 Compose 配置。
+生成器内置 7 套数据库方言，自动写入驱动坐标、`mugsun-dialect.yml`、JDBC 模板与 Compose 配置。
 
 | 方言 ID | 数据库 | 默认端口 | 迁移方式 | 埋点主库 |
 | --- | --- | ---: | --- | --- |
@@ -93,12 +100,30 @@ node dist/cli.js order-svc --type starter-service \
 | `oracle` | Oracle 23c（19c+） | `1521` | Flyway 自动迁移（`db/migration-oracle`） | 需独立库 |
 | `sqlserver` | SQL Server 2022 | `1433` | Flyway 自动迁移（`db/migration-sqlserver`） | 需独立库 |
 
-存在兼容边界的组合不阻断下载，预览与生成文档会给出警告并写入安全默认配置：
+存在兼容边界的组合不阻断下载，预览与生成文档会给出提醒并写入安全默认配置：
 
 - 选 `track` 且主库非 PG/MySQL 时，返回 `TRACK_UNSUPPORTED_DATABASE` 并关闭埋点。
 - 选 openGauss 或金仓时，返回 `FLYWAY_MANUAL_INIT_REQUIRED` 并生成 `init-db.sh`。
 - 非 PG 启用 `gis` 或 `ai` 时，返回 `DIALECT_EXTENSION_FALLBACK`，提示空间与向量回落。
 - 独立服务选数据、缓存或云 Starter 时，自动补齐测试期 H2、Mock 或离线配置。
+
+### 可选本地容器与零弱口令初始化
+
+默认编排仅拉起所选数据库与 Redis；可通过 `infraServices`（CLI 参数 `--infra`）按需追加 5 项本地容器：
+
+| ID | 服务 | 镜像与本地端口 | 适用形态 |
+| --- | --- | --- | --- |
+| `minio` | 对象存储（RustFS · S3 / MinIO 兼容） | `rustfs/rustfs:1.1.0`（`:9000` / `:9001`） | `fullstack`、`backend` |
+| `powerjob` | 分布式定时任务（PowerJob 5.1） | `powerjob/powerjob-server:5.1.0`（`:7700`） | `fullstack`、`backend` |
+| `observability` | 全栈可观测套件（Grafana 五件套） | Prometheus、Tempo、Loki、Alloy、Grafana（`:3000`） | `fullstack`、`backend` |
+| `mailpit` | 本地邮件调试（Mailpit） | `axllent/mailpit:v1.24`（`:8025` / `:1025`） | `fullstack`、`backend` |
+| `nacos` | 注册与配置中心（Nacos 3） | `nacos/nacos-server:v3.0.3`（`:8848`） | 选了 `cloud` 的 `starter-service` |
+
+所有容器端口仅绑定 `127.0.0.1`，开启附加容器要求 `deliveryOptions.dockerCompose` 为 `true`：
+
+- `scripts/init-env.sh` 幂等生成随机强口令写入 `.env`，预建 `logs` 目录并同步 `REDIS_PASSWORD`。
+- 本地容器联调配置隔离在 `mugsun-dialect.yml` 的 `!test & !prod` 段，不影响测试与生产环境。
+- 勾选 `minio`、`powerjob` 或 `observability` 时，实时返回提醒并在「本地服务入口」列出地址。
 
 ### 移动端联动（`mugsun-app`）
 
@@ -108,13 +133,16 @@ node dist/cli.js order-svc --type starter-service \
 
 鸿蒙 `harmonyBundleName` 强制校验三段反向域名并拒绝 `com.example.*`，提前拦截提审问题。
 
-### Explore 源码预览与确定性下载
+### 全画幅检视器与浏览器秒拼下载
 
-下载前可点「浏览代码（Explore）」检索目录树、点关键文件标签并实时查看任意文本源码。
+点击底部「检视源码与步骤」打开全画幅检视器，切换「源码与目录」「启动步骤」与「CLI 与分享」。
 
-- 单文件预览上限 `256 KiB`，超出在 UTF-8 边界截断，自动拒绝二进制文件与路径穿越。
-- `/starter.zip` 按路径排序并固定时间戳，产出确定性 ZIP，且保留脚本 `0755` 权限。
-- 交付附加项 `dockerCompose`、`dockerfile` 与 `githubCi` 默认开启，可按需关闭。
+- 「源码与目录」支持语法高亮、改动行金线标示与 `256 KiB` 截断预览，并经 `previewFileCache` 预热。
+- 浏览器通过 Cache API 缓存上游静态分片，在 Web Worker 内免重压秒拼增量补丁后直接保存。
+- 浏览器不支持 Worker 或缓存异常时，自动经 `/api/v1/generate/prepare` 回退到原生下载流。
+- `/starter.zip` 按路径排序并固定时间戳，保留 `mvnw` 与 `*.sh` 的 `0755` 权限，交付项可逐项开关。
+- 在 `*.mugsun.com` 启用 64px 统一导航及 `.mugsun.com` 主题与语言 Cookie 预绘制同步。
+- 支持默认关闭、环境变量驱动的 51.LA V6 与 Clarity 统计，表单输入自动 `data-clarity-mask`。
 
 ## 本地自托管与部署
 
@@ -137,33 +165,39 @@ git clone https://github.com/mugsun/mugsun-start.git
 # 1. 启动生成服务（JDK 21，默认 :8090）
 cd mugsun-start/server && ./mvnw spring-boot:run
 
-# 2. 启动 Web 向导（Node.js 22 + pnpm 11，默认 :3093）
+# 2. 启动 Web 前端（Node.js 22 + pnpm 11，默认 :3093）
 cd ../web && pnpm install
 echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
 ```
 
 ```bash [CLI 指向自建服务]
-# 通过 --server / --endpoint 或 MUGSUN_START_ENDPOINT 覆盖默认线上地址
-node dist/cli.js --server http://127.0.0.1:8090
+# 通过 --endpoint（兼容别名 --server）或 MUGSUN_START_ENDPOINT 覆盖线上地址
+node dist/cli.js --endpoint http://127.0.0.1:8090
 ```
 
 :::
 
-单容器默认绑定 `127.0.0.1:8090`，非 root 且只读根文件系统（上限 `512m`），前置 Nginx 或 Caddy 即可上线。
+单容器默认绑定 `127.0.0.1:8090`，以非 root 只读运行（`512m` 内存上限），内置安全头与静态缓存控制。
+
+前置 Nginx 或 Caddy 反代时须覆盖写入 `X-Mugsun-Client-IP`，并按需设置 `MUGSUN_START_PUBLIC_URL`。
 
 未挂载归档时 `/healthz` 返回 `DEGRADED`（`200`），`starter-service` 仍可离线生成。
 
-::: details 源码模式与 Web 构建变量
+::: details 源码模式、频控参数与 Web 构建变量
 `server/` 用 `MUGSUN_START_SOURCES_MODE` 切换模板源（支持本地、归档与远端）：
 
 - `local-dir`（默认）：经 `MUGSUN_START_SOURCE_BOOT`、`*_PC`、`*_APP` 指向本地仓。
-- `archive-dir`：只读挂载 `prepare-archives.sh` 生成的 `.tar.gz` 与 `SHA256SUMS`。
+- `archive-dir`：只读挂载 `prepare-archives.sh` 生成的 `.tar.gz` 与 `.sha256` 校验文件。
 - `remote-url`：通过 `MUGSUN_START_SOURCE_*_URL` 与可选 `*_SHA256` 拉取远端归档。
 
-`web/` 运行 `pnpm dev` 未配置 `VITE_API_BASE` 时自动使用内置模拟数据。
+`IpRateLimitFilter` 默认按单 IP 每 60 秒限流（生成 `20`、预览 `60`、单文件 `240`），信任回环与私网代理。
 
-执行 `pnpm build` 时必须显式配置 `VITE_API_BASE`（同源设 `/`）或 `VITE_USE_MOCK=1`。
+可通过 `MUGSUN_START_RATE_LIMIT_*` 调整限额与代理网段；`SecurityHeadersFilter` 统一附带安全头。
+
+`web/` 运行 `pnpm dev` 未设 `VITE_API_BASE` 时自动使用内置模拟数据。
+
+执行 `pnpm build` 时须显式设置 `VITE_API_BASE`（同源设 `/`）或 `VITE_USE_MOCK=1`。
 :::
 
 ## HTTP API 与 CLI 参数
@@ -172,17 +206,20 @@ node dist/cli.js --server http://127.0.0.1:8090
 
 | 接口 | 说明 |
 | --- | --- |
-| `GET /api/v1/metadata` | 返回 `catalog.json` 全量元数据与 `sourcesReady`，支持 `ETag` 与 `304` |
-| `POST /api/v1/preview` | 返回目录树、统计摘要、`keyFiles`、兼容警告、启动步骤与 CLI / `curl` 命令 |
-| `POST /api/v1/preview/file` | 预览单个生成文本文件（上限 `256 KiB`，拒绝二进制与路径穿越） |
-| `GET /starter.zip`、`POST /starter.zip` | 流式下载确定性 ZIP（支持 Query、JSON 与表单；超并发返回 `429` 与 `Retry-After`） |
+| `GET /api/v1/metadata` | 返回 `catalog.json`（`v1.1.0`）全量元数据与 `sourcesReady`，支持 `ETag` 与 `304` |
+| `POST /api/v1/preview` | 返回目录树、统计摘要、`keyFiles`、提醒、启动步骤与 CLI / `curl` 命令（并预热文件缓存） |
+| `POST /api/v1/preview/file` | 预览单个文本文件（上限 `256 KiB`，拒绝二进制与路径穿越，独立 `240`/分限流桶） |
+| `POST /api/v1/generate/prepare` | 校验参数并预热 ZIP，返回规范化 `GET /starter.zip?rev=...` 地址与精确字节数 |
+| `POST /api/v1/generate/overlay` | 返回浏览器 Web Worker 本地秒拼所需的增量补丁与保留条目白名单 |
+| `GET /api/v1/bundles/{repo}/{rev}.zip` | 不可变上游静态分片（`Cache-Control: public, max-age=31536000, immutable`） |
+| `GET /starter.zip`、`POST /starter.zip` | 流式下载确定性 ZIP（支持 Query、JSON 与表单；超限返回 `429` 与 `Retry-After`） |
 | `GET /healthz` | 返回服务健康状态（`UP` / `DEGRADED` / `DOWN`）、目录版本与上游归档状态 |
 
-所有响应附带 26 位 ULID `X-Request-Id`，按 `Accept-Language` 返回双语错误且不泄露堆栈。
+所有响应附带 26 位 ULID `X-Request-Id` 与安全头，动态接口附带 `X-RateLimit-*`，双语错误不泄露堆栈。
 
 ### 常用 CLI 参数
 
-CLI 默认直连 `https://start.mugsun.com`，可用 `--server`、`--endpoint` 或 `MUGSUN_START_ENDPOINT` 覆盖：
+CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--server`）或 `MUGSUN_START_ENDPOINT` 覆盖：
 
 | 参数 | 简写 | 说明 |
 | --- | --- | --- |
@@ -191,15 +228,17 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--server`、`--endpoint` �
 | `--package-name` / `--biz-package` | `-p` / — | 基础包名（`starter-service`）与业务扩展包名（`fullstack` / `backend`） |
 | `--database <db>` | `-d` | 7 大数据库方言 ID，默认 `postgresql` |
 | `--modules` / `--starters` | `-m` / `-s` | 逗号分隔的可选平台模块或 `mugsun-core` Starter，支持重复传入 |
+| `--infra <list>` | — | 逗号分隔的可选本地容器（`minio`、`powerjob`、`observability`、`mailpit`、`nacos`） |
 | `--include-app` / `--app-*` | — | 附带 `mugsun-app` 移动端并配置应用名、slug、适配器与商店合规项 |
 | `--no-docker-compose` / `--no-dockerfile` / `--no-github-ci` | — | 按需关闭交付与 CI 附加文件 |
+| `--endpoint <url>` | — | 生成服务地址（兼容 `--server` 与 `MUGSUN_START_ENDPOINT` / `MUGSUN_START_URL`） |
 | `--dry-run` / `--yes` / `--force` | — / `-y` / `-f` | 仅预览目录树与警告、跳过交互提问、允许解压到非空目录 |
 
 完整契约、错误码与参数表见仓库的 [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs/api-contract.md)。
 
 ## 当前状态与限制
 
-- [start.mugsun.com](https://start.mugsun.com) 已公网开放，全部四种可用形态与上游 `1.0.0` 归档均在线就绪。
+- [start.mugsun.com](https://start.mugsun.com) 已公网开放，元数据 `v1.1.0` 全部四形态、五项本地容器与 `1.0.0` 上游归档均就绪。
 - `create-mugsun` CLI 暂未发 npm，当前从仓库 `cli/` 构建运行，默认直连线上服务。
 - 微服务形态 `cloud`（`mugsun-cloud`）目前为 `planned` 预留位，暂不支持生成。
 - 自托管时前后端与移动端需挂载上游归档，`starter-service` 无需归档即可离线生成。

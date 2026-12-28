@@ -1,17 +1,17 @@
 ---
 title: Project generator
-description: "mugsun-start 1.0.0 project generator (start.mugsun.com): four project types, physical module pruning, 7 database dialects, Explore preview, CLI, and single-container Docker self-hosting."
+description: "mugsun-start 1.1.0 project generator (start.mugsun.com): Swiss editorial spec sheet, full-canvas source inspector, four project types, 7 database dialects, optional local containers, and CLI."
 ---
 
 # Project generator
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) is the official project scaffold generator for mugsun `1.0.0`, live online at [start.mugsun.com](https://start.mugsun.com).
+[mugsun-start](https://github.com/mugsun/mugsun-start) is the official Mugsun scaffold generator (catalog `v1.1.0`), live at [start.mugsun.com](https://start.mugsun.com).
 
-Choose a project type, database dialect, and optional modules in the browser to preview generated source files and download a deterministic ZIP.
+Configure project type, coordinates, database, modules, and optional local containers on a single-screen Swiss spec sheet, then inspect code and steps on demand.
 
-The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, usable directly online or self-hosted.
+The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, usable online or self-hosted.
 
-![mugsun-start English wizard UI showing four project types, seven database dialects, module selection, and directory preview](/readme/start-wizard-en.png)
+![mugsun-start English Swiss spec sheet showing project type, coordinates, database, modules, local containers, and bottom action dock](/readme/start-wizard-en.png)
 
 ## Online usage and CLI
 
@@ -24,9 +24,12 @@ Open [start.mugsun.com](https://start.mugsun.com) directly to generate all four 
 curl -fSL -o demo-service.zip \
   'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
 
-# Download a full-stack workspace (PostgreSQL 16 + AI module)
+# Download a full-stack workspace (PG 16 + AI + RustFS object storage + PowerJob)
 curl -fSL -o acme-erp.zip \
-  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai'
+  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai&infraServices=minio,powerjob'
+
+# Unzip, generate random local secrets, and start containers
+unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up -d
 
 # Check live service and upstream archive readiness
 curl -fsS https://start.mugsun.com/healthz
@@ -37,8 +40,12 @@ curl -fsS https://start.mugsun.com/healthz
 git clone https://github.com/mugsun/mugsun-start.git
 cd mugsun-start/cli && pnpm install && pnpm build
 
-# Interactive wizard (connects to start.mugsun.com by default)
+# Interactive wizard (connects to start.mugsun.com by default, no --endpoint needed)
 node dist/cli.js
+
+# Non-interactive full-stack scaffold with local object storage and scheduler containers
+node dist/cli.js acme-erp --type fullstack --database postgresql \
+  --modules ai --infra minio,powerjob --yes
 
 # Non-interactive preview (prints tree and warnings without writing files)
 node dist/cli.js order-svc --type starter-service \
@@ -49,7 +56,7 @@ node dist/cli.js order-svc --type starter-service \
 
 ## Four project types
 
-All project types, platform versions, and pruning rules live in a single declarative `catalog/catalog.json` shared by the server, web wizard, and CLI.
+Project types, platform versions, pruning rules, and local container definitions live in a single declarative `catalog/catalog.json` shared by the server, web UI, and CLI.
 
 | Type ID | Name | Description | Upstream source archives |
 | --- | --- | --- | --- |
@@ -93,12 +100,30 @@ Seven database dialects are supported out of the box, generating matching JDBC d
 | `oracle` | Oracle 23c (19c+) | `1521` | Auto Flyway (`db/migration-oracle`) | Separate DB |
 | `sqlserver` | SQL Server 2022 | `1433` | Auto Flyway (`db/migration-sqlserver`) | Separate DB |
 
-When options hit dialect constraints, generation stays non-blocking while surfacing structured warnings and writing safe defaults:
+When options hit dialect constraints, generation stays non-blocking while surfacing structured notices and writing safe defaults:
 
 - Enabling `track` on a non-PG/MySQL database emits `TRACK_UNSUPPORTED_DATABASE`, sets `MUGSUN_TRACK_ENABLED=false`, and documents `TRACK_JDBC_URL`.
 - Selecting `opengauss` or `kingbase` emits `FLYWAY_MANUAL_INIT_REQUIRED`, disables Flyway, and bundles an executable `scripts/init-db.sh`.
 - Enabling `gis` or `ai` on a non-PG dialect emits `DIALECT_EXTENSION_FALLBACK` noting Java spatial / keyword search fallback.
 - Selecting `mybatis`, `cache`, `cloud`, or `test` in `starter-service` auto-wires test-scoped H2, mock cache, or offline test config so `mvnw test` passes offline.
+
+### Optional local containers and secret bootstrap
+
+By default, generated Docker Compose starts only your chosen database and Redis. Add up to 5 optional local containers via `infraServices` (CLI flag `--infra`):
+
+| ID | Service | Image & local ports | Applicable types |
+| --- | --- | --- | --- |
+| `minio` | Object Storage (RustFS · S3 / MinIO) | `rustfs/rustfs:1.1.0` (`:9000` / `:9001`) | `fullstack`, `backend` |
+| `powerjob` | Distributed Scheduler (PowerJob 5.1) | `powerjob/powerjob-server:5.1.0` (`:7700`) | `fullstack`, `backend` |
+| `observability` | Observability Stack (Grafana suite) | Prometheus, Tempo, Loki, Alloy, Grafana (`:3000`) | `fullstack`, `backend` |
+| `mailpit` | Local Email Testing (Mailpit) | `axllent/mailpit:v1.24` (`:8025` / `:1025`) | `fullstack`, `backend` |
+| `nacos` | Registry & Config (Nacos 3) | `nacos/nacos-server:v3.0.3` (`:8848`) | `starter-service` with `cloud` |
+
+All container ports bind to `127.0.0.1` only, and enabling add-on containers requires `deliveryOptions.dockerCompose` to be `true`:
+
+- `scripts/init-env.sh` idempotently generates random strong passwords into `.env`, pre-creates `logs` directories, and syncs `REDIS_PASSWORD`.
+- Local container wiring lives in the `!test & !prod` document of `mugsun-dialect.yml`, keeping test and production profiles clean.
+- Selecting `minio`, `powerjob`, or `observability` surfaces live setup notices and lists local console URLs under Local Services.
 
 ### Mobile app integration (`mugsun-app`)
 
@@ -108,13 +133,16 @@ Every field aligns with `mugsun-app/scripts/init-app.mjs`, covering display name
 
 HarmonyOS `harmonyBundleName` enforces a 3-segment reverse domain and rejects `com.example.*` prefixes before store submission.
 
-### Live Explore preview and deterministic ZIP
+### Full-canvas inspector and instant ZIP download
 
-Before downloading, open "Explore" in the wizard to search the directory tree, jump to key files, and inspect real generated source code.
+Click "Inspect Source & Steps" in the bottom dock to open the full-canvas inspector with three tabs: "Source & Files", "Run Steps", and "CLI & Share".
 
-- Single-file preview supports up to `256 KiB` with safe UTF-8 truncation and blocks binary files and path traversal.
-- `/starter.zip` writes entries in sorted POSIX order with a fixed timestamp (`2026-01-01T00:00:00Z`) and preserves `0755` permissions on `mvnw` and `*.sh`.
-- Delivery add-ons (`dockerCompose`, `dockerfile`, `githubCi`) default to enabled and can be toggled individually.
+- "Source & Files" provides syntax highlighting, gold gutter diff bars, `256 KiB` UTF-8 safe preview, and key-file pre-warming via `previewFileCache`.
+- The browser caches immutable upstream bundles in Cache API and splices lightweight overlays in a Web Worker without recompression.
+- When Worker or Cache API is unavailable, downloads fall back seamlessly to `/api/v1/generate/prepare` and native `GET /starter.zip?rev=...`.
+- `/starter.zip` sorts entries in POSIX order with a fixed timestamp and preserves `0755` permissions on `mvnw` and `*.sh`; delivery files toggle individually.
+- On `*.mugsun.com`, shares the 64px unified navigation bar and pre-paint theme/language cookies across subdomains (defaulting to dark without white flash).
+- Ships opt-in, env-driven 51.LA V6 and Microsoft Clarity analytics (disabled by default, zero hardcoded IDs, `data-clarity-mask` on form inputs).
 
 ## Self-hosting and local deployment
 
@@ -137,33 +165,39 @@ git clone https://github.com/mugsun/mugsun-start.git
 # 1. Start the generator service (JDK 21, default :8090)
 cd mugsun-start/server && ./mvnw spring-boot:run
 
-# 2. Start the web wizard (Node.js 22 + pnpm 11, default :3093)
+# 2. Start the web UI (Node.js 22 + pnpm 11, default :3093)
 cd ../web && pnpm install
 echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
 ```
 
 ```bash [Point CLI at self-hosted server]
-# Override the default hosted endpoint via --server / --endpoint or MUGSUN_START_ENDPOINT
-node dist/cli.js --server http://127.0.0.1:8090
+# Override the default hosted endpoint via --endpoint (alias --server) or MUGSUN_START_ENDPOINT
+node dist/cli.js --endpoint http://127.0.0.1:8090
 ```
 
 :::
 
-The Docker Compose service binds `127.0.0.1:8090` by default as a non-root user with `read_only: true` and a `512m` memory limit, ready behind Nginx or Caddy.
+The Docker service binds `127.0.0.1:8090` as a non-root read-only container (`512m` limit), shipping security headers and static cache rules.
 
-Without mounted upstream archives, `/healthz` reports `DEGRADED` (HTTP `200`) while `starter-service` remains fully operational with zero external dependencies.
+Behind Nginx or Caddy, overwrite `X-Mugsun-Client-IP` on the reverse proxy and set `MUGSUN_START_PUBLIC_URL` to your public URL.
 
-::: details Source modes and web build variables
+Without mounted upstream archives, `/healthz` reports `DEGRADED` (HTTP `200`) while `starter-service` remains fully operational offline.
+
+::: details Source modes, rate-limit settings, and web build variables
 `server/` selects upstream template sources via `MUGSUN_START_SOURCES_MODE` (`local-dir`, `archive-dir`, or `remote-url`):
 
-- `local-dir` (default): point `MUGSUN_START_SOURCE_BOOT`, `MUGSUN_START_SOURCE_PC`, and `MUGSUN_START_SOURCE_APP` to local checkouts.
-- `archive-dir`: mount `.tar.gz` snapshots and `SHA256SUMS` generated by `deploy/prepare-archives.sh --mode local|release` read-only.
+- `local-dir` (default): point `MUGSUN_START_SOURCE_BOOT`, `*_PC`, and `*_APP` to local checkouts.
+- `archive-dir`: mount `.tar.gz` snapshots and `.sha256` sidecars generated by `prepare-archives.sh` read-only.
 - `remote-url`: fetch and verify release tarballs via `MUGSUN_START_SOURCE_*_URL` and optional `*_SHA256`.
 
-In `web/`, `pnpm dev` uses built-in mock data when `VITE_API_BASE` is unset.
+`IpRateLimitFilter` limits dynamic endpoints per IP per 60s (`20` generate, `60` preview, `240` preview-file), trusting loopback and private proxy CIDRs.
 
-Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-origin) or `VITE_USE_MOCK=1`, otherwise the build fails.
+Tune limits and trusted proxy CIDRs via `MUGSUN_START_RATE_LIMIT_*`; `SecurityHeadersFilter` attaches standard security headers to all responses.
+
+In `web/`, `pnpm dev` falls back to built-in mock data when `VITE_API_BASE` is unset.
+
+Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-origin) or `VITE_USE_MOCK=1`.
 :::
 
 ## HTTP API and CLI options
@@ -172,17 +206,20 @@ Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-or
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /api/v1/metadata` | Returns full `catalog.json` metadata plus `sourcesReady`, with `ETag` and `304` support |
-| `POST /api/v1/preview` | Returns directory tree, summary, `keyFiles`, warnings, next steps, and CLI / `curl` commands |
-| `POST /api/v1/preview/file` | Previews a single generated text file (up to `256 KiB`; rejects binaries and path traversal) |
-| `GET /starter.zip`, `POST /starter.zip` | Streams a deterministic ZIP (Query, JSON, or form; returns `429` + `Retry-After` over concurrency cap) |
+| `GET /api/v1/metadata` | Returns full `catalog.json` (`v1.1.0`) metadata plus `sourcesReady`, with `ETag` and `304` support |
+| `POST /api/v1/preview` | Returns directory tree, summary, `keyFiles`, notices, next steps, and CLI / `curl` commands (warms file cache) |
+| `POST /api/v1/preview/file` | Previews a single text file (up to `256 KiB`; rejects binaries and path traversal; dedicated `240`/min bucket) |
+| `POST /api/v1/generate/prepare` | Validates and pre-warms ZIP, returning canonical `GET /starter.zip?rev=...` URL and exact byte size |
+| `POST /api/v1/generate/overlay` | Returns lightweight overlay files and kept-entry allowlists for Web Worker local ZIP splicing |
+| `GET /api/v1/bundles/{repo}/{rev}.zip` | Immutable upstream static bundle (`Cache-Control: public, max-age=31536000, immutable`) |
+| `GET /starter.zip`, `POST /starter.zip` | Streams a deterministic ZIP (Query, JSON, or form; returns `429` + `Retry-After` over limit) |
 | `GET /healthz` | Returns service health (`UP` / `DEGRADED` / `DOWN`), catalog version, and source readiness |
 
-Every response carries a 26-char ULID `X-Request-Id` header, localizes errors via `Accept-Language`, and never leaks host paths or stack traces.
+Every response carries a 26-char ULID `X-Request-Id` and security headers; rate-limited routes emit `X-RateLimit-*` and localized errors without stack leaks.
 
 ### Common CLI flags
 
-The CLI connects to `https://start.mugsun.com` by default; override with `--server`, `--endpoint`, or `MUGSUN_START_ENDPOINT` / `MUGSUN_START_URL`:
+The CLI connects to `https://start.mugsun.com` by default; override with `--endpoint` (alias `--server`) or `MUGSUN_START_ENDPOINT`:
 
 | Flag | Short | Description |
 | --- | --- | --- |
@@ -191,15 +228,17 @@ The CLI connects to `https://start.mugsun.com` by default; override with `--serv
 | `--package-name` / `--biz-package` | `-p` / — | Base package (`starter-service`) or custom business package (`fullstack` / `backend`) |
 | `--database <db>` | `-d` | One of the 7 database dialect IDs (default `postgresql`) |
 | `--modules` / `--starters` | `-m` / `-s` | Comma-separated platform modules or `mugsun-core` starters (repeatable) |
+| `--infra <list>` | — | Comma-separated optional local containers (`minio`, `powerjob`, `observability`, `mailpit`, `nacos`) |
 | `--include-app` / `--app-*` | — | Bundle `mugsun-app` and configure name, slug, adapter, and store compliance |
 | `--no-docker-compose` / `--no-dockerfile` / `--no-github-ci` | — | Disable individual delivery or CI files |
+| `--endpoint <url>` | — | Generator server URL (supports `--server`, `MUGSUN_START_ENDPOINT`, `MUGSUN_START_URL`) |
 | `--dry-run` / `--yes` / `--force` | — / `-y` / `-f` | Preview without writing, skip prompts, or extract into a non-empty directory |
 
 See [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs/api-contract.md) in `mugsun-start` for full request schemas, error codes, and CLI mappings.
 
 ## Current status and limitations
 
-- [start.mugsun.com](https://start.mugsun.com) is live publicly with all four active project types and `1.0.0` upstream archives ready.
+- [start.mugsun.com](https://start.mugsun.com) is live publicly with catalog `v1.1.0`, all four project types, five optional local containers, and `1.0.0` upstream archives ready.
 - The `create-mugsun` CLI is not published on npm yet; build it from `cli/` in the repository and it connects to `https://start.mugsun.com` by default.
 - The `cloud` (`mugsun-cloud`) project type is reserved as `planned` and cannot be generated yet.
 - For self-hosting, `fullstack`, `backend`, and `mobile-app` require mounted upstream archives, while `starter-service` works offline with zero snapshots.

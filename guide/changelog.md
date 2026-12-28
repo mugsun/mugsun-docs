@@ -19,8 +19,8 @@ mugsun 首个全栈正式版本 `1.0.0` 发布，所有公开仓库统一以 MIT
 | mugsun-boot | 提供六套方言单基线 `V1__baseline.sql` 与埋点 `T1__baseline.sql`，完成五大数据库千万级压测及 Oracle、SQL Server 方言适配，见[信创与多数据库](/guide/xinchuang) |
 | mugsun-pc | 发布 `1.0.0`，基于 Vue 3、Vite 7 与 Element Plus，103 页零绕过真 UI E2E 全通过，非 root Nginx 与 CSP 加固，见[管理后台](/pc/) |
 | `@mugsun/track-web` | 发布 `1.0.0` 至 npm，提供 4 个入口（核心 <=8 KB），会话回放默认开启 `maskAllInputs: true` 遮罩全部输入框，见[埋点概述](/track/) |
-| ms-ui | 开源 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（已更新至 `v1.1.0`），含 151 组件与 9 套场景模板，文档站全量收录 151 篇交互文档与实时 H5，见 [ms-ui](/uniappx/) |
-| mugsun-app | 发布跨端移动应用基座文档，覆盖 12 页精简骨架、20 个核心 Hooks、8 项五端生产与上架合规能力及 AI 工厂脚手架，见 [mugsun-app](/app/) |
+| ms-ui | 开源 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（已更新至 `v1.1.0`），含 137 核心 + 6 合规 + 8 扩展（共 151 组件）与 9 套场景模板，见 [ms-ui](/uniappx/) |
+| mugsun-app | 发布跨端移动应用基座（17 个应用页 + 4 Tab、11 个核心 Hooks、离线乐观队列、外观工作室与 10 工具 MCP 服务），见 [mugsun-app](/app/) |
 | 文档站 | 上线全新 1.0.0 [生产部署与上线](/guide/production)、交互式[性能压测基准](/guide/benchmark)、[安全与工程质量](/guide/security)、[信创与多数据库](/guide/xinchuang)、[报错速查](/guide/errors)与按域分类的 `llms.txt` |
 
 ## 升级与接入注意点 {#breaking}

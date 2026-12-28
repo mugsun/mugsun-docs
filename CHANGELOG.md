@@ -14,6 +14,39 @@
     与 `0.5px` 光学发丝线说明
   - 同步 `button`、`modal`、`divider`、`overlay`、`form`、`form-item`、`card`、
     `title`、`permission-banner`、`notice-bar` 等双语组件默认行为与新增属性
+
+- 校对 `app/` 全套双语文档并补拍最后 4 张官网 AI 编排与代码生成截图
+  - 对照 `mugsun-app` 源码重写 `getting-started`、`core-and-backend` 等 4 对文档
+  - 修正 11 个 Hooks、1 个页面壳、10 个 MCP 工具、4 套技能与 3 个生成器说明
+  - 移除未实现命令与虚构模块，同步 `/app/*` 接口契约及 `ms-ui 2.1.0` 同步锁
+  - 重拍 `ai-app-orchestration*.png` 与 `gen-preview*.png`（`2880×1800`）
+
+- 重拍全站 PC 截图并同步双语官网与技术文档，建立提交驱动防漂移机制
+  - 官网首页扩充为 8 项展示，新增白标登录舞台亮暗截图并补齐 `mugsun-app` 入口
+  - 重拍 25 张 `2880×1800`（16:10）截图，涵盖 2:1 工作台、埋点、GIS 与菜单管理
+  - 删除 2 张未引用孤儿图，保留 6 张含富示例数据的现有截图避免被空态覆盖
+  - 同步 `ms-ui v1.0.3`、GHCR `up -d`、`customize.py` 与 `deploy/demo/` 文档
+  - 同步验证码 24/28/60 资源、2:1 工作台、919 项单测、12 套技能与阿里云部署说明
+  - 新增 `sync-baseline.json`、`check-upstream-sync.py` 与声明式截图清单及脚本
+
+- 同步 `mugsun-pc` 白标认证舞台、毛玻璃微矢量体系与八色品牌文档（中英文）
+  - 更新品牌规范为 8 种预设色并补齐 `#2B5AE0` 默认蓝浅/深底 SVG 变体与自动首字徽标说明
+  - 在 `pc/development.md` 新增 `authStage.ts` 白标配置表与毛玻璃组件说明
+  - 同步 `pc/index.md` 单测基线至 919 项，补齐 `auth-ux.spec.ts` 与空态居中/兼容说明
+- 新增按需环境变量驱动的 51.LA V6 与 Microsoft Clarity 埋点集成（默认零脚本）
+  - 通过 `VITE_LA51_ID`/`VITE_LA51_CK`/`VITE_CLARITY_ID` 启用，含严格 ID 校验
+  - 采集首页 CTA、顶栏「创建工程」点击与防抖脱敏后的站内搜索词，阻断环境静默降级
+- 主站规范域名迁移至 `mugsun.com`，统一顶栏入口与跨子域主题语言同步
+  - 将 `sitemap`、`og:image`、`robots.txt`、`llms.txt` 与演示源迁至 `mugsun.com`
+  - 顶栏调整为 6 项直达 `start.mugsun.com`（同标签打开），同步升级双语首页主按钮
+  - 新增 `.mugsun.com` Cookie 预渲染同步与 `scripts/deploy-aliyun.sh` 原子发布脚本
+- 同步 `mugsun-start` 瑞士印刷规格单与全画幅检视器中英文文档及 2x 截图
+  - 更新 `start/index.md` 与 `en/start/index.md`，同步规格单版式与「检视源码与步骤」说明
+  - 同步主页、介绍、升级指南与双语 README 的界面口径，替换双语新版截图
+- 同步 `mugsun-start` `v1.1.0` 双屏工作室与本地容器编排中英文文档及实拍截图
+  - 更新 `start/index.md` 与 `en/start/index.md`，覆盖五项本地容器、`init-env.sh` 与秒拼接口
+  - 补充单 IP 限流、安全响应头与 `--endpoint`/`--infra` 说明，更新双语主页与版本表
+  - 替换 `public/readme/start-wizard.png` 与 `start-wizard-en.png` 为双屏工作室新版
 - 新增 `mugsun-app` 跨端移动应用基座中英双语文档分区（`/app/` 与 `/en/app/`）
   - 覆盖概述、快速开始与换牌、核心与后端对接、生产上架合规与 AI 工厂共 10 页
   - 升级顶栏「移动端」为下拉菜单，同步 `llms.txt` 分组及介绍、架构、首页入口

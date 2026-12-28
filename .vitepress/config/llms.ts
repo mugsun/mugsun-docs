@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { SiteConfig } from 'vitepress'
 
-const SITE_ORIGIN = 'https://docs.mugsun.com'
+const SITE_ORIGIN = 'https://mugsun.com'
 
 interface PageMeta {
   relPath: string

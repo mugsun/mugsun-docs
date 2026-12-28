@@ -17,6 +17,20 @@
 3. 用访客账号登录一次并改成公开口令（跳过会导致演示站无法过首次改密拦截）。
 4. 保持 `security.password.expire-days` 为 `0`，录入需要展示的数据。
 
+## 一键公开演示站部署套件 {#turnkey-deploy}
+
+面向 `demo.mugsun.com` 的 `deploy/demo/` 套件拉取 GHCR `1.0.0` 镜像，免本地编译。
+
+```bash
+git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
+./deploy/demo/deploy-demo.sh --domain demo.mugsun.com
+```
+
+- 内置 `Caddyfile` 自动签发 HTTPS 与安全响应头，并在边缘剥离伪造 `X-Forwarded-For`。
+- 最低规格 `2 vCPU / 4 GB RAM`（推荐 `4 vCPU / 8 GB RAM`）；支持 `--local` 无域名本机冒烟。
+- 在仓库外生成 `0600` 权限的 `~/.mugsun-demo.env` 与三组 32 位随机低权限数据库口令，重复执行幂等。
+- 执行 `./deploy/demo/reset-demo.sh` 完整重置（加 `--soft` 仅清日志与 Redis DB 4）。
+
 ## Docker 一键部署 {#docker}
 
 `docker-compose.demo.yml` 叠加在 `docker-compose.full.yml` 之上运行，共享同一数据卷。
@@ -39,8 +53,10 @@ echo "MUGSUN_DEMO_FRONT_URL=https://demo.example.com" >> ~/mugsun-demo.env
 
 ```bash
 docker compose --env-file ~/mugsun-demo.env \
-  -f docker-compose.full.yml -f docker-compose.demo.yml up -d --build
+  -f docker-compose.full.yml -f docker-compose.demo.yml up -d
 ```
+
+默认拉取 GHCR 预构建镜像；需要从源码重建时追加 `--build`。
 
 </div>
 

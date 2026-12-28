@@ -1,95 +1,89 @@
 # AI factory & CLI scaffolds
 
-`mugsun-app` pairs a requirement planner, a local MCP server, 7 executable skills and zero-dependency scaffolds for developers and AI coding assistants.
+`mugsun-app` ships a zero-dependency local MCP server, AI rules and skills, 3 code generators and static quality gates.
 
-## Plan a feature in one sentence
+## Local MCP introspection server
 
-Run `npm run plan` before writing code to generate the matching recipe, directory layout, required addons, OS permissions and a 12-dimension checklist.
+Run `npm run mcp` (`node tools/mcp-server.mjs`). It currently registers **10** tools:
 
-```bash
-npm run plan -- "Build an equipment inspection module with photo upload, offline submit, QR scan and charts"
-```
-
-For brand-new app launches, the planner places `npm run brand` first and selects the exact hooks matching the prompt intent.
-
-## Local architect MCP server
-
-The repository root includes `.mcp.json` so MCP-compatible editors and agents can launch `npm run mcp` out of the box.
-
-| Tool group | Representative tools | Purpose |
-| --- | --- | --- |
-| Architecture & planning | `plan_feature`, `get_recipe`, `recommend_addons`, `get_architecture` | Plan subpackages, recipes, 20 hooks, `app-*` blocks and on-demand addons |
-| Component inspection | `get_components`, `inspect_component`, `list_addons`, `get_tokens` | Look up exact props, events and slots from `web-types.json` instead of guessing |
-| Live code verification | `check_code_snippet`, `verify_vapor`, `verify_component_usage`, `check_page_contract` | Validate Vapor TS rules, CSS guards and page contracts before saving |
-| Scaffolds & release | `scaffold_module`, `scaffold_tab`, `scaffold_page`, `apply_brand`, `plan_cleanup`, `check_release` | Preview and generate modules, tabs, pages, branding and release checks |
-
-## Seven executable skills
-
-The single source of truth lives in `mugsun-app/.agents/skills/`, covering architecture, recipes, components, visual craft, Vapor guards, backend wiring and shipping.
-
-| Skill directory | Focus area |
+| Tool name | Purpose |
 | --- | --- |
-| `mugsun-app-build` | End-to-end planning, branding, layout decisions and delivery loop |
-| `mugsun-app-recipes` | Eight production recipes: ecommerce, dashboard, inspection, community, approval, messaging, AI chat, forms |
-| `mugsun-app-ms-ui` | Exact usage of `ms-ui`, `ms-kits` and the 4 `app-*` blocks |
-| `mugsun-app-ui-craft` | Typography, spacing, wide-screen layouts, dark mode and cross-platform polish |
-| `mugsun-app-vapor-redlines` | Standard TS rules and five-platform Vapor CSS redlines |
-| `mugsun-app-backend` | REST / `mugsun-boot` integration, OpenAPI generation, offline queue and realtime |
-| `mugsun-app-ship` | Branding, icon generation, compliance checks and five-platform submission |
+| `get_routes` | Returns `config/routes.ts` and `pages.json` routes, `RouteParamMap`, auth flags and TabBar |
+| `get_components` | Scans `app-*`, `uni_modules/ms-ui` and `uni_modules/ms-kits` available components |
+| `get_apis` | Scans `api/` modules and reports exported functions and supported adapters |
+| `get_tokens` | Reads flat `ms-ui` CSS variables (`--ms-*`) and SCSS tokens (`$ms-*`) |
+| `verify_vapor` | Runs Vapor Mode static redlines and `web-types.json` checks on one file or the whole repo |
+| `check_page_contract` | Verifies dual route registration, `usePageLifecycle`, `inheritAttrs:false`, Vapor rules and i18n |
+| `inspect_component` | Queries `ms-ui 2.1.0` `llms-index.json` and `web-types.json` for exact props, events and slots |
+| `verify_component_usage` | Validates `<ms-*>` prop names, enum values and `#slot` usage in `.uvue` files |
+| `scaffold_module` | Generates a CRUD slice (API + list/detail/form pages + routes and i18n), `dryRun=true` by default |
+| `search_uniappx_docs` | Searches the official DCloud uni-app x docs index with local cache and offline fallback |
 
-After editing skills, run sync and anti-hallucination verification to mirror `.hbuilderx/uni-agent/skills/` and confirm every referenced path exists:
+`search_uniappx_docs` indexes `https://doc.dcloud.net.cn/uni-app-x/llms.txt` (654 official docs).
+
+## Built-in AI rules and skills
+
+| Path | Purpose |
+| --- | --- |
+| `AGENTS.md` (`CLAUDE.md` symlink) | Repository rules, Vapor redlines and security boundaries |
+| `llms.txt` | Concise project structure and entry-point index for AI tools |
+| `.cursor/rules/mugsun-app-vapor.mdc` | Cursor Vapor Mode coding rules |
+| `.hbuilderx/uni-agent/skills/` | 4 DCloud `uni-agent` skills |
+| `uni_modules/ms-ui/{web-types.json,LLM.md,SKILL.md,llms.txt}` | `ms-ui 2.1.0` component metadata and doc indexes |
+
+`.hbuilderx/uni-agent/skills/` contains `app-architecture`, `backend-adapter`, `ms-ui-guide` and `vapor-redlines`.
+
+## 3 zero-dependency code generators
+
+Do not hand-edit `pages.json` or `config/routes.ts`. Generate pages with the CLI so routes and bilingual keys stay aligned.
 
 ```bash
-npm run sync:skills
-npm run check:skills
+# 1. Add a compliant subpackage page (updates routes.ts, pages.json and i18n/index.ts)
+npm run gen:page -- --subpkg demo --name report --title "Report" --auth --dry-run
+
+# 2. Generate a full CRUD slice (api + list/detail/form pages + routes and i18n)
+npm run gen:module -- --subpkg order --entity order --title "订单" --title-en "Order" --auth --dry-run
+
+# 3. Generate pure-TS APIs from OpenAPI 3.0 (emits export type only, zero interface)
+npm run gen:api -- --input scripts/fixtures/sample-openapi.json --out api/generated.ts
 ```
 
-## Four CLI code generators
+`gen:page` supports `--subpkg`, `--name`, `--title`, `--title-en`, `--auth` and `--dry-run`.
 
-Never hand-edit routes in `pages.json` and `config/routes.ts`. Generate pages through the CLI so routes and bilingual i18n keys stay synchronized.
+`gen:module` supports `--subpkg`, `--entity`, `--title`, `--title-en`, `--auth` and `--dry-run`.
 
-```bash
-# 1. Add a main-package tab page (supports --position before-mine)
-npm run gen:tab -- --name orders --title "订单" --title-en "Orders" --icon receipt
+`gen:api` supports `--input` (local JSON or URL) and `--out` (prints to stdout when omitted).
 
-# 2. Add a compliant subpackage page
-npm run gen:page -- --subpkg demo --name report --title "Report" --auth
+## Static gates and environment doctor
 
-# 3. Generate a full CRUD vertical slice (API + list + detail + form)
-npm run gen:module -- --subpkg order --entity order --title "订单" --title-en "Order" --auth
-
-# 4. Generate typed APIs and companion mocks from OpenAPI 3.0 or Swagger 2.0
-npm run gen:api -- --input openapi.json --out api/order.ts --with-mock
-```
-
-Every generator supports `--dry-run`. Generated pages compose `app-hero-card`, `app-metric-strip`, `app-filter-bar`, `app-section-card`, `useDict` and `validator` automatically.
-
-## Eight static gates and doctor
-
-Run the full verification suite before committing to execute all 8 static gates and every native unit test:
+Run the doctor and full check suite before committing:
 
 ```bash
-npm run check:all
 npm run doctor
+npm run check:all
 ```
 
-| Gate command | What it checks |
+`npm run check:all` runs 7 static gates followed by `node --test tests/*.test.mjs` (8 test files):
+
+| Command | What it checks |
 | --- | --- |
-| `check:vapor` | Vapor TS rules, 7 five-platform CSS guards and `web-types.json` prop validation |
-| `check:i18n` | 100% ZH/EN key alignment and zero raw Chinese text in templates |
-| `check:routes` | Consistency across `config/tabs.ts`, `config/routes.ts` and `pages.json` |
-| `check:secrets` | Secret, certificate and sensitive config leak detection |
-| `check:ui` | SHA-256 integrity verification of `uni_modules/ms-*` sync lock |
-| `check:boot` | Contract drift check against `mugsun-boot` controllers |
-| `check:skills` | 100% skill mirror sync and zero hallucinated repo paths |
-| `check:release` | Icon specs, placeholder checks, compliance routes and release blockers |
+| `npm run check:vapor` | Vapor TS rules, five-platform CSS guards and `web-types.json` prop validation |
+| `npm run check:i18n` | Bilingual key alignment and zero hardcoded Chinese in templates |
+| `npm run check:routes` | Consistency across `config/routes.ts` and `pages.json` |
+| `npm run check:secrets` | Scans for leaked keys, certificates and sensitive config files |
+| `npm run check:ui` | Offline SHA-256 verification of `uni_modules/.ms-ui-sync.json` |
+| `npm run check:boot` | Compares adapter paths against local `mugsun-boot` controller source |
+| `npm run check:release:template` | Structural release checks with `[TEMPLATE-TODO]` notices for placeholders |
+| `npm test` | Runs Node native unit tests in `tests/*.test.mjs` |
+
+Run `npm run check:release` and `npm run check:mp-budget` separately before store submission.
 
 ## Next steps
 
 <div class="ms-cards">
 
-- [Getting started & branding](/en/app/getting-started) Clone the starter and scaffold your first module.
+- [Getting started & initialization](/en/app/getting-started) Clone the starter and run `doctor` and `check:all`.
 - [Core & backend integration](/en/app/core-and-backend) Inspect the core hooks used by generated pages.
-- [Production & store compliance](/en/app/production-compliance) Complete five-platform review checks before shipping.
+- [Production & store compliance](/en/app/production-compliance) Complete compliance and package-budget checks before release.
 
 </div>
