@@ -22,9 +22,9 @@ pageClass: ms-first-col-nowrap
 
 ## 主题色变体 {#theme-variants}
 
-管理后台提供 7 种主题色，每种都有一套浅底版和一套深底版标志。各版本的字形和光弧形状与原版一致，只改变颜色。
+管理后台提供 8 种主题色，每种都有一套浅底版和一套深底版标志。各版本的字形和光弧形状与原版一致，只改变颜色。
 
-亮色模式使用浅底版，暗色模式使用深底版。这 7 种以外的主题色，包括以后新增的自定义颜色，一律使用原版黑金标志。
+亮色模式使用浅底版，暗色模式使用深底版。这 8 种以外的主题色，包括以后新增的自定义颜色，一律使用原版黑金标志。
 
 ::: tip 只有授权页会换标志
 管理后台目前只有登录、注册、忘记密码三个授权页按主题色切换标志，详见[管理后台的授权页](#pc-auth-pages)。
@@ -32,7 +32,8 @@ pageClass: ms-first-col-nowrap
 
 | 主题色 | 浅底版（亮色模式） | 深底版（暗色模式） |
 | --- | --- | --- |
-| 默认蓝 `#5D87FF` | ![浅底版 #5D87FF](/brand/themes/mugsun-icon-5d87ff-onlight.png){width=64} | ![深底版 #5D87FF](/brand/themes/mugsun-icon-5d87ff-ondark.png){width=64} |
+| 默认企业蓝 `#2B5AE0` | ![浅底版 #2B5AE0](/brand/themes/mugsun-icon-2b5ae0-onlight.svg){width=64} | ![深底版 #2B5AE0](/brand/themes/mugsun-icon-2b5ae0-ondark.svg){width=64} |
+| 浅蓝 `#5D87FF` | ![浅底版 #5D87FF](/brand/themes/mugsun-icon-5d87ff-onlight.png){width=64} | ![深底版 #5D87FF](/brand/themes/mugsun-icon-5d87ff-ondark.png){width=64} |
 | 紫 `#B48DF3` | ![浅底版 #B48DF3](/brand/themes/mugsun-icon-b48df3-onlight.png){width=64} | ![深底版 #B48DF3](/brand/themes/mugsun-icon-b48df3-ondark.png){width=64} |
 | 亮蓝 `#1D84FF` | ![浅底版 #1D84FF](/brand/themes/mugsun-icon-1d84ff-onlight.png){width=64} | ![深底版 #1D84FF](/brand/themes/mugsun-icon-1d84ff-ondark.png){width=64} |
 | 绿 `#60C041` | ![浅底版 #60C041](/brand/themes/mugsun-icon-60c041-onlight.png){width=64} | ![深底版 #60C041](/brand/themes/mugsun-icon-60c041-ondark.png){width=64} |
@@ -50,12 +51,14 @@ pageClass: ms-first-col-nowrap
 
 - 亮色模式用当前主题色的浅底版，暗色模式用深底版。
 - 在页面右上角切换主题色或亮暗时，标志立即跟着换，不用刷新。窄屏不显示取色器，只能切换亮暗。
-- 主题色不在 7 种预设内时，亮暗都用原版黑金标志。
+- 主题色不在 8 种预设内时，亮暗都用原版黑金标志。
 - 橙色 `#F9901F` 和粉色 `#FF80C8` 的浅底版加 1px 浅灰描边，避免和浅色背景糊在一起。
 - 字标「MUGSUN」用 Saira 600 实时渲染，亮色为 `#1F2329`，暗色为白色。
 - 桌面端图标高 32px，和字标相距 10px。宽度不超过 640px 时图标高 28px，小于 360px 时只显示图标。
+- 二开改名只需改 `src/config/index.ts` 的 `systemInfo.name`（可选 `logo`）。
+- 未传自定义 `logo` 且名称非 `Mugsun` 时，`brandMeta.ts` 自动生成 1-2 位首字徽标。
 
-侧边栏、顶栏、锁屏和浏览器标签图标仍用原版标志，不随主题变化。
+侧边栏、顶栏和浏览器标签图标仍用原版标志，不随主题色切换；锁屏组件 `ArtScreenLock` 按亮暗切换字标对比色。
 
 ## 其他素材 {#other-assets}
 

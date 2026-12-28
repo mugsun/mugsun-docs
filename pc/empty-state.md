@@ -50,6 +50,8 @@ const emptyText = computed(() =>
 | `empty-actions` 插槽 | 放置引导按钮，例如新增或重试 |
 
 - 传入 `:loading="loading"` 后，表格加载期间自动隐藏空状态，避免闪现。
+- 组件默认占满 CSS Grid 全列（`grid-column: 1 / -1`）并纵向弹性居中。
+- `ArtIllustration` 对 `color-mix()` 提供静态回退色值，兼容旧版内核。
 
 ## 在其他地方用 {#standalone}
 

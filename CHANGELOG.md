@@ -9,6 +9,13 @@
 
 ### 变更
 
+- 同步 `mugsun-pc` 白标认证舞台、毛玻璃微矢量体系与八色品牌文档（中英文）
+  - 更新品牌规范为 8 种预设色并补齐 `#2B5AE0` 默认蓝浅/深底 SVG 变体与自动首字徽标说明
+  - 在 `pc/development.md` 新增 `authStage.ts` 白标配置表与毛玻璃组件说明
+  - 同步 `pc/index.md` 单测基线至 919 项，补齐 `auth-ux.spec.ts` 与空态居中/兼容说明
+- 新增按需环境变量驱动的 51.LA V6 与 Microsoft Clarity 埋点集成（默认零脚本）
+  - 通过 `VITE_LA51_ID`/`VITE_LA51_CK`/`VITE_CLARITY_ID` 启用，含严格 ID 校验
+  - 采集首页 CTA、顶栏「创建工程」点击与防抖脱敏后的站内搜索词，阻断环境静默降级
 - 主站规范域名迁移至 `mugsun.com`，统一顶栏入口与跨子域主题语言同步
   - 将 `sitemap`、`og:image`、`robots.txt`、`llms.txt` 与演示源迁至 `mugsun.com`
   - 顶栏调整为 6 项直达 `start.mugsun.com`（同标签打开），同步升级双语首页主按钮

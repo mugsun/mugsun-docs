@@ -15,6 +15,7 @@ import SecurityDefenseDiagram from './components/SecurityDefenseDiagram.vue'
 import TenantDataScopeDiagram from './components/TenantDataScopeDiagram.vue'
 import TrackPipelineDiagram from './components/TrackPipelineDiagram.vue'
 import XinchuangMatrixDiagram from './components/XinchuangMatrixDiagram.vue'
+import { initDocsAnalytics } from './analytics'
 import { useTaskChecks } from './task-checks'
 import './custom.css'
 import './doc.css'
@@ -58,6 +59,9 @@ export default {
       const next = legacy(pathname)
       if (next !== pathname) window.location.replace(next + search + hash)
 
+      const analytics = initDocsAnalytics()
+      let syncLang: ((pathOrUrl?: string) => void) | null = null
+
       // Sync dark/light theme and locale across mugsun.com & *.mugsun.com via shared cookie.
       if (hostname === 'mugsun.com' || hostname.endsWith('.mugsun.com')) {
         const writeSiteCookie = (name: string, value: string) => {
@@ -84,7 +88,7 @@ export default {
             writeSiteCookie('mugsun_theme', theme)
           }
         }
-        const syncLang = (pathOrUrl = window.location.pathname) => {
+        syncLang = (pathOrUrl = window.location.pathname) => {
           const lang = localeFromPath(pathOrUrl)
           if (lang !== lastLang) {
             lastLang = lang
@@ -98,10 +102,14 @@ export default {
           attributes: true,
           attributeFilter: ['class'],
         })
+      }
+
+      if (syncLang || analytics.enabled) {
         const prevAfterRouteChange = router.onAfterRouteChange
         router.onAfterRouteChange = async (to) => {
           await prevAfterRouteChange?.(to)
-          syncLang(to)
+          syncLang?.(to)
+          analytics.onRouteChange(to)
         }
       }
     }

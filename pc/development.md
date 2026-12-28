@@ -62,7 +62,7 @@ Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 | `pnpm dev` / `pnpm serve` | 启动开发服务器 / 预览 `dist/` 构建产物 |
 | `pnpm build` / `pnpm typecheck` | TypeScript 类型检查并打包 / 仅类型检查 |
 | `pnpm gen:api` | 读取后端 `/v3/api-docs` 生成 `src/types/api/openapi.d.ts` |
-| `pnpm test` | 运行 Vitest 单元测试与属性测试（871 项） |
+| `pnpm test` | 运行 Vitest 单元测试与属性测试（919 项） |
 | `pnpm test:mutation` | 运行 StrykerJS 变异测试（HTTP 错误与语言模块 90% 阈值） |
 | `pnpm test:ui-check` | 运行无后端 [UI 自检](/pc/ui-check)（中英 × 亮暗四组合） |
 | `pnpm test:smoke` | 真链路黄金冒烟（零 Mock，校验登录、WS 与核心页零报错） |
@@ -101,6 +101,30 @@ pnpm gen:api
 </div>
 
 关闭三个内置可选模块的做法见[关闭可选模块](/pc/#关闭可选模块)。
+
+## 白标定制与视觉舞台 {#white-label}
+
+二开换牌不用重绘背景图：改 `src/config/index.ts` 的 `systemInfo.name` 即可。
+
+未设 `systemInfo.logo` 且名称非 `Mugsun` 时，`brandMeta.ts` 自动生成主题色首字徽标。
+
+认证页布局与舞台集中配置在 `src/config/modules/authStage.ts`（`AppConfig.authStage`）：
+
+| 字段 | 可选值与说明 | 默认值 |
+| --- | --- | --- |
+| `layout` | `'split'`（左右分屏大留白）或 `'center'`（居中极简卡片） | `'split'` |
+| `pattern` | 背景肌理：`'grid'`、`'fluted'`、`'minimal'`、`'custom'` | `'grid'` |
+| `heroStyle` | 分屏主图：`'artwork'`、`'minimal'`、`'custom'` | `'artwork'` |
+| `heroImage` | `heroStyle: 'custom'` 时的 `{ light, dark }` 主图地址 | 空 |
+| `customImage` | `pattern: 'custom'` 时的 `{ light, dark }` 背景图地址 | 空 |
+| `headline` | 分屏主标题，支持 i18n key 或直出文案 | `'login.leftView.title'` |
+| `subtitle` | 分屏副标题，支持 i18n key 或直出文案 | `'login.leftView.subTitle'` |
+| `copyright` | 底部版权文案；设为 `false` 或空串隐藏 | `'© 2026 Mugsun'` |
+
+- 登录、403/404/500、锁屏、授权伴随页与设置抽屉均采用零图片毛玻璃加内联轻量 SVG。
+- 涉及组件：`AuthHeroArtwork`、`ArtExceptionArtwork` 与 `ArtAmbientBackdrop`。
+- 设置缩略图使用 `SettingPreviewThumb`，移除 16 个旧版位图与粗描边 SVG。
+- `vite.config.ts` 启用 `lightningcss`（`chrome100`、`safari15.4`）与 `color-mix()` 回退。
 
 ## 权限模式与跨域
 

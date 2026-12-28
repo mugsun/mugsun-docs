@@ -9,6 +9,7 @@
 | 测试文件 | 检查范围 |
 | --- | --- |
 | `form-layout.spec.ts` | 自动遍历路由打开新增与编辑弹窗，空提交核对红字校验提示与标签无重叠、无裁剪 |
+| `auth-ux.spec.ts` | 校验登录切换 60fps 零位移（`drift <= 0.5px`、`CLS === 0`）、零位图、调色盘联动与注册/找回页 |
 | `standalone-apps.spec.ts` | 打开每个通过 `createApp` 独立挂载的应用，校验控制台零报错 |
 | `ai-drawer-focus.spec.ts` | 核对 AI 助手抽屉打开、Tab 焦点环与 Esc 关闭归还焦点 |
 | `feedback-attachment.spec.ts` | 校验反馈管理附件列与图片预览弹窗 |
