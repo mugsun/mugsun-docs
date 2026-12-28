@@ -1,19 +1,32 @@
 ---
 title: 在线演示
-description: 在浏览器直接交互体验 ms-ui H5 演示，或用 Docker 在本机一键运行完整管理后台。
+description: 在浏览器直接体验只读管理后台（demo.mugsun.com）或 ms-ui H5 演示，也可用 Docker 在本机一键启动完整栈。
 ---
 
 # 在线演示
 
-不用搭任何环境，现在就能在下方手机框点击体验 `ms-ui` 实时 H5；想看完整管理后台，三条 Docker 命令即可在本机拉起。
+不用搭任何环境，直接打开[公网只读管理后台](https://demo.mugsun.com)或在下方手机框体验 `ms-ui` 实时 H5；想体验完整读写功能，三条 Docker 命令即可在本机拉起。
 
 <div class="ms-cards">
 
+- [在线只读管理后台](#admin) 直接访问 `demo.mugsun.com`，用公开访客账号浏览全部功能模块。
 - [移动端组件实时演示](#ms-ui) 直接在下方手机框点选组件与切换明暗主题，零安装体验。
 - [本机一键启动管理后台](#local) 三条 Docker 命令启动完整后端、前端、PostgreSQL 与 Redis。
 - [部署只读公开演示站](#readonly) 把自己的环境开放给访客浏览，自动拒绝一切写操作。
 
 </div>
+
+## 在线只读管理后台 {#admin}
+
+公网只读演示站已上线，运行真实的 `mugsun-boot`（`prod,demo` 模式）+ `mugsun-pc` + PostgreSQL + Redis：
+
+- **访问地址**：<https://demo.mugsun.com>（国内已接阿里云 ESA 边缘加速）
+- **访客账号**：`demo`
+- **访客密码**：`MugsunDemo2026!`（登录页已预填，支持一键填入）
+
+所有增删改、上传、AI 与开放接口均已通过**应用层白名单过滤器 + PostgreSQL 最小权限只读账号**双层拦截，任意写操作统一返回 `403 DEMO_READONLY`。
+
+![登录后看到的工作台](/screenshots/pc-workbench.png)
 
 ## 移动端组件实时演示 {#ms-ui}
 
@@ -28,7 +41,7 @@ description: 在浏览器直接交互体验 ms-ui H5 演示，或用 Docker 在�
 
 ## 本机一键启动管理后台 {#local}
 
-管理后台与埋点看板暂无公网演示站。安装 Docker（Compose v2.17+）后即可在本机完整体验全部 103 个页面：
+公网只读演示站关闭了写入、上传与外部大模型调用。如果想体验完整的增删改、文件上传、埋点实时采集与 AI 中心，安装 Docker（Compose v2.17+）后即可在本机启动全部 103 个页面：
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot

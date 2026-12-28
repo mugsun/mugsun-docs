@@ -1,19 +1,32 @@
 ---
 title: Live demo
-description: Interact with the live ms-ui H5 demo in your browser, or run the full admin console locally with Docker.
+description: Explore the live read-only admin demo (demo.mugsun.com) and interactive ms-ui H5 demo, or run the full stack locally with Docker.
 ---
 
 # Live demo
 
-Try the live `ms-ui` mobile demo right below with zero installation, or run three Docker commands to launch the complete 103-page admin console locally.
+Open the [public read-only admin console](https://demo.mugsun.com) or tap the live `ms-ui` mobile demo right below with zero setup. Run three Docker commands locally when you want full read/write and AI capabilities.
 
 <div class="ms-cards">
 
+- [Hosted read-only admin console](#admin) Visit `demo.mugsun.com` and browse with the public visitor account.
 - [Interactive mobile component demo](#ms-ui) Tap live `ms-ui` screens and switch dark/light themes with zero setup.
 - [Run the admin console locally](#local) Three Docker commands start the backend, console, PostgreSQL, and Redis.
 - [Deploy a read-only demo site](#readonly) Open your own deployment to visitors while rejecting all write requests.
 
 </div>
+
+## Hosted read-only admin console {#admin}
+
+A public read-only instance is live, running the real `mugsun-boot` (`prod,demo` profile), `mugsun-pc`, PostgreSQL, and Redis:
+
+- **URL**: <https://demo.mugsun.com>
+- **Visitor username**: `demo`
+- **Visitor password**: `MugsunDemo2026!` (prefilled on the sign-in screen with a one-click fill button)
+
+All mutations, uploads, AI calls, and OpenAPI routes are double-blocked by the application read-only filter and a least-privilege PostgreSQL role (`403 DEMO_READONLY`).
+
+![Workbench shown after signing in](/screenshots/pc-workbench.png)
 
 ## Interactive mobile component demo {#ms-ui}
 
@@ -28,7 +41,7 @@ More ways to explore:
 
 ## Run the admin console locally {#local}
 
-There is no public hosted admin console yet. With Docker (Compose v2.17+), you can launch all 103 pages locally:
+The public read-only demo disables writes, uploads, and external LLM calls. To test full read/write flows and the AI center across all 103 pages with Docker (Compose v2.17+):
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot

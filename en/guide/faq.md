@@ -40,7 +40,7 @@ Yes. `mugsun-boot`, `mugsun-pc`, `@mugsun/track-web`, `mugsun-core`, and `ms-ui`
 
 `ms-ui` ships an [interactive H5 demo](/en/demo#ms-ui) you can use right in the browser or via QR code.
 
-There is no public hosted admin console yet; three Docker commands run the full stack locally via [Live demo](/en/demo#local).
+The public read-only admin console demo is live at <https://demo.mugsun.com> (visitor `demo` / `MugsunDemo2026!`; write, upload, and AI routes are blocked). For full read/write access, three Docker commands run the full stack locally via [Live demo](/en/demo#local).
 
 ### Where is the `ms-ui` source, component count, and required HBuilderX version?
 

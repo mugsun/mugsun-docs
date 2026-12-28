@@ -1,15 +1,15 @@
 <div align="center">
-  <a href="https://docs.mugsun.com/">
+  <a href="https://mugsun.com/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://docs.mugsun.com/logo-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://docs.mugsun.com/logo.svg" />
-      <img src="https://docs.mugsun.com/logo.svg" alt="Mugsun" width="220" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://mugsun.com/logo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://mugsun.com/logo.svg" />
+      <img src="https://mugsun.com/logo.svg" alt="Mugsun" width="220" />
     </picture>
   </a>
 
   <h1>mugsun-docs</h1>
 
-  <p><strong>Mugsun 开源平台官方中英双语文档站（<a href="https://docs.mugsun.com/">docs.mugsun.com</a>）源码，基于 VitePress 2 构建。</strong></p>
+  <p><strong>Mugsun 开源平台官方中英双语文档站（<a href="https://mugsun.com/">mugsun.com</a>）源码，基于 VitePress 2 构建。</strong></p>
 
   <p>
     <a href="https://github.com/mugsun/mugsun-docs/releases/latest"><img src="https://img.shields.io/github/v/release/mugsun/mugsun-docs?style=flat-square&color=1d84ff" alt="Release" /></a>
@@ -20,23 +20,23 @@
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/mugsun/mugsun-docs?style=flat-square&color=2ea44f" alt="License: MIT" /></a>
   </p>
 
-  <p><strong>简体中文</strong> · <a href="./README_EN.md">English</a> &nbsp;|&nbsp; <a href="https://docs.mugsun.com/">在线文档</a> · <a href="https://docs.mugsun.com/en/">English Docs</a> · <a href="https://docs.mugsun.com/guide/getting-started">快速开始</a> · <a href="https://docs.mugsun.com/demo/">组件演示</a> · <a href="./CHANGELOG.md">更新日志</a></p>
+  <p><strong>简体中文</strong> · <a href="./README_EN.md">English</a> &nbsp;|&nbsp; <a href="https://mugsun.com/">在线文档</a> · <a href="https://mugsun.com/en/">English Docs</a> · <a href="https://demo.mugsun.com">管理后台演示</a> · <a href="https://mugsun.com/demo/">组件演示</a> · <a href="https://gitee.com/mugsun/mugsun-docs">Gitee 镜像</a> · <a href="./CHANGELOG.md">更新日志</a></p>
 </div>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://docs.mugsun.com/screenshots/pc/system-menu-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="https://docs.mugsun.com/readme/system-menu.png" />
-    <img src="https://docs.mugsun.com/readme/system-menu.png" alt="Mugsun 管理后台菜单权限界面（亮暗双主题文档配图）" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://mugsun.com/screenshots/pc/system-menu-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://mugsun.com/readme/system-menu.png" />
+    <img src="https://mugsun.com/readme/system-menu.png" alt="Mugsun 管理后台菜单权限界面（亮暗双主题文档配图）" width="100%" />
   </picture>
 </p>
 
 <details>
-<summary>查看更多配套预览：ms-ui 嵌入式 H5 组件演示（docs.mugsun.com/demo/）</summary>
+<summary>查看更多配套预览：ms-ui 嵌入式 H5 组件演示（mugsun.com/demo/）</summary>
 
 <p align="center">
-  <a href="https://docs.mugsun.com/demo/">
-    <img src="https://docs.mugsun.com/readme/uniappx-demo.png" alt="ms-ui 五端组件在线 H5 演示" width="100%" />
+  <a href="https://mugsun.com/demo/">
+    <img src="https://mugsun.com/readme/uniappx-demo.png" alt="ms-ui 五端组件在线 H5 演示" width="100%" />
   </a>
 </p>
 
@@ -108,18 +108,18 @@ flowchart LR
 
 | 目录 / 入口 | 线上路由 | 说明 |
 | --- | --- | --- |
-| `guide/` | [快速开始](https://docs.mugsun.com/guide/getting-started) · [架构](https://docs.mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、生产上线、压测、安全、信创、报错、FAQ 与升级（13 页×双语） |
-| `guide/benchmark.md` | [性能压测](https://docs.mugsun.com/guide/benchmark) | 五大数据库三档规模压测基准、自适应交互图表 + 103 页明细矩阵 |
-| `core/` | [公共库文档](https://docs.mugsun.com/core/) | `mugsun-core`（`v1.0.0`）Maven BOM、核心工具包与 16 个 Starter |
-| `boot/` | [后端文档](https://docs.mugsun.com/boot/) | `mugsun-boot`（`v1.0.0`）权限、多租户、工作流、GIS、AI 与六库方言（40 页×双语） |
-| `pc/` | [管理后台文档](https://docs.mugsun.com/pc/) | `mugsun-pc`（`v1.0.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
-| `track/` | [埋点 SDK 文档](https://docs.mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
-| `uniappx/` | [组件库文档](https://docs.mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.1.0`）`ms-ui` 蒸汽模式五端组件与场景模板（162 页×双语） |
-| `app/` | [跨端应用文档](https://docs.mugsun.com/app/) | `mugsun-app`（`1.0.0`）蒸汽模式五端移动应用基座、合规与 AI 脚手架（5 页×双语） |
-| `start/` | [项目生成器](https://docs.mugsun.com/start/) | `mugsun-start`（`1.1.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
-| `demo.md` & `public/` | [在线演示页](https://docs.mugsun.com/demo) · [H5 组件演示](https://docs.mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
-| `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
-| `en/` | [English Site](https://docs.mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（253 页） |
+| `guide/` | [快速开始](https://mugsun.com/guide/getting-started) · [架构](https://mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、生产上线、压测、安全、信创、报错、FAQ 与升级（13 页×双语） |
+| `guide/benchmark.md` | [性能压测](https://mugsun.com/guide/benchmark) | 五大数据库三档规模压测基准、自适应交互图表 + 103 页明细矩阵 |
+| `core/` | [公共库文档](https://mugsun.com/core/) | `mugsun-core`（`v1.0.0`）Maven BOM、核心工具包与 16 个 Starter |
+| `boot/` | [后端文档](https://mugsun.com/boot/) | `mugsun-boot`（`v1.0.0`）权限、多租户、工作流、GIS、AI 与六库方言（40 页×双语） |
+| `pc/` | [管理后台文档](https://mugsun.com/pc/) | `mugsun-pc`（`v1.0.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
+| `track/` | [埋点 SDK 文档](https://mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
+| `uniappx/` | [组件库文档](https://mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.1.0`）`ms-ui` 蒸汽模式五端组件与场景模板（162 页×双语） |
+| `app/` | [跨端应用文档](https://mugsun.com/app/) | `mugsun-app`（`1.0.0`）蒸汽模式五端移动应用基座、合规与 AI 脚手架（5 页×双语） |
+| `start/` | [项目生成器](https://mugsun.com/start/) | `mugsun-start`（`1.1.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
+| `demo.md` & `public/` | [在线演示页](https://mugsun.com/demo) · [H5 组件演示](https://mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
+| `.vitepress/config/` | [llms.txt](https://mugsun.com/llms.txt) · [en/llms.txt](https://mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
+| `en/` | [English Site](https://mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（253 页） |
 | `docs/STYLE.md` | 仓库内部 | 文档写作硬指标、术语口径、截图规范与提交前自查清单 |
 
 ## 自动化文档质量门禁
@@ -141,9 +141,9 @@ flowchart LR
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central 公共基座（BOM + 零 Spring 工具包 + 16 个 Spring Boot 4 Starter） |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.0` | 原生 uni-app x 蒸汽模式五端 UI 组件库（137 核心 + 6 合规 + 8 扩展，共 151 组件 + 9 套场景模板） |
-| [mugsun-app](https://github.com/mugsun/mugsun-app) | `1.0.0` | 蒸汽模式五端跨端移动应用基座（17 个应用页 + 4 Tab、离线队列与 10 工具 MCP 服务） |
+| `mugsun-app`（暂未公开） | `1.0.0` | 蒸汽模式五端跨端移动应用基座（17 个应用页 + 4 Tab、离线队列与 10 工具 MCP 服务，[文档](https://mugsun.com/app/)） |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
-| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **双语文档站 [docs.mugsun.com](https://docs.mugsun.com/) 与 `llms.txt` 源码** |
+| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 套 Agent Skills 工程化协作技能包（含 `mugsun-ui`，覆盖规划、设计、迁移、调试、TDD、巡检、审查、文档与提交） |
 
 > ⭐ **100% MIT 开源，无加密包、无商业墙。** 如果文档帮你省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。

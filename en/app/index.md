@@ -24,7 +24,7 @@ It ships with 4 tab pages and 13 subpackage pages covering auth, AI chat, store 
 | Target platforms | iOS, Android, HarmonyOS NEXT (pending device QA), WeChat Mini Program, Web (H5) |
 | Backend adapters | Built-in `mock`, `rest` and `mugsun-boot` adapters; works without a backend |
 | Tooling runtime | Node.js 22.15+ for all CLI scaffolds, gates and the MCP server, zero npm dependencies |
-| License | MIT, source at [mugsun/mugsun-app](https://github.com/mugsun/mugsun-app) |
+| License | MIT; `mugsun-app` repository is currently private (use open-source [ms-ui](https://github.com/mugsun/mugsun-uniappx-ui) and [start.mugsun.com](https://start.mugsun.com)) |
 
 ## Layered directory layout and 17-page shell
 

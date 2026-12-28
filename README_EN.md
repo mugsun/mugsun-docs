@@ -1,15 +1,15 @@
 <div align="center">
-  <a href="https://docs.mugsun.com/en/">
+  <a href="https://mugsun.com/en/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://docs.mugsun.com/logo-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://docs.mugsun.com/logo.svg" />
-      <img src="https://docs.mugsun.com/logo.svg" alt="Mugsun" width="220" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://mugsun.com/logo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://mugsun.com/logo.svg" />
+      <img src="https://mugsun.com/logo.svg" alt="Mugsun" width="220" />
     </picture>
   </a>
 
   <h1>mugsun-docs</h1>
 
-  <p><strong>Official bilingual VitePress 2 documentation portal for the Mugsun open-source platform — <a href="https://docs.mugsun.com/en/">docs.mugsun.com</a>.</strong></p>
+  <p><strong>Official bilingual VitePress 2 documentation portal for the Mugsun open-source platform — <a href="https://mugsun.com/en/">mugsun.com</a>.</strong></p>
 
   <p>
     <a href="https://github.com/mugsun/mugsun-docs/releases/latest"><img src="https://img.shields.io/github/v/release/mugsun/mugsun-docs?style=flat-square&color=1d84ff" alt="Release" /></a>
@@ -20,23 +20,23 @@
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/mugsun/mugsun-docs?style=flat-square&color=2ea44f" alt="License: MIT" /></a>
   </p>
 
-  <p><a href="./README.md">简体中文</a> · <strong>English</strong> &nbsp;|&nbsp; <a href="https://docs.mugsun.com/en/">Live Docs</a> · <a href="https://docs.mugsun.com/">中文文档</a> · <a href="https://docs.mugsun.com/en/guide/getting-started">Quick Start</a> · <a href="https://docs.mugsun.com/demo/">Live Demo</a> · <a href="./CHANGELOG.md">Changelog</a></p>
+  <p><a href="./README.md">简体中文</a> · <strong>English</strong> &nbsp;|&nbsp; <a href="https://mugsun.com/en/">Live Docs</a> · <a href="https://mugsun.com/">中文文档</a> · <a href="https://demo.mugsun.com">Admin Demo</a> · <a href="https://mugsun.com/demo/">ms-ui Demo</a> · <a href="https://gitee.com/mugsun/mugsun-docs">Gitee Mirror</a> · <a href="./CHANGELOG.md">Changelog</a></p>
 </div>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://docs.mugsun.com/screenshots/pc/system-menu-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="https://docs.mugsun.com/readme/system-menu.png" />
-    <img src="https://docs.mugsun.com/readme/system-menu.png" alt="Mugsun admin console menu management preview hosted on docs.mugsun.com (light/dark themes)" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://mugsun.com/screenshots/pc/system-menu-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://mugsun.com/readme/system-menu.png" />
+    <img src="https://mugsun.com/readme/system-menu.png" alt="Mugsun admin console menu management preview hosted on mugsun.com (light/dark themes)" width="100%" />
   </picture>
 </p>
 
 <details>
-<summary>More docs visual assets: embedded ms-ui H5 component demo (docs.mugsun.com/demo/)</summary>
+<summary>More docs visual assets: embedded ms-ui H5 component demo (mugsun.com/demo/)</summary>
 
 <p align="center">
-  <a href="https://docs.mugsun.com/demo/">
-    <img src="https://docs.mugsun.com/readme/uniappx-demo.png" alt="ms-ui cross-platform H5 live demo" width="100%" />
+  <a href="https://mugsun.com/demo/">
+    <img src="https://mugsun.com/readme/uniappx-demo.png" alt="ms-ui cross-platform H5 live demo" width="100%" />
   </a>
 </p>
 
@@ -106,18 +106,18 @@ flowchart LR
 
 | Path / Entry | Live Route | Contents |
 | --- | --- | --- |
-| `guide/` | [Quick Start](https://docs.mugsun.com/en/guide/getting-started) · [Architecture](https://docs.mugsun.com/en/guide/architecture) | Introduction, quickstart, architecture, production go-live, benchmarks, security, Xinchuang, errors, FAQ, and upgrades (13 pages × 2) |
-| `guide/benchmark.md` | [Benchmarks](https://docs.mugsun.com/en/guide/benchmark) | 5-database, 3-scale benchmark suite, interactive SVG charts + 103-route data explorer |
-| `core/` | [Core Docs](https://docs.mugsun.com/en/core/) | `mugsun-core` (`v1.0.0`) Maven Central BOM, zero-Spring core tool, and 16 starters |
-| `boot/` | [Backend Docs](https://docs.mugsun.com/en/boot/) | `mugsun-boot` (`v1.0.0`) RBAC, multi-tenancy, workflow, GIS, AI, and 6 SQL dialects (40 pages × 2) |
-| `pc/` | [Admin Console Docs](https://docs.mugsun.com/en/pc/) | `mugsun-pc` (`v1.0.0`) Vue 3 development, dynamic permissions, UI checks, and Docker deploy (14 pages × 2) |
-| `track/` | [Analytics SDK Docs](https://docs.mugsun.com/en/track/) | `mugsun-track` (`v1.0.0`) setup, 10 plugins, Web Vitals, privacy, and session replay (15 pages × 2) |
-| `uniappx/` | [UI Library Docs](https://docs.mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.1.0`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
-| `app/` | [Mobile App Docs](https://docs.mugsun.com/en/app/) | `mugsun-app` (`1.0.0`) five-platform Vapor starter, compliance, and AI factory scaffolds (5 pages × 2) |
-| `start/` | [Project Generator](https://docs.mugsun.com/en/start/) | `mugsun-start` (`1.1.0`) Swiss spec sheet [start.mugsun.com](https://start.mugsun.com), local containers, and CLI guide |
-| `demo.md` & `public/` | [Live Demo Guide](https://docs.mugsun.com/en/demo) · [H5 Playground](https://docs.mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
-| `.vitepress/config/` | [llms.txt](https://docs.mugsun.com/llms.txt) · [en/llms.txt](https://docs.mugsun.com/en/llms.txt) | Bilingual `zh.ts`/`en.ts` navigation and build-time `llms.txt` generation |
-| `en/` | [English Portal](https://docs.mugsun.com/en/) | 1:1 English mirror of every documentation section (253 pages) |
+| `guide/` | [Quick Start](https://mugsun.com/en/guide/getting-started) · [Architecture](https://mugsun.com/en/guide/architecture) | Introduction, quickstart, architecture, production go-live, benchmarks, security, Xinchuang, errors, FAQ, and upgrades (13 pages × 2) |
+| `guide/benchmark.md` | [Benchmarks](https://mugsun.com/en/guide/benchmark) | 5-database, 3-scale benchmark suite, interactive SVG charts + 103-route data explorer |
+| `core/` | [Core Docs](https://mugsun.com/en/core/) | `mugsun-core` (`v1.0.0`) Maven Central BOM, zero-Spring core tool, and 16 starters |
+| `boot/` | [Backend Docs](https://mugsun.com/en/boot/) | `mugsun-boot` (`v1.0.0`) RBAC, multi-tenancy, workflow, GIS, AI, and 6 SQL dialects (40 pages × 2) |
+| `pc/` | [Admin Console Docs](https://mugsun.com/en/pc/) | `mugsun-pc` (`v1.0.0`) Vue 3 development, dynamic permissions, UI checks, and Docker deploy (14 pages × 2) |
+| `track/` | [Analytics SDK Docs](https://mugsun.com/en/track/) | `mugsun-track` (`v1.0.0`) setup, 10 plugins, Web Vitals, privacy, and session replay (15 pages × 2) |
+| `uniappx/` | [UI Library Docs](https://mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.1.0`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
+| `app/` | [Mobile App Docs](https://mugsun.com/en/app/) | `mugsun-app` (`1.0.0`) five-platform Vapor starter, compliance, and AI factory scaffolds (5 pages × 2) |
+| `start/` | [Project Generator](https://mugsun.com/en/start/) | `mugsun-start` (`1.1.0`) Swiss spec sheet [start.mugsun.com](https://start.mugsun.com), local containers, and CLI guide |
+| `demo.md` & `public/` | [Live Demo Guide](https://mugsun.com/en/demo) · [H5 Playground](https://mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
+| `.vitepress/config/` | [llms.txt](https://mugsun.com/llms.txt) · [en/llms.txt](https://mugsun.com/en/llms.txt) | Bilingual `zh.ts`/`en.ts` navigation and build-time `llms.txt` generation |
+| `en/` | [English Portal](https://mugsun.com/en/) | 1:1 English mirror of every documentation section (253 pages) |
 | `docs/STYLE.md` | Repo internal | Hard length budgets, terminology standards, screenshot specs, and pre-PR checklist |
 
 ## Automated Docs Quality Gates
@@ -139,9 +139,9 @@ flowchart LR
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central foundation (BOM + zero-Spring core tool + 16 Spring Boot 4 starters) |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | Self-hosted browser analytics SDK (`@mugsun/track-web`: events, Web Vitals, errors & replay) |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.0` | Native uni-app x Vapor UI library for 5 platforms (137 core + 6 compliance + 8 addons, 151 total + 9 scene templates) |
-| [mugsun-app](https://github.com/mugsun/mugsun-app) | `1.0.0` | Five-platform Vapor mobile app starter (17 app pages + 4 tabs, offline queue & 10-tool MCP server) |
+| `mugsun-app` (private) | `1.0.0` | Five-platform Vapor mobile app starter (17 app pages + 4 tabs, offline queue & 10-tool MCP server, [docs](https://mugsun.com/en/app/)) |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
-| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **Bilingual documentation site [docs.mugsun.com](https://docs.mugsun.com/en/) & `llms.txt` source** |
+| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **Bilingual documentation site [mugsun.com](https://mugsun.com/en/) & `llms.txt` source** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 Agent Skills for AI coding workflows (incl. `mugsun-ui`, plan, spec, design, DB, debug, TDD, patrol, review, docs & commit) |
 
 > ⭐ **100% MIT open source — no paywalls, no encrypted bundles.** If Mugsun saves your team engineering time, give the repository a **Star** or open an [Issue](https://github.com/mugsun/mugsun-docs/issues) with feedback and feature requests.

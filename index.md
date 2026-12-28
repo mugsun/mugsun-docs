@@ -29,8 +29,8 @@ landing:
       - text: 创建工程
         link: https://start.mugsun.com/
         theme: brand
-      - text: 5 分钟快速开始
-        link: /guide/getting-started
+      - text: 在线演示管理后台
+        link: https://demo.mugsun.com
         theme: alt
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
@@ -331,7 +331,6 @@ landing:
         text: 基于蒸汽模式与 ms-ui，内置 4 Tab / 18 路由骨架、离线队列、外观工作室与 AI 门禁。
         tags: [uni-app x, ms-ui, TypeScript]
         link: /app/
-        repo: https://github.com/mugsun/mugsun-app
       - name: mugsun-core
         role: 公共库 · 1.0.0
         text: 已发布 Maven Central，提供统一响应、异常、缓存与分布式锁等 16 套 Starter。
@@ -448,8 +447,8 @@ landing:
       - text: 创建工程
         link: https://start.mugsun.com/
         theme: brand
-      - text: 5 分钟快速开始
-        link: /guide/getting-started
+      - text: 在线演示管理后台
+        link: https://demo.mugsun.com
         theme: alt
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
@@ -493,7 +492,9 @@ landing:
             link: /guide/faq
       - title: 更多
         links:
-          - text: 在线演示
+          - text: 在线演示（只读管理后台）
+            link: https://demo.mugsun.com
+          - text: 在线演示与 ms-ui
             link: /demo
           - text: 升级指南
             link: /guide/upgrade/
@@ -501,6 +502,8 @@ landing:
             link: /guide/changelog
           - text: GitHub
             link: https://github.com/mugsun
+          - text: Gitee 镜像
+            link: https://gitee.com/mugsun
           - text: English
             link: /en/
 ---

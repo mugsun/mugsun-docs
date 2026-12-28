@@ -107,7 +107,7 @@ VITE_ENABLE_AI = true
 ## 目前的限制
 
 - 必须配合 `mugsun-boot` 运行，不内置独立的 Mock 后端。
-- 暂无公网演示站，请在本地按[在线演示](/demo)用 Docker 一键体验。
+- 公网只读演示站已上线：<https://demo.mugsun.com>（访客账号 `demo`，密码 `MugsunDemo2026!`，写入 / 上传 / AI 接口已拦截；完整读写请按[在线演示](/demo#local)用 Docker 在本地启动）。
 
 ## 许可
 

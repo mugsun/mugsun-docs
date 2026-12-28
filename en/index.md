@@ -30,8 +30,8 @@ landing:
       - text: Create project
         link: https://start.mugsun.com/?lang=en
         theme: brand
-      - text: 5-min quickstart
-        link: /en/guide/getting-started
+      - text: Live admin demo
+        link: https://demo.mugsun.com
         theme: alt
       - text: Try ms-ui live
         link: /en/demo#ms-ui
@@ -332,7 +332,6 @@ landing:
         text: Vapor-mode starter built on ms-ui with 4-tab / 18-route shell, offline queue, appearance studio, and AI MCP gate.
         tags: [uni-app x, ms-ui, TypeScript]
         link: /en/app/
-        repo: https://github.com/mugsun/mugsun-app
       - name: mugsun-core
         role: Shared library · 1.0.0
         text: Published on Maven Central with a BOM, core utilities, and 16 Spring Boot 4 Starters.
@@ -448,8 +447,8 @@ landing:
       - text: Create project
         link: https://start.mugsun.com/?lang=en
         theme: brand
-      - text: 5-min quickstart
-        link: /en/guide/getting-started
+      - text: Live admin demo
+        link: https://demo.mugsun.com
         theme: alt
       - text: Try ms-ui live
         link: /en/demo#ms-ui
@@ -493,7 +492,9 @@ landing:
             link: /en/guide/faq
       - title: More
         links:
-          - text: Live demo
+          - text: Live admin demo
+            link: https://demo.mugsun.com
+          - text: Demos & ms-ui
             link: /en/demo
           - text: Upgrade guide
             link: /en/guide/upgrade/
@@ -501,6 +502,8 @@ landing:
             link: /en/guide/changelog
           - text: GitHub
             link: https://github.com/mugsun
+          - text: Gitee Mirror
+            link: https://gitee.com/mugsun
           - text: 简体中文
             link: /
 ---

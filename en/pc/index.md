@@ -107,7 +107,7 @@ Run `pnpm gen:api` against a running backend to regenerate strong OpenAPI TypeSc
 ## Current limits
 
 - Requires a live `mugsun-boot` backend; no standalone mock backend is bundled.
-- No public hosted demo yet; launch a local Docker instance via [Live demo](/en/demo).
+- A public read-only demo is live at <https://demo.mugsun.com> (visitor `demo` / `MugsunDemo2026!`; write, upload, and AI routes are blocked). Launch locally with Docker via [Live demo](/en/demo#local) for full read/write access.
 
 ## License
 

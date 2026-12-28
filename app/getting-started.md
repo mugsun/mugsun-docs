@@ -10,7 +10,7 @@
 ## 克隆并运行体检
 
 ```bash
-git clone https://github.com/mugsun/mugsun-app.git
+# mugsun-app 仓库暂未公开，获取工程后进入目录执行体检
 cd mugsun-app
 npm run doctor
 npm run check:all

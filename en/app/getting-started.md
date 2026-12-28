@@ -10,7 +10,7 @@ After cloning `mugsun-app`, the default `mock` adapter runs the full flow withou
 ## Clone and run self-checks
 
 ```bash
-git clone https://github.com/mugsun/mugsun-app.git
+# mugsun-app is currently private; after obtaining the project, run checks inside it
 cd mugsun-app
 npm run doctor
 npm run check:all

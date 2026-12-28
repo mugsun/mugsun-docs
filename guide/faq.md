@@ -40,7 +40,7 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 移动端组件库 `ms-ui` 提供[在线 H5 实时演示](/demo#ms-ui)，可在浏览器直接操作与扫码体验。
 
-管理后台暂未部署公网演示站，三条 Docker 命令即可在本机完整运行，见[在线演示](/demo#local)。
+管理后台公网只读演示站已上线：<https://demo.mugsun.com>（访客账号 `demo`，密码 `MugsunDemo2026!`；写入 / 上传 / AI 接口已拦截）。如需完整读写体验，三条 Docker 命令即可在本机完整运行，见[在线演示](/demo#local)。
 
 ### `ms-ui` 的源码、组件数量与 HBuilderX 版本要求？
 
