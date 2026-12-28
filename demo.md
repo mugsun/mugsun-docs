@@ -18,13 +18,13 @@ description: 在浏览器直接体验只读管理后台（demo.mugsun.com）或 
 
 ## 在线只读管理后台 {#admin}
 
-公网只读演示站已上线，运行真实的 `mugsun-boot`（`prod,demo` 模式）+ `mugsun-pc` + PostgreSQL + Redis：
+公网只读演示站已上线，运行 `mugsun-boot`（`prod,demo`）、`mugsun-pc`、PostgreSQL 与 Redis：
 
 - **访问地址**：<https://demo.mugsun.com>（国内已接阿里云 ESA 边缘加速）
 - **访客账号**：`demo`
 - **访客密码**：`MugsunDemo2026!`（登录页已预填，支持一键填入）
 
-所有增删改、上传、AI 与开放接口均已通过**应用层白名单过滤器 + PostgreSQL 最小权限只读账号**双层拦截，任意写操作统一返回 `403 DEMO_READONLY`。
+所有写操作经**应用层白名单 + PostgreSQL 只读账号**双层拦截，统一返回 `403 DEMO_READONLY`。
 
 ![登录后看到的工作台](/screenshots/pc-workbench.png)
 
@@ -41,7 +41,7 @@ description: 在浏览器直接体验只读管理后台（demo.mugsun.com）或 
 
 ## 本机一键启动管理后台 {#local}
 
-公网只读演示站关闭了写入、上传与外部大模型调用。如果想体验完整的增删改、文件上传、埋点实时采集与 AI 中心，安装 Docker（Compose v2.17+）后即可在本机启动全部 103 个页面：
+演示站关闭了写入、上传与外部大模型调用。想体验完整增删改、上传、埋点与 AI 中心，用 Docker 在本机启动全部 103 页：
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
