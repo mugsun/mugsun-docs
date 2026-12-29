@@ -26,11 +26,22 @@ Verify the backend answers before starting Vite so the login page loads cleanly 
 
 ### Install dependencies and start HMR
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install
 pnpm dev
 ```
+
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+pnpm config set registry https://registry.npmmirror.com
+pnpm install
+pnpm dev
+```
+
+:::
 
 Vite opens the login page automatically at <http://localhost:3006>.
 

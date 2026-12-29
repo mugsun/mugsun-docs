@@ -1,6 +1,6 @@
 # 文档写作规范
 
-docs.mugsun.com 的中英文页面都按这份规范写。
+mugsun.com 的中英文页面都按这份规范写。
 
 依据是 2026-10 对 VitePress、Vue、Element Plus、Vite、Astro、Supabase 等 10 个文档站的实测对比。
 

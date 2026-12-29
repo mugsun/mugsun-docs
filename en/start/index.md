@@ -35,21 +35,31 @@ unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up 
 curl -fsS https://start.mugsun.com/healthz
 ```
 
-```bash [create-mugsun CLI]
-# Build the thin CLI client from source (Node.js 22+; defaults to https://start.mugsun.com)
+```bash [Run from source (GitHub)]
 git clone https://github.com/mugsun/mugsun-start.git
-cd mugsun-start/cli && pnpm install && pnpm build
 
-# Interactive wizard (connects to start.mugsun.com by default, no --endpoint needed)
-node dist/cli.js
+# 1. Start the generator service (JDK 21, default :8090)
+cd mugsun-start/server && ./mvnw spring-boot:run
 
-# Non-interactive full-stack scaffold with local object storage and scheduler containers
-node dist/cli.js acme-erp --type fullstack --database postgresql \
-  --modules ai --infra minio,powerjob --yes
+# 2. Start the web wizard in another terminal (Node.js 22 + pnpm 11, default :3093)
+cd mugsun-start/web && pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
+pnpm dev
+```
 
-# Non-interactive preview (prints tree and warnings without writing files)
-node dist/cli.js order-svc --type starter-service \
-  --starters web,i18n,mybatis,doc --dry-run --yes
+```bash [Run from source (Gitee CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-start.git
+
+# 1. Start the generator service with Aliyun Maven Wrapper mirror
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+cd mugsun-start/server && ./mvnw spring-boot:run
+
+# 2. Start the web wizard with npmmirror
+cd mugsun-start/web
+pnpm config set registry https://registry.npmmirror.com
+pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
+pnpm dev
 ```
 
 :::
@@ -144,22 +154,13 @@ Click "Inspect Source & Steps" in the bottom dock to open the full-canvas inspec
 - On `*.mugsun.com`, shares the 64px unified navigation bar and pre-paint theme/language cookies across subdomains (defaulting to dark without white flash).
 - Ships opt-in, env-driven 51.LA V6 and Microsoft Clarity analytics (disabled by default, zero hardcoded IDs, `data-clarity-mask` on form inputs).
 
-## Self-hosting and local deployment
+## Local development
 
-For air-gapped intranets or custom templates, run your own generator instance via single-container Docker or from local source.
+The current open-source repository contains `server/` and `web/`, ready for local backend and wizard development.
 
 ::: code-group
 
-```bash [Single-container Docker (recommended)]
-git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/deploy
-# Optional: fetch release tarballs or pack sibling repos for fullstack / backend / mobile-app
-# ./prepare-archives.sh --mode release
-# Then uncomment ./archives:/app/archives:ro in docker-compose.yml
-docker compose up -d --build
-curl -s http://127.0.0.1:8090/healthz
-```
-
-```bash [Run from source]
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-start.git
 
 # 1. Start the generator service (JDK 21, default :8090)
@@ -171,9 +172,18 @@ echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
 ```
 
-```bash [Point CLI at self-hosted server]
-# Override the default hosted endpoint via --endpoint (alias --server) or MUGSUN_START_ENDPOINT
-node dist/cli.js --endpoint http://127.0.0.1:8090
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-start.git
+
+# 1. Start the generator service (JDK 21, default :8090)
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+cd mugsun-start/server && ./mvnw spring-boot:run
+
+# 2. Start the web UI (Node.js 22 + pnpm 11, default :3093)
+cd ../web && pnpm config set registry https://registry.npmmirror.com
+pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
+pnpm dev
 ```
 
 :::
@@ -219,6 +229,8 @@ Every response carries a 26-char ULID `X-Request-Id` and security headers; rate-
 
 ### Common CLI flags
 
+These flags apply to the hosted service and upcoming CLI; the current open-source repo contains `server/` and `web/`.
+
 The CLI connects to `https://start.mugsun.com` by default; override with `--endpoint` (alias `--server`) or `MUGSUN_START_ENDPOINT`:
 
 | Flag | Short | Description |
@@ -234,14 +246,13 @@ The CLI connects to `https://start.mugsun.com` by default; override with `--endp
 | `--endpoint <url>` | — | Generator server URL (supports `--server`, `MUGSUN_START_ENDPOINT`, `MUGSUN_START_URL`) |
 | `--dry-run` / `--yes` / `--force` | — / `-y` / `-f` | Preview without writing, skip prompts, or extract into a non-empty directory |
 
-See [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs/api-contract.md) in `mugsun-start` for full request schemas, error codes, and CLI mappings.
+See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local setup and endpoint details.
 
 ## Current status and limitations
 
 - [start.mugsun.com](https://start.mugsun.com) is live publicly with catalog `v1.1.0`, all four project types, five optional local containers, and `1.0.0` upstream archives ready.
-- The `create-mugsun` CLI is not published on npm yet; build it from `cli/` in the repository and it connects to `https://start.mugsun.com` by default.
+- The public repository currently contains `server/` and `web/`; the standalone CLI and single-container deploy bundle are not yet in the open-source branch—use the hosted wizard or `curl` directly.
 - The `cloud` (`mugsun-cloud`) project type is reserved as `planned` and cannot be generated yet.
-- For self-hosting, `fullstack`, `backend`, and `mobile-app` require mounted upstream archives, while `starter-service` works offline with zero snapshots.
 
 ## Next steps
 

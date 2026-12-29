@@ -12,8 +12,8 @@
 引用地址的格式：
 
 ```text
-https://docs.mugsun.com/brand/banners/repos/mugsun-<仓库>.png
-https://docs.mugsun.com/brand/banners/repos/mugsun-<仓库>-en.png
+https://mugsun.com/brand/banners/repos/mugsun-<仓库>.png
+https://mugsun.com/brand/banners/repos/mugsun-<仓库>-en.png
 ```
 
 中文用霞鹜文楷，英文用 Saira Semi Condensed Medium。

@@ -19,7 +19,7 @@ description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
 | mugsun-uniappx-ui | `1.1.0`（`ms-ui 1.1.0`） | `v1.1.0` | GitHub Releases / DCloud 插件市场 |
-| mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/) |
+| mugsun-docs | `1.0.0` | `v1.0.0` | [mugsun.com](https://mugsun.com/) |
 
 `mugsun-core` 与 `mugsun-boot` `1.0.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
 

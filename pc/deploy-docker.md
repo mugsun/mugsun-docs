@@ -12,10 +12,19 @@
 
 ### 构建镜像
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+docker build -t mugsun/pc:local .
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 docker build -t mugsun/pc:local .
 ```
+
+:::
 
 构建时 Node 堆内存上限默认 6144MB；Docker 可用内存不足 8GB 时请先调高配额。
 
@@ -133,10 +142,19 @@ MUGSUN_GATEWAY_CIDRS=10.0.0.0/16,192.168.10.5/32
 
 将 `mugsun-boot` 与 `mugsun-pc` 放在同一父目录。`mugsun-core 1.0.0` 构建时由 Maven Central 拉取。
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-boot.git
+git clone https://gitee.com/mugsun/mugsun-pc.git
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git
 git clone https://github.com/mugsun/mugsun-pc.git
 ```
+
+:::
 
 ### 生成密钥与口令
 

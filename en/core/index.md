@@ -37,14 +37,23 @@ Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
 </dependencies>
 ```
 
-::: details Testing unreleased main changes
+:::: details Testing unreleased main changes
 Clone the repo, install it to your local Maven repository, and match the version in the root `pom.xml`:
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-core.git && cd mugsun-core
 mvn -B clean install -DskipTests
 ```
+
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-core.git && cd mugsun-core
+mvn -B clean install -DskipTests
+```
+
 :::
+::::
 
 ## Write an endpoint
 

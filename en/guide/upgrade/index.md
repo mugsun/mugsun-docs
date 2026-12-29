@@ -19,7 +19,7 @@ Baseline versions for the `1.0.0` GA release (2026-12-26):
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
 | mugsun-uniappx-ui | `1.1.0` (`ms-ui 1.1.0`) | `v1.1.0` | GitHub Releases / DCloud Plugin Market |
-| mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/en/) |
+| mugsun-docs | `1.0.0` | `v1.0.0` | [mugsun.com](https://mugsun.com/en/) |
 
 Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1, and Jackson 3.
 

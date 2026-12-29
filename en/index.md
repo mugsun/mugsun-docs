@@ -360,7 +360,7 @@ landing:
       text: Source dev & troubleshooting
       link: /en/guide/getting-started
     lines:
-      - comment: Clone the backend repository
+      - comment: "Clone the backend repo (CN mirror: gitee.com/mugsun/mugsun-boot.git)"
         cmd: git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
         step: 0
       - comment: Pull GHCR prebuilt images and launch (add --build to compile from source)

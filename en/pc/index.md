@@ -35,11 +35,22 @@ All metrics below come from `mugsun-pc 1.0.0` source tests and headless Chrome r
 
 Install Node.js 22.13+ and pnpm 11.11+, and make sure the backend is running on port `8080` via [Getting started](/en/guide/getting-started).
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install
 pnpm dev
 ```
+
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+pnpm config set registry https://registry.npmmirror.com
+pnpm install
+pnpm dev
+```
+
+:::
 
 Vite opens <http://localhost:3006> automatically on the login screen.
 
