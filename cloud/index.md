@@ -71,9 +71,9 @@ mugsun-cloud-services/* (自治领域服务，各自持有实体、Mapper 与六
 
 每个业务域仅读写自身物理库，默认开启六方言 Flyway 自治迁移与 `MigrationLock` 并发保护：
 
-- 7 个主业务域在 `db/migration{,-mysql,-dm,-og,-oracle,-sqlserver}/<domain>/` 下各自维护 `V1`、`V2` 及审计分链脚本。
-- `mugsun-track` 在 `db/track/migration{,-mysql}/` 下维护 `T1__baseline.sql` 与 `T5__track_perf_indexes.sql`。
-- 全库表归属登记在 `scripts/split-db-ownership.json`，由 `check_domain_db_isolation.py --all-dialects` 校验零跨库直访。
+- 7 个主业务域在六方言目录 `<domain>/` 下各自维护 `V1`、`V2` 及按租户分链脚本。
+- `mugsun-track` 在 `db/track/` 两方言目录下维护 `T1__baseline.sql` 与 `T5` 性能索引。
+- 表归属登记在 `scripts/split-db-ownership.json`，由隔离脚本校验零跨库直访。
 
 跨服务清理不再在本地事务内发起同步 Feign 调用，统一改用 Transactional Outbox 最终一致模式：
 
@@ -83,19 +83,19 @@ mugsun-cloud-services/* (自治领域服务，各自持有实体、Mapper 与六
 | `FeedbackDeletedEvent` | `mugsun-system` | `resource` | 删除反馈提交即返回，附件解绑异步补清 |
 | `UserRevokedEvent` | `mugsun-system` | `auth` | 用户停用或删除后异步踢线并撤销令牌 |
 
-管理后台微服务治理面板提供 `/system/cloud/outbox/summary` 与 `/system/cloud/outbox/replay` 一键重放死信。
+管理后台治理面板提供 `/system/cloud/outbox/summary` 与 `/replay` 死信重放。
 
 ## 千万级核心机制
 
 ### 按租户分链审计与 PG 按月日志分区
 
-- 六方言新增 `sys_oper_log_tenant_chain` 表，为每个租户维护独立行锁、链头哈希与截断锚点，消除全局单行锁竞争。
-- PostgreSQL 下 `mugsun_log` 的 5 张高频日志表（`sys_api_log`、`sys_error_log`、`sys_oper_log`、`sys_login_log`、`sys_usual_log`）原生启用按月 RANGE 分区。
-- 启动及定时任务 `LogPartitionMaintenanceJob` 自动预建未来 3 个月与 `default` 分区，保留期清理直接毫秒级 `DROP PARTITION` 并保护租户最新锚点。
+- 六方言新增 `sys_oper_log_tenant_chain` 按租户持行锁、链头与锚点，消除全局单行锁。
+- PG 下 `mugsun_log` 五张高频日志表原生启用按月 RANGE 分区（api/error/oper/login/usual）。
+- `LogPartitionMaintenanceJob` 自动预建未来 3 个月与默认分区，清理走毫秒级删分区并保全锚点。
 
 ### 事件驱动共享状态同步（Redis Pub/Sub）
 
-`SharedStateSyncTask` 取消高频 1 秒轮询，改用 Redis Pub/Sub 频道 `mugsun:shared-state:events` 即时广播版本号。
+`SharedStateSyncTask` 取消轮询，改经 Redis Pub/Sub `mugsun:shared-state:events` 推送。
 
 实测跨副本数据权限规则同步耗时约 `172–220 ms`，同时保留 5 分钟随机抖动兜底对账与断线自愈重订。
 
@@ -111,7 +111,7 @@ mugsun-cloud-services/* (自治领域服务，各自持有实体、Mapper 与六
 
 ### Cell-Based 多租户单元化网关
 
-开启 `MUGSUN_GATEWAY_CELLS=true` 后，网关热监听 Nacos 的 `mugsun-gateway-cells.yaml` 执行多租户单元路由：
+开启 `MUGSUN_GATEWAY_CELLS=true` 后，网关热监听 Nacos `mugsun-gateway-cells.yaml` 路由：
 
 ```yaml
 default-cell: shared
@@ -126,13 +126,13 @@ cells:
 
 - `CellFilter` 在入口强制剥离客户端伪造的 `X-Mugsun-Cell` 请求头，仅向内部透传网关计算后的可信单元标记。
 - 当 `strict: true` 专属单元无健康实例时，网关直接返回 `503`（零流量泄漏至 `shared` 单元）。
-- 支持无 `X-Tenant-Id` 仅携带裸 `Authorization` 令牌的已登录请求（需配置 `MUGSUN_GATEWAY_RATE_LIMIT_REDIS_URI` 读取令牌租户索引）。
-- Cell 路由与灰度泳道（`mugsun-gateway-lanes.yaml`）正交叠加：先选租户 Cell，再在 Cell 内按 `base` / `canary` 选实例。
+- 支持无 `X-Tenant-Id` 仅带裸 `Authorization` 令牌请求（需配网关 Redis URI 查租户索引）。
+- Cell 与灰度泳道（`mugsun-gateway-lanes.yaml`）正交叠加：先选 Cell，再选 `base`/`canary`。
 
 ### 读写分离与 Zero-Trust 2.0
 
-- `@ReadOnly` 读流量路由由 `ReadOnlyReplicaAspect`、`WriteStickyFilter`（2 秒写后主库粘滞）与 `ReadReplicaHealthTracker`（2 秒建连超时、延迟熔断、故障无感重试主库）保障。
-- 服务间 `/inner/**` 默认开启 HMAC-SHA256 双向验签、Nonce 防重放与 `strict-allowlist=true` 严格白名单，按需开启 mTLS。
+- `@ReadOnly` 由切面、`WriteStickyFilter`（2 秒粘滞）与健康探活保障从库断连无感重试主库。
+- `/inner/**` 默认开启 HMAC-SHA256、Nonce 防重放与 `strict-allowlist=true`，可选 mTLS。
 - 网关 WebSocket 前置守卫拦截非法 `Origin`（返回 403，无 101 预升级）与缺失票据请求（返回 401）。
 
 ## 下一步

@@ -32,9 +32,9 @@ docker compose -f deploy/docker/docker-compose.yml \
 
 :::
 
-- 宿主机默认仅映射本机管理后台 `127.0.0.1:8188` 与监控中心 `127.0.0.1:8200`，全部口令首次启动自动生成。
-- 镜像构建期离线训练 `/app/app.jsa`（51–87 MB），核心 6 服务空卷冷启实测 `65.94 s`（较重构前 14 进程降 `44.3%`）。
-- 同环境直测 AppCDS 开关对照：`gateway` 启动 `5.263 s → 3.934 s`（`-25.3%`），`system` 启动 `13.736 s → 12.026 s`（`-12.4%`）。
+- 宿主机默认仅映射管理后台 `127.0.0.1:8188` 与监控中心 `127.0.0.1:8200`，口令自动生成。
+- 镜像构建期离线训练 `/app/app.jsa`（51–87 MB），核心 6 服务空卷冷启 `65.94 s`（`-44.3%`）。
+- 同环境 AppCDS 对照：`gateway` 降 `25.3%`（`3.934 s`），`system` 降 `12.4%`（`12.026 s`）。
 
 ## Kubernetes（Helm）生产部署
 
@@ -54,7 +54,7 @@ kubectl -n mugsun create secret generic mugsun-cloud-secrets \
   --from-literal=MUGSUN_INIT_PASSWORD='<首次管理员口令>'
 ```
 
-多副本网关启用 Redis 共享限流桶或 Cell 令牌索引时，将 `MUGSUN_GATEWAY_RATE_LIMIT_REDIS_URI` 一并写入该 Secret。
+启用 Redis 限流或 Cell 令牌索引时，将 `MUGSUN_GATEWAY_RATE_LIMIT_REDIS_URI` 写入该 Secret。
 
 ### 2. 极简 K8s 云原生 Profile（`values-minimal-k8s.yaml`）
 
@@ -74,7 +74,7 @@ helm upgrade --install mugsun deploy/k8s/helm/mugsun-cloud \
 | 日志与分区清理 | PowerJob 或内置定时调度 | K8s 原生 `CronJob` 每日 03:00 经 HMAC 调 `/inner/log/clean` |
 | 弹性与单元化 | 按需开启 HPA/PDB 与 `cell.name` | 默认开启 HPA（CPU 70%）、PDB（`minAvailable: 1`）与 `mugsun.io/cell` 标签 |
 
-国内集群可叠加 `-f deploy/k8s/helm/mugsun-cloud/values-cn.yaml` 切换镜像源；可用 `helm lint` 离线校验模板。
+国内集群可叠加 `-f deploy/k8s/helm/mugsun-cloud/values-cn.yaml`；用 `helm lint` 校验模板。
 
 ## 核心环境变量速查
 
@@ -102,7 +102,7 @@ Nacos 标准模板位于 `deploy/nacos/`，支持 `nacos-init config seed /seed`
 
 ## MELT 全栈可观测与治理闭环
 
-仓库内置 `deploy/observability/` 与 `deploy/docker/docker-compose.sentinel.yml`、`docker-compose.seata.yml`：
+仓库内置 `deploy/observability/` 与 `docker-compose.sentinel.yml`、`seata.yml`：
 
 | 组件 | 接入方式 | 实测能力 |
 | --- | --- | --- |
