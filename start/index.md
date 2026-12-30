@@ -72,7 +72,7 @@ pnpm dev
 | --- | --- | --- | --- |
 | `fullstack` | 全栈平台（默认） | 裁剪并参数化 `mugsun-boot` 与 `mugsun-pc`，可选附带 `mugsun-app` 与业务模块 | `boot`、`pc`（可选 `app`） |
 | `backend` | 单体后端 | 基于 `mugsun-boot` 按需裁剪模块与方言，可选附带 `mugsun-app` 与业务模块 | `boot`（可选 `app`） |
-| `starter-service` | 独立业务服务 | 基于 Maven Central `com.mugsun:mugsun-bom:1.0.0` 从零生成，自由勾选 16 个 Starter | 无（离线可用） |
+| `starter-service` | 独立业务服务 | 基于 Maven Central `com.mugsun:mugsun-bom:1.1.0` 从零生成，自由勾选 17 个 Starter | 无（离线可用） |
 | `mobile-app` | 跨端移动应用 | 基于 `mugsun-app`（uni-app x 蒸汽模式）预初始化五端工程，对齐 `init-app.mjs` 参数 | `app` |
 
 `cloud`（[mugsun-cloud](/cloud/) 6 核心 + 4 可选微服务）在 `catalog.json` 预留为 `planned`，请求返回 `400`。
@@ -250,7 +250,7 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 
 ## 当前状态与限制
 
-- [start.mugsun.com](https://start.mugsun.com) 已公网开放，元数据 `v1.1.0` 全部四形态、五项本地容器与 `1.0.0` 上游归档均就绪。
+- [start.mugsun.com](https://start.mugsun.com) 已公网开放，元数据 `v1.1.0` 全部四形态、五项本地容器与 `1.1.0` 上游归档均就绪。
 - `create-mugsun` CLI 暂未发 npm，当前从仓库 `cli/` 构建运行，默认直连线上服务。
 - 微服务形态 `cloud`（[mugsun-cloud](/cloud/)）目前为 `planned` 预留位，暂不支持生成器直接输出。
 - 自托管时前后端与移动端需挂载上游归档，`starter-service` 无需归档即可离线生成。
@@ -259,8 +259,8 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 
 <div class="ms-cards">
 
-- [快速开始](/guide/getting-started) 三条 Docker 命令直接启动完整的 mugsun `1.0.0`。
-- [Core 公共库](/core/) 查看 `starter-service` 可选的 16 套 Spring Boot 4 Starter。
+- [快速开始](/guide/getting-started) 三条 Docker 命令直接启动完整的 mugsun `1.1.0`。
+- [Core 公共库](/core/) 查看 `starter-service` 可选的 17 套 Spring Boot 4 Starter。
 - [信创与多数据库](/guide/xinchuang) 查看七大数据库方言适配细节与国产库初始化说明。
 - [后端概述](/boot/) 了解 `mugsun-boot` 的目录结构与业务开发规范。
 

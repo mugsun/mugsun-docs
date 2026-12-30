@@ -19,7 +19,7 @@
 
 ## 一键公开演示站部署套件 {#turnkey-deploy}
 
-面向 `demo.mugsun.com` 的 `deploy/demo/` 套件拉取 GHCR `1.0.0` 镜像，免本地编译。
+面向 `demo.mugsun.com` 的 `deploy/demo/` 套件拉取 GHCR `1.1.0` 镜像，免本地编译。
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot

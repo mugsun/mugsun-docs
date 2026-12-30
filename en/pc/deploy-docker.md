@@ -138,7 +138,7 @@ Any host inside trusted CIDRs can spoof client IPs, bypass rate limits and falsi
 
 ### Clone the backend and frontend repos
 
-Place `mugsun-boot` and `mugsun-pc` in the same parent folder; `mugsun-core 1.0.0` is resolved automatically from Maven Central.
+Place `mugsun-boot` and `mugsun-pc` in the same parent folder; `mugsun-core 1.1.0` is resolved automatically from Maven Central.
 
 ::: code-group
 

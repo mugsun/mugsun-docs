@@ -1,6 +1,6 @@
 # Core overview
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—18 modules in `1.0.0` (1 BOM, 1 Spring-free tool library, and 16 Starters), growing to 19 modules on `main` (`1.1.0`).
+[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—19 modules in `1.1.0` (1 BOM, 1 Spring-free tool library, and 17 Starters).
 
 Instead of copy-pasting response wrappers, global error handlers, 64-bit safe JSON rules, distributed locks, i18n, and API crypto across projects, import `mugsun-bom` once and pick the starters you need.
 
@@ -8,7 +8,7 @@ Every auto-configured bean can be overridden with your own bean. For the complet
 
 ## Installation
 
-The `1.0.0` GA release is published on Maven Central for Spring Boot 4.1 and Jackson 3, requiring JDK 21 and Maven 3.9+.
+The `1.1.0` GA release is published on Maven Central for Spring Boot `4.1.4` and Jackson `3.1.9`, requiring JDK 21 and Maven 3.9+.
 
 Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
 
@@ -18,7 +18,7 @@ Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
     <dependency>
       <groupId>com.mugsun</groupId>
       <artifactId>mugsun-bom</artifactId>
-      <version>1.0.0</version>
+      <version>1.1.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -37,7 +37,7 @@ Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
 </dependencies>
 ```
 
-:::: details Testing unreleased main changes
+:::: details Testing local source changes
 Clone the repo, install it to your local Maven repository, and match the version in the root `pom.xml`:
 
 ::: code-group
@@ -109,9 +109,9 @@ Common failures are handled globally without boilerplate in controllers:
 
 Uncaught exceptions also notify `ErrorLogListener`. Register a bean implementing this interface to persist error logs in your own store.
 
-## All 18 / 19 modules
+## All 19 modules
 
-Maven Central `1.0.0` ships 1 BOM, 1 Spring-free tool library, and 16 Starters; `main` (`1.1.0`) adds `mugsun-starter-datasource`. Every default bean can be overridden by declaring a bean of the same type.
+Maven Central `1.1.0` ships 1 BOM, 1 Spring-free tool library, and 17 Starters. Every default bean can be overridden by declaring a bean of the same type.
 
 | Module | Role |
 | --- | --- |
@@ -119,7 +119,7 @@ Maven Central `1.0.0` ships 1 BOM, 1 Spring-free tool library, and 16 Starters; 
 | `mugsun-core-tool` | `R` response wrapper, business exceptions, tree helpers, and cross-module context SPI (zero Spring deps) |
 | `mugsun-starter-web` | Global exception handler, Jackson 3 safe integer serialization, `@MugsunView`, auth annotations, and SM4-GCM API crypto |
 | `mugsun-starter-mybatis` | MyBatis-Flex setup, `BaseEntity`, and cross-dialect unique-constraint handling |
-| `mugsun-starter-datasource` | (New in `1.1.0`) Declarative `@ReadOnly` read/write split, `WriteStickyFilter`, and `ReadReplicaHealthTracker` failover |
+| `mugsun-starter-datasource` | Declarative `@ReadOnly` read/write split, `WriteStickyFilter`, and `ReadReplicaHealthTracker` failover |
 | `mugsun-starter-lock` | [Distributed locks](#lock) via annotation or `LockTemplate`, falling back to local locks without Redis |
 | `mugsun-starter-i18n` | [Internationalization](#i18n) translating response messages by `Accept-Language` without rewriting Chinese strings |
 | `mugsun-starter-cache` | JetCache Redis URI assembly, dev fallback without Redis, and `RedisScanSupport` |
@@ -137,12 +137,12 @@ Maven Central `1.0.0` ships 1 BOM, 1 Spring-free tool library, and 16 Starters; 
 
 ### Core versions managed by the BOM
 
-`mugsun-bom` `1.0.0` is published on Maven Central; `main` (`1.1.0`) advances the baseline to Spring Boot `4.1.4`. Build-time Maven Enforcer rules block Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
+`mugsun-bom` `1.1.0` is published on Maven Central on the Spring Boot `4.1.4` and Jackson `3.1.9` baseline. Build-time Maven Enforcer rules block Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
 
-| Category | Components and pinned versions (`1.0.0` / main `1.1.0`) |
+| Category | Components and pinned versions (`1.1.0`) |
 | --- | --- |
-| Platform | JDK `21`, Spring Boot `4.1.3` / `4.1.4`, Tomcat `11.0.29` / `11.0.30` |
-| Serialization | Jackson 3 `3.1.8` / `3.1.9` (primary), Jackson 2 `2.21.8` / `2.21.9` (middleware only) |
+| Platform | JDK `21`, Spring Boot `4.1.4`, Tomcat `11.0.30` |
+| Serialization | Jackson 3 `3.1.9` (primary), Jackson 2 `2.21.9` (middleware only) |
 | Data & cache | MyBatis-Flex `1.11.8`, JetCache `2.7.9` |
 | Auth & security | Sa-Token `1.46.0`, BouncyCastle `1.85.2` (`jdk18on`), Jsoup `1.23.2` |
 | Business engines | Warm-Flow `1.8.9`, PowerJob `5.1.7`, LiteFlow `2.16.3`, FastExcel `1.3.0` |
@@ -280,7 +280,7 @@ Clients send `Accept-Language`; the admin console updates this header automatica
 
 - [Backend overview](/en/boot/) See `mugsun-boot`, the primary consumer of `mugsun-core`.
 - [Architecture](/en/guide/architecture) How the repositories fit together.
-- [Versions](/en/guide/upgrade/) Full `1.0.0` release matrix and upgrade notes.
+- [Versions](/en/guide/upgrade/) Full release matrix and upgrade notes across repositories.
 - [Keys and encryption](/en/boot/crypto-keys) Configure API transport keys and client bootstrap.
 
 </div>

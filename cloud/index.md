@@ -58,13 +58,13 @@ mugsun-cloud-rpc       (Zero-Trust OpenFeign HMAC 验签 / mTLS / 泳道 / 舱�
         ↑
 mugsun-cloud-api/*     (8 个跨服务契约模块，仅依赖 contracts + rpc)
         ↑
-mugsun-cloud-common    (90 类精炼公共运行时，0 Mapper / 0 @Table)
+mugsun-cloud-common    (84 类精炼公共运行时，0 Mapper / 0 @Table)
         ↑
 mugsun-cloud-services/* (自治领域服务，各自持有实体、Mapper 与六方言迁移)
 ```
 
 - `mugsun-cloud-contracts` 不依赖任何 Spring 或数据库框架，8 个 `*-api` 模块禁止依赖 `common`。
-- `mugsun-cloud-common` 从 305 类瘦身至 90 类，由 `CommonLayerPurityTest` 阻止实体或 Mapper 混入。
+- `mugsun-cloud-common` 从 305 类瘦身至 84 类，由 `CommonLayerPurityTest` 阻止实体或 Mapper 混入。
 - `NoBootSyncDirGuardTest` 与 `NoBootPackageGuardTest` 守卫零 `src/boot/` 目录与零旧包名残留。
 
 ## 8 物理分库与 Transactional Outbox
@@ -131,7 +131,8 @@ cells:
 
 ### 读写分离与 Zero-Trust 2.0
 
-- `@ReadOnly` 由切面、`WriteStickyFilter`（2 秒粘滞）与健康探活保障从库断连无感重试主库。
+- 读写分离、Outbox 与 OTLP 链路直接消费 Maven Central `mugsun-core` `1.1.0` 上游 Starter：
+- `mugsun-starter-datasource` 承载 `@ReadOnly` 分流与探活降级，云端仅留薄 SPI 适配。
 - `/inner/**` 默认开启 HMAC-SHA256、Nonce 防重放与 `strict-allowlist=true`，可选 mTLS。
 - 网关 WebSocket 前置守卫拦截非法 `Origin`（返回 403，无 101 预升级）与缺失票据请求（返回 401）。
 

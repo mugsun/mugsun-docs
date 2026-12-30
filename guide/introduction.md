@@ -1,13 +1,13 @@
 ---
 title: 介绍
-description: 了解 mugsun 1.0.0 的定位、对比常见后台模板的工程差异、模块组成与 30 秒上手路线。
+description: 了解 mugsun 1.1.0 的定位、对比常见后台模板的工程差异、模块组成与 30 秒上手路线。
 ---
 
 # 介绍
 
 大多数中后台项目启动前都要花几周拼装权限、多租户、工作流、埋点与国密加密。
 
-mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与管理后台配套交付。
+mugsun 1.1.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与管理后台配套交付。
 
 账号权限、三模式多租户、工作流与代码生成开箱即用，埋点、GIS 与 AI 按需打包或开关。
 
@@ -17,7 +17,7 @@ mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 
 做技术选型时，以下五项实测与源码事实能帮你快速判断是否值得引入生产：
 
-| 对比维度 | 常见开源后台模板 | mugsun 1.0.0 |
+| 对比维度 | 常见开源后台模板 | mugsun 1.1.0 |
 | --- | --- | --- |
 | 开源授权与完整性 | 核心免费、高级功能闭源或收费解锁 | 100% MIT 全量开源，无商业阉割与隐藏付费墙 |
 | 扩展业务模块 | 仅含基础 CRUD，埋点、GIS、AI 需外采 | 埋点、GIS、AI、工作流与 MCP 原生同仓、可裁剪 |
@@ -31,13 +31,13 @@ mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 
 | 仓库 | 角色 | 版本 | 核心技术栈 |
 | --- | --- | --- | --- |
-| [mugsun-boot](/boot/) | 单体模块化后端（单 JAR，含 AppCDS 与分链审计） | `1.0.0` | JDK 21、Spring Boot 4、MyBatis-Flex |
+| [mugsun-boot](/boot/) | 单体模块化后端（单 JAR，含 AppCDS 与分链审计） | `1.1.0` | JDK 21、Spring Boot 4、MyBatis-Flex |
 | [mugsun-cloud](/cloud/) | 自治领域微服务版（6 核心 + 4 可选，8 物理分库） | `main` | Spring Cloud、Nacos 3、Outbox、K8s |
-| [mugsun-pc](/pc/) | 管理后台（103 个实测页面，含云治理驾驶舱） | `1.0.0` | Vue 3、Vite 7、Element Plus |
+| [mugsun-pc](/pc/) | 管理后台（103 个实测页面，含云治理驾驶舱） | `1.1.0` | Vue 3、Vite 7、Element Plus |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
-| [ms-ui](/uniappx/) | uni-app x 组件库（137 核心 + 6 合规 + 8 扩展，共 151） | `v1.1.0` | uni-app x 蒸汽模式、uvue、TypeScript |
-| [mugsun-app](/app/) | 跨端移动应用基座（17 页业务与合规 + 4 Tab） | `1.0.0` | uni-app x 蒸汽模式、`ms-ui`、TypeScript |
-| [mugsun-core](/core/) | 后端公共 BOM 与 16 套 Starter（主干 `1.1.0` 含 17 套） | `1.0.0` | Maven Central（`com.mugsun`） |
+| [ms-ui](/uniappx/) | uni-app x 组件库（137 核心 + 6 合规 + 8 扩展，共 151） | `v1.1.1` | uni-app x 蒸汽模式、uvue、TypeScript |
+| [mugsun-app](/app/) | 跨端移动应用基座（17 页业务与合规 + 4 Tab） | `1.1.0` | uni-app x 蒸汽模式、`ms-ui`、TypeScript |
+| [mugsun-core](/core/) | 后端公共 BOM 与 17 套 Starter（含读写分离） | `1.1.0` | Maven Central（`com.mugsun`） |
 | [mugsun-start](/start/) | 项目生成器（规格单与 CLI） | `1.1.0` | JDK 21、Spring Boot 4、Vue 3 |
 
 每个仓库都遵循 MIT 许可，既可整套落地，也可单独引入 `mugsun-core`、`@mugsun/track-web` 或 `ms-ui`。

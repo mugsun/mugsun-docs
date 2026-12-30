@@ -1,6 +1,6 @@
 ---
 title: 快速开始
-description: 三条 Docker 命令 5 分钟在本机启动 mugsun 1.0.0，或从源码启动开发你的第一个业务模块。
+description: 三条 Docker 命令 5 分钟在本机启动 mugsun 1.1.0，或从源码启动开发你的第一个业务模块。
 ---
 
 # 快速开始

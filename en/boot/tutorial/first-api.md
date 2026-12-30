@@ -103,7 +103,7 @@ To restrict actions by role, add `@SaCheckPermission`—covered step by step in 
 | Startup aborts immediately | Missing `--spring.profiles.active=dev`, activating production guards |
 | Still gets `401` with a token | Token passed its 2-hour TTL, or `admin` has not changed the initial password yet |
 | Returns `404` | Controller placed outside `com.mugsun.boot`, or `-am` omitted during build |
-| Cannot resolve `mugsun-core` | Check Maven Central access; `1.0.0` artifacts resolve automatically |
+| Cannot resolve `mugsun-core` | Check Maven Central access; `1.1.0` artifacts resolve automatically |
 :::
 
 ## Next steps

@@ -1,23 +1,27 @@
 ---
 pageClass: ms-first-col-nowrap
 title: Changelog
-description: Highlights of the mugsun 1.0.0 GA release and links to per-repository changelogs.
+description: Highlights of the mugsun 1.1.0 and 1.0.0 releases and links to per-repository changelogs.
 ---
 
 # Changelog
 
 This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
 
-## Unreleased (main branch)
+## 1.1.0 (2026-12-30)
 
-The following architecture and performance improvements have landed on each repository's `main` branch:
+Unified `1.1.0` release across the stack (`ms-ui` at `v1.1.1`), with [demo.mugsun.com](https://demo.mugsun.com) and [start.mugsun.com](https://start.mugsun.com) upgraded in lockstep:
 
 | Repository | Key Changes |
 | --- | --- |
-| mugsun-core | Main advances to `1.1.0` (Spring Boot `4.1.4` / Jackson `3.1.9`), adding the 17th starter `mugsun-starter-datasource` plus Outbox and OTLP fixes. See [Core overview](/en/core/) |
-| mugsun-boot | Adds six-dialect `V18`/`V19` and tracking `T5`, per-tenant audit chains, PG 5-table monthly partitions (`scripts/pg-enable-log-partitions.sql`), layered AppCDS Dockerfile, hardened `@ReadOnly` split, and AST domain boundary guard. See [Backend overview](/en/boot/) |
+| mugsun-core | Published `1.1.0` to Maven Central (Spring Boot `4.1.4` / Jackson `3.1.9`), adding the 17th starter `mugsun-starter-datasource` plus Outbox and OTLP fixes. See [Core overview](/en/core/) |
+| mugsun-boot | Released `1.1.0` and GHCR images with six-dialect `V18`/`V19` and tracking `T5`, per-tenant audit chains, PG 5-table monthly partitions, layered AppCDS, hardened `@ReadOnly` split, and AST domain boundary guard. See [Backend overview](/en/boot/) |
 | mugsun-cloud | Removes `src/boot/` mirrors and normalizes all 25 modules to `com.mugsun.cloud.*`; 6 core + 4 optional services, 8 isolated DBs, Outbox, Redis Pub/Sub sync, Cell gateway, `MUGSUN_SYSTEM_ROLE`, AppCDS, and minimal K8s profile. See [Microservices](/en/cloud/) |
-| mugsun-pc | Upgrades the cloud governance dashboard with Outbox stats, one-click DLQ replay, `76×` faster paginated log drawer, and 1080 unit tests. See [Admin console](/en/pc/) |
+| mugsun-pc | Released `1.1.0` and GHCR images with Outbox stats, one-click DLQ replay, `76×` faster paginated log drawer, feedback table layout fix, and 1080 unit tests. See [Admin console](/en/pc/) |
+| ms-ui | Released [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.1.1` across all 10 `uni_modules/ms-*` packs, adding `--ms-color-primary-text`, default `<ms-page>` theme sync, and rebuilt H5 demo. See [ms-ui](/en/uniappx/) |
+| mugsun-app | Released `1.1.0` synced to `ms-ui 1.1.1` with all 129 checks and 28 backend contract checks passing. See [mugsun-app](/en/app/) |
+| mugsun-start | Live [start.mugsun.com](https://start.mugsun.com) upgraded to `1.1.0` upstream archives and `mugsun-bom:1.1.0`. See [Project generator](/en/start/) |
+| mugsun-skills / Docs | Released `v1.1.0` with 13 zero-drift Agent Skills and updated bilingual docs plus H5 playground |
 
 ## 1.0.0 (2026-12-26)
 

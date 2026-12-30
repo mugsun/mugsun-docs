@@ -45,7 +45,7 @@ mugsun.com 的中英文页面都按这份规范写。
 ## 事实
 
 - 不编功能、不编数字。命令、端口、版本、配置项以各仓 `main` 分支源码为准，写之前先查。
-- ms-ui 已在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) 以 MIT 许可开源（`v1.1.0`），文档可直接链接该仓库。
+- ms-ui 已在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) 以 MIT 许可开源（`v1.1.1`），文档可直接链接该仓库。
 - 中英文同一批改，结构保持一致。
 - 界面的名称统一写「管理后台」，不写「管理台」。英文写 admin console。
 - 开源后端仓库统一写 `mugsun-boot`。

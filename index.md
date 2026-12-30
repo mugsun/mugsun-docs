@@ -2,8 +2,8 @@
 layout: home
 markdownStyles: false
 pageClass: ms-landing
-title: mugsun 1.0.0 · 开源企业级全栈中后台平台
-description: mugsun 1.0.0 是一套 MIT 许可的开源中后台平台，后端与管理后台配套，含埋点、GIS 与 AI 可选模块，经五库千万级压测与国密等保实证。
+title: mugsun 1.1.0 · 开源企业级全栈中后台平台
+description: mugsun 1.1.0 是一套 MIT 许可的开源中后台平台，后端与管理后台配套，含埋点、GIS 与 AI 可选模块，经五库千万级压测与国密等保实证。
 landing:
   ui:
     copy: 复制
@@ -14,7 +14,7 @@ landing:
     facts: 实测指标
   hero:
     badge:
-      text: v1.0.0 正式发布 · MIT 开源
+      text: v1.1.0 正式发布 · MIT 开源
       link: /guide/upgrade/
     # {track}、{gis} 和 {ai} 是标题里可以点的三个词，字写在 words 里
     title:
@@ -116,7 +116,7 @@ landing:
     - value: 5 大数据库
       label: PG、MySQL、openGauss、达梦与金仓千万级压测零报错，另含 Oracle 与 SQL Server 方言
     - value: 137 个组件
-      label: ms-ui v1.1.0 核心跨端组件（含套装与扩展共 151 篇实时 H5 交互文档页）
+      label: ms-ui v1.1.1 核心跨端组件（含套装与扩展共 151 篇实时 H5 交互文档页）
     - value: 100%
       label: 13 个核心安全类 PITest 变异测试通过率，0 严重 CVE 与 103 页真 UI E2E
   showcase:
@@ -133,14 +133,14 @@ landing:
         text: 零位图毛玻璃微立体矢量插画，改写 authStage.ts 与 systemInfo 一分钟换品牌，亮暗与主色自适应。
         src: /screenshots/pc-login.png
         dark: /screenshots/pc-login-dark.png
-        alt: mugsun 1.0.0 零位图左右分屏白标登录舞台
+        alt: mugsun 1.1.0 零位图左右分屏白标登录舞台
         label: 认证 / 白标登录舞台
         link: /guide/brand
       - title: 2:1 现代工作台
         text: 聚合七日活跃趋势、部门用户分布、个人最近操作、统一租户身份头与右侧 AI 助手抽屉。
         src: /screenshots/pc-workbench.png
         dark: /screenshots/pc-workbench-dark.png
-        alt: mugsun 1.0.0 管理后台 2:1 全宽工作台
+        alt: mugsun 1.1.0 管理后台 2:1 全宽工作台
         label: 系统工作台
         link: /pc/workbench
       - title: 数据概览
@@ -179,7 +179,7 @@ landing:
         label: 低代码 / 代码生成
         link: /boot/codegen/
       - title: 移动端组件（实时 H5）
-        text: 点击立即在窗口内交互体验 ms-ui v1.1.0 实时 H5 演示，支持亮暗主题同步。
+        text: 点击立即在窗口内交互体验 ms-ui v1.1.1 实时 H5 演示，支持亮暗主题同步。
         src: /readme/uniappx-demo.png
         alt: ms-ui 移动端组件库实时演示
         label: ms-ui 实时 H5 演示
@@ -247,7 +247,7 @@ landing:
     title:
       - 企业级中后台刚需，
       - 全部开箱即用
-    lead: 权限、隔离、流程、信创与安全防线都内置在同一套 1.0.0 代码库中，每一项均有实测验证。
+    lead: 权限、隔离、流程、信创与安全防线都内置在同一套 1.1.0 代码库中，每一项均有实测验证。
     items:
       - kind: perm
         title: 权限与六级数据范围
@@ -299,11 +299,11 @@ landing:
     title:
       - 整套落地，
       - 或按需选用单个仓库
-    lead: mugsun 1.0.0 由多个独立 MIT 仓库协同组成，每个仓库均可独立构建与查阅文档。
+    lead: mugsun 1.1.0 由多个独立 MIT 仓库协同组成，每个仓库均可独立构建与查阅文档。
     docs: 阅读文档
     items:
       - name: mugsun-boot
-        role: 后端 · 1.0.0
+        role: 后端 · 1.1.0
         text: 单体模块化 JAR，内置权限、多租户、读写分离、按租户分链审计、AppCDS 与三大可选模块。
         tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /boot/
@@ -315,7 +315,7 @@ landing:
         link: /cloud/
         repo: https://github.com/mugsun/mugsun-cloud
       - name: mugsun-pc
-        role: 管理后台 · 1.0.0
+        role: 管理后台 · 1.1.0
         text: 覆盖 103 个实测页面，含工作台、系统管理、设计器、GIS、AI 与埋点分析看板。
         tags: [Vue 3, Vite 7, Element Plus, Pinia]
         link: /pc/
@@ -327,19 +327,19 @@ landing:
         link: /track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: 移动端组件库 · v1.1.0
+        role: 移动端组件库 · v1.1.1
         text: uni-app x 蒸汽模式组件库，含 137 核心组件、151 篇实时 H5 交互文档页与 9 套场景模板。
         tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
       - name: mugsun-app
-        role: 跨端应用基座 · 1.0.0
+        role: 跨端应用基座 · 1.1.0
         text: 基于蒸汽模式与 ms-ui，内置 4 Tab / 18 路由骨架、离线队列、外观工作室与 AI 门禁。
         tags: [uni-app x, ms-ui, TypeScript]
         link: /app/
       - name: mugsun-core
-        role: 公共库 · 1.0.0
-        text: 已发布 Maven Central，提供统一响应、异常、缓存与锁等 16 套 Starter（主干 1.1.0 含读写分离）。
+        role: 公共库 · 1.1.0
+        text: 已发布 Maven Central，提供统一响应、异常、缓存、锁与读写分离等 17 套 Starter。
         tags: [BOM, Spring Boot 4 Starter]
         link: /core/
         repo: https://github.com/mugsun/mugsun-core
@@ -356,7 +356,7 @@ landing:
     lead: 无需装 JDK 或 Node，只需安装 Docker。默认拉取 GHCR 多架构预构建镜像，免本地编译。
     steps:
       - title: 克隆并一键启动
-        text: 直接拉取 GHCR 1.0.0 多架构镜像并完成数据库基线初始化；改源码可追加 --build 重建。
+        text: 直接拉取 GHCR 1.1.0 多架构镜像并完成数据库基线初始化；改源码可追加 --build 重建。
       - title: 打印管理员口令
         text: 随机初始口令保存在隔离卷里，执行第三条命令即可查看。
       - title: 登录并体验
@@ -450,7 +450,7 @@ landing:
             link: /boot/security-checklist
   cta:
     title: 现在就在本机跑起来看看
-    text: 三条 Docker 命令即可体验全套 1.0.0 平台，也可以先在浏览器点开 ms-ui 实时演示。
+    text: 三条 Docker 命令即可体验全套 1.1.0 平台，也可以先在浏览器点开 ms-ui 实时演示。
     actions:
       - text: 创建工程
         link: https://start.mugsun.com/
@@ -462,30 +462,30 @@ landing:
         link: /demo#ms-ui
         theme: alt
   footer:
-    tagline: 开源企业级全栈中后台平台 · 1.0.0 MIT
+    tagline: 开源企业级全栈中后台平台 · 1.1.0 MIT
     columns:
       - title: 仓库
         links:
           - text: mugsun-boot
-            note: 后端 1.0.0
+            note: 后端 1.1.0
             link: /boot/
           - text: mugsun-cloud
             note: 微服务
             link: /cloud/
           - text: mugsun-pc
-            note: 管理后台 1.0.0
+            note: 管理后台 1.1.0
             link: /pc/
           - text: "@mugsun/track-web"
             note: 埋点 SDK 1.0.0
             link: /track/
           - text: ms-ui
-            note: 移动端 v1.1.0
+            note: 移动端 v1.1.1
             link: /uniappx/
           - text: mugsun-app
-            note: 应用基座 1.0.0
+            note: 应用基座 1.1.0
             link: /app/
           - text: mugsun-core
-            note: 公共库 1.0.0
+            note: 公共库 1.1.0
             link: /core/
       - title: 文档与实证
         links:

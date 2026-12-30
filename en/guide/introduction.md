@@ -1,21 +1,21 @@
 ---
 title: Introduction
-description: What mugsun 1.0.0 is, how it differs from typical admin starters, what repositories it ships, and how to pick your starting path in 30 seconds.
+description: What mugsun 1.1.0 is, how it differs from typical admin starters, what repositories it ships, and how to pick your starting path in 30 seconds.
 ---
 
 # Introduction
 
 Most enterprise admin projects lose weeks stitching together RBAC, multi-tenancy, workflows, analytics, and compliant encryption before writing any domain code.
 
-mugsun 1.0.0 delivers the backend and admin console together under one 100% MIT-licensed stack, with product analytics, GIS, and AI built as optional modules you can omit or toggle off.
+mugsun 1.1.0 delivers the backend and admin console together under one 100% MIT-licensed stack, with product analytics, GIS, and AI built as optional modules you can omit or toggle off.
 
 ![Workbench shown after signing in](/screenshots/pc-workbench.png)
 
-## How mugsun 1.0.0 compares to typical admin starters
+## How mugsun 1.1.0 compares to typical admin starters
 
 When evaluating a production foundation, five source-verified differences stand out:
 
-| Dimension | Typical open-source admin starter | mugsun 1.0.0 |
+| Dimension | Typical open-source admin starter | mugsun 1.1.0 |
 | --- | --- | --- |
 | License & completeness | Core free, advanced features closed or paywalled | 100% MIT across every public repo, zero paywalls |
 | Built-in domain modules | Basic CRUD menus; analytics, GIS, AI bought separately | Analytics, GIS, AI, workflows, and MCP in-repo and trimmable |
@@ -29,13 +29,13 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 
 | Repository | Role | Version | Core stack |
 | --- | --- | --- | --- |
-| [mugsun-boot](/en/boot/) | Modular backend (single JAR, AppCDS, tenant audit) | `1.0.0` | JDK 21, Spring Boot 4, MyBatis-Flex |
+| [mugsun-boot](/en/boot/) | Modular backend (single JAR, AppCDS, tenant audit) | `1.1.0` | JDK 21, Spring Boot 4, MyBatis-Flex |
 | [mugsun-cloud](/en/cloud/) | Autonomous microservices (6 core + 4 optional, 8 DBs) | `main` | Spring Cloud, Nacos 3, Outbox, K8s |
-| [mugsun-pc](/en/pc/) | Admin console (103 verified pages + cloud dashboard) | `1.0.0` | Vue 3, Vite 7, Element Plus |
+| [mugsun-pc](/en/pc/) | Admin console (103 verified pages + cloud dashboard) | `1.1.0` | Vue 3, Vite 7, Element Plus |
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
-| [ms-ui](/en/uniappx/) | uni-app x UI library (137 core + 6 compliance + 8 addons, 151 total) | `v1.1.0` | uni-app x Vapor mode, uvue, TypeScript |
-| [mugsun-app](/en/app/) | Cross-platform mobile starter (17 app pages, 4 tabs) | `1.0.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
-| [mugsun-core](/en/core/) | Shared BOM and 16 Starters (main `1.1.0` adds 17th) | `1.0.0` | Maven Central (`com.mugsun`) |
+| [ms-ui](/en/uniappx/) | uni-app x UI library (137 core + 6 compliance + 8 addons, 151 total) | `v1.1.1` | uni-app x Vapor mode, uvue, TypeScript |
+| [mugsun-app](/en/app/) | Cross-platform mobile starter (17 app pages, 4 tabs) | `1.1.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
+| [mugsun-core](/en/core/) | Shared BOM and 17 Starters (incl. read/write split) | `1.1.0` | Maven Central (`com.mugsun`) |
 | [mugsun-start](/en/start/) | Project generator (Spec Sheet & CLI) | `1.1.0` | JDK 21, Spring Boot 4, Vue 3 |
 
 Every repository is MIT-licensed. Adopt the complete platform, or import `mugsun-core`, `@mugsun/track-web`, or `ms-ui` independently.

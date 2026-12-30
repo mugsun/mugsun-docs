@@ -58,13 +58,13 @@ mugsun-cloud-rpc       (Zero-Trust OpenFeign HMAC / mTLS / lane / bulkhead)
         ↑
 mugsun-cloud-api/*     (8 cross-service API modules depending only on contracts + rpc)
         ↑
-mugsun-cloud-common    (90 lean runtime classes, 0 Mappers / 0 @Table)
+mugsun-cloud-common    (84 lean runtime classes, 0 Mappers / 0 @Table)
         ↑
 mugsun-cloud-services/* (Autonomous domain services owning entities, Mappers, and 6-dialect DDL)
 ```
 
 - `mugsun-cloud-contracts` carries zero Spring or persistence dependencies; all 8 `*-api` modules forbid depending on `common`.
-- `mugsun-cloud-common` shrank from 305 to 90 classes, guarded by `CommonLayerPurityTest`.
+- `mugsun-cloud-common` shrank from 305 to 84 classes, guarded by `CommonLayerPurityTest`.
 - `NoBootSyncDirGuardTest` and `NoBootPackageGuardTest` enforce zero `src/boot/` mirrors and zero legacy packages.
 
 ## Eight isolated databases and Transactional Outbox
@@ -131,7 +131,7 @@ cells:
 
 ### Read/write splitting and Zero-Trust 2.0
 
-- `@ReadOnly` routing combines `ReadOnlyReplicaAspect`, `WriteStickyFilter` (2s read-your-writes primary stickiness), and `ReadReplicaHealthTracker` (2s connect timeout, replication lag circuit breaker, and transparent primary failover retry).
+- Read/write splitting, Transactional Outbox (`MugsunOutboxAutoConfiguration`), and OTLP tracing consume Maven Central `mugsun-core` `1.1.0` starters directly (`mugsun-starter-datasource`, `mugsun-starter-tx`, `mugsun-starter-trace`), with `CloudInfrastructureConfig` providing thin SPI adapters for tenant routing, write-sticky actors, and Micrometer metrics.
 - Internal `/inner/**` RPC enforces HMAC-SHA256 mutual signing, Nonce replay protection, and `strict-allowlist=true` by default, with optional mTLS.
 - The gateway WebSocket guard rejects unauthorized `Origin` headers with `403` (zero 101 upgrades) and missing tickets with `401`.
 

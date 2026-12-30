@@ -44,7 +44,7 @@ The public read-only admin console demo is live at <https://demo.mugsun.com> (vi
 
 ### Where is the `ms-ui` source, component count, and required HBuilderX version?
 
-Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.1.0`), containing 137 core components, 6 compliance components, and 8 addons (151 total) plus 9 scene templates.
+Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.1.1`), containing 137 core components, 6 compliance components, and 8 addons (151 total) plus 9 scene templates.
 
 It requires `HBuilderX 5.38+` (recommended `5.39+`) in Vapor mode; this site hosts all 151 interactive component pages and 9 scene guides under [ms-ui overview](/en/uniappx/).
 
@@ -56,7 +56,7 @@ No. `docker-compose.full.yml` in [Getting started](/en/guide/getting-started) pu
 
 ### Do I need to build `mugsun-core` locally first?
 
-No. `mugsun-core 1.0.0` is published on Maven Central and downloaded automatically when building `mugsun-boot`.
+No. `mugsun-core 1.1.0` is published on Maven Central and downloaded automatically when building `mugsun-boot`.
 
 Only run `mvn clean install -DskipTests` in `mugsun-core` when testing local edits to `mugsun-core` itself.
 

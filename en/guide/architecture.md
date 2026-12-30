@@ -1,11 +1,11 @@
 ---
 title: Architecture
-description: Repository responsibilities, storage, security boundaries, and two-layer module switches in mugsun 1.0.0.
+description: Repository responsibilities, storage, security boundaries, and two-layer module switches in mugsun 1.1.0.
 ---
 
 # Architecture
 
-mugsun 1.0.0 ships `mugsun-boot` as a modular monolith packaged into one executable JAR alongside the `mugsun-pc` SPA.
+mugsun 1.1.0 ships `mugsun-boot` as a modular monolith packaged into one executable JAR alongside the `mugsun-pc` SPA.
 
 Compared to splitting a dozen microservices on day one, a modular single JAR eliminates registry and distributed-transaction ops overhead while still scaling horizontally via Redis.
 
@@ -21,12 +21,12 @@ PostgreSQL and Redis are the only default runtime dependencies, with clean Maven
 | [mugsun-cloud](/en/cloud/) | 6 core + 4 optional autonomous services, 8 isolated DBs, Outbox, and Cell routing | 10 images, gateway `8080` |
 | [mugsun-pc](/en/pc/) | Admin console with backend-driven menus, routes, and button permissions | SPA, dev port `3006` |
 | [@mugsun/track-web](/en/track/) | Browser product analytics SDK, decoupled from admin console | npm `@mugsun/track-web` |
-| [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 16+ Starters | Maven Central `com.mugsun` |
+| [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 17 Starters | Maven Central `com.mugsun` |
 | [ms-ui](/en/uniappx/) | uni-app x Vapor-mode component library, backend-agnostic | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
 | [mugsun-app](/en/app/) | Five-platform mobile app starter with auth, compliance, offline queue, and AI scaffolds | 12-page starter shell (`mock` / `rest` / `mugsun-boot`) |
 | [mugsun-start](/en/start/) | Four-mode scaffolding, local containers, and live preview | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
 
-`mugsun-boot` runs on JDK 21, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 1.0.0` directly from Maven Central.
+`mugsun-boot` runs on JDK 21, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 1.1.0` directly from Maven Central.
 
 The admin console communicates purely over HTTP (`/api`) and has zero dependency on `mugsun-core`.
 
@@ -38,7 +38,7 @@ Default deployments separate the primary business database `mugsun` from the ana
 - Analytics ships `T1__baseline.sql` and `T5__track_perf_indexes.sql` for PostgreSQL and MySQL 8, with monthly partitioning on PostgreSQL.
 - On PostgreSQL, `scripts/pg-enable-log-partitions.sql` upgrades the five high-volume main log tables to native monthly partitions.
 - Redis powers Sa-Token sessions, JetCache distributed caching, distributed locks, dynamic rate limits, and WebSocket broadcast.
-- `@ReadOnly` read/write splitting combines 2s write-sticky primary routing and active replica health checks for zero-500 failover on standby outages.
+- `@ReadOnly` read/write splitting via `mugsun-starter-datasource` (`1.1.0`) combines 2s write-sticky primary routing and active replica health checks for zero-500 failover on standby outages.
 
 `mugsun-boot` enforces acyclic domain boundaries via `DomainModuleBoundaryGuardTest` using JDK AST scanning.
 

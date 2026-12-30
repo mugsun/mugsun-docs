@@ -44,7 +44,7 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### `ms-ui` 的源码、组件数量与 HBuilderX 版本要求？
 
-源码以 MIT 开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.1.0`），含 151 组件与 9 套模板。
+源码以 MIT 开源在 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui)（`v1.1.1`），含 151 组件与 9 套模板。
 
 151 个组件由 137 个核心组件、6 个合规组件与 8 个扩展包组成。
 
@@ -58,7 +58,7 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### 从源码启动需要本地安装 `mugsun-core` 吗？
 
-不需要。`mugsun-core 1.0.0` 已发布到 Maven Central，构建 `mugsun-boot` 时自动下载。
+不需要。`mugsun-core 1.1.0` 已发布到 Maven Central，构建 `mugsun-boot` 时自动下载。
 
 仅在修改 `mugsun-core` 源码本地联调时，才需在其目录先执行 `mvn clean install -DskipTests`。
 

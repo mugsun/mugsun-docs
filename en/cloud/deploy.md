@@ -107,7 +107,7 @@ Optional overlays live in `deploy/observability/`, `deploy/docker/docker-compose
 | Component | Integration | Verified Capability |
 | --- | --- | --- |
 | Prometheus + Alerts | Docker `dns_sd_configs` per-replica scraping | `percentiles-histogram` P95/P99 metrics; auto-fires alerts on replica down & lane rollback |
-| Tempo + OTel | `CloudOtlpTraceAutoConfiguration` over OTLP HTTP | Full 27-span distributed trace waterfalls across gateway and 6 domain services |
+| Tempo + OTel | `mugsun-starter-trace` `1.1.0` OTLP HTTP bridge | Full 27-span distributed trace waterfalls across gateway and 6 domain services |
 | Loki + Grafana | `MUGSUN_LOG_FORMAT=json` (ECS JSON) | 3 pre-wired datasources linking cross-service logs and traces by `traceId` |
 | Sentinel Dashboard | Nacos hot push `mugsun-gateway-sentinel-flow.json` | Automatic app/instance registration; instant 429 throttling and recovery on rule removal |
 | Governance Console | `mugsun-pc` `/system/cloud` dashboard | Live health, JVM/HikariCP metrics, runtime log levels, Outbox stats, and DLQ replay |

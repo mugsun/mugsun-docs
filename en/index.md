@@ -2,8 +2,8 @@
 layout: home
 markdownStyles: false
 pageClass: ms-landing
-title: mugsun 1.0.0 · Open-source full-stack enterprise admin platform
-description: mugsun 1.0.0 is an MIT-licensed full-stack admin platform with optional analytics, GIS, and AI modules, verified by 10M-row multi-DB benchmarks and GM/T security.
+title: mugsun 1.1.0 · Open-source full-stack enterprise admin platform
+description: mugsun 1.1.0 is an MIT-licensed full-stack admin platform with optional analytics, GIS, and AI modules, verified by 10M-row multi-DB benchmarks and GM/T security.
 landing:
   ui:
     copy: Copy
@@ -14,7 +14,7 @@ landing:
     facts: Verified numbers
   hero:
     badge:
-      text: v1.0.0 GA Released · MIT License
+      text: v1.1.0 Released · MIT License
       link: /en/guide/upgrade/
     # {track}, {gis} and {ai} are the three words in the title you can click; their text is in words
     title:
@@ -117,7 +117,7 @@ landing:
     - value: 5 databases
       label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
     - value: 137 components
-      label: ms-ui v1.1.0 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
+      label: ms-ui v1.1.1 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
     - value: 100%
       label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
@@ -134,14 +134,14 @@ landing:
         text: Zero-raster frosted-glass micro-vector artwork. Edit authStage.ts and systemInfo to rebrand in one minute, auto-adapting to theme and brand color.
         src: /screenshots/pc-login.png
         dark: /screenshots/pc-login-dark.png
-        alt: mugsun 1.0.0 zero-raster split-screen white-label login stage
+        alt: mugsun 1.1.0 zero-raster split-screen white-label login stage
         label: Auth / White-label Login Stage
         link: /en/guide/brand
       - title: 2:1 Modern Workbench
         text: 7-day activity trend, department user distribution, personal recent actions, unified tenant/identity header, and dockable AI assistant drawer.
         src: /screenshots/pc-workbench.png
         dark: /screenshots/pc-workbench-dark.png
-        alt: mugsun 1.0.0 admin console 2:1 full-width workbench
+        alt: mugsun 1.1.0 admin console 2:1 full-width workbench
         label: Workbench
         link: /en/pc/workbench
       - title: Analytics overview
@@ -180,7 +180,7 @@ landing:
         label: Low-code / Code generation
         link: /en/boot/codegen/
       - title: Mobile components (Live H5)
-        text: Click to launch the live interactive ms-ui v1.1.0 H5 phone demo right here with dark and light theme sync.
+        text: Click to launch the live interactive ms-ui v1.1.1 H5 phone demo right here with dark and light theme sync.
         src: /readme/uniappx-demo.png
         alt: Live ms-ui mobile component demo
         label: ms-ui live H5 demo
@@ -248,7 +248,7 @@ landing:
     title:
       - Enterprise essentials,
       - ready out of the box
-    lead: Access control, isolation, workflows, Xinchuang, and security defenses live in one verified 1.0.0 codebase.
+    lead: Access control, isolation, workflows, Xinchuang, and security defenses live in one verified 1.1.0 codebase.
     items:
       - kind: perm
         title: RBAC and 6-rule data scope
@@ -300,11 +300,11 @@ landing:
     title:
       - Adopt the whole stack,
       - or just one piece
-    lead: mugsun 1.0.0 is built from independent MIT repositories, each documented and usable on its own.
+    lead: mugsun 1.1.0 is built from independent MIT repositories, each documented and usable on its own.
     docs: Read the docs
     items:
       - name: mugsun-boot
-        role: Backend · 1.0.0
+        role: Backend · 1.1.0
         text: Single executable JAR with RBAC, 3-mode tenancy, read/write split, tenant audit chains, AppCDS, and 3 optional modules.
         tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /en/boot/
@@ -316,7 +316,7 @@ landing:
         link: /en/cloud/
         repo: https://github.com/mugsun/mugsun-cloud
       - name: mugsun-pc
-        role: Admin console · 1.0.0
+        role: Admin console · 1.1.0
         text: 103 verified pages covering system administration, visual designers, GIS, AI center, and analytics.
         tags: [Vue 3, Vite 7, Element Plus, Pinia]
         link: /en/pc/
@@ -328,19 +328,19 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.1.0
+        role: Mobile UI · v1.1.1
         text: uni-app x Vapor-mode library with 137 core components, 151 live H5 docs pages, and 9 scene templates.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
       - name: mugsun-app
-        role: Mobile Starter · 1.0.0
+        role: Mobile Starter · 1.1.0
         text: Vapor-mode starter built on ms-ui with 4-tab / 18-route shell, offline queue, appearance studio, and AI MCP gate.
         tags: [uni-app x, ms-ui, TypeScript]
         link: /en/app/
       - name: mugsun-core
-        role: Shared library · 1.0.0
-        text: Published on Maven Central with a BOM, utilities, and 16 Starters (main 1.1.0 adds read/write split).
+        role: Shared library · 1.1.0
+        text: Published on Maven Central with a BOM, utilities, and 17 Starters (incl. read/write split).
         tags: [BOM, Spring Boot 4 Starter]
         link: /en/core/
         repo: https://github.com/mugsun/mugsun-core
@@ -357,7 +357,7 @@ landing:
     lead: No JDK or Node required — only Docker. Pulls prebuilt GHCR multi-arch images by default with zero local compile.
     steps:
       - title: Clone and launch
-        text: Pulls GHCR 1.0.0 multi-arch images and initializes the baseline schema automatically; add --build to rebuild from source.
+        text: Pulls GHCR 1.1.0 multi-arch images and initializes the baseline schema automatically; add --build to rebuild from source.
       - title: Print the admin password
         text: The random initial password lives in an isolated volume and is revealed by the third command.
       - title: Sign in and explore
@@ -449,7 +449,7 @@ landing:
           - text: Security checklist
             link: /en/boot/security-checklist
   cta:
-    title: Launch mugsun 1.0.0 on your machine
+    title: Launch mugsun 1.1.0 on your machine
     text: Three Docker commands start the full platform locally, or jump straight into the interactive ms-ui H5 demo.
     actions:
       - text: Create project
@@ -462,30 +462,30 @@ landing:
         link: /en/demo#ms-ui
         theme: alt
   footer:
-    tagline: Open-source full-stack enterprise admin platform · 1.0.0 MIT
+    tagline: Open-source full-stack enterprise admin platform · 1.1.0 MIT
     columns:
       - title: Repositories
         links:
           - text: mugsun-boot
-            note: Backend 1.0.0
+            note: Backend 1.1.0
             link: /en/boot/
           - text: mugsun-cloud
             note: Microservices
             link: /en/cloud/
           - text: mugsun-pc
-            note: Console 1.0.0
+            note: Console 1.1.0
             link: /en/pc/
           - text: "@mugsun/track-web"
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.1.0
+            note: Mobile v1.1.1
             link: /en/uniappx/
           - text: mugsun-app
-            note: App Starter 1.0.0
+            note: App Starter 1.1.0
             link: /en/app/
           - text: mugsun-core
-            note: Shared 1.0.0
+            note: Shared 1.1.0
             link: /en/core/
       - title: Docs & Proof
         links:

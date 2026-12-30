@@ -1,32 +1,34 @@
 ---
 pageClass: ms-first-col-nowrap
 title: 升级指南
-description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移路径与升级核对方法。
+description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移路径与升级核对方法。
 ---
 
 # 升级指南
 
-本页汇总 `mugsun 1.0.0` 全栈正式版的仓库版本基线、数据库单基线路径与专项升级入口。
+本页汇总 `mugsun 1.1.0` 全栈正式版的仓库版本基线、数据库单基线路径与专项升级入口。
 
 ## 各仓版本总览
 
-以下为正式发布版本基线（2026-12-26）：
+以下为正式发布版本基线（2026-12-30）：
 
 | 仓库 | 当前版本 | git tag | 分发渠道 |
 | --- | --- | --- | --- |
-| mugsun-core | `1.0.0`（主干 `1.1.0`） | `v1.0.0` | Maven Central（`com.mugsun`） |
-| mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
+| mugsun-core | `1.1.0` | `v1.1.0` | Maven Central（`com.mugsun`） |
+| mugsun-boot | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker Compose |
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
-| mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
+| mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
-| mugsun-uniappx-ui | `1.1.0`（`ms-ui 1.1.0`） | `v1.1.0` | GitHub Releases / DCloud 插件市场 |
-| mugsun-docs | `1.0.0` | `v1.0.0` | [mugsun.com](https://mugsun.com/) |
+| mugsun-uniappx-ui | `1.1.1`（`ms-ui 1.1.1`） | `v1.1.1` | GitHub Releases / DCloud 插件市场 |
+| mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com)（仓库暂未公开） |
+| mugsun-skills | `1.1.0` | `v1.1.0` | GitHub Releases（13 套 Agent Skills） |
+| mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/) |
 
-`mugsun-core` 与 `mugsun-boot` `1.0.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
+`mugsun-core` 与 `mugsun-boot` `1.1.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
 
-`mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 1.0.0`，无需本地安装。
+`mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 1.1.0`，无需本地安装。
 
-`mugsun-start`（`1.1.0`）已上线 [start.mugsun.com](https://start.mugsun.com)，采用规格单界面，支持源码检视、本地容器与 CLI。
+`mugsun-start`（`1.1.0`）已上线 [start.mugsun.com](https://start.mugsun.com)，内置 `1.1.0` 上游归档，支持源码检视、本地容器与 CLI。
 
 ## 专项升级与技术说明
 

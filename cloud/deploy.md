@@ -107,7 +107,7 @@ Nacos 标准模板位于 `deploy/nacos/`，支持 `nacos-init config seed /seed`
 | 组件 | 接入方式 | 实测能力 |
 | --- | --- | --- |
 | Prometheus + Alerts | Docker `dns_sd_configs` 逐副本抓取 | 开启 `percentiles-histogram` 采集 P95/P99，实测单副本下线与灰度回滚自动告警 |
-| Tempo + OTel | `CloudOtlpTraceAutoConfiguration` 导出 OTLP HTTP | 串联网关与 6 业务服务完整 27-Span 分布式调用瀑布树 |
+| Tempo + OTel | `mugsun-starter-trace` `1.1.0` OTLP HTTP 桥接 | 串联网关与 6 业务服务完整 27-Span 分布式调用瀑布树 |
 | Loki + Grafana | `MUGSUN_LOG_FORMAT=json`（ECS JSON） | 3 数据源预配连通，同一 `traceId` 下跨服务日志与链路一键关联 |
 | Sentinel Dashboard | `mugsun-gateway-sentinel-flow.json` Nacos 热推 | 网关与业务实例自动注册，热推流控秒级返回 429 并自动恢复 |
 | 管理后台治理驾驶舱 | `mugsun-pc` `/system/cloud` 面板 | 实时健康与 JVM/HikariCP 指标、在线日志调级、Outbox 状态与死信重放 |

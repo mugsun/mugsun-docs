@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### 新增
 
 - 新增微服务专题中英文档分区（`/cloud/` 与 `/en/cloud/`），接入顶栏、侧边栏与 `llms.txt`
@@ -16,6 +18,9 @@
 
 ### 变更
 
+- 同步全栈 `v1.1.0` 与 `ms-ui v1.1.1` 发布基线及 `public/demo/` H5 演示产物
+  - 更新双语官网首页、介绍、架构、后端、后台、移动端、生成器、升级指南、日志与 README
+  - 重建 `public/demo/` 为 `ms-ui v1.1.1` H5 产物并刷新 `sync-baseline.json` 跟踪基线
 - 同步 `mugsun-core`、`mugsun-boot`、`mugsun-cloud` 与 `mugsun-pc` 千万级架构演进双语文档
   - 首页、架构、介绍、更新日志与双语 README 新增 `mugsun-cloud` 入口并修复 13 技能计数
   - `core/` 同步主干 `1.1.0`（Spring Boot `4.1.4`、读写分离 Starter 与 Outbox）

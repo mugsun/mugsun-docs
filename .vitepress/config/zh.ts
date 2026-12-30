@@ -2,7 +2,7 @@ import type { DefaultTheme, LocaleSpecificConfig } from 'vitepress'
 
 export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
   description:
-    'mugsun 1.0.0 开源全栈企业级中后台平台：后端与管理后台配套，含埋点、GIS 与 AI 可选模块，千万级压测、等保安全与信创多库实证。',
+    'mugsun 1.1.0 开源全栈企业级中后台平台：后端与管理后台配套，含埋点、GIS 与 AI 可选模块，千万级压测、等保安全与信创多库实证。',
   themeConfig: {
     nav: [
       { text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },

@@ -1,6 +1,6 @@
 # 后端概述
 
-[mugsun-boot](https://github.com/mugsun/mugsun-boot) 是 mugsun `1.0.0` 的单体后端，直接构建于 Maven Central 上的 `mugsun-core` `1.0.0`。
+[mugsun-boot](https://github.com/mugsun/mugsun-boot) 是 mugsun `1.1.0` 的单体后端，直接构建于 Maven Central 的 `mugsun-core` `1.1.0`。
 
 基于 Spring Boot 4.1、JDK 21、Jackson 3 与虚拟线程，最终打包为单个可执行 JAR。
 
@@ -23,7 +23,7 @@ GIS、埋点分析与 AI（含 Spring AI `2.0.3` 与鉴权 MCP Server）作为�
 
 ## 快速启动
 
-需 JDK 21、Maven 3.9+ 与 Docker，`mugsun-core` `1.0.0` 构建时自动从 Maven Central 拉取。
+需 JDK 21、Maven 3.9+ 与 Docker，`mugsun-core` `1.1.0` 构建时自动从 Maven Central 拉取。
 
 ::: code-group
 
@@ -58,7 +58,7 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 :::
 
-`docker-compose.full.yml` 默认直接拉取 GHCR 多架构预构建镜像（`1.0.0`），改动源码后可追加 `--build` 重新构建。
+`docker-compose.full.yml` 默认直接拉取 GHCR 多架构预构建镜像（`1.1.0`），改动源码后可追加 `--build` 重新构建。
 
 访问 `curl http://localhost:8080/ping` 有响应即启动成功；开发态接口文档在 <http://localhost:8080/swagger-ui/index.html>。
 
@@ -97,7 +97,7 @@ python3 scripts/customize.py \
 
 ## 内置核心功能
 
-| 模块 | 1.0.0 说明 |
+| 模块 | 1.1.0 说明 |
 | --- | --- |
 | [账号与权限](/boot/permissions) | Sa-Token RBAC、菜单按钮权限、附件隔离与直传白名单 |
 | [数据权限](/boot/datascope/) | `@DataScope` 六种行级规则与 `sys_api_scope` 接口数据范围 |
@@ -108,7 +108,7 @@ python3 scripts/customize.py \
 | [对象存储](/boot/features/storage) | 统一适配 8 种存储：`local`、`minio`、`rustfs`、`aliyun`、`tencent`、`huawei`、`qiniu`、`s3` |
 | [国密与安全](/boot/crypto-keys) | SM4-GCM 落库与传输、HMAC-SM3 盲索引、Argon2id、TOTP MFA、按租户分链审计 |
 | [日志与月分区](/boot/features/log) | 六类日志、按租户分链验签、`scripts/pg-enable-log-partitions.sql` 按月分区与分批清理 |
-| 读写分离与冷启 | `@ReadOnly` 主从分流与零报错故障回切、分层 AppCDS 镜像（冷启耗时减半）、AST 边界守卫 |
+| 读写分离与冷启 | 基于 `mugsun-starter-datasource` `1.1.0` 的 `@ReadOnly` 主从分流与零报错回切、分层 AppCDS 镜像、AST 边界守卫 |
 | [定时任务](/boot/features/job) | 集成 PowerJob，同时支持内置 `@Scheduled` 轻量调度 |
 
 其余功能（动态限流、规则编排、表单、报表、站内信、节假日等）见[功能概览](/boot/features/)。

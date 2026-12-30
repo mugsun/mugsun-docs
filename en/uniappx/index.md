@@ -2,9 +2,9 @@
 
 A five-platform UI library built from the ground up for uni-app x Vapor mode in standard TypeScript, with every component tag prefixed by `ms-`.
 
-Repository release `v1.1.0` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
+Repository release `v1.1.1` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
 
-Browse all 151 interactive component guides and 9 scene templates below; every embedded phone runs the live H5 build of the latest `v1.1.0` demo app.
+Browse all 151 interactive component guides and 9 scene templates below; every embedded phone runs the live H5 build of the latest `v1.1.1` demo app.
 
 ## Try it live
 
@@ -172,7 +172,7 @@ Register additional locales via `registerMsMessages()`, or override individual l
 
 Every component reads CSS variables across three surface tiers: page canvas (`--ms-color-bg-page`), elevated cards (`--ms-color-bg`), and muted control fills (`--ms-color-bg-muted`).
 
-Release `v1.1.0` adds `--ms-color-control-border`, `--ms-color-placeholder`, and high-contrast semantic text tokens (`--ms-color-danger-text`, `--ms-color-success-text`, `--ms-color-warning-text`), monotonic 4-step light/dark grays, and default `0.5px` optical hairlines across dividers.
+Release `v1.1.0` adds `--ms-color-control-border`, `--ms-color-placeholder`, and high-contrast semantic text tokens (`--ms-color-danger-text`, `--ms-color-success-text`, `--ms-color-warning-text`), monotonic 4-step light/dark grays, and default `0.5px` optical hairlines across dividers; `v1.1.1` adds `--ms-color-primary-text` and makes `<ms-page>` follow the active theme by default.
 
 App Vapor enforces two platform rules: a CSS variable cannot reference another `var()`, and light/dark values of the same variable must use the same color format.
 
@@ -238,22 +238,22 @@ Requires HBuilderX `5.38` or later; `5.39+` is recommended to unlock iOS 26 nati
 
 ## Repository packages and extension overview
 
-Release `v1.1.0` ships core `ms-ui` (137 components), `ms-kits` (6 compliance components), and 8 optional feature packs (1 each)—151 components total.
+Release `v1.1.1` ships core `ms-ui` (137 components), `ms-kits` (6 compliance components), and 8 optional feature packs (1 each)—151 components total.
 
 The core package requests zero sensitive permissions. Heavy or store-compliance features live in optional packs that declare `ms-ui` as an automatic dependency.
 
 | Package | Version | Components | Scope |
 | --- | --- | --- | --- |
-| `ms-ui` (Core) | `1.1.0` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
-| `ms-kits` (Compliance) | `1.1.0` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
-| `ms-blur` | `1.1.0` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
-| `ms-camera` | `1.1.0` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
-| `ms-chart` | `1.1.0` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; zero-dep 2D Canvas on all 5 platforms with optional ECharts 6 on Web |
-| `ms-editor` | `1.1.0` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
-| `ms-graph` | `1.1.0` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
-| `ms-markdown` | `1.1.0` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
-| `ms-svg` | `1.1.0` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
-| `ms-webview` | `1.1.0` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
+| `ms-ui` (Core) | `1.1.1` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
+| `ms-kits` (Compliance) | `1.1.1` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
+| `ms-blur` | `1.1.1` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
+| `ms-camera` | `1.1.1` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
+| `ms-chart` | `1.1.1` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; zero-dep 2D Canvas on all 5 platforms with optional ECharts 6 on Web |
+| `ms-editor` | `1.1.1` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
+| `ms-graph` | `1.1.1` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
+| `ms-markdown` | `1.1.1` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
+| `ms-svg` | `1.1.1` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
+| `ms-webview` | `1.1.1` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
 
 ## Complete component index (151 pages)
 

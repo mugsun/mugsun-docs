@@ -2,7 +2,7 @@
 
 [mugsun-core](https://github.com/mugsun/mugsun-core) 是发布在 Maven Central 的 Spring Boot 4 公共内核。
 
-正式版 `1.0.0` 含 18 个模块（1 个 BOM、1 个工具包与 16 个 Starter），主干 `1.1.0` 增至 19 个模块。
+正式版 `1.1.0` 共 19 个模块（1 个 BOM、1 个工具包与 17 个 Starter），已发布 Maven Central。
 
 不必在每个新工程反复复制统一响应、异常处理、长整型序列化、分布式锁、多语言与加解密样板代码。
 
@@ -10,7 +10,7 @@
 
 ## 安装
 
-正式版 `1.0.0` 已发 Maven Central，基于 Spring Boot 4.1 与 Jackson 3，需 JDK 21。
+正式版 `1.1.0` 已发 Maven Central，基于 Spring Boot `4.1.4` 与 Jackson `3.1.9`，需 JDK 21。
 
 先在 `dependencyManagement` 导入 `mugsun-bom`，再按需引入 Starter：
 
@@ -20,7 +20,7 @@
     <dependency>
       <groupId>com.mugsun</groupId>
       <artifactId>mugsun-bom</artifactId>
-      <version>1.0.0</version>
+      <version>1.1.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -39,7 +39,7 @@
 </dependencies>
 ```
 
-:::: details 调试尚未发布的主干代码
+:::: details 本地修改源码联调
 克隆仓库并安装到本地 Maven 仓库，再将工程里的版本号与根 `pom.xml` 对齐：
 
 ::: code-group
@@ -111,9 +111,9 @@ public class BookController {
 
 未捕获异常还会回调 `ErrorLogListener`。注册一个自定义 Bean 实现该接口，即可把异常落库。
 
-## 18 / 19 个模块总览
+## 19 个模块总览
 
-Maven Central `1.0.0` 含 1 BOM、1 工具包与 16 Starter；主干 `1.1.0` 新增读写分离模块。
+Maven Central `1.1.0` 含 1 BOM、1 工具包与 17 个 Starter，所有默认 Bean 均支持同名覆盖。
 
 | 模块 | 作用 |
 | --- | --- |
@@ -121,7 +121,7 @@ Maven Central `1.0.0` 含 1 BOM、1 工具包与 16 Starter；主干 `1.1.0` 新
 | `mugsun-core-tool` | 统一响应 `R`、业务异常、树形工具与跨模块上下文 SPI，零 Spring 依赖 |
 | `mugsun-starter-web` | 全局异常处理、Jackson 3 大整数安全序列化、`@MugsunView` 视图过滤、鉴权与 SM4-GCM 加解密 |
 | `mugsun-starter-mybatis` | MyBatis-Flex 集成、`BaseEntity` 实体基类与多数据库唯一约束冲突处理 |
-| `mugsun-starter-datasource` | （`1.1.0` 新增）声明式 `@ReadOnly` 读写分离、`WriteStickyFilter` 主库粘滞与 `ReadReplicaHealthTracker` 探活降级 |
+| `mugsun-starter-datasource` | 声明式 `@ReadOnly` 读写分离、`WriteStickyFilter` 主库粘滞与 `ReadReplicaHealthTracker` 探活降级 |
 | `mugsun-starter-lock` | [分布式锁](#lock)，提供注解与 `LockTemplate`，无 Redis 时自动降级为单机锁 |
 | `mugsun-starter-i18n` | [多语言](#i18n)，按 `Accept-Language` 自动翻译提示语，中文源码无需改动 |
 | `mugsun-starter-cache` | JetCache Redis URI 自动合成、开发态无 Redis 降级与 `RedisScanSupport` |
@@ -139,14 +139,14 @@ Maven Central `1.0.0` 含 1 BOM、1 工具包与 16 Starter；主干 `1.1.0` 新
 
 ### BOM 托管的核心版本
 
-`mugsun-bom` `1.0.0` 已发 Maven Central，主干 `1.1.0` 已对齐 Spring Boot `4.1.4` 基线。
+`mugsun-bom` `1.1.0` 锁定 Spring Boot `4.1.4` 与 Jackson `3.1.9` 基线。
 
 构建期由 Enforcer 拦截 Jackson 2 自动配置与旧版 `jdk15on`。
 
-| 分类 | 组件与锁定版本（`1.0.0` / 主干 `1.1.0`） |
+| 分类 | 组件与锁定版本（`1.1.0`） |
 | --- | --- |
-| 基础平台 | JDK `21`、Spring Boot `4.1.3` / `4.1.4`、Tomcat `11.0.29` / `11.0.30` |
-| 序列化 | Jackson 3 `3.1.8` / `3.1.9`（主管道），Jackson 2 `2.21.8` / `2.21.9`（中间件） |
+| 基础平台 | JDK `21`、Spring Boot `4.1.4`、Tomcat `11.0.30` |
+| 序列化 | Jackson 3 `3.1.9`（主管道），Jackson 2 `2.21.9`（中间件） |
 | 持久层与缓存 | MyBatis-Flex `1.11.8`、JetCache `2.7.9` |
 | 认证与安全 | Sa-Token `1.46.0`、BouncyCastle `1.85.2`（`jdk18on`）、Jsoup `1.23.2` |
 | 业务引擎 | Warm-Flow `1.8.9`、PowerJob `5.1.7`、LiteFlow `2.16.3`、FastExcel `1.3.0` |
@@ -284,7 +284,7 @@ throw new ServiceException(I18n.get("用户 {0} 不存在", username));
 
 - [后端概述](/boot/) 查看基于 `mugsun-core` 构建的完整后端 `mugsun-boot`。
 - [架构](/guide/architecture) 了解各个仓库如何协同工作。
-- [版本总览](/guide/upgrade/) 查看 `1.0.0` 全套组件版本与升级路径。
+- [版本总览](/guide/upgrade/) 查看全套组件发布版本与升级路径。
 - [密钥与加密](/boot/crypto-keys) 配置接口传输密钥并了解前端获取方式。
 
 </div>

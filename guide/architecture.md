@@ -1,11 +1,11 @@
 ---
 title: 架构
-description: mugsun 1.0.0 的仓库分工、数据存储、安全隔离与可选模块两层开关说明。
+description: mugsun 1.1.0 的仓库分工、数据存储、安全隔离与可选模块两层开关说明。
 ---
 
 # 架构
 
-mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 JAR 与 `mugsun-pc` 配套运行。
+mugsun 1.1.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 JAR 与 `mugsun-pc` 配套运行。
 
 相比一开始就拆十几个微服务，单 JAR 省去了注册中心与分布式事务运维成本，同时借 Redis 实现多实例水平扩展。
 
@@ -21,7 +21,7 @@ mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 | [mugsun-cloud](/cloud/) | 6 核心 + 4 可选领域微服务，8 物理分库、Outbox 与 Cell 单元化 | 10 镜像，网关 `8080` |
 | [mugsun-pc](/pc/) | 管理后台，路由菜单与按钮权限由后端实时下发 | SPA，开发端口 `3006` |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK，零后端强绑定 | npm 包 `@mugsun/track-web` |
-| [mugsun-core](/core/) | 统一响应、异常、缓存、锁与读写分离等 16+ 套 Starter | Maven Central `com.mugsun` |
+| [mugsun-core](/core/) | 统一响应、异常、缓存、锁与读写分离等 17 套 Starter | Maven Central `com.mugsun` |
 | [ms-ui](/uniappx/) | uni-app x 蒸汽模式组件库，不依赖后端 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
 | [mugsun-app](/app/) | 五端跨端移动应用基座（认证、合规、离线队列与 AI 脚手架） | 12 页工程骨架，支持 `mock` / `rest` / `mugsun-boot` |
 | [mugsun-start](/start/) | 四形态项目脚手架、本地容器编排与实时预览 | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
@@ -38,7 +38,7 @@ mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 - 埋点库提供 PG 与 MySQL 8 的 `T1__baseline.sql` 和 `T5__track_perf_indexes.sql`，PG 按月分区。
 - PostgreSQL 另提供 `scripts/pg-enable-log-partitions.sql` 将 5 张主库高频日志表切为按月分区。
 - Redis 承接 Sa-Token 会话、JetCache 远程缓存、分布式锁、动态限流桶与 WebSocket 广播。
-- `@ReadOnly` 读写分离搭配 2 秒写后主库粘滞与副本主动探活，从库突发停机自动零报错降级主库。
+- `@ReadOnly` 读写分离复用 `mugsun-starter-datasource`，含 2 秒粘滞与从库探活自动回切主库。
 
 `mugsun-boot` 由 `DomainModuleBoundaryGuardTest` 静态扫描守卫领域边界，避免核心模块循环耦合。
 

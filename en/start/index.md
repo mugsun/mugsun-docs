@@ -72,7 +72,7 @@ Project types, platform versions, pruning rules, and local container definitions
 | --- | --- | --- | --- |
 | `fullstack` | Full-Stack Platform (default) | Tailored `mugsun-boot` + `mugsun-pc` workspace with optional `mugsun-app` client and custom biz module | `boot`, `pc` (optional `app`) |
 | `backend` | Backend Platform | Modular `mugsun-boot` backend with selective modules, 7 dialects, custom biz module, and optional `mugsun-app` | `boot` (optional `app`) |
-| `starter-service` | Standalone Service | Greenfield Spring Boot 4 service on Maven Central `com.mugsun:mugsun-bom:1.0.0` with 16 cherry-pickable starters | None (works offline) |
+| `starter-service` | Standalone Service | Greenfield Spring Boot 4 service on Maven Central `com.mugsun:mugsun-bom:1.1.0` with 17 cherry-pickable starters | None (works offline) |
 | `mobile-app` | Cross-Platform Mobile App | Pre-initialized `mugsun-app` (uni-app x Vapor) five-platform project aligned with all `init-app.mjs` options | `app` |
 
 `cloud` ([mugsun-cloud](/en/cloud/) 6 core + 4 optional autonomous microservices) is reserved in `catalog/catalog.json` as `planned` and currently returns `400`.
@@ -250,7 +250,7 @@ See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local 
 
 ## Current status and limitations
 
-- [start.mugsun.com](https://start.mugsun.com) is live publicly with catalog `v1.1.0`, all four project types, five optional local containers, and `1.0.0` upstream archives ready.
+- [start.mugsun.com](https://start.mugsun.com) is live publicly with catalog `v1.1.0`, all four project types, five optional local containers, and `1.1.0` upstream archives ready.
 - The `create-mugsun` CLI is not published on npm yet; build it from `cli/` in the repository and it connects to `https://start.mugsun.com` by default.
 - The `cloud` ([mugsun-cloud](/en/cloud/)) project type is reserved as `planned` and cannot be generated yet.
 - For self-hosting, `fullstack`, `backend`, and `mobile-app` require mounted upstream archives, while `starter-service` works offline with zero snapshots.
@@ -259,8 +259,8 @@ See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local 
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Launch the full mugsun `1.0.0` stack locally with three Docker commands.
-- [Core libraries](/en/core/) Explore all 16 Spring Boot 4 starters available in `starter-service`.
+- [Getting started](/en/guide/getting-started) Launch the full mugsun `1.1.0` stack locally with three Docker commands.
+- [Core libraries](/en/core/) Explore all 17 Spring Boot 4 starters available in `starter-service`.
 - [Xinchuang & multi-DB](/en/guide/xinchuang) Review seven-database dialect support and domestic DB setup.
 - [Backend overview](/en/boot/) Inspect `mugsun-boot` module layout and development conventions.
 

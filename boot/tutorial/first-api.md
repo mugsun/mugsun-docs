@@ -105,7 +105,7 @@ curl -s "http://localhost:8080/hello?name=mugsun" -H "Authorization: $TOKEN"
 | 启动直接报错退出 | 运行 JAR 漏传 `--spring.profiles.active=dev`，触发了生产守卫 |
 | 带令牌仍返回 `401` | 令牌已过 2 小时有效期，或 `admin` 尚未完成首次登录改密 |
 | 接口返回 `404` | 类不在 `com.mugsun.boot` 子包下，或打包命令漏加 `-am` |
-| 报错找不到 `mugsun-core` | 确认网络可访问 Maven Central，仓库会自动拉取 `1.0.0` 构件 |
+| 报错找不到 `mugsun-core` | 确认网络可访问 Maven Central，仓库会自动拉取 `1.1.0` 构件 |
 :::
 
 ## 下一步

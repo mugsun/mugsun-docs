@@ -1,23 +1,27 @@
 ---
 pageClass: ms-first-col-nowrap
 title: 更新日志
-description: mugsun 1.0.0 全栈正式版发布摘要与各仓库完整变更记录入口。
+description: mugsun 1.1.0 与 1.0.0 全栈发布摘要及各仓库完整变更记录入口。
 ---
 
 # 更新日志
 
 本页汇总各公开仓库正式发布的重要变更。各仓库详细记录请查阅根目录的 `CHANGELOG.md`，见[各仓库完整记录](#repos)。
 
-## 主干演进（Unreleased）
+## 1.1.0（2026-12-30）
 
-以下架构演进与性能加固已进入各仓 `main` 分支：
+全栈发布 `1.1.0`（`ms-ui` 同步至 `v1.1.1`），并升级 [demo.mugsun.com](https://demo.mugsun.com) 与 [start.mugsun.com](https://start.mugsun.com)：
 
 | 仓库 | 关键变更 |
 | --- | --- |
-| mugsun-core | 主干升至 `1.1.0`（Spring Boot `4.1.4` / Jackson `3.1.9`），新增第 17 套 Starter `mugsun-starter-datasource`，修复 Outbox 与 OTLP 桥接，见 [Core 概述](/core/) |
-| mugsun-boot | 新增六方言 `V18`/`V19` 与埋点 `T5`、按租户分链审计、PG 5 表月分区与 `scripts/pg-enable-log-partitions.sql`、分层 AppCDS 镜像、`@ReadOnly` 读写分离加固与 AST 领域边界守卫，见[后端概述](/boot/) |
+| mugsun-core | 发布 `1.1.0` 至 Maven Central（Spring Boot `4.1.4` / Jackson `3.1.9`），新增第 17 套 Starter `mugsun-starter-datasource`，修复 Outbox 与 OTLP 桥接，见 [Core 概述](/core/) |
+| mugsun-boot | 发布 `1.1.0` 与 GHCR 镜像，新增六方言 `V18`/`V19` 与埋点 `T5`、按租户分链审计、PG 5 表月分区、分层 AppCDS、`@ReadOnly` 读写分离与 AST 领域边界守卫，见[后端概述](/boot/) |
 | mugsun-cloud | 废除 `src/boot/` 与同步脚本，25 模块统一 `com.mugsun.cloud.*`；收敛为 6 核心 + 4 可选与 8 物理分库、Outbox、Redis Pub/Sub、Cell 单元化、`MUGSUN_SYSTEM_ROLE`、AppCDS 与极简 K8s，见[微服务概述](/cloud/) |
-| mugsun-pc | 微服务治理驾驶舱新增 Outbox 状态与死信一键重放、日志抽屉分页提速 `76×`，单测增至 1080 项，见[管理后台](/pc/) |
+| mugsun-pc | 发布 `1.1.0` 与 GHCR 镜像，新增 Outbox 状态与死信一键重放、日志抽屉分页提速 `76×`、修复反馈列宽与安全规则，单测增至 1080 项，见[管理后台](/pc/) |
+| ms-ui | 发布 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.1.1`（10 个 `uni_modules/ms-*` 同步至 `1.1.1`），补齐 `--ms-color-primary-text` 与 `ms-page` 默认主题跟随并更新 H5 演示，见 [ms-ui](/uniappx/) |
+| mugsun-app | 发布 `1.1.0`，同步 `ms-ui 1.1.1` 锁定基线并通过 129 项门禁与 28 项后端契约校验，见 [mugsun-app](/app/) |
+| mugsun-start | 线上 [start.mugsun.com](https://start.mugsun.com) 切换至 `1.1.0` 上游归档与 `mugsun-bom:1.1.0`，见[项目生成器](/start/) |
+| mugsun-skills / 文档站 | 发布 `v1.1.0`，13 套 Agent Skills 零漂移同步新版规范，双语文档站与 H5 演示全量更新 |
 
 ## 1.0.0（2026-12-26）
 
