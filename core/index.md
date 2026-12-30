@@ -2,7 +2,7 @@
 
 [mugsun-core](https://github.com/mugsun/mugsun-core) 是发布在 Maven Central 的 Spring Boot 4 公共内核。
 
-仓库含 18 个模块：1 个 BOM、1 个零 Spring 工具包与 16 个 Starter。
+正式版 `1.0.0` 含 18 个模块（1 个 BOM、1 个工具包与 16 个 Starter），主干 `1.1.0` 增至 19 个模块。
 
 不必在每个新工程反复复制统一响应、异常处理、长整型序列化、分布式锁、多语言与加解密样板代码。
 
@@ -102,26 +102,27 @@ public class BookController {
 
 未捕获异常还会回调 `ErrorLogListener`。注册一个自定义 Bean 实现该接口，即可把异常落库。
 
-## 18 个模块总览
+## 18 / 19 个模块总览
 
-仓库包含 1 个 BOM、1 个零 Spring 依赖的工具包和 16 个 Starter，所有默认 Bean 都支持同名覆盖。
+Maven Central `1.0.0` 含 1 BOM、1 工具包与 16 Starter；主干 `1.1.0` 新增读写分离模块。
 
 | 模块 | 作用 |
 | --- | --- |
-| `mugsun-bom` | 锁定 18 个模块及核心第三方依赖版本 |
+| `mugsun-bom` | 锁定全部模块及核心第三方依赖版本 |
 | `mugsun-core-tool` | 统一响应 `R`、业务异常、树形工具与跨模块上下文 SPI，零 Spring 依赖 |
 | `mugsun-starter-web` | 全局异常处理、Jackson 3 大整数安全序列化、`@MugsunView` 视图过滤、鉴权与 SM4-GCM 加解密 |
 | `mugsun-starter-mybatis` | MyBatis-Flex 集成、`BaseEntity` 实体基类与多数据库唯一约束冲突处理 |
+| `mugsun-starter-datasource` | （`1.1.0` 新增）声明式 `@ReadOnly` 读写分离、`WriteStickyFilter` 主库粘滞与 `ReadReplicaHealthTracker` 探活降级 |
 | `mugsun-starter-lock` | [分布式锁](#lock)，提供注解与 `LockTemplate`，无 Redis 时自动降级为单机锁 |
 | `mugsun-starter-i18n` | [多语言](#i18n)，按 `Accept-Language` 自动翻译提示语，中文源码无需改动 |
 | `mugsun-starter-cache` | JetCache Redis URI 自动合成、开发态无 Redis 降级与 `RedisScanSupport` |
 | `mugsun-starter-excel` | FastExcel 导入导出，支持流式写出与 `ExcelRowHook` 行级扩展 |
 | `mugsun-starter-doc` | SpringDoc OpenAPI 零样板配置，支持分组与生产默认关闭 |
 | `mugsun-starter-observability` | Actuator 端点 fail-closed 门控与日志凭证出口脱敏 `LogSecretsMasking` |
-| `mugsun-starter-trace` | W3C `traceparent` 与 `X-Trace-Id` 传播，覆盖 Servlet、WebFlux 与 `RestClient` |
+| `mugsun-starter-trace` | W3C `traceparent` 与 `X-Trace-Id` 传播，覆盖 Servlet、WebFlux、`RestClient` 与 OTLP 桥接 |
 | `mugsun-starter-http` | 基于 `HttpServiceProxyFactory` 的声明式 HTTP 客户端，内置重试与舱壁 |
 | `mugsun-starter-mq` | 统一消息门面（默认关闭），支持本地分发、Redis Stream 消费组与集群广播 |
-| `mugsun-starter-tx` | 分布式事务门面（默认关闭），支持本地事务桥接、Transactional Outbox 与 Seata XID 透传 |
+| `mugsun-starter-tx` | 分布式事务门面（默认关闭），支持本地事务桥接、Transactional Outbox（含 `relay-enabled`）与 Seata XID |
 | `mugsun-starter-xss` | 基于原生 Jsoup 的表单与 JSON 入站 XSS 防护（默认关闭），支持 `@XssIgnore` |
 | `mugsun-starter-holidays` | 中国法定节假日与调休工作日历，支持 YAML 与动态覆写 |
 | `mugsun-starter-cloud` | Spring Cloud、Nacos、OpenFeign 与 Sentinel 适配模块 |
@@ -129,18 +130,18 @@ public class BookController {
 
 ### BOM 托管的核心版本
 
-`mugsun-bom` `1.0.0` 锁定核心依赖版本。
+`mugsun-bom` `1.0.0` 已发 Maven Central，主干 `1.1.0` 已对齐 Spring Boot `4.1.4` 基线。
 
 构建期由 Enforcer 拦截 Jackson 2 自动配置与旧版 `jdk15on`。
 
-| 分类 | 组件与锁定版本 |
+| 分类 | 组件与锁定版本（`1.0.0` / 主干 `1.1.0`） |
 | --- | --- |
-| 基础平台 | Spring Boot `4.1.3`、JDK `21`、Tomcat `11.0.29` |
-| 序列化 | Jackson 3 `3.1.8`（业务主管道），Jackson 2 `2.21.8`（仅中间件兼容） |
+| 基础平台 | JDK `21`、Spring Boot `4.1.3` / `4.1.4`、Tomcat `11.0.29` / `11.0.30` |
+| 序列化 | Jackson 3 `3.1.8` / `3.1.9`（主管道），Jackson 2 `2.21.8` / `2.21.9`（中间件） |
 | 持久层与缓存 | MyBatis-Flex `1.11.8`、JetCache `2.7.9` |
 | 认证与安全 | Sa-Token `1.46.0`、BouncyCastle `1.85.2`（`jdk18on`）、Jsoup `1.23.2` |
 | 业务引擎 | Warm-Flow `1.8.9`、PowerJob `5.1.7`、LiteFlow `2.16.3`、FastExcel `1.3.0` |
-| 治理与测试 | Resilience4j `2.4.0`、SpringDoc `3.1.1`、jqwik `1.9.3` |
+| 治理与测试 | Spring Cloud `2025.1.5`、Nacos `3.2.4`、Resilience4j `2.4.0`、SpringDoc `3.1.1`、jqwik `1.9.3` |
 
 ## 实体基类与常用工具
 

@@ -102,11 +102,11 @@ Update `TestRestTemplate` and Testcontainers coordinates in integration tests:
 
 ## Component baseline
 
-| Scope | Baseline versions |
+| Scope | Baseline versions (`1.0.0` / main) |
 | --- | --- |
-| Core framework | Spring Boot `4.1.3`, Spring Framework 7, Spring Security 7 |
-| Runtime & data | JDK 21, Tomcat `11.0.29`, Flyway 12, Lettuce 7 |
-| Ecosystem | MyBatis-Flex `1.11.8`, Sa-Token `1.46.0`, SpringDoc `3.1.1`, Jackson `3.1.8` |
+| Core framework | Spring Boot `4.1.3` / `4.1.4`, Spring Framework 7, Spring Security 7 |
+| Runtime & data | JDK 21, Tomcat `11.0.29` / `11.0.30`, Flyway 12, Lettuce 7 |
+| Ecosystem | MyBatis-Flex `1.11.8`, Sa-Token `1.46.0`, SpringDoc `3.1.1`, Jackson `3.1.8` / `3.1.9` |
 
 ## Next steps
 

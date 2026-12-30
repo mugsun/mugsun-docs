@@ -17,10 +17,11 @@ mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 
 | 仓库 | 职责 | 交付形式 |
 | --- | --- | --- |
-| [mugsun-boot](/boot/) | 核心业务与埋点、GIS、AI 可选模块，Flyway 管理表结构 | 单 JAR，默认 HTTP `8080` |
+| [mugsun-boot](/boot/) | 单体核心业务与埋点、GIS、AI 可选模块，Flyway 管理表结构 | 单 JAR，默认 HTTP `8080` |
+| [mugsun-cloud](/cloud/) | 6 核心 + 4 可选领域微服务，8 物理分库、Outbox 与 Cell 单元化 | 10 镜像，网关 `8080` |
 | [mugsun-pc](/pc/) | 管理后台，路由菜单与按钮权限由后端实时下发 | SPA，开发端口 `3006` |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK，零后端强绑定 | npm 包 `@mugsun/track-web` |
-| [mugsun-core](/core/) | 统一响应、异常处理、缓存与分布式锁等 16 套 Starter | Maven Central `com.mugsun` |
+| [mugsun-core](/core/) | 统一响应、异常、缓存、锁与读写分离等 16+ 套 Starter | Maven Central `com.mugsun` |
 | [ms-ui](/uniappx/) | uni-app x 蒸汽模式组件库，不依赖后端 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
 | [mugsun-app](/app/) | 五端跨端移动应用基座（认证、合规、离线队列与 AI 脚手架） | 12 页工程骨架，支持 `mock` / `rest` / `mugsun-boot` |
 | [mugsun-start](/start/) | 四形态项目脚手架、本地容器编排与实时预览 | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
@@ -33,9 +34,26 @@ mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 
 默认部署划分业务主库 `mugsun` 与埋点库 `mugsun_track`，两者独立建库并由 Flyway 维护。
 
-- 主库 `V1__baseline.sql` 按六方言分目录维护，覆盖 PG/金仓、MySQL、openGauss、达梦与 Oracle/SQL Server。
-- 埋点库提供 PostgreSQL 与 MySQL 8 的 `T1__baseline.sql`，PG 默认按月分区存储事件明细。
+- 主库 `V1__baseline.sql` 冻结后按六方言递增 `V18` 性能索引与 `V19` 按租户分链审计迁移。
+- 埋点库提供 PG 与 MySQL 8 的 `T1__baseline.sql` 和 `T5__track_perf_indexes.sql`，PG 按月分区。
+- PostgreSQL 另提供 `scripts/pg-enable-log-partitions.sql` 将 5 张主库高频日志表切为按月分区。
 - Redis 承接 Sa-Token 会话、JetCache 远程缓存、分布式锁、动态限流桶与 WebSocket 广播。
+- `@ReadOnly` 读写分离搭配 2 秒写后主库粘滞与副本主动探活，从库突发停机自动零报错降级主库。
+
+`mugsun-boot` 由 `DomainModuleBoundaryGuardTest` 静态扫描守卫领域边界，避免核心模块循环耦合。
+
+## 单体与微服务演进
+
+团队初期推荐用单体 `mugsun-boot` 降低运维成本；当多团队分域发布或大客户单元隔离成为刚需时，可无缝切至 [mugsun-cloud](/cloud/)。
+
+| 对比维度 | 单体 `mugsun-boot` | 微服务 `mugsun-cloud` |
+| --- | --- | --- |
+| 进程拓扑 | 1 个可执行 JAR（可选模块按 Profile 裁剪） | 6 核心必选 + 4 可选领域服务（25 模块） |
+| 数据边界 | 主库 + 埋点库，支持 `@ReadOnly` 主从读写分离 | 默认 8 独立物理分库 + Transactional Outbox |
+| 代码维护 | 领域边界单测守卫零环依赖 | 全仓 `com.mugsun.cloud.*` 独立演进，零拷贝同步 |
+| 扩展机制 | 多实例 + Redis Pub/Sub + PG 按月分区 | `MUGSUN_SYSTEM_ROLE`、Cell 单元化与极简 K8s |
+
+管理后台 `mugsun-pc` 全部 652 个接口与 `/ws/message` 在两套形态下保持 100% 兼容。
 
 数据库分级验证状态与切换命令见[信创与多数据库](/guide/xinchuang)。
 
@@ -102,9 +120,9 @@ mugsun 1.0.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 
 <div class="ms-cards">
 
+- [微服务概述](/cloud/) 了解 `mugsun-cloud` 的 6 核心 + 4 可选架构、8 分库与 Cell 单元化。
 - [性能压测基准](/guide/benchmark) 查看架构在千万级数据与 200 VU 下的真实表现。
 - [安全与工程质量](/guide/security) 了解认证加密、租户数据隔离与 CI 质量门禁。
 - [信创与多数据库](/guide/xinchuang) 了解七大数据库方言适配与 ARM64 信创验证。
-- [后端概述](/boot/) 开始在 `mugsun-boot` 里编写你的第一个业务模块。
 
 </div>

@@ -60,15 +60,15 @@ public void export(HttpServletResponse response) {
 
 Exclude noisy write paths via `mugsun.oper-log.exclude-paths`; see [Configuration](/en/boot/configuration).
 
-### SM3 + SM2 tamper-evident hash chain and verification
+### SM3 + SM2 per-tenant audit hash chain and verification
 
-When `OperationLogService` appends a record, it locks the chain head row `sys_oper_log_chain` inside the transaction and guards against forks with a unique index on `chain_prev`:
+Six-dialect `V19__tenant_audit_chain.sql` introduces `sys_oper_log_tenant_chain` to eliminate global single-row lock contention:
 
-1. Read the latest global `record_hash` as `prev_hash` (genesis value is `0`).
-2. Compute `record_hash = SM3(canonicalFields | prev_hash)` over operator, IP, HTTP method, URI, method signature, masked params, status, and error message.
+1. Each tenant owns an independent row lock, `last_log_id`, `last_hash`, and truncation anchor (unauthenticated writes use `__ANON__`).
+2. Compute `record_hash = SM3(canonicalFields | prev_hash)` starting from genesis `0` per tenant so concurrent tenants never block each other.
 3. Sign `record_hash` with the dedicated audit signing key via `Sm2Util.signHex(record_hash)`.
 
-Open System Settings → Operation Log and click **Integrity Verify**. If tampering is detected, the API pinpoints the first affected `tamperedId` and its cause:
+Open System Settings → Operation Log and click **Integrity Verify** (supports global or per-tenant verification). If tampering is detected, the API pinpoints the first affected `tamperedId` and its cause:
 
 ```json
 {"code":200,"success":true,"data":{"valid":false,"tamperedId":189460988842000105,"reason":"Record content tampered","verifiedBefore":42},"msg":"Operation succeeded","dataType":null}
@@ -80,7 +80,19 @@ Open System Settings → Operation Log and click **Integrity Verify**. If tamper
 | Record content tampered | Recomputed SM3 hash does not match stored `record_hash` |
 | Invalid signature (forged record) | Hash matches, but SM2 signature verification fails |
 
-Before deleting expired operation logs, `LocalLogCleanPort` stores the last removed record's `id:record_hash` in parameter `monitor.oper-log.chain-anchor`. Full verification resumes from that anchor without false chain breaks.
+Before purging expired operation logs, `LocalLogCleanPort` deletes rows in 2,000-row short transactions and persists each tenant's truncation anchor in `sys_oper_log_tenant_chain` (and `monitor.oper-log.chain-anchor` for legacy rows). Full and per-tenant verification resume cleanly without false breaks.
+
+### Native PostgreSQL monthly log partitioning
+
+For multi-million-row deployments on PostgreSQL, run the idempotent DBA script to convert the five high-volume log tables into native monthly `RANGE` partitioned tables:
+
+```bash
+psql -U mugsun -d mugsun -v ON_ERROR_STOP=1 -f scripts/pg-enable-log-partitions.sql
+```
+
+- Covers `sys_api_log`, `sys_error_log`, `sys_oper_log`, `sys_login_log`, and `sys_usual_log`, archiving original tables as `*_legacy_backup` for fast rollback.
+- `LogPartitionManager` and `LogPartitionMaintenanceJob` auto-detect partitioned parents (`relkind='p'`) and pre-create the next 3 monthly partitions plus a `default` partition.
+- Retention cleanup runs millisecond `DROP PARTITION` on expired months and snapshots each tenant's latest audit chain anchor before dropping `sys_oper_log` partitions.
 
 ### Stream-export operation logs
 

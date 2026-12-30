@@ -14,12 +14,13 @@ description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移
 
 | 仓库 | 当前版本 | git tag | 分发渠道 |
 | --- | --- | --- | --- |
-| mugsun-core | `1.0.0` | `v1.0.0` | Maven Central（`com.mugsun`） |
+| mugsun-core | `1.0.0`（主干 `1.1.0`） | `v1.0.0` | Maven Central（`com.mugsun`） |
 | mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
+| mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
 | mugsun-uniappx-ui | `1.1.0`（`ms-ui 1.1.0`） | `v1.1.0` | GitHub Releases / DCloud 插件市场 |
-| mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/) |
+| mugsun-docs | `1.0.0` | `v1.0.0` | [mugsun.com](https://mugsun.com/) |
 
 `mugsun-core` 与 `mugsun-boot` `1.0.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
 
@@ -29,6 +30,7 @@ description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移
 
 ## 专项升级与技术说明
 
+- [微服务部署与治理](/cloud/deploy)：6 核心 + 4 可选服务、8 物理分库、AppCDS、Cell 单元化与极简 K8s。
 - [生产部署与上线](/guide/production)：密钥生成、Nginx WebSocket/SSE、JVM 与库调优及可勾选清单。
 - [Spring Boot 4 与 Jackson 3](./spring-boot-4)：二开工程对接 `1.0.0` 时的构件改名、包路径与序列化规则。
 - [后端升级指南](/boot/upgrade)：单基线建库、multipart 白名单、自助注册默认关闭与权限码说明。
@@ -48,7 +50,9 @@ description: mugsun 1.0.0 各公开仓库版本基线、六方言单基线迁移
 | Oracle 19c+ / 23c | `db/migration-oracle/V1__baseline.sql` |
 | SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` |
 
-埋点库单基线 `T1__baseline.sql` 位于 `mugsun-boot-track`，分别提供 PG 与 MySQL 8 两套脚本。
+埋点库单基线 `T1__baseline.sql` 位于 `mugsun-boot-track`，另含 `T5` 性能索引。
+
+主库在冻结的 `V1` 基线上按六方言递增 `V18` 性能索引与 `V19` 按租户分链审计。
 
 早期开发版建的库不能原地升级，请按[后端升级指南](/boot/upgrade#baseline)重建空库后再启动迁移。
 

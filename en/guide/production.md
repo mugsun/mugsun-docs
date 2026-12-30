@@ -103,12 +103,15 @@ java -Xms2g -Xmx4g \
 
 | Tuning Area | Recommended Baseline | Rationale |
 | --- | --- | --- |
+| Container & cold start | `jarmode=tools` layers + JDK 21 AppCDS (`/app/app.jsa`) | Built into `mugsun-boot` and `mugsun-cloud` Dockerfiles; cuts cold start by ~50% |
 | JVM heap & GC | `-Xms2g -Xmx4g`, Generational ZGC or G1GC | Smooth GC cycles; `-Djdk.tracePinnedThreads=full` catches virtual-thread pinning |
 | HikariCP pool | `maximum-pool-size = 32 ~ 64` per replica | Follow `cores × 2 ~ 4`; oversized pools (e.g., 500) cause DB context-switch collapse |
+| Read/write splitting | `@ReadOnly` + 2s write stickiness + `ReadReplicaHealthTracker` | Routes reads to standby replicas; evicts dead replicas in `2.41 s` with `0` HTTP 500s |
+| Monthly log partitions (PG) | `scripts/pg-enable-log-partitions.sql` + `LogPartitionManager` | Native monthly RANGE partitioning on 5 log tables with millisecond `DROP PARTITION` |
 | DB durability config | Apply templates in `mugsun-boot/deploy/db-tuning/` | Keeps strict ACID on while sustaining fast 10M-row index plans |
 | Graceful shutdown | Container `stop_grace_period: 40s` (60s for DB) | Prevents killing in-flight transactions or audit hash-chain commits |
 
-See [Xinchuang & multi-DB](/en/guide/xinchuang) for non-PG Maven profiles and openGauss 6.0 startup flags.
+See [Xinchuang & multi-DB](/en/guide/xinchuang) for non-PG profiles and [Microservices Deployment](/en/cloud/deploy) for minimal Kubernetes Helm deploys.
 
 ## Health Probes, Structured Logs, and Scheduled Security Checks
 

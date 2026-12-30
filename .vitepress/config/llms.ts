@@ -119,6 +119,9 @@ function classifySection(relPath: string, isEn: boolean): string {
   if (local.startsWith('boot/')) {
     return isEn ? 'Backend (mugsun-boot)' : '后端（mugsun-boot）'
   }
+  if (local.startsWith('cloud/')) {
+    return isEn ? 'Microservices (mugsun-cloud)' : '微服务（mugsun-cloud）'
+  }
   if (local.startsWith('pc/')) {
     return isEn ? 'Admin Console (mugsun-pc)' : '管理后台（mugsun-pc）'
   }
@@ -151,6 +154,7 @@ function sectionOrder(isEn: boolean): string[] {
     ? [
         'Guide, Production, Benchmarks & Security',
         'Backend (mugsun-boot)',
+        'Microservices (mugsun-cloud)',
         'Admin Console (mugsun-pc)',
         'Product Analytics (@mugsun/track-web)',
         'Core Libraries (mugsun-core)',
@@ -164,6 +168,7 @@ function sectionOrder(isEn: boolean): string[] {
     : [
         '指南、生产部署、压测与安全',
         '后端（mugsun-boot）',
+        '微服务（mugsun-cloud）',
         '管理后台（mugsun-pc）',
         '埋点分析（@mugsun/track-web）',
         'Core 公共库（mugsun-core）',

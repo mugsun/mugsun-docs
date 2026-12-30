@@ -42,7 +42,7 @@
 
 </details>
 
-Source repository for the bilingual Mugsun documentation portal (253 Chinese pages at root and 253 mirrored English pages under `en/`), shipping with auto-generated `llms.txt`, benchmark charts, and an embedded H5 component playground.
+Source repository for the bilingual Mugsun documentation portal (256 Chinese pages at root and 256 mirrored English pages under `en/`), shipping with auto-generated `llms.txt`, benchmark charts, and an embedded H5 component playground.
 
 ## 60-Second Local Preview & Writing
 
@@ -97,7 +97,7 @@ pnpm run docs:preview
 
 ```mermaid
 flowchart LR
-  SRC["ZH/EN Markdown & Assets (506 pages)"] --> BUILD["VitePress 2 Build & llms.txt"]
+  SRC["ZH/EN Markdown & Assets (512 pages)"] --> BUILD["VitePress 2 Build & llms.txt"]
   BUILD --> CI["Docs CI Width, Link & Security Gates"]
   CI --> DEPLOY["Aliyun Atomic Deploy (mugsun.com)"]
 ```
@@ -108,8 +108,9 @@ flowchart LR
 | --- | --- | --- |
 | `guide/` | [Quick Start](https://mugsun.com/en/guide/getting-started) · [Architecture](https://mugsun.com/en/guide/architecture) | Introduction, quickstart, architecture, production go-live, benchmarks, security, Xinchuang, errors, FAQ, and upgrades (13 pages × 2) |
 | `guide/benchmark.md` | [Benchmarks](https://mugsun.com/en/guide/benchmark) | 5-database, 3-scale benchmark suite, interactive SVG charts + 103-route data explorer |
-| `core/` | [Core Docs](https://mugsun.com/en/core/) | `mugsun-core` (`v1.0.0`) Maven Central BOM, zero-Spring core tool, and 16 starters |
-| `boot/` | [Backend Docs](https://mugsun.com/en/boot/) | `mugsun-boot` (`v1.0.0`) RBAC, multi-tenancy, workflow, GIS, AI, and 6 SQL dialects (40 pages × 2) |
+| `core/` | [Core Docs](https://mugsun.com/en/core/) | `mugsun-core` (`v1.0.0`, main `1.1.0`) Maven Central BOM, zero-Spring core tool, and 17 starters |
+| `boot/` | [Backend Docs](https://mugsun.com/en/boot/) | `mugsun-boot` (`v1.0.0`) RBAC, multi-tenancy, workflow, GIS, AI, tenant audit chains & 6 dialects (40 pages × 2) |
+| `cloud/` | [Microservices Docs](https://mugsun.com/en/cloud/) | `mugsun-cloud` 6 core + 4 optional services, 8 DBs, Outbox, Cell routing & minimal K8s (2 pages × 2) |
 | `pc/` | [Admin Console Docs](https://mugsun.com/en/pc/) | `mugsun-pc` (`v1.0.0`) Vue 3 development, dynamic permissions, UI checks, and Docker deploy (14 pages × 2) |
 | `track/` | [Analytics SDK Docs](https://mugsun.com/en/track/) | `mugsun-track` (`v1.0.0`) setup, 10 plugins, Web Vitals, privacy, and session replay (15 pages × 2) |
 | `uniappx/` | [UI Library Docs](https://mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.1.0`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
@@ -117,7 +118,7 @@ flowchart LR
 | `start/` | [Project Generator](https://mugsun.com/en/start/) | `mugsun-start` (`1.1.0`) Swiss spec sheet [start.mugsun.com](https://start.mugsun.com), local containers, and CLI guide |
 | `demo.md` & `public/` | [Live Demo Guide](https://mugsun.com/en/demo) · [H5 Playground](https://mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
 | `.vitepress/config/` | [llms.txt](https://mugsun.com/llms.txt) · [en/llms.txt](https://mugsun.com/en/llms.txt) | Bilingual `zh.ts`/`en.ts` navigation and build-time `llms.txt` generation |
-| `en/` | [English Portal](https://mugsun.com/en/) | 1:1 English mirror of every documentation section (253 pages) |
+| `en/` | [English Portal](https://mugsun.com/en/) | 1:1 English mirror of every documentation section (256 pages) |
 | `docs/STYLE.md` | Repo internal | Hard length budgets, terminology standards, screenshot specs, and pre-PR checklist |
 
 ## Automated Docs Quality Gates
@@ -134,15 +135,16 @@ flowchart LR
 
 | Repository | Version | Role |
 | --- | --- | --- |
-| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v1.0.0` | Modular Spring Boot 4 backend (RBAC, multi-tenancy, workflow, analytics, GIS, AI, 6 SQL dialects) |
-| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.0.0` | Vue 3.5 + Vite 7 + Element Plus admin console with dynamic permissions and light/dark themes |
-| [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central foundation (BOM + zero-Spring core tool + 16 Spring Boot 4 starters) |
+| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v1.0.0` | Modular Spring Boot 4 backend (RBAC, tenancy, read/write split, tenant audit chains, AppCDS, 6 dialects) |
+| [mugsun-cloud](https://github.com/mugsun/mugsun-cloud) | `main` | Autonomous microservices (6 core + 4 optional, 8 DBs, Outbox, Cell gateway, AppCDS, minimal K8s) |
+| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.0.0` | Vue 3.5 + Vite 7 + Element Plus admin console with dynamic permissions, cloud dashboard, and light/dark themes |
+| [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central foundation (BOM + zero-Spring core tool + 16 starters; main `1.1.0` adds read/write split) |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | Self-hosted browser analytics SDK (`@mugsun/track-web`: events, Web Vitals, errors & replay) |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.0` | Native uni-app x Vapor UI library for 5 platforms (137 core + 6 compliance + 8 addons, 151 total + 9 scene templates) |
 | `mugsun-app` (private) | `1.0.0` | Five-platform Vapor mobile app starter (17 app pages + 4 tabs, offline queue & 10-tool MCP server, [docs](https://mugsun.com/en/app/)) |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **Bilingual documentation site [mugsun.com](https://mugsun.com/en/) & `llms.txt` source** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 Agent Skills for AI coding workflows (incl. `mugsun-ui`, plan, spec, design, DB, debug, TDD, patrol, review, docs & commit) |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 13 Agent Skills for AI coding workflows (incl. `mugsun-ui`, `mugsun-article`, plan, spec, design, DB, debug, TDD, patrol, review, docs & commit) |
 
 > ⭐ **100% MIT open source — no paywalls, no encrypted bundles.** If Mugsun saves your team engineering time, give the repository a **Star** or open an [Issue](https://github.com/mugsun/mugsun-docs/issues) with feedback and feature requests.
 

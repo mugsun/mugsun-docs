@@ -91,7 +91,9 @@ python3 scripts/customize.py \
 | [代码生成](/boot/codegen/) | 导入已有表或 AI 辅助建模，产出后端、管理后台页面与菜单 SQL |
 | [开放平台与 MCP](/boot/open-api) | OAuth2（含 PKCE）、API Key，以及带鉴权与审计链的 `/api/mcp` 服务 |
 | [对象存储](/boot/features/storage) | 统一适配 8 种存储：`local`、`minio`、`rustfs`、`aliyun`、`tencent`、`huawei`、`qiniu`、`s3` |
-| [国密与安全](/boot/crypto-keys) | SM4-GCM 落库与传输、HMAC-SM3 盲索引、Argon2id、TOTP MFA、SM3+SM2 审计链 |
+| [国密与安全](/boot/crypto-keys) | SM4-GCM 落库与传输、HMAC-SM3 盲索引、Argon2id、TOTP MFA、按租户分链审计 |
+| [日志与月分区](/boot/features/log) | 六类日志、按租户分链验签、`scripts/pg-enable-log-partitions.sql` 按月分区与分批清理 |
+| 读写分离与冷启 | `@ReadOnly` 主从分流与零报错故障回切、分层 AppCDS 镜像（冷启耗时减半）、AST 边界守卫 |
 | [定时任务](/boot/features/job) | 集成 PowerJob，同时支持内置 `@Scheduled` 轻量调度 |
 
 其余功能（动态限流、规则编排、表单、报表、站内信、节假日等）见[功能概览](/boot/features/)。
@@ -113,7 +115,7 @@ python3 scripts/customize.py \
 
 ## 七种数据库支持矩阵
 
-主库采用六套方言单基线迁移 `V1__baseline.sql`（埋点库为 `T1__baseline.sql`），区分已完成千万行实测与方言适配两档：
+主库采用六套方言迁移（`V1` 单基线加 `V18` 性能索引与 `V19` 按租户分链审计，埋点库为 `T1` 加 `T5`），区分实测与方言两档：
 
 | 分级 | 数据库 | Maven Profile / 启动方式 | 验证状态 |
 | --- | --- | --- | --- |

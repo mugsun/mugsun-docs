@@ -27,7 +27,7 @@ All metrics below come from `mugsun-pc 1.0.0` source tests and headless Chrome r
 | --- | --- | --- |
 | Full route coverage | 103 routed pages | Zero-bypass real-UI Playwright E2E passes across all routes |
 | Warm navigation at 10M rows | 17–46 ms | Measured on high-volume tables across L1–L3 with 0 console or page errors |
-| Unit & mutation gates | 919 unit tests / 90% mutation gate | Vitest plus StrykerJS protecting HTTP error handling and i18n |
+| Unit & mutation gates | 1080 unit tests / 90% mutation gate | Vitest plus StrykerJS protecting HTTP errors, i18n, and cloud API (`94.64%` measured) |
 | Transport & build hardening | SM2 / SM4-GCM / zero `eval` | Zero `.map` or `eval` in production `dist/`, non-root Nginx, and strict CSP |
 | Themes & locales | Light & dark / ZH & EN | Zero-image frosted-glass + inline SVG stages (login/exceptions/lock/settings) and single-file white-label config |
 
@@ -65,6 +65,7 @@ During development, `/api` requests proxy to `http://localhost:8080` by default.
 | [Tracking](/en/track/) (optional) | Overview, events, funnels, and retention; paths, performance, error issues, and session replay |
 | [GIS](/en/pc/gis) (optional) | Map workspace, layers, spatial analysis, examples lab, and basemap setup |
 | [AI center](/en/pc/ai-center) (optional) | Models, knowledge bases, app orchestration, MCP toolbox, Data Q&A, quotas, and billing |
+| [Cloud governance](/en/cloud/) (with `mugsun-cloud`) | 6 core + 4 optional health probes, paginated runtime log levels, Outbox stats, and DLQ replay |
 
 Both light/dark themes and Chinese/English locales switch live. Below is the GIS map workspace.
 

@@ -23,6 +23,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           {
             text: 'Ecosystem',
             items: [
+              { text: 'Microservices (mugsun-cloud)', link: '/en/cloud/', activeMatch: '/en/cloud/' },
               { text: 'Analytics SDK', link: '/en/track/', activeMatch: '/en/track/' },
               { text: 'Core libraries', link: '/en/core/', activeMatch: '/en/core/' },
               { text: 'Generator docs', link: '/en/start/', activeMatch: '/en/start/' },
@@ -470,6 +471,15 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
         {
           text: 'Upgrading',
           items: [{ text: 'Upgrade guide', link: '/en/track/upgrade' }],
+        },
+      ],
+      '/en/cloud/': [
+        {
+          text: 'Microservices (mugsun-cloud)',
+          items: [
+            { text: 'Overview & architecture', link: '/en/cloud/' },
+            { text: 'Deploy, governance & proof', link: '/en/cloud/deploy' },
+          ],
         },
       ],
       '/en/core/': [

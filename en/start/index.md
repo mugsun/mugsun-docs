@@ -65,7 +65,7 @@ Project types, platform versions, pruning rules, and local container definitions
 | `starter-service` | Standalone Service | Greenfield Spring Boot 4 service on Maven Central `com.mugsun:mugsun-bom:1.0.0` with 16 cherry-pickable starters | None (works offline) |
 | `mobile-app` | Cross-Platform Mobile App | Pre-initialized `mugsun-app` (uni-app x Vapor) five-platform project aligned with all `init-app.mjs` options | `app` |
 
-`cloud` (`mugsun-cloud` microservices suite) is reserved in `catalog/catalog.json` as `planned` and currently returns `400`.
+`cloud` ([mugsun-cloud](/en/cloud/) 6 core + 4 optional autonomous microservices) is reserved in `catalog/catalog.json` as `planned` and currently returns `400`.
 
 ## Key capabilities
 
@@ -240,7 +240,7 @@ See [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs
 
 - [start.mugsun.com](https://start.mugsun.com) is live publicly with catalog `v1.1.0`, all four project types, five optional local containers, and `1.0.0` upstream archives ready.
 - The `create-mugsun` CLI is not published on npm yet; build it from `cli/` in the repository and it connects to `https://start.mugsun.com` by default.
-- The `cloud` (`mugsun-cloud`) project type is reserved as `planned` and cannot be generated yet.
+- The `cloud` ([mugsun-cloud](/en/cloud/)) project type is reserved as `planned` and cannot be generated yet.
 - For self-hosting, `fullstack`, `backend`, and `mobile-app` require mounted upstream archives, while `starter-service` works offline with zero snapshots.
 
 ## Next steps

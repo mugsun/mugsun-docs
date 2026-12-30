@@ -89,7 +89,9 @@ python3 scripts/customize.py \
 | [Code generation](/en/boot/codegen/) | Import existing tables or model with AI to generate backend, admin console pages, and menu SQL |
 | [Open platform & MCP](/en/boot/open-api) | OAuth2 (including PKCE), API keys, and authenticated `/api/mcp` server with audit logging |
 | [Object storage](/en/boot/features/storage) | Eight providers: `local`, `minio`, `rustfs`, `aliyun`, `tencent`, `huawei`, `qiniu`, `s3` |
-| [Crypto & security](/en/boot/crypto-keys) | SM4-GCM storage/transport, HMAC-SM3 blind index, Argon2id, TOTP MFA, SM3+SM2 audit chain |
+| [Crypto & security](/en/boot/crypto-keys) | SM4-GCM storage/transport, HMAC-SM3 blind index, Argon2id, TOTP MFA, per-tenant audit chain |
+| [Logs & monthly partitions](/en/boot/features/log) | Six log tables, per-tenant chain verification, `scripts/pg-enable-log-partitions.sql`, batched purge |
+| Read/write split & AppCDS | `@ReadOnly` replica failover (zero 500s), layered AppCDS Dockerfile (~50% faster cold start), AST boundary guard |
 | [Scheduled jobs](/en/boot/features/job) | PowerJob integration alongside lightweight `@Scheduled` tasks |
 
 See [Features overview](/en/boot/features/) for dynamic rate limiting, rule chains, forms, reports, messaging, and holidays.
@@ -109,7 +111,7 @@ Maven Enforcer still blocks unauthenticated Spring AI MCP auto-configuration and
 
 ## Seven-database support matrix
 
-The main database ships single-baseline migrations (`V1__baseline.sql`) across six dialect directories (and `T1__baseline.sql` for tracking), clearly split between live-benchmarked and dialect-supported tiers:
+The main database ships six-dialect migrations (`V1` baseline plus `V18` performance indexes and `V19` per-tenant audit chains; `T1` plus `T5` for tracking), split between live-benchmarked and dialect-supported tiers:
 
 | Tier | Database | Maven profile / bootstrap | Verification status |
 | --- | --- | --- | --- |

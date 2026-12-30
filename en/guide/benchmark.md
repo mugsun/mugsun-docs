@@ -148,6 +148,20 @@ A `10.28`-minute soak run on L3 PostgreSQL 16 with `-Djdk.tracePinnedThreads=ful
 - Headless Chrome inspected 6 large tables across L1, L2, and L3 with `0` console errors and `0` page errors.
 - Warm route-switch TTI remained `17–46 ms` with JS Heap steady at `40.55–53.70 MB`.
 
+## Microservices, Read/Write Split & AppCDS Summary
+
+Beyond the 10M-row monolith matrix above, recent `mugsun-boot` and `mugsun-cloud` runs validated multi-replica chaos and live primary/standby failover:
+
+| Dimension | Test Setup | Verified Result |
+| --- | --- | --- |
+| Microservice consolidation | 14 JVMs → 6 core + 4 optional | Core idle RAM `7,050 → 2,957 MiB` (`-58.1%`); cold stack startup `118.4 → 65.94 s` (`-44.3%`) |
+| Layered AppCDS cold start | Extracted JAR + `/app/app.jsa` | Native host `22.54 → 11.30 s` (`-49.9%`); ARM64 emulated `332.6 → 195.9 s` (`-41.1%`) |
+| 1.86M-row EXPLAIN (14 queries) | 8 isolated DBs + `V18`/`V2` indexes | 14/14 zero `Seq Scan` (`< 26 ms`); keyset seek `0.198 ms` (`127×` faster than deep OFFSET) |
+| Live PG 16 standby outage | 4 concurrent readers + stop standby | `168/168` HTTP 200 (`0` HTTP 500s); replica evicted in `2.41 s`; ~`3 s` auto-recovery |
+| Multi-replica chaos & k6 | `system×2`, `auth×2`, `flow×2` | `SIGKILL` `44 ms` failover, `SIGTERM` `0` errors; 150 VU `443.3 QPS`; 10m soak `312.6 QPS` |
+
+See [Microservices Deployment & Governance](/en/cloud/deploy) for full topology, Cell isolation, and MELT telemetry proofs.
+
 ## Production Tuning Templates and Local Reproduction
 
 Five strict-ACID tuning templates live in `mugsun-boot/deploy/db-tuning/` alongside JVM and HikariCP guidelines.

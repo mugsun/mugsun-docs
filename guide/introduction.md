@@ -31,12 +31,13 @@ mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 
 | 仓库 | 角色 | 版本 | 核心技术栈 |
 | --- | --- | --- | --- |
-| [mugsun-boot](/boot/) | 单体模块化后端（单 JAR） | `1.0.0` | JDK 21、Spring Boot 4、MyBatis-Flex |
-| [mugsun-pc](/pc/) | 管理后台（103 个实测页面） | `1.0.0` | Vue 3、Vite 7、Element Plus |
+| [mugsun-boot](/boot/) | 单体模块化后端（单 JAR，含 AppCDS 与分链审计） | `1.0.0` | JDK 21、Spring Boot 4、MyBatis-Flex |
+| [mugsun-cloud](/cloud/) | 自治领域微服务版（6 核心 + 4 可选，8 物理分库） | `main` | Spring Cloud、Nacos 3、Outbox、K8s |
+| [mugsun-pc](/pc/) | 管理后台（103 个实测页面，含云治理驾驶舱） | `1.0.0` | Vue 3、Vite 7、Element Plus |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
 | [ms-ui](/uniappx/) | uni-app x 组件库（137 核心 + 6 合规 + 8 扩展，共 151） | `v1.1.0` | uni-app x 蒸汽模式、uvue、TypeScript |
 | [mugsun-app](/app/) | 跨端移动应用基座（17 页业务与合规 + 4 Tab） | `1.0.0` | uni-app x 蒸汽模式、`ms-ui`、TypeScript |
-| [mugsun-core](/core/) | 后端公共 BOM 与 16 套 Starter | `1.0.0` | Maven Central（`com.mugsun`） |
+| [mugsun-core](/core/) | 后端公共 BOM 与 16 套 Starter（主干 `1.1.0` 含 17 套） | `1.0.0` | Maven Central（`com.mugsun`） |
 | [mugsun-start](/start/) | 项目生成器（规格单与 CLI） | `1.1.0` | JDK 21、Spring Boot 4、Vue 3 |
 
 每个仓库都遵循 MIT 许可，既可整套落地，也可单独引入 `mugsun-core`、`@mugsun/track-web` 或 `ms-ui`。
@@ -64,6 +65,7 @@ mugsun 1.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 | 确认国产库、ARM64 与等保合规细节 | [信创与多数据库](/guide/xinchuang) · [安全与工程质量](/guide/security) | 5 分钟 |
 | 零安装体验跨端移动端组件库 | [在线演示](/demo#ms-ui) | 1 分钟 |
 | 搭建五端跨端移动应用（iOS/Android/鸿蒙/小程序/H5） | [mugsun-app 快速开始](/app/getting-started) | 5 分钟 |
+| 评估微服务拓扑、8 分库、Outbox 与极简 K8s 部署 | [mugsun-cloud 微服务概述](/cloud/) | 5 分钟 |
 
 ## 适合与不适合
 

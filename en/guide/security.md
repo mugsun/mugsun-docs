@@ -54,8 +54,11 @@ Plain audit tables can be silently edited by anyone with database access. `Opera
 ![Operation log hash-chain verification dialog checking SM3 hashes and SM2 signatures](/screenshots/features/log-oper-verify.png)
 
 - Each row records `record_hash = SM3(fields || prev_hash)` signed with a dedicated SM2 audit keypair.
-- Replicas lock the chain head inside the transaction to prevent forks, and one-click console verification pinpoints the first altered ID (166/166 verified on MySQL 8.4).
+- Six-dialect `V19` adds `sys_oper_log_tenant_chain`, giving each tenant an independent row lock, chain head, and truncation anchor to remove global single-row lock contention.
+- Verification supports both global and per-tenant integrity checks while preserving tenant anchors across PostgreSQL monthly partition drops.
 - `SecurityComplianceService` exposes live compliance checks mapped to MLPS 2.0 Level 3 (GB/T 22239-2019).
+
+The microservices edition adds Zero-Trust 2.0 controls: mutual HMAC-SHA256 + Nonce replay defense on `/inner/**`, gateway WebSocket `Origin`/ticket pre-upgrade guards, and strict Cell isolation.
 
 Live checks verify `ProdHardeningGuard`, Argon2id, SM4-GCM, TOTP MFA, SSRF protection, and audit hash-chain integrity.
 
@@ -69,9 +72,9 @@ High line coverage alone is easy to game with weak assertions. To guarantee secu
 
 | Gate | Tooling & Threshold | Verified Evidence |
 | --- | --- | --- |
-| Backend tests | JUnit 5 + jqwik property-based tests | 364 test classes, 1,465+ tests CI-green |
-| Backend mutation testing | PITest (13 core security classes) | **100%** mutation coverage and **100%** test strength |
-| Frontend mutation testing | StrykerJS (`http/error.ts`, `http/lang.ts`) | **90%** break threshold (95% high), 919 unit tests (106 test files) |
+| Backend tests | JUnit 5 + jqwik property-based tests | `mugsun-boot` 2,043 tests & `mugsun-cloud` 1,622 tests CI-green |
+| Backend mutation testing | PITest (core security + gateway/RPC/common) | **100%** mutation coverage (`boot` 551/551, `cloud` 424/424) |
+| Frontend mutation testing | StrykerJS (`http/*`, `modules/cloud/api.ts`) | **90%** break threshold (`94.64%` measured), 1080 unit tests (136 test files) |
 | Static security analysis | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`, zero findings |
 | Vulnerability & secret scan | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVEs, 0 hardcoded secrets |
 | Supply-chain provenance | CycloneDX SBOM + Sigstore OIDC Attestation | Signed artifacts produced in CI |

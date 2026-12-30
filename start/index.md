@@ -65,7 +65,7 @@ node dist/cli.js order-svc --type starter-service \
 | `starter-service` | 独立业务服务 | 基于 Maven Central `com.mugsun:mugsun-bom:1.0.0` 从零生成，自由勾选 16 个 Starter | 无（离线可用） |
 | `mobile-app` | 跨端移动应用 | 基于 `mugsun-app`（uni-app x 蒸汽模式）预初始化五端工程，对齐 `init-app.mjs` 参数 | `app` |
 
-`cloud`（`mugsun-cloud` 微服务套件）在 `catalog/catalog.json` 中预留为 `planned`，请求返回 `400`。
+`cloud`（[mugsun-cloud](/cloud/) 6 核心 + 4 可选微服务）在 `catalog.json` 预留为 `planned`，请求返回 `400`。
 
 ## 核心能力
 
@@ -240,7 +240,7 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 
 - [start.mugsun.com](https://start.mugsun.com) 已公网开放，元数据 `v1.1.0` 全部四形态、五项本地容器与 `1.0.0` 上游归档均就绪。
 - `create-mugsun` CLI 暂未发 npm，当前从仓库 `cli/` 构建运行，默认直连线上服务。
-- 微服务形态 `cloud`（`mugsun-cloud`）目前为 `planned` 预留位，暂不支持生成。
+- 微服务形态 `cloud`（[mugsun-cloud](/cloud/)）目前为 `planned` 预留位，暂不支持生成器直接输出。
 - 自托管时前后端与移动端需挂载上游归档，`starter-service` 无需归档即可离线生成。
 
 ## 下一步

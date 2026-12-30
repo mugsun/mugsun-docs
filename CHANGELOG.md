@@ -7,7 +7,20 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 新增微服务专题中英文档分区（`/cloud/` 与 `/en/cloud/`），接入顶栏、侧边栏与 `llms.txt`
+  - 完整记录 `mugsun-cloud` 6 核心 + 4 可选领域服务、零 `src/boot/` 拷贝与 25 模块分层
+  - 覆盖 8 物理分库、Outbox 幂等消费、Redis Pub/Sub、按租户分链审计与 PG 5 表按月分区
+  - 补齐 `MUGSUN_SYSTEM_ROLE`、Cell 单元化网关、分层 AppCDS、极简 K8s 与 MELT 实证
+
 ### 变更
+
+- 同步 `mugsun-core`、`mugsun-boot`、`mugsun-cloud` 与 `mugsun-pc` 千万级架构演进双语文档
+  - 首页、架构、介绍、更新日志与双语 README 新增 `mugsun-cloud` 入口并修复 13 技能计数
+  - `core/` 同步主干 `1.1.0`（Spring Boot `4.1.4`、读写分离 Starter 与 Outbox）
+  - `boot/` 与 `guide/` 同步 `V18`/`V19`/`T5`、按租户分链、PG 分区、AppCDS、读写分离与信创调优
+  - 同步 `mugsun-pc` 1080 项单测与云治理驾驶舱指标，并更新 `sync-baseline.json` 跟踪基线
 
 - 同步 `mugsun-uniappx-ui` 至 `v1.1.0`，更新中英文组件文档、演示与预览图
   - 更新 `InlinePhoneDemo`、移动端首页与站内更新日志至 `v1.1.0`，补充新语义令牌

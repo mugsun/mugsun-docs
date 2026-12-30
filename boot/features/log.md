@@ -60,15 +60,15 @@ public void export(HttpServletResponse response) {
 
 不需要留痕的路径可加入 `mugsun.oper-log.exclude-paths`，见[配置参考](/boot/configuration)。
 
-### SM3 + SM2 审计哈希链与验签
+### SM3 + SM2 按租户分链审计与验签
 
-`OperationLogService` 写日志时先锁 `sys_oper_log_chain` 并防分叉：
+六方言 `V19` 新增 `sys_oper_log_tenant_chain` 表按租户分链，消除全局单行锁竞争：
 
-1. 读取全库上一条的 `record_hash` 作为 `prev_hash`（首条创世值为 `0`）。
-2. 计算 `record_hash = SM3(规范字段 | prev_hash)`，覆盖操作人、请求与结果。
+1. 每租户独立持链头行锁、`last_log_id`、`last_hash` 与锚点（匿名入 `__ANON__`）。
+2. 计算 `record_hash = SM3(规范字段 | prev_hash)`，各租户从创世 `0` 起链，并发写入零阻塞。
 3. 使用独立审计签名密钥调 `Sm2Util.signHex(record_hash)` 生成签名 `sign`。
 
-打开「操作日志」点「完整性验签」，发现异常时返回首条异常 `tamperedId` 与原因：
+打开「操作日志」点「完整性验签」（支持全库或按单租户验签），发现异常时返回首条 `tamperedId` 与原因：
 
 ```json
 {"code":200,"success":true,"data":{"valid":false,"tamperedId":189460988842000105,"reason":"记录内容被篡改","verifiedBefore":42},"msg":"操作成功","dataType":null}
@@ -80,9 +80,21 @@ public void export(HttpServletResponse response) {
 | 记录内容被篡改 | 重算的 SM3 哈希与库中 `record_hash` 不一致 |
 | 签名无效（记录被伪造） | 哈希一致但 SM2 验签不通过 |
 
-清理过期操作日志前，`LocalLogCleanPort` 将截断锚点写入 `monitor.oper-log.chain-anchor`。
+清理过期操作日志前，`LocalLogCleanPort` 按 2,000 行短事务分批删除并持久化各租户截断锚点。
 
-全链验签自动从该锚点续起，不会误报断链。
+全链与单租户验签自动从锚点续起，不会误报断链。
+
+### PostgreSQL 原生日志按月分区
+
+面向千万级大表，PostgreSQL 可执行幂等脚本将 5 张高频日志表切为按月声明式 RANGE 分区：
+
+```bash
+psql -U mugsun -d mugsun -v ON_ERROR_STOP=1 -f scripts/pg-enable-log-partitions.sql
+```
+
+- 覆盖 5 张日志表（`api`/`error`/`oper`/`login`/`usual`），原表归档为 `*_legacy_backup`。
+- `LogPartitionManager` 与维护任务自动探测父表并预建未来 3 个月及 `default` 分区。
+- 过期日志走毫秒级 `DROP PARTITION`，删 `sys_oper_log` 旧分区前保全各租户锚点。
 
 ### 流式导出操作日志
 

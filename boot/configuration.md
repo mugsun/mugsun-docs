@@ -59,7 +59,9 @@ cp config/application-local.yml.example config/application-local.yml
 | `FILE_STORAGE_PATH` / `FILE_DOMAIN` | `/var/lib/mugsun/files/` / — | 本地存储目录与外链域名 |
 | `MUGSUN_FRONT_URL` | 生产必填（开发 `http://localhost:3006`） | 管理后台域名，用于 OAuth 回调与 WebSocket 来源校验 |
 | `MUGSUN_LOG_FORMAT` | `plain` | 控制台日志格式：`plain`（文本）或 `json`（Boot 4 原生 ECS JSON） |
+| `MUGSUN_LOG_PARTITION_ENABLED` | `true` | PG 日志按月分区自动探测与维护（另含 `PREBUILD_MONTHS=3`、`CRON=0 15 2 * * ?`） |
 | `MUGSUN_OTLP_ENABLED` / `MUGSUN_OTLP_ENDPOINT` | `false` / `http://localhost:4318/v1/traces` | 开启后经 OTLP HTTP 导出链路追踪 Span（含虚拟线程传播） |
+| `mugsun.datasource.read-replica.enabled` | `false` | 开启 `@ReadOnly` 主从分流，配 `keys`、2s `write-sticky-ms` 与 `fallback-to-primary-on-error` |
 | `mugsun.websocket.sender-type` | `redis` | WebSocket 推送扇出：`redis`（多实例 Pub/Sub）或 `local`（单机） |
 
 覆盖 `jetcache.remote.default` 时须保留 `type: redis.lettuce`。

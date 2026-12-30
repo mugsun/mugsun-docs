@@ -8,6 +8,17 @@ description: Highlights of the mugsun 1.0.0 GA release and links to per-reposito
 
 This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
 
+## Unreleased (main branch)
+
+The following architecture and performance improvements have landed on each repository's `main` branch:
+
+| Repository | Key Changes |
+| --- | --- |
+| mugsun-core | Main advances to `1.1.0` (Spring Boot `4.1.4` / Jackson `3.1.9`), adding the 17th starter `mugsun-starter-datasource` plus Outbox and OTLP fixes. See [Core overview](/en/core/) |
+| mugsun-boot | Adds six-dialect `V18`/`V19` and tracking `T5`, per-tenant audit chains, PG 5-table monthly partitions (`scripts/pg-enable-log-partitions.sql`), layered AppCDS Dockerfile, hardened `@ReadOnly` split, and AST domain boundary guard. See [Backend overview](/en/boot/) |
+| mugsun-cloud | Removes `src/boot/` mirrors and normalizes all 25 modules to `com.mugsun.cloud.*`; 6 core + 4 optional services, 8 isolated DBs, Outbox, Redis Pub/Sub sync, Cell gateway, `MUGSUN_SYSTEM_ROLE`, AppCDS, and minimal K8s profile. See [Microservices](/en/cloud/) |
+| mugsun-pc | Upgrades the cloud governance dashboard with Outbox stats, one-click DLQ replay, `76×` faster paginated log drawer, and 1080 unit tests. See [Admin console](/en/pc/) |
+
 ## 1.0.0 (2026-12-26)
 
 First unified `1.0.0` GA release across all public mugsun repositories under the MIT License.
@@ -40,6 +51,7 @@ Review these points when deploying `1.0.0` or moving from an earlier development
 | Repository | Links |
 | --- | --- |
 | mugsun-boot | [Releases](https://github.com/mugsun/mugsun-boot/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-boot/blob/main/CHANGELOG.md) |
+| mugsun-cloud | [CHANGELOG](https://github.com/mugsun/mugsun-cloud/blob/main/CHANGELOG.md) |
 | mugsun-core | [Releases](https://github.com/mugsun/mugsun-core/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-core/blob/main/CHANGELOG.md) |
 | mugsun-pc | [Releases](https://github.com/mugsun/mugsun-pc/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-pc/blob/main/CHANGELOG.md) |
 | mugsun-track | [Releases](https://github.com/mugsun/mugsun-track/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-track/blob/main/CHANGELOG.md) |

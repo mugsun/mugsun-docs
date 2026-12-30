@@ -42,7 +42,7 @@
 
 </details>
 
-本站托管 Mugsun 全栈中英文文档（253 页中文与 253 页英文一一对应），并随构建生成 `llms.txt` 与在线演示。
+本站托管 Mugsun 全栈中英文文档（256 页中文与 256 页英文一一对应），并随构建生成 `llms.txt` 与在线演示。
 
 ## 60 秒本地预览与写作
 
@@ -99,7 +99,7 @@ pnpm run docs:preview
 
 ```mermaid
 flowchart LR
-  SRC["中英 Markdown 与公共素材（506 页）"] --> BUILD["VitePress 2 构建与 llms.txt"]
+  SRC["中英 Markdown 与公共素材（512 页）"] --> BUILD["VitePress 2 构建与 llms.txt"]
   BUILD --> CI["Docs CI 行宽、死链与安全门禁"]
   CI --> DEPLOY["阿里云原子发布（mugsun.com）"]
 ```
@@ -110,8 +110,9 @@ flowchart LR
 | --- | --- | --- |
 | `guide/` | [快速开始](https://mugsun.com/guide/getting-started) · [架构](https://mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、生产上线、压测、安全、信创、报错、FAQ 与升级（13 页×双语） |
 | `guide/benchmark.md` | [性能压测](https://mugsun.com/guide/benchmark) | 五大数据库三档规模压测基准、自适应交互图表 + 103 页明细矩阵 |
-| `core/` | [公共库文档](https://mugsun.com/core/) | `mugsun-core`（`v1.0.0`）Maven BOM、核心工具包与 16 个 Starter |
-| `boot/` | [后端文档](https://mugsun.com/boot/) | `mugsun-boot`（`v1.0.0`）权限、多租户、工作流、GIS、AI 与六库方言（40 页×双语） |
+| `core/` | [公共库文档](https://mugsun.com/core/) | `mugsun-core`（`v1.0.0`，主干 `1.1.0`）Maven BOM、工具包与 17 个 Starter |
+| `boot/` | [后端文档](https://mugsun.com/boot/) | `mugsun-boot`（`v1.0.0`）权限、多租户、工作流、GIS、AI、分链审计与六库方言（40 页×双语） |
+| `cloud/` | [微服务文档](https://mugsun.com/cloud/) | `mugsun-cloud` 6 核心 + 4 可选领域服务、8 物理分库、Outbox、Cell 单元化与极简 K8s（2 页×双语） |
 | `pc/` | [管理后台文档](https://mugsun.com/pc/) | `mugsun-pc`（`v1.0.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
 | `track/` | [埋点 SDK 文档](https://mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
 | `uniappx/` | [组件库文档](https://mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.1.0`）`ms-ui` 蒸汽模式五端组件与场景模板（162 页×双语） |
@@ -119,7 +120,7 @@ flowchart LR
 | `start/` | [项目生成器](https://mugsun.com/start/) | `mugsun-start`（`1.1.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
 | `demo.md` & `public/` | [在线演示页](https://mugsun.com/demo) · [H5 组件演示](https://mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
 | `.vitepress/config/` | [llms.txt](https://mugsun.com/llms.txt) · [en/llms.txt](https://mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
-| `en/` | [English Site](https://mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（253 页） |
+| `en/` | [English Site](https://mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（256 页） |
 | `docs/STYLE.md` | 仓库内部 | 文档写作硬指标、术语口径、截图规范与提交前自查清单 |
 
 ## 自动化文档质量门禁
@@ -136,15 +137,16 @@ flowchart LR
 
 | 仓库 | 版本 | 定位 |
 | --- | --- | --- |
-| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v1.0.0` | Spring Boot 4 模块化后端（权限、多租户、工作流、埋点、GIS、AI，六库方言） |
-| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.0.0` | Vue 3.5 + Vite 7 + Element Plus 管理后台，动态菜单权限与亮暗双主题 |
-| [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central 公共基座（BOM + 零 Spring 工具包 + 16 个 Spring Boot 4 Starter） |
+| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v1.0.0` | Spring Boot 4 模块化后端（权限、多租户、读写分离、按租户分链、AppCDS 与六库方言） |
+| [mugsun-cloud](https://github.com/mugsun/mugsun-cloud) | `main` | 自治领域微服务版（6 核心 + 4 可选、8 物理分库、Outbox、Cell 单元化、AppCDS 与极简 K8s） |
+| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.0.0` | Vue 3.5 + Vite 7 + Element Plus 管理后台，动态菜单权限、云治理驾驶舱与亮暗双主题 |
+| [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.0.0` | Maven Central 公共库（BOM + 零 Spring 工具包 + 16 个 Starter；主干 `1.1.0` 增读写分离） |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.0` | 原生 uni-app x 蒸汽模式五端 UI 组件库（137 核心 + 6 合规 + 8 扩展，共 151 组件 + 9 套场景模板） |
 | `mugsun-app`（暂未公开） | `1.0.0` | 蒸汽模式五端跨端移动应用基座（17 个应用页 + 4 Tab、离线队列与 10 工具 MCP 服务，[文档](https://mugsun.com/app/)） |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.0.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 12 套 Agent Skills 工程化协作技能包（含 `mugsun-ui`，覆盖规划、设计、迁移、调试、TDD、巡检、审查、文档与提交） |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.0.0` | 13 套 Agent Skills 工程化协作技能包（含 `mugsun-ui`、`mugsun-article`，覆盖规划、设计、迁移、调试、TDD、巡检、审查、文档与提交） |
 
 > ⭐ **100% MIT 开源，无加密包、无商业墙。** 如果文档帮你省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。
 

@@ -54,8 +54,13 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 ![操作日志哈希链验真弹窗，逐条校验 SM3 链与 SM2 签名](/screenshots/features/log-oper-verify.png)
 
 - 每条记录计算 `record_hash = SM3(业务字段 || prev_hash)`，并用独立 SM2 审计密钥签名。
-- 多实例写入在事务内串行锁链头防止分叉，后台一键验真即可定位首条被删改主键（MySQL 8.4 实测 166/166）。
+- 六方言 `V19` 新增 `sys_oper_log_tenant_chain`，按租户独立持行锁与截断锚点，消除全局单行锁竞争。
+- 支持全局与单租户独立验链定位篡改，PG 5 表月分区清理时自动保全各租户最新链锚点。
 - `SecurityComplianceService` 对照等保 2.0 三级（GB/T 22239-2019）输出实时合规自检报告。
+
+微服务版另提供 Zero-Trust 2.0 防线，强化内部与入口安全。
+
+具体含 `/inner/**` 双向 HMAC 与 Nonce 防重放、网关 WS 校验及 Cell 严格隔离。
 
 自检项覆盖生产守卫 `ProdHardeningGuard`、Argon2id、SM4-GCM、TOTP、SSRF 拦截与审计链状态。
 
@@ -71,9 +76,9 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 
 | 门禁类型 | 工具与标准 | 实测结果 |
 | --- | --- | --- |
-| 后端单元测试 | JUnit 5 + jqwik 属性测试 | 364 个测试类，1,465+ 用例 CI 全绿 |
-| 核心安全变异测试 | PITest（13 个高危安全核心类） | **100%** 变异覆盖率与 **100%** 测试强度 |
-| 前端核心变异测试 | StrykerJS（`http/error.ts`、`http/lang.ts`） | **90%** 熔断门禁（高优线 95%），919 项单测（106 个测试文件） |
+| 后端单元测试 | JUnit 5 + jqwik 属性测试 | `mugsun-boot` 2,043 用例与 `mugsun-cloud` 1,622 用例全绿 |
+| 核心安全变异测试 | PITest（安全核心类 + 网关/RPC/Common） | **100%** 变异覆盖率（`boot` 551/551、`cloud` 424/424） |
+| 前端核心变异测试 | StrykerJS（`http/*`、`modules/cloud/api.ts`） | **90%** 熔断门禁（实测 `94.64%`），1080 项单测（136 个测试文件） |
 | 静态安全扫描 | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`，零告警阻断合并 |
 | 依赖与镜像安全 | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVE，0 硬编码密钥 |
 | 供应链溯源 | CycloneDX SBOM + Sigstore OIDC Attestation | 构建产物随 CI 自动签名存证 |

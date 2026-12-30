@@ -17,10 +17,11 @@ PostgreSQL and Redis are the only default runtime dependencies, with clean Maven
 
 | Repository | Responsibility | Delivery |
 | --- | --- | --- |
-| [mugsun-boot](/en/boot/) | Core platform plus optional analytics, GIS, and AI modules with Flyway migrations | Single JAR, HTTP `8080` |
+| [mugsun-boot](/en/boot/) | Core monolith plus optional analytics, GIS, and AI modules with Flyway migrations | Single JAR, HTTP `8080` |
+| [mugsun-cloud](/en/cloud/) | 6 core + 4 optional autonomous services, 8 isolated DBs, Outbox, and Cell routing | 10 images, gateway `8080` |
 | [mugsun-pc](/en/pc/) | Admin console with backend-driven menus, routes, and button permissions | SPA, dev port `3006` |
 | [@mugsun/track-web](/en/track/) | Browser product analytics SDK, decoupled from admin console | npm `@mugsun/track-web` |
-| [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 16 Starters | Maven Central `com.mugsun` |
+| [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 16+ Starters | Maven Central `com.mugsun` |
 | [ms-ui](/en/uniappx/) | uni-app x Vapor-mode component library, backend-agnostic | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) |
 | [mugsun-app](/en/app/) | Five-platform mobile app starter with auth, compliance, offline queue, and AI scaffolds | 12-page starter shell (`mock` / `rest` / `mugsun-boot`) |
 | [mugsun-start](/en/start/) | Four-mode scaffolding, local containers, and live preview | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
@@ -33,9 +34,26 @@ The admin console communicates purely over HTTP (`/api`) and has zero dependency
 
 Default deployments separate the primary business database `mugsun` from the analytics database `mugsun_track`.
 
-- Primary single-baseline `V1__baseline.sql` ships in six dialect directories covering PG/KingbaseES, MySQL, openGauss, DM8, Oracle, and SQL Server.
-- Analytics ships `T1__baseline.sql` for PostgreSQL and MySQL 8, with monthly table partitioning on PostgreSQL.
+- After frozen `V1__baseline.sql`, six dialects ship matching `V18` performance indexes and `V19` per-tenant audit chain migrations.
+- Analytics ships `T1__baseline.sql` and `T5__track_perf_indexes.sql` for PostgreSQL and MySQL 8, with monthly partitioning on PostgreSQL.
+- On PostgreSQL, `scripts/pg-enable-log-partitions.sql` upgrades the five high-volume main log tables to native monthly partitions.
 - Redis powers Sa-Token sessions, JetCache distributed caching, distributed locks, dynamic rate limits, and WebSocket broadcast.
+- `@ReadOnly` read/write splitting combines 2s write-sticky primary routing and active replica health checks for zero-500 failover on standby outages.
+
+`mugsun-boot` enforces acyclic domain boundaries via `DomainModuleBoundaryGuardTest` using JDK AST scanning.
+
+## Monolith to microservices evolution
+
+Start with `mugsun-boot` for minimal ops overhead. When teams need independent domain deploys or Cell-based VIP tenant isolation, move cleanly to [mugsun-cloud](/en/cloud/).
+
+| Dimension | Monolith (`mugsun-boot`) | Microservices (`mugsun-cloud`) |
+| --- | --- | --- |
+| Process topology | 1 executable JAR (optional modules trimmed by profile) | 6 required core + 4 optional services (25 modules) |
+| Data ownership | Main DB + Track DB with `@ReadOnly` read/write split | 8 isolated domain databases + Transactional Outbox |
+| Code maintenance | AST-guarded modular monolith | Independent `com.mugsun.cloud.*` repos, zero copy sync |
+| Scaling primitives | Horizontal replicas + Redis Pub/Sub + PG log partitions | `MUGSUN_SYSTEM_ROLE`, Cell gateway, minimal K8s profile |
+
+All 652 `mugsun-pc` endpoints and `/ws/message` stay 100% compatible across both topologies.
 
 See [Xinchuang & multi-DB](/en/guide/xinchuang) for database verification tiers and switching commands.
 
@@ -102,9 +120,9 @@ In `mugsun-pc`, set `VITE_ENABLE_GIS`, `VITE_ENABLE_TRACK`, or `VITE_ENABLE_AI` 
 
 <div class="ms-cards">
 
+- [Microservices overview](/en/cloud/) Explore `mugsun-cloud` 6 core + 4 optional topology, 8 DBs, and Cell routing.
 - [Performance benchmarks](/en/guide/benchmark) See how this architecture behaves at 10M rows and 200 VUs.
 - [Security & quality](/en/guide/security) Explore GM/T crypto, tenant isolation, and CI quality gates.
 - [Xinchuang & multi-DB](/en/guide/xinchuang) Review the 7-database matrix and ARM64 validation.
-- [Backend overview](/en/boot/) Start building your first business module in `mugsun-boot`.
 
 </div>

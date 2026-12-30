@@ -57,7 +57,9 @@ Infrastructure and observability variables read under `prod`:
 | `FILE_STORAGE_PATH` / `FILE_DOMAIN` | `/var/lib/mugsun/files/` / — | Local storage directory and public file domain |
 | `MUGSUN_FRONT_URL` | Required in prod (`http://localhost:3006` in dev) | Admin console origin for OAuth callbacks and WebSocket origin checks |
 | `MUGSUN_LOG_FORMAT` | `plain` | Console log format: `plain` or `json` (Spring Boot 4 native ECS JSON) |
+| `MUGSUN_LOG_PARTITION_ENABLED` | `true` | Auto-detect & maintain PG monthly log partitions (`PREBUILD_MONTHS=3`, `CRON=0 15 2 * * ?`) |
 | `MUGSUN_OTLP_ENABLED` / `MUGSUN_OTLP_ENDPOINT` | `false` / `http://localhost:4318/v1/traces` | Exports HTTP & virtual-thread spans over OTLP HTTP |
+| `mugsun.datasource.read-replica.enabled` | `false` | Enables `@ReadOnly` replica routing (`keys`, 2s `write-sticky-ms`, `fallback-to-primary-on-error`) |
 | `mugsun.websocket.sender-type` | `redis` | WebSocket fan-out: `redis` (multi-instance Pub/Sub) or `local` (single node) |
 
 When overriding `jetcache.remote.default`, keep `type: redis.lettuce` and `broadcastChannel: mugsun` at the same YAML level—never write an empty map.

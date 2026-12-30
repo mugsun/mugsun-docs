@@ -62,7 +62,7 @@ Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend 
 | `pnpm dev` / `pnpm serve` | Start the Vite dev server / preview the `dist/` bundle |
 | `pnpm build` / `pnpm typecheck` | Type-check and build / type-check only |
 | `pnpm gen:api` | Generate `src/types/api/openapi.d.ts` from `/v3/api-docs` |
-| `pnpm test` | Run Vitest unit and property tests (919 tests) |
+| `pnpm test` | Run Vitest unit and property tests (1080 tests) |
 | `pnpm test:mutation` | Run StrykerJS mutation tests (90% threshold on HTTP error & i18n) |
 | `pnpm test:ui-check` | Run backend-free [UI self-check](/en/pc/ui-check) (ZH/EN × light/dark) |
 | `pnpm test:smoke` | Live golden smoke test (zero mock: login, WS handshake, core pages) |

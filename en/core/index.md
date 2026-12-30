@@ -1,6 +1,6 @@
 # Core overview
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—18 modules in total (1 BOM, 1 Spring-free tool library, and 16 Starters).
+[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—18 modules in `1.0.0` (1 BOM, 1 Spring-free tool library, and 16 Starters), growing to 19 modules on `main` (`1.1.0`).
 
 Instead of copy-pasting response wrappers, global error handlers, 64-bit safe JSON rules, distributed locks, i18n, and API crypto across projects, import `mugsun-bom` once and pick the starters you need.
 
@@ -100,26 +100,27 @@ Common failures are handled globally without boilerplate in controllers:
 
 Uncaught exceptions also notify `ErrorLogListener`. Register a bean implementing this interface to persist error logs in your own store.
 
-## All 18 modules
+## All 18 / 19 modules
 
-The repository ships 1 BOM, 1 Spring-free tool library, and 16 Starters. Every default bean can be overridden by declaring a bean of the same type.
+Maven Central `1.0.0` ships 1 BOM, 1 Spring-free tool library, and 16 Starters; `main` (`1.1.0`) adds `mugsun-starter-datasource`. Every default bean can be overridden by declaring a bean of the same type.
 
 | Module | Role |
 | --- | --- |
-| `mugsun-bom` | Pins versions for all 18 artifacts and core third-party dependencies |
+| `mugsun-bom` | Pins versions for all modules and core third-party dependencies |
 | `mugsun-core-tool` | `R` response wrapper, business exceptions, tree helpers, and cross-module context SPI (zero Spring deps) |
 | `mugsun-starter-web` | Global exception handler, Jackson 3 safe integer serialization, `@MugsunView`, auth annotations, and SM4-GCM API crypto |
 | `mugsun-starter-mybatis` | MyBatis-Flex setup, `BaseEntity`, and cross-dialect unique-constraint handling |
+| `mugsun-starter-datasource` | (New in `1.1.0`) Declarative `@ReadOnly` read/write split, `WriteStickyFilter`, and `ReadReplicaHealthTracker` failover |
 | `mugsun-starter-lock` | [Distributed locks](#lock) via annotation or `LockTemplate`, falling back to local locks without Redis |
 | `mugsun-starter-i18n` | [Internationalization](#i18n) translating response messages by `Accept-Language` without rewriting Chinese strings |
 | `mugsun-starter-cache` | JetCache Redis URI assembly, dev fallback without Redis, and `RedisScanSupport` |
 | `mugsun-starter-excel` | FastExcel import/export with streaming output and `ExcelRowHook` |
 | `mugsun-starter-doc` | Zero-boilerplate SpringDoc OpenAPI grouping, disabled by default in production |
 | `mugsun-starter-observability` | Fail-closed Actuator endpoint gating and `LogSecretsMasking` log redaction |
-| `mugsun-starter-trace` | W3C `traceparent` and `X-Trace-Id` propagation across Servlet, WebFlux, and `RestClient` |
+| `mugsun-starter-trace` | W3C `traceparent` and `X-Trace-Id` propagation across Servlet, WebFlux, `RestClient`, and OTLP bridging |
 | `mugsun-starter-http` | Declarative HTTP client on `HttpServiceProxyFactory` with retries and bulkheads |
 | `mugsun-starter-mq` | Unified messaging facade (off by default) for local dispatch, Redis Stream groups, and cluster broadcast |
-| `mugsun-starter-tx` | Distributed transaction facade (off by default): local bridge, Transactional Outbox, and Seata XID propagation |
+| `mugsun-starter-tx` | Distributed transaction facade (off by default): local bridge, Transactional Outbox (`relay-enabled`), and Seata XID |
 | `mugsun-starter-xss` | Jsoup-based form and JSON inbound XSS filter (off by default) with `@XssIgnore` |
 | `mugsun-starter-holidays` | Statutory holiday and workday calendar with YAML defaults and dynamic overrides |
 | `mugsun-starter-cloud` | Spring Cloud, Nacos, OpenFeign, and Sentinel integration module |
@@ -127,16 +128,16 @@ The repository ships 1 BOM, 1 Spring-free tool library, and 16 Starters. Every d
 
 ### Core versions managed by the BOM
 
-`mugsun-bom` `1.0.0` pins the platform dependency baseline and enforces build-time Maven Enforcer rules blocking Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
+`mugsun-bom` `1.0.0` is published on Maven Central; `main` (`1.1.0`) advances the baseline to Spring Boot `4.1.4`. Build-time Maven Enforcer rules block Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
 
-| Category | Components and pinned versions |
+| Category | Components and pinned versions (`1.0.0` / main `1.1.0`) |
 | --- | --- |
-| Platform | Spring Boot `4.1.3`, JDK `21`, Tomcat `11.0.29` |
-| Serialization | Jackson 3 `3.1.8` (primary pipeline), Jackson 2 `2.21.8` (middleware compatibility only) |
+| Platform | JDK `21`, Spring Boot `4.1.3` / `4.1.4`, Tomcat `11.0.29` / `11.0.30` |
+| Serialization | Jackson 3 `3.1.8` / `3.1.9` (primary), Jackson 2 `2.21.8` / `2.21.9` (middleware only) |
 | Data & cache | MyBatis-Flex `1.11.8`, JetCache `2.7.9` |
 | Auth & security | Sa-Token `1.46.0`, BouncyCastle `1.85.2` (`jdk18on`), Jsoup `1.23.2` |
 | Business engines | Warm-Flow `1.8.9`, PowerJob `5.1.7`, LiteFlow `2.16.3`, FastExcel `1.3.0` |
-| Resilience & test | Resilience4j `2.4.0`, SpringDoc `3.1.1`, jqwik `1.9.3` |
+| Cloud & test | Spring Cloud `2025.1.5`, Nacos `3.2.4`, Resilience4j `2.4.0`, SpringDoc `3.1.1`, jqwik `1.9.3` |
 
 ## Base entity and common utilities
 

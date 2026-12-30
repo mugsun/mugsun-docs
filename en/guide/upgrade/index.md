@@ -14,12 +14,13 @@ Baseline versions for the `1.0.0` GA release (2026-12-26):
 
 | Repository | Current version | git tag | Distribution |
 | --- | --- | --- | --- |
-| mugsun-core | `1.0.0` | `v1.0.0` | Maven Central (`com.mugsun`) |
+| mugsun-core | `1.0.0` (main `1.1.0`) | `v1.0.0` | Maven Central (`com.mugsun`) |
 | mugsun-boot | `1.0.0` | `v1.0.0` | GitHub Releases / Docker Compose |
+| mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.0.0` | `v1.0.0` | GitHub Releases / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
 | mugsun-uniappx-ui | `1.1.0` (`ms-ui 1.1.0`) | `v1.1.0` | GitHub Releases / DCloud Plugin Market |
-| mugsun-docs | `1.0.0` | `v1.0.0` | [docs.mugsun.com](https://docs.mugsun.com/en/) |
+| mugsun-docs | `1.0.0` | `v1.0.0` | [mugsun.com](https://mugsun.com/en/) |
 
 Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1, and Jackson 3.
 
@@ -29,6 +30,7 @@ Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1,
 
 ## Topic guides
 
+- [Microservices Deployment](/en/cloud/deploy): 6 core + 4 optional services, 8 DBs, AppCDS, Cell routing, and minimal K8s.
 - [Production & go-live](/en/guide/production): key generation, Nginx WebSocket/SSE rules, JVM/DB tuning, and pre-launch checklist.
 - [Spring Boot 4 & Jackson 3](./spring-boot-4): renamed artifacts, moved packages, and Jackson 3 serialization rules for custom extensions.
 - [Backend upgrade guide](/en/boot/upgrade): single-baseline setup, multipart allowlist, self-registration defaults, and permission codes.
@@ -48,7 +50,9 @@ Both `mugsun-core 1.0.0` and `mugsun-boot 1.0.0` target JDK 21, Spring Boot 4.1,
 | Oracle 19c+ / 23c | `db/migration-oracle/V1__baseline.sql` |
 | SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` |
 
-The analytics module ships `T1__baseline.sql` for PostgreSQL (`db/track/migration/`) and MySQL 8 (`db/track/migration-mysql/`).
+The analytics module ships `T1__baseline.sql` and `T5__track_perf_indexes.sql` for PostgreSQL and MySQL 8.
+
+On top of frozen `V1__baseline.sql`, all six main-DB dialects ship incremental `V18__dba_perf_indexes.sql` and `V19__tenant_audit_chain.sql`.
 
 Databases created by early pre-release snapshots cannot be migrated in place; recreate an empty DB per [Backend upgrade guide](/en/boot/upgrade#baseline).
 

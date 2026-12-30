@@ -11,6 +11,10 @@
       "path": "../mugsun-boot",
       "lastSyncedSha": "1ffc631884948dfb2c729c065fdf0f08ee6c155b"
     },
+    "mugsun-cloud": {
+      "path": "../mugsun-cloud",
+      "lastSyncedSha": ""
+    },
     "mugsun-app": {
       "path": "../mugsun-app",
       "lastSyncedSha": "3296fb0009ba9a05d2de04f6f4778117c45b59a1"
@@ -341,6 +345,32 @@
       ],
       "homepageSections": [
         "products"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "cloud-arch-deploy",
+      "repo": "mugsun-cloud",
+      "globs": [
+        "pom.xml",
+        "docs/**",
+        "deploy/docker/**",
+        "deploy/k8s/**",
+        "deploy/nacos/**",
+        "README*.md"
+      ],
+      "docs": [
+        "cloud/*.md",
+        "en/cloud/*.md",
+        "index.md",
+        "en/index.md",
+        "guide/architecture.md",
+        "en/guide/architecture.md"
+      ],
+      "homepageSections": [
+        "products",
+        "paths",
+        "footer"
       ],
       "screenshots": []
     },

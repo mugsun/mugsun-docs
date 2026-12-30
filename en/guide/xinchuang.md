@@ -81,20 +81,23 @@ PostgreSQL uses the default package, openGauss 6.0 pairs the default JAR with `o
 
 ### Initialize the baseline schema
 
-PostgreSQL, MySQL, DM8, KingbaseES, Oracle, and SQL Server execute `V1__baseline.sql` automatically via Flyway at startup.
+PostgreSQL, MySQL, DM8, KingbaseES, Oracle, and SQL Server execute `V1`, `V18`, and `V19` automatically via Flyway at startup.
 
-For openGauss, community Flyway sends `SET ROLE` without a password, which openGauss rejects. Load the baseline via `gsql` on a `DBCOMPATIBILITY 'PG'` database:
+For openGauss, community Flyway sends `SET ROLE` without a password, which openGauss rejects. Load the baseline and incremental migrations in order via `gsql` on a `DBCOMPATIBILITY 'PG'` database:
 
 ```bash
-gsql -d mugsun -U <username> \
-  -f mugsun-boot-core/src/main/resources/db/migration-og/V1__baseline.sql \
-  -1 -v ON_ERROR_STOP=1
+for f in V1__baseline.sql V18__dba_perf_indexes.sql V19__tenant_audit_chain.sql; do
+  gsql -d mugsun -U <username> \
+    -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
+    -1 -v ON_ERROR_STOP=1
+done
 ```
 
 Because the bundled PostgreSQL driver fails openGauss 6.0 default auth with `Invalid SCRAM client initialization`, prepend `org.opengauss:opengauss-jdbc:6.0.0` on startup:
 
 ```bash
 # Keep jdbc:postgresql://... as the JDBC URL and disable Flyway auto-migration
+# For batch writes, set batchMode=off&reWriteBatchedInserts=true (never enable both together)
 java -cp opengauss-jdbc-6.0.0.jar:mugsun-boot.jar \
   org.springframework.boot.loader.launch.JarLauncher \
   --spring.flyway.enabled=false
@@ -105,6 +108,20 @@ java -cp opengauss-jdbc-6.0.0.jar:mugsun-boot.jar \
 Apply the strict-ACID parameter baseline for your database from `mugsun-boot/deploy/db-tuning/` and restart.
 
 </div>
+
+## Domestic Database Tuning & Cold-Start Proof
+
+Combined `V18` index and kernel tuning across a 270,521-row identical workload on the ARM64 node produced the following verified gains:
+
+| Domestic DB | Key Tuning Actions | Measured Query & Startup Gains |
+| --- | --- | --- |
+| openGauss 6.0 | Disable `enable_alarm` & idle collectors, `random_page_cost=1.1`, JDBC `batchMode=off&reWriteBatchedInserts=true` | Idle CPU `-90%`; workflow history `40.13×` (P95 `6.7 ms`); Exploded JAR + AppCDS startup `-41.1%` |
+| Dameng DM8 | Right-size buffers, `TEMP_SIZE=256`, `SORT_BUF_SIZE=64`, `TOP_ORDER_OPT_FLAG=0` + `CALL SP_CLEAR_PLAN_CACHE()` | 4-table todo join `17.27×` (P95 `4.4 s → 153 ms`); fuzzy search `5.88×`; history `16.51×` |
+| KingbaseES V9 | `shared_buffers=2GB`, trim `shared_preload_libraries`, `archive_mode=off` | Workflow history `53.17×` (P95 `4.2 ms`); user paging `2.01×`; 500-row batch write `+69.4%` |
+
+After setting `TOP_ORDER_OPT_FLAG=0` online in Dameng DM8, always run `CALL SP_CLEAR_PLAN_CACHE()` so cached `PreparedStatement` plans recompile immediately.
+
+Scoping `@Aspect` pointcuts to `com.mugsun..*`, disabling unused Redis repository scans, and adopting layered AppCDS also cut native PG 16 cold startup from `22.5 s` to `11.3 s` (`-49.9%`).
 
 ## Feature Boundaries and Automatic Fallbacks
 

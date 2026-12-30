@@ -81,20 +81,23 @@ PG 用默认包，openGauss 6.0 用默认包前置 `opengauss-jdbc`，其余库�
 
 ### 初始化基线表结构
 
-PostgreSQL、MySQL、达梦、金仓、Oracle 与 SQL Server 均由 Flyway 启动时自动执行 `V1__baseline.sql`。
+PostgreSQL、MySQL、达梦、金仓、Oracle 与 SQL Server 均由 Flyway 自动执行 `V1`、`V18` 与 `V19` 迁移。
 
-openGauss 会拒绝 Flyway 发送的 `SET ROLE`，须先用 `gsql` 导入基线（库模式 `DBCOMPATIBILITY 'PG'`）：
+openGauss 会拒绝 Flyway 的 `SET ROLE`，须先用 `gsql` 依序导入基线与增量（`DBCOMPATIBILITY 'PG'`）：
 
 ```bash
-gsql -d mugsun -U <用户名> \
-  -f mugsun-boot-core/src/main/resources/db/migration-og/V1__baseline.sql \
-  -1 -v ON_ERROR_STOP=1
+for f in V1__baseline.sql V18__dba_perf_indexes.sql V19__tenant_audit_chain.sql; do
+  gsql -d mugsun -U <用户名> \
+    -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
+    -1 -v ON_ERROR_STOP=1
+done
 ```
 
 内置 PG 驱动连 openGauss 6.0 会报 SCRAM 错误，启动须前置 `opengauss-jdbc:6.0.0`：
 
 ```bash
 # JDBC URL 仍写 jdbc:postgresql://...，并关闭 Flyway 自动迁移
+# 如需批量写入优化，须同时设 batchMode=off&reWriteBatchedInserts=true（严禁两者同开）
 java -cp opengauss-jdbc-6.0.0.jar:mugsun-boot.jar \
   org.springframework.boot.loader.launch.JarLauncher \
   --spring.flyway.enabled=false
@@ -102,9 +105,23 @@ java -cp opengauss-jdbc-6.0.0.jar:mugsun-boot.jar \
 
 ### 套用对应生产调优模板
 
-五套千万级实测严格持久化参数模板位于 `mugsun-boot/deploy/db-tuning/`，按目标库直接套用并重启。
+五套严格持久化参数模板位于 `mugsun-boot/deploy/db-tuning/`，按目标库直接套用并重启。
 
 </div>
+
+## 信创三库专项调优与冷启实证
+
+针对 ARM64 节点上 270,521 行同规模业务负载与 `V18` 索引联合调优，三款国产库关键实测跃升如下：
+
+| 国产库 | 核心调优要点 | 关键查询与冷启实证 |
+| --- | --- | --- |
+| openGauss 6.0 | 关 `enable_alarm` 等空转采集、`random_page_cost=1.1`、JDBC 配 `batchMode=off&reWriteBatchedInserts=true` | 空载 CPU 降约 `90%`；审批历史 `40.13×`（P95 `6.7 ms`）；展开 JAR + AppCDS 冷启 `-41.1%` |
+| 达梦 DM8 | 修正内存超分、`TEMP_SIZE=256`、`SORT_BUF_SIZE=64`、`TOP_ORDER_OPT_FLAG=0` 加 `CALL SP_CLEAR_PLAN_CACHE()` | 审批待办 4 表联查 `17.27×`（P95 `4.4 s → 153 ms`）；模糊搜索 `5.88×`；审批历史 `16.51×` |
+| 金仓 V9 | `shared_buffers=2GB`、精简 `shared_preload_libraries`、关伪归档 `archive_mode=off` | 审批历史 `53.17×`（P95 `4.2 ms`）；用户分页 `2.01×`；500 行批写 `+69.4%` |
+
+达梦在线调整 `TOP_ORDER_OPT_FLAG=0` 后须紧跟 `CALL SP_CLEAR_PLAN_CACHE()`，避免旧执行计划残留。
+
+冷启层面收紧切面边界、停用无用 Redis 扫描并引入分层 AppCDS，原生节点冷启降 `49.9%`（`22.5 → 11.3 s`）。
 
 ## 功能边界与自动回退
 

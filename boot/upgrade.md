@@ -18,7 +18,7 @@
 
 `1.0.0` 将碎片脚本合并为单基线：主库六方言均为 `V1__baseline.sql`，埋点库为 `T1__baseline.sql`。
 
-主库另保留非事务 Java 迁移 `V17__gis_feature_wrap_index`，埋点库保留 `T4`。
+主库另含 Java 迁移 `V17` 及六方言增量 `V18` 索引与 `V19` 分链审计，埋点库含 `T4` 与 `T5`。
 
 从 `1.0.0` 起已发布基线保持冻结，后续表结构演进均按更高版本号增量脚本递增。
 
@@ -43,12 +43,14 @@
 
 社区版 Flyway 会发送 openGauss 拒绝的 `SET ROLE`，因此须手工导入基线。
 
-请先建 `DBCOMPATIBILITY 'PG'` 数据库，再用 `gsql` 执行：
+请先建 `DBCOMPATIBILITY 'PG'` 数据库，再用 `gsql` 依次执行基线与增量脚本：
 
 ```bash
-gsql -d mugsun -U <用户名> \
-  -f mugsun-boot-core/src/main/resources/db/migration-og/V1__baseline.sql \
-  -1 -v ON_ERROR_STOP=1
+for f in V1__baseline.sql V18__dba_perf_indexes.sql V19__tenant_audit_chain.sql; do
+  gsql -d mugsun -U <用户名> \
+    -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
+    -1 -v ON_ERROR_STOP=1
+done
 ```
 
 内置 PG 驱动连 openGauss 6.0 会触发 SCRAM 认证失败。

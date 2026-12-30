@@ -304,10 +304,16 @@ landing:
     items:
       - name: mugsun-boot
         role: 后端 · 1.0.0
-        text: 单体模块化 JAR，内置权限、多租户、工作流、8 类对象存储与三大可选模块。
+        text: 单体模块化 JAR，内置权限、多租户、读写分离、按租户分链审计、AppCDS 与三大可选模块。
         tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /boot/
         repo: https://github.com/mugsun/mugsun-boot
+      - name: mugsun-cloud
+        role: 微服务 · 领域自治
+        text: 6 核心必选 + 4 可选服务、默认 8 物理分库、Outbox、Cell 单元化、AppCDS 与极简 K8s。
+        tags: [Spring Cloud, Nacos 3, Outbox, AppCDS]
+        link: /cloud/
+        repo: https://github.com/mugsun/mugsun-cloud
       - name: mugsun-pc
         role: 管理后台 · 1.0.0
         text: 覆盖 103 个实测页面，含工作台、系统管理、设计器、GIS、AI 与埋点分析看板。
@@ -333,7 +339,7 @@ landing:
         link: /app/
       - name: mugsun-core
         role: 公共库 · 1.0.0
-        text: 已发布 Maven Central，提供统一响应、异常、缓存与分布式锁等 16 套 Starter。
+        text: 已发布 Maven Central，提供统一响应、异常、缓存与锁等 16 套 Starter（主干 1.1.0 含读写分离）。
         tags: [BOM, Spring Boot 4 Starter]
         link: /core/
         repo: https://github.com/mugsun/mugsun-core
@@ -387,6 +393,8 @@ landing:
             link: /guide/getting-started
           - text: 架构
             link: /guide/architecture
+          - text: 微服务架构
+            link: /cloud/
           - text: 在线演示
             link: /demo
       - title: 评估性能、安全与信创
@@ -461,6 +469,9 @@ landing:
           - text: mugsun-boot
             note: 后端 1.0.0
             link: /boot/
+          - text: mugsun-cloud
+            note: 微服务
+            link: /cloud/
           - text: mugsun-pc
             note: 管理后台 1.0.0
             link: /pc/

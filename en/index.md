@@ -305,10 +305,16 @@ landing:
     items:
       - name: mugsun-boot
         role: Backend · 1.0.0
-        text: Single executable JAR with RBAC, 3-mode tenancy, workflows, 8 storage providers, and 3 optional modules.
+        text: Single executable JAR with RBAC, 3-mode tenancy, read/write split, tenant audit chains, AppCDS, and 3 optional modules.
         tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /en/boot/
         repo: https://github.com/mugsun/mugsun-boot
+      - name: mugsun-cloud
+        role: Microservices · Domain-Split
+        text: 6 core + 4 optional services, 8 isolated DBs, Outbox, Cell routing, AppCDS, and minimal K8s profile.
+        tags: [Spring Cloud, Nacos 3, Outbox, AppCDS]
+        link: /en/cloud/
+        repo: https://github.com/mugsun/mugsun-cloud
       - name: mugsun-pc
         role: Admin console · 1.0.0
         text: 103 verified pages covering system administration, visual designers, GIS, AI center, and analytics.
@@ -334,7 +340,7 @@ landing:
         link: /en/app/
       - name: mugsun-core
         role: Shared library · 1.0.0
-        text: Published on Maven Central with a BOM, core utilities, and 16 Spring Boot 4 Starters.
+        text: Published on Maven Central with a BOM, utilities, and 16 Starters (main 1.1.0 adds read/write split).
         tags: [BOM, Spring Boot 4 Starter]
         link: /en/core/
         repo: https://github.com/mugsun/mugsun-core
@@ -387,6 +393,8 @@ landing:
             link: /en/guide/getting-started
           - text: Architecture
             link: /en/guide/architecture
+          - text: Microservices
+            link: /en/cloud/
           - text: Live demo
             link: /en/demo
       - title: Evaluate performance, security & Xinchuang
@@ -461,6 +469,9 @@ landing:
           - text: mugsun-boot
             note: Backend 1.0.0
             link: /en/boot/
+          - text: mugsun-cloud
+            note: Microservices
+            link: /en/cloud/
           - text: mugsun-pc
             note: Console 1.0.0
             link: /en/pc/

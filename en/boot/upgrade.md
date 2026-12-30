@@ -16,7 +16,7 @@ This page covers `mugsun-boot` `1.0.0` GA: single-baseline migrations, security 
 
 ## Single baseline `V1__baseline.sql` {#baseline}
 
-`1.0.0` consolidates schema setup into one baseline per database: `V1__baseline.sql` across six main-DB dialect directories (plus non-transactional Java migration `V17__gis_feature_wrap_index`) and `T1__baseline.sql` (plus `T4`) for the tracking database.
+`1.0.0` consolidates schema setup into one baseline per database: `V1__baseline.sql` across six main-DB dialect directories (plus `V17`, `V18__dba_perf_indexes.sql`, and `V19__tenant_audit_chain.sql`) and `T1__baseline.sql` (plus `T4` and `T5__track_perf_indexes.sql`) for the tracking database.
 
 From `1.0.0` onward, released baselines are frozen and all future schema changes ship as higher-numbered incremental migrations.
 
@@ -37,12 +37,14 @@ Upgrade steps: back up data → recreate empty main and tracking DBs (for local 
 
 ### openGauss {#baseline-opengauss}
 
-Community Flyway's PostgreSQL driver issues `SET ROLE` which openGauss rejects. Import the baseline via `gsql` in a `DBCOMPATIBILITY 'PG'` database:
+Community Flyway's PostgreSQL driver issues `SET ROLE` which openGauss rejects. Import the baseline and incremental migrations in order via `gsql` in a `DBCOMPATIBILITY 'PG'` database:
 
 ```bash
-gsql -d mugsun -U <user> \
-  -f mugsun-boot-core/src/main/resources/db/migration-og/V1__baseline.sql \
-  -1 -v ON_ERROR_STOP=1
+for f in V1__baseline.sql V18__dba_perf_indexes.sql V19__tenant_audit_chain.sql; do
+  gsql -d mugsun -U <user> \
+    -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
+    -1 -v ON_ERROR_STOP=1
+done
 ```
 
 The bundled PostgreSQL driver fails SCRAM auth on openGauss 6.0. Prepend `opengauss-jdbc:6.0.0` ahead of the default JAR while keeping a `jdbc:postgresql://...` URL:

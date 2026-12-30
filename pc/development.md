@@ -62,7 +62,7 @@ Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 | `pnpm dev` / `pnpm serve` | 启动开发服务器 / 预览 `dist/` 构建产物 |
 | `pnpm build` / `pnpm typecheck` | TypeScript 类型检查并打包 / 仅类型检查 |
 | `pnpm gen:api` | 读取后端 `/v3/api-docs` 生成 `src/types/api/openapi.d.ts` |
-| `pnpm test` | 运行 Vitest 单元测试与属性测试（919 项） |
+| `pnpm test` | 运行 Vitest 单元测试与属性测试（1080 项） |
 | `pnpm test:mutation` | 运行 StrykerJS 变异测试（HTTP 错误与语言模块 90% 阈值） |
 | `pnpm test:ui-check` | 运行无后端 [UI 自检](/pc/ui-check)（中英 × 亮暗四组合） |
 | `pnpm test:smoke` | 真链路黄金冒烟（零 Mock，校验登录、WS 与核心页零报错） |

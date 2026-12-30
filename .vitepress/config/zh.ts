@@ -23,6 +23,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           {
             text: '生态模块',
             items: [
+              { text: '微服务（mugsun-cloud）', link: '/cloud/', activeMatch: '/cloud/' },
               { text: '埋点 SDK', link: '/track/', activeMatch: '/track/' },
               { text: 'Core 公共库', link: '/core/', activeMatch: '/core/' },
               { text: '生成器文档', link: '/start/', activeMatch: '/start/' },
@@ -239,6 +240,15 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         {
           text: '升级',
           items: [{ text: '升级指南', link: '/track/upgrade' }],
+        },
+      ],
+      '/cloud/': [
+        {
+          text: '微服务（mugsun-cloud）',
+          items: [
+            { text: '概述与架构', link: '/cloud/' },
+            { text: '部署、治理与压测', link: '/cloud/deploy' },
+          ],
         },
       ],
       '/core/': [
