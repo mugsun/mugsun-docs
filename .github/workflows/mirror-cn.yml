@@ -20,7 +20,7 @@ jobs:
   mirror:
     name: Mirror to CN hosts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,7 +54,8 @@ jobs:
           export GIT_ASKPASS="$ASKPASS"
           export GIT_TERMINAL_PROMPT=0
           REMOTE_URL="https://${MIRROR_HOST}/${MIRROR_ORG}/${REPO_NAME}.git"
-          git push --force "$REMOTE_URL" \
+          git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 \
+            push --force --verbose "$REMOTE_URL" \
             "refs/remotes/origin/main:refs/heads/main" \
             "refs/tags/*:refs/tags/*" 2>&1 | sed "s|${MIRROR_TOKEN}|***|g"
 
@@ -84,6 +85,7 @@ jobs:
           export GIT_ASKPASS="$ASKPASS"
           export GIT_TERMINAL_PROMPT=0
           REMOTE_URL="https://${MIRROR_HOST}/${MIRROR_ORG}/${REPO_NAME}.git"
-          git push --force "$REMOTE_URL" \
+          git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 \
+            push --force --verbose "$REMOTE_URL" \
             "refs/remotes/origin/main:refs/heads/main" \
             "refs/tags/*:refs/tags/*" 2>&1 | sed "s|${MIRROR_TOKEN}|***|g"
