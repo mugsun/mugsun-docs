@@ -7,6 +7,7 @@
 
 ## [Unreleased]
 
+- 同步 `mugsun-skills` 上游基线至 `af1b0f6`（技能复盘加固）
 - 重建 `public/demo/` 为 `ms-ui v1.1.3` 实时 H5 演示产物
 - 忽略 Python 字节码缓存并清理误追踪的 `scripts/__pycache__`
 - 同步 `ms-ui`、`mugsun-app` 与 `mugsun-skills` 至 `v1.1.3` 并刷新九仓基线
