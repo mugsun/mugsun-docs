@@ -71,7 +71,7 @@ Updates are scoped to `PROD_CONFIG`, `STAGING_CONFIG` and `DEV_CONFIG` without o
 
 ## Sync UI library and verify integrity lock
 
-The repository bundles `ms-ui`, `ms-kits` and `ms-webview`, all at version `1.1.2`.
+The repository bundles `ms-ui`, `ms-kits` and `ms-webview`, all at version `1.1.3`.
 
 `uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 384 files to prevent unintended edits.
 

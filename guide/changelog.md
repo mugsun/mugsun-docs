@@ -10,7 +10,7 @@ description: mugsun 1.1.0 与 1.0.0 全栈发布摘要及各仓库完整变更�
 
 ## 1.1.0（2026-12-30）
 
-全栈发布 `1.1.0`（`ms-ui` 同步至 `v1.1.2`），并升级 [demo.mugsun.com](https://demo.mugsun.com) 与 [start.mugsun.com](https://start.mugsun.com)：
+全栈发布 `1.1.0`（`ms-ui` 同步至 `v1.1.3`），并升级 [demo.mugsun.com](https://demo.mugsun.com) 与 [start.mugsun.com](https://start.mugsun.com)：
 
 | 仓库 | 关键变更 |
 | --- | --- |
@@ -18,8 +18,8 @@ description: mugsun 1.1.0 与 1.0.0 全栈发布摘要及各仓库完整变更�
 | mugsun-boot | 发布 `1.1.0` 与 GHCR 镜像，新增六方言 `V18`/`V19` 与埋点 `T5`、按租户分链审计、PG 5 表月分区、分层 AppCDS、`@ReadOnly` 读写分离与 AST 领域边界守卫，见[后端概述](/boot/) |
 | mugsun-cloud | 废除 `src/boot/` 与同步脚本，25 模块统一 `com.mugsun.cloud.*`；收敛为 6 核心 + 4 可选与 8 物理分库、Outbox、Redis Pub/Sub、Cell 单元化、`MUGSUN_SYSTEM_ROLE`、AppCDS 与极简 K8s，见[微服务概述](/cloud/) |
 | mugsun-pc | 发布 `1.1.0` 与 GHCR 镜像，新增 Outbox 状态与死信一键重放、日志抽屉分页提速 `76×`、修复反馈列宽与安全规则，单测增至 1080 项，见[管理后台](/pc/) |
-| ms-ui | 发布 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.1.2`（10 个 `uni_modules/ms-*` 同步至 `1.1.2`），补齐 `--ms-color-primary-text` 与 `ms-page` 默认主题跟随并更新 H5 演示，见 [ms-ui](/uniappx/) |
-| mugsun-app | 发布 `1.1.0`，同步 `ms-ui 1.1.2` 锁定基线并通过 129 项门禁与 28 项后端契约校验，见 [mugsun-app](/app/) |
+| ms-ui | 发布 [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.1.3`（10 个 `uni_modules/ms-*` 同步至 `1.1.3`），修复 Android 16 四项 P0 崩溃、补齐 `revokeMsConsent()` 与暗黑/窄屏/手势避让，见 [ms-ui](/uniappx/) |
+| mugsun-app | 发布 `1.1.0`，同步 `ms-ui 1.1.3` 锁定基线并通过全部门禁与后端契约校验，见 [mugsun-app](/app/) |
 | mugsun-start | 线上 [start.mugsun.com](https://start.mugsun.com) 切换至 `1.1.0` 上游归档与 `mugsun-bom:1.1.0`，见[项目生成器](/start/) |
 | mugsun-skills / 文档站 | 发布 `v1.1.0`，13 套 Agent Skills 零漂移同步新版规范，双语文档站与 H5 演示全量更新 |
 

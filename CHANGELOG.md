@@ -7,6 +7,7 @@
 
 ## [Unreleased]
 
+- 同步 `ms-ui`、`mugsun-app` 与 `mugsun-skills` 至 `v1.1.3` 并刷新九仓基线
 - 加固文档发布链路与上游同步门禁，并同步全栈最新双语指南与九仓基线
   - `deploy-docs.yml` 改由 `Docs CI` `workflow_call` 复用同次已验产物，主分支串行发布
   - `docs-ci.yml` 接入 `test-upstream-sync.py` 与 `check-upstream-sync.py --strict`

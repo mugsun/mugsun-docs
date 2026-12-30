@@ -10,7 +10,7 @@ This page summarizes official release highlights across public mugsun repositori
 
 ## 1.1.0 (2026-12-30)
 
-Unified `1.1.0` release across the stack (`ms-ui` at `v1.1.2`), with [demo.mugsun.com](https://demo.mugsun.com) and [start.mugsun.com](https://start.mugsun.com) upgraded in lockstep:
+Unified `1.1.0` release across the stack (`ms-ui` at `v1.1.3`), with [demo.mugsun.com](https://demo.mugsun.com) and [start.mugsun.com](https://start.mugsun.com) upgraded in lockstep:
 
 | Repository | Key Changes |
 | --- | --- |
@@ -18,8 +18,8 @@ Unified `1.1.0` release across the stack (`ms-ui` at `v1.1.2`), with [demo.mugsu
 | mugsun-boot | Released `1.1.0` and GHCR images with six-dialect `V18`/`V19` and tracking `T5`, per-tenant audit chains, PG 5-table monthly partitions, layered AppCDS, hardened `@ReadOnly` split, and AST domain boundary guard. See [Backend overview](/en/boot/) |
 | mugsun-cloud | Removes `src/boot/` mirrors and normalizes all 25 modules to `com.mugsun.cloud.*`; 6 core + 4 optional services, 8 isolated DBs, Outbox, Redis Pub/Sub sync, Cell gateway, `MUGSUN_SYSTEM_ROLE`, AppCDS, and minimal K8s profile. See [Microservices](/en/cloud/) |
 | mugsun-pc | Released `1.1.0` and GHCR images with Outbox stats, one-click DLQ replay, `76×` faster paginated log drawer, feedback table layout fix, and 1080 unit tests. See [Admin console](/en/pc/) |
-| ms-ui | Released [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.1.2` across all 10 `uni_modules/ms-*` packs, adding `--ms-color-primary-text`, default `<ms-page>` theme sync, and rebuilt H5 demo. See [ms-ui](/en/uniappx/) |
-| mugsun-app | Released `1.1.0` synced to `ms-ui 1.1.2` with all 129 checks and 28 backend contract checks passing. See [mugsun-app](/en/app/) |
+| ms-ui | Released [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) `v1.1.3` across all 10 `uni_modules/ms-*` packs, fixing 4 Android 16 Vapor P0 crashes and adding `revokeMsConsent()` plus gesture, dark-mode, and narrow-screen polish. See [ms-ui](/en/uniappx/) |
+| mugsun-app | Released `1.1.0` synced to `ms-ui 1.1.3` with all static gates, unit tests, and backend contract checks passing. See [mugsun-app](/en/app/) |
 | mugsun-start | Live [start.mugsun.com](https://start.mugsun.com) upgraded to `1.1.0` upstream archives and `mugsun-bom:1.1.0`. See [Project generator](/en/start/) |
 | mugsun-skills / Docs | Released `v1.1.0` with 13 zero-drift Agent Skills and updated bilingual docs plus H5 playground |
 

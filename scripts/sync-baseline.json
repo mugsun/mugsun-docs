@@ -17,7 +17,7 @@
     },
     "mugsun-app": {
       "path": "../mugsun-app",
-      "lastSyncedSha": "d807c6aef3eb45e2c7dba38822f09c09f26053cc"
+      "lastSyncedSha": "841c1899593ec10d3d673cc5c370238e62f7dd39"
     },
     "mugsun-start": {
       "path": "../mugsun-start",
@@ -25,7 +25,7 @@
     },
     "mugsun-uniappx-ui": {
       "path": "../mugsun-uniappx-ui",
-      "lastSyncedSha": "9f47bc035154222c27db4006f29c79a1bcbe365b"
+      "lastSyncedSha": "2978178977653c01023e7de82892aa754ae05e33"
     },
     "mugsun-track": {
       "path": "../mugsun-track",
@@ -37,7 +37,7 @@
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "21a323cb92f21ac96ff6eb424f154be664e1f745"
+      "lastSyncedSha": "a50ed8bae99acc57c160519abe166ca48e0ded86"
     }
   },
   "rules": [

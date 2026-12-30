@@ -71,7 +71,7 @@ npm run init:app -- \
 
 ## 同步上游组件库与校验锁文件
 
-仓库内置 `ms-ui`、`ms-kits` 与 `ms-webview`，版本均为 `1.1.2`。
+仓库内置 `ms-ui`、`ms-kits` 与 `ms-webview`，版本均为 `1.1.3`。
 
 `uni_modules/.ms-ui-sync.json` 记录了 384 个文件的 SHA-256 哈希，防止误改组件源码。
 
