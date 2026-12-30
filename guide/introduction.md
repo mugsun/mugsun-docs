@@ -35,7 +35,7 @@ mugsun 1.1.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 | [mugsun-cloud](/cloud/) | 自治领域微服务版（6 核心 + 4 可选，8 物理分库） | `main` | Spring Cloud、Nacos 3、Outbox、K8s |
 | [mugsun-pc](/pc/) | 管理后台（103 个实测页面，含云治理驾驶舱） | `1.1.0` | Vue 3、Vite 7、Element Plus |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
-| [ms-ui](/uniappx/) | uni-app x 组件库（137 核心 + 6 合规 + 8 扩展，共 151） | `v1.1.1` | uni-app x 蒸汽模式、uvue、TypeScript |
+| [ms-ui](/uniappx/) | uni-app x 组件库（137 核心 + 6 合规 + 8 扩展，共 151） | `v1.1.2` | uni-app x 蒸汽模式、uvue、TypeScript |
 | [mugsun-app](/app/) | 跨端移动应用基座（17 页业务与合规 + 4 Tab） | `1.1.0` | uni-app x 蒸汽模式、`ms-ui`、TypeScript |
 | [mugsun-core](/core/) | 后端公共 BOM 与 17 套 Starter（含读写分离） | `1.1.0` | Maven Central（`com.mugsun`） |
 | [mugsun-start](/start/) | 项目生成器（规格单与 CLI） | `1.1.0` | JDK 21、Spring Boot 4、Vue 3 |

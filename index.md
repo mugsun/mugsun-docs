@@ -116,7 +116,7 @@ landing:
     - value: 5 大数据库
       label: PG、MySQL、openGauss、达梦与金仓千万级压测零报错，另含 Oracle 与 SQL Server 方言
     - value: 137 个组件
-      label: ms-ui v1.1.1 核心跨端组件（含套装与扩展共 151 篇实时 H5 交互文档页）
+      label: ms-ui v1.1.2 核心跨端组件（含套装与扩展共 151 篇实时 H5 交互文档页）
     - value: 100%
       label: 13 个核心安全类 PITest 变异测试通过率，0 严重 CVE 与 103 页真 UI E2E
   showcase:
@@ -179,7 +179,7 @@ landing:
         label: 低代码 / 代码生成
         link: /boot/codegen/
       - title: 移动端组件（实时 H5）
-        text: 点击立即在窗口内交互体验 ms-ui v1.1.1 实时 H5 演示，支持亮暗主题同步。
+        text: 点击立即在窗口内交互体验 ms-ui v1.1.2 实时 H5 演示，支持亮暗主题同步。
         src: /readme/uniappx-demo.png
         alt: ms-ui 移动端组件库实时演示
         label: ms-ui 实时 H5 演示
@@ -327,7 +327,7 @@ landing:
         link: /track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: 移动端组件库 · v1.1.1
+        role: 移动端组件库 · v1.1.2
         text: uni-app x 蒸汽模式组件库，含 137 核心组件、151 篇实时 H5 交互文档页与 9 套场景模板。
         tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
@@ -479,7 +479,7 @@ landing:
             note: 埋点 SDK 1.0.0
             link: /track/
           - text: ms-ui
-            note: 移动端 v1.1.1
+            note: 移动端 v1.1.2
             link: /uniappx/
           - text: mugsun-app
             note: 应用基座 1.1.0

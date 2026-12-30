@@ -113,7 +113,7 @@ flowchart LR
 | `cloud/` | [Microservices Docs](https://mugsun.com/en/cloud/) | `mugsun-cloud` 6 core + 4 optional services, 8 DBs, Outbox, Cell routing & minimal K8s (2 pages × 2) |
 | `pc/` | [Admin Console Docs](https://mugsun.com/en/pc/) | `mugsun-pc` (`v1.1.0`) Vue 3 development, dynamic permissions, UI checks, and Docker deploy (14 pages × 2) |
 | `track/` | [Analytics SDK Docs](https://mugsun.com/en/track/) | `mugsun-track` (`v1.0.0`) setup, 10 plugins, Web Vitals, privacy, and session replay (15 pages × 2) |
-| `uniappx/` | [UI Library Docs](https://mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.1.1`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
+| `uniappx/` | [UI Library Docs](https://mugsun.com/en/uniappx/) | `mugsun-uniappx-ui` (`v1.1.2`) `ms-ui` Vapor components and scene templates (162 pages × 2) |
 | `app/` | [Mobile App Docs](https://mugsun.com/en/app/) | `mugsun-app` (`v1.1.0`) five-platform Vapor starter, compliance, and AI factory scaffolds (5 pages × 2) |
 | `start/` | [Project Generator](https://mugsun.com/en/start/) | `mugsun-start` (`1.1.0`) Swiss spec sheet [start.mugsun.com](https://start.mugsun.com), local containers, and CLI guide |
 | `demo.md` & `public/` | [Live Demo Guide](https://mugsun.com/en/demo) · [H5 Playground](https://mugsun.com/demo/) | Demo guide, embedded H5 component playground, benchmark charts, brand SVGs, and repo screenshots |
@@ -140,7 +140,7 @@ flowchart LR
 | [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.1.0` | Vue 3.5 + Vite 7 + Element Plus admin console with dynamic permissions, cloud dashboard, and light/dark themes |
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.1.0` | Maven Central foundation (BOM + zero-Spring core tool + 17 starters incl. read/write split) |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | Self-hosted browser analytics SDK (`@mugsun/track-web`: events, Web Vitals, errors & replay) |
-| [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.1` | Native uni-app x Vapor UI library for 5 platforms (137 core + 6 compliance + 8 addons, 151 total + 9 scene templates) |
+| [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.2` | Native uni-app x Vapor UI library for 5 platforms (137 core + 6 compliance + 8 addons, 151 total + 9 scene templates) |
 | `mugsun-app` (private) | `v1.1.0` | Five-platform Vapor mobile app starter (17 app pages + 4 tabs, offline queue & 10-tool MCP server, [docs](https://mugsun.com/en/app/)) |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **Bilingual documentation site [mugsun.com](https://mugsun.com/en/) & `llms.txt` source** |

@@ -117,7 +117,7 @@ landing:
     - value: 5 databases
       label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
     - value: 137 components
-      label: ms-ui v1.1.1 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
+      label: ms-ui v1.1.2 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
     - value: 100%
       label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
@@ -180,7 +180,7 @@ landing:
         label: Low-code / Code generation
         link: /en/boot/codegen/
       - title: Mobile components (Live H5)
-        text: Click to launch the live interactive ms-ui v1.1.1 H5 phone demo right here with dark and light theme sync.
+        text: Click to launch the live interactive ms-ui v1.1.2 H5 phone demo right here with dark and light theme sync.
         src: /readme/uniappx-demo.png
         alt: Live ms-ui mobile component demo
         label: ms-ui live H5 demo
@@ -328,7 +328,7 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.1.1
+        role: Mobile UI · v1.1.2
         text: uni-app x Vapor-mode library with 137 core components, 151 live H5 docs pages, and 9 scene templates.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
@@ -479,7 +479,7 @@ landing:
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.1.1
+            note: Mobile v1.1.2
             link: /en/uniappx/
           - text: mugsun-app
             note: App Starter 1.1.0

@@ -19,7 +19,7 @@ Baseline versions for the `1.1.0` release (2026-12-30):
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
-| mugsun-uniappx-ui | `1.1.1` (`ms-ui 1.1.1`) | `v1.1.1` | GitHub Releases / DCloud Plugin Market |
+| mugsun-uniappx-ui | `1.1.2` (`ms-ui 1.1.2`) | `v1.1.2` | GitHub Releases / DCloud Plugin Market |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
 | mugsun-skills | `1.1.0` | `v1.1.0` | GitHub Releases (13 Agent Skills) |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/en/) |
