@@ -27,7 +27,16 @@ GIS、埋点分析与 AI（含 Spring AI `2.0.3` 与鉴权 MCP Server）作为�
 
 ::: code-group
 
-```bash [源码启动（开发态）]
+```bash [源码启动（Gitee 国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+./mvnw -pl mugsun-boot-server -am package -DskipTests
+export MUGSUN_INIT_PASSWORD='<admin 初始口令>'
+java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
+```
+
+```bash [源码启动（GitHub）]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose up -d    # 启动本地 PostgreSQL 与 Redis
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
@@ -35,7 +44,13 @@ export MUGSUN_INIT_PASSWORD='<admin 初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-```bash [Docker 整套运行（GHCR 预构建）]
+```bash [Docker 整套（Gitee 国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+docker compose -f docker-compose.full.yml run --rm init show
+```
+
+```bash [Docker 整套（GitHub · GHCR 预构建）]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show

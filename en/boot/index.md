@@ -25,7 +25,7 @@ Requires JDK 21, Maven 3.9+, and Docker. `mugsun-core` `1.0.0` is downloaded aut
 
 ::: code-group
 
-```bash [Run from source (dev)]
+```bash [Run from source (GitHub)]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose up -d    # Local PostgreSQL and Redis
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
@@ -33,9 +33,24 @@ export MUGSUN_INIT_PASSWORD='<initial admin password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
-```bash [Full Docker Compose stack (GHCR prebuilt)]
+```bash [Run from source (Gitee CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+./mvnw -pl mugsun-boot-server -am package -DskipTests
+export MUGSUN_INIT_PASSWORD='<initial admin password>'
+java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
+```
+
+```bash [Docker stack (GitHub · GHCR prebuilt)]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d
+docker compose -f docker-compose.full.yml run --rm init show
+```
+
+```bash [Docker stack (Gitee CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 

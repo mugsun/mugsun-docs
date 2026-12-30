@@ -44,7 +44,7 @@ Text navigation link with themes, underline and icons.
 ```vue
 <template>
   <ms-link href="/pages/demo/basic/button" suffix-icon="chevron-forward">Button demo</ms-link>
-  <ms-link href="https://docs.mugsun.com" underline>Official docs</ms-link>
+  <ms-link href="https://mugsun.com" underline>Official docs</ms-link>
 </template>
 ```
 

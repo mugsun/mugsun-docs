@@ -35,21 +35,31 @@ unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up 
 curl -fsS https://start.mugsun.com/healthz
 ```
 
-```bash [create-mugsun CLI]
-# 源码构建薄客户端（Node.js 22+；默认直连 https://start.mugsun.com）
+```bash [本地源码启动（Gitee 国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-start.git
+
+# 1. 启动后端生成服务（配置 Maven Wrapper 国内源）
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+cd mugsun-start/server && ./mvnw spring-boot:run
+
+# 2. 另开终端启动 Web 向导（配置 npmmirror）
+cd mugsun-start/web
+pnpm config set registry https://registry.npmmirror.com
+pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
+pnpm dev
+```
+
+```bash [本地源码启动（GitHub）]
 git clone https://github.com/mugsun/mugsun-start.git
-cd mugsun-start/cli && pnpm install && pnpm build
 
-# 交互式初始化（默认连接线上服务，无需传 --endpoint）
-node dist/cli.js
+# 1. 启动后端生成服务（JDK 21，默认 :8090）
+cd mugsun-start/server && ./mvnw spring-boot:run
 
-# 非交互生成全栈平台并编排本地对象存储与定时任务
-node dist/cli.js acme-erp --type fullstack --database postgresql \
-  --modules ai --infra minio,powerjob --yes
-
-# 非交互预览目录树与警告（不落盘）
-node dist/cli.js order-svc --type starter-service \
-  --starters web,i18n,mybatis,doc --dry-run --yes
+# 2. 另开终端启动 Web 向导（Node.js 22 + pnpm 11，默认 :3093）
+cd mugsun-start/web && pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
+pnpm dev
 ```
 
 :::
@@ -144,22 +154,27 @@ node dist/cli.js order-svc --type starter-service \
 - 在 `*.mugsun.com` 启用 64px 统一导航及 `.mugsun.com` 主题与语言 Cookie 预绘制同步。
 - 支持默认关闭、环境变量驱动的 51.LA V6 与 Clarity 统计，表单输入自动 `data-clarity-mask`。
 
-## 本地自托管与部署
+## 本地运行与联调
 
-内网隔离或二次定制时，可用单容器 Docker 或本机源码独立部署生成服务。
+当前公开仓库仅包含 `server/` 与 `web/` 两个目录，可直接在本地启动后端与向导页面联调。
 
 ::: code-group
 
-```bash [单容器 Docker（推荐）]
-git clone https://github.com/mugsun/mugsun-start.git && cd mugsun-start/deploy
-# 可选：拉取 Release 或打包同级仓库以启用 fullstack / backend / mobile-app
-# ./prepare-archives.sh --mode release
-# 随后取消 docker-compose.yml 中 ./archives:/app/archives:ro 注释
-docker compose up -d --build
-curl -s http://127.0.0.1:8090/healthz
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-start.git
+
+# 1. 启动生成服务（JDK 21，默认 :8090）
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+cd mugsun-start/server && ./mvnw spring-boot:run
+
+# 2. 启动 Web 前端（Node.js 22 + pnpm 11，默认 :3093）
+cd ../web && pnpm config set registry https://registry.npmmirror.com
+pnpm install
+echo 'VITE_API_BASE=http://localhost:8090' > .env.local
+pnpm dev
 ```
 
-```bash [本机源码联调]
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-start.git
 
 # 1. 启动生成服务（JDK 21，默认 :8090）
@@ -169,11 +184,6 @@ cd mugsun-start/server && ./mvnw spring-boot:run
 cd ../web && pnpm install
 echo 'VITE_API_BASE=http://localhost:8090' > .env.local
 pnpm dev
-```
-
-```bash [CLI 指向自建服务]
-# 通过 --endpoint（兼容别名 --server）或 MUGSUN_START_ENDPOINT 覆盖线上地址
-node dist/cli.js --endpoint http://127.0.0.1:8090
 ```
 
 :::
@@ -219,6 +229,8 @@ node dist/cli.js --endpoint http://127.0.0.1:8090
 
 ### 常用 CLI 参数
 
+以下参数适用于线上版与后续 CLI，当前开源仓仅含 `server/` 与 `web/`。
+
 CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--server`）或 `MUGSUN_START_ENDPOINT` 覆盖：
 
 | 参数 | 简写 | 说明 |
@@ -234,7 +246,7 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 | `--endpoint <url>` | — | 生成服务地址（兼容 `--server` 与 `MUGSUN_START_ENDPOINT` / `MUGSUN_START_URL`） |
 | `--dry-run` / `--yes` / `--force` | — / `-y` / `-f` | 仅预览目录树与警告、跳过交互提问、允许解压到非空目录 |
 
-完整契约、错误码与参数表见仓库的 [docs/api-contract.md](https://github.com/mugsun/mugsun-start/blob/main/docs/api-contract.md)。
+完整接口说明与本地运行约定见 [mugsun-start README](https://github.com/mugsun/mugsun-start)。
 
 ## 当前状态与限制
 

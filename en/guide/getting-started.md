@@ -11,10 +11,19 @@ With Docker (Compose v2.17+), three commands launch the complete backend, admin 
 
 ### Clone and start the stack
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d
 ```
+
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+```
+
+:::
 
 Pulls prebuilt multi-arch GHCR images with zero local compilation. Add `--build` when rebuilding from modified source code.
 
@@ -48,10 +57,37 @@ Before going public, follow [Production & go-live](/en/guide/production) to inje
 | Try the mobile library first | Open the [Live demo](/en/demo#ms-ui) directly in your browser |
 
 ::: details Stuck on startup? Check these three items first
-- Slow or failing image pulls: configure registry mirrors or a proxy in Docker `daemon.json` and restart Docker.
+- Slow or failing pulls in China mainland: `daemon.json` registry mirrors do not accelerate `ghcr.io`; see [China mainland mirror setup](#cn-mirrors).
 - Port 5432 or 6379 already in use: export `MUGSUN_DB_PORT=55432 MUGSUN_REDIS_PORT=56379` before starting compose and the JAR.
 - JAR exits immediately without `dev`: production startup guards block missing keys; see [Error reference](/en/guide/errors#startup).
 :::
+
+## China mainland mirror setup {#cn-mirrors}
+
+When running inside mainland China without a proxy, configure domestic mirrors before running Docker, Maven, or pnpm.
+
+Note: Docker `daemon.json` `registry-mirrors` only accelerates Docker Hub and does **not** accelerate `ghcr.io`.
+
+Before pulling an Aliyun ACR image, verify the organization image is published and public; otherwise layer `docker-compose.cn.yml` to build locally with domestic mirrors.
+
+- **Docker & `ghcr.io` database image**: layer `docker-compose.cn.yml` or override `MUGSUN_PG_IMAGE` with a domestic mirror.
+- **Maven & Wrapper**: copy `.mvn/settings-cn.xml.example` to `~/.m2/settings.xml` and export `MVNW_REPOURL`.
+- **pnpm & Playwright**: switch npm registry to `npmmirror` and point Playwright downloads to the domestic mirror.
+
+```bash
+# 1. Docker / ghcr.io acceleration (layer docker-compose.cn.yml to build with domestic mirrors)
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+# If the organization Aliyun ACR image is published and public, you can also pull it directly:
+# export MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4
+
+# 2. Maven Wrapper & Aliyun Maven Central mirror
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+mkdir -p ~/.m2 && cp mugsun-boot/.mvn/settings-cn.xml.example ~/.m2/settings.xml
+
+# 3. pnpm & Playwright domestic mirrors
+pnpm config set registry https://registry.npmmirror.com
+export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
+```
 
 ## Start from source {#local-development}
 
@@ -61,7 +97,9 @@ Prerequisites: JDK 21, Maven 3.9+, Docker, Node.js 22.13+, and pnpm 11.11+.
 
 ### Start infrastructure and backend
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose up -d
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
@@ -69,14 +107,35 @@ export MUGSUN_INIT_PASSWORD='<your initial password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+./mvnw -pl mugsun-boot-server -am package -DskipTests
+export MUGSUN_INIT_PASSWORD='<your initial password>'
+java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
+```
+
+:::
+
 Checkpoint: `curl http://localhost:8080/ping` returns `"code":200` and confirms the Virtual Thread runtime is up.
 
 ### Start the admin console {#start-the-admin-console}
 
-```bash
+::: code-group
+
+```bash [GitHub]
 cd .. && git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install && pnpm dev
 ```
+
+```bash [Gitee (CN mirror)]
+cd .. && git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+pnpm config set registry https://registry.npmmirror.com
+pnpm install && pnpm dev
+```
+
+:::
 
 Open <http://localhost:3006> and sign in with `admin` and the password you exported above.
 

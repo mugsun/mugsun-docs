@@ -43,13 +43,27 @@ description: 在浏览器直接体验只读管理后台（demo.mugsun.com）或 
 
 演示站关闭了写入、上传与外部大模型调用。想体验完整增删改、上传、埋点与 AI 中心，用 Docker 在本机启动全部 103 页：
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+docker compose -f docker-compose.full.yml run --rm init show
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
+:::
+
 默认拉取 GHCR 多架构预构建镜像免编译启动；如需从源码重建镜像，请追加 `--build`。
+
+国内拉取慢时，`daemon.json` 无法加速 `ghcr.io`，详见[国内网络加速](/guide/getting-started#cn-mirrors)。
+
+使用 ACR 镜像前请确认组织镜像已推送公开；否则可直接叠加 `docker-compose.cn.yml` 本地构建。
 
 打开 <http://127.0.0.1:8088>，用 `admin` 和最后一条命令打印的口令登录。
 

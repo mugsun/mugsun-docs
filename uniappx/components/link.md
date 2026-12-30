@@ -44,7 +44,7 @@ demo: pages/demo/basic/link
 ```vue
 <template>
   <ms-link href="/pages/demo/basic/button" suffix-icon="chevron-forward">按钮页</ms-link>
-  <ms-link href="https://docs.mugsun.com" underline>官方文档</ms-link>
+  <ms-link href="https://mugsun.com" underline>官方文档</ms-link>
 </template>
 ```
 

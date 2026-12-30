@@ -10,10 +10,19 @@ To run the entire stack locally in minutes, the single Docker Compose command in
 
 ### Build the image
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 docker build -t mugsun/pc:local .
 ```
+
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+docker build -t mugsun/pc:local .
+```
+
+:::
 
 The build sets the Node heap limit to 6144 MB by default; raise Docker memory if fewer than 8 GB are allocated.
 
@@ -131,10 +140,19 @@ Any host inside trusted CIDRs can spoof client IPs, bypass rate limits and falsi
 
 Place `mugsun-boot` and `mugsun-pc` in the same parent folder; `mugsun-core 1.0.0` is resolved automatically from Maven Central.
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git
 git clone https://github.com/mugsun/mugsun-pc.git
 ```
+
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-boot.git
+git clone https://gitee.com/mugsun/mugsun-pc.git
+```
+
+:::
 
 ### Generate keys and passwords
 

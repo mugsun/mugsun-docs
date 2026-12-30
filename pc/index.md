@@ -35,11 +35,22 @@
 
 需要 Node.js 22.13+ 与 pnpm 11.11+。先按[快速开始](/guide/getting-started)在 `8080` 端口启动后端。
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+pnpm config set registry https://registry.npmmirror.com
+pnpm install
+pnpm dev
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install
 pnpm dev
 ```
+
+:::
 
 终端输出本地地址后，浏览器会自动打开 <http://localhost:3006> 并显示登录页。
 

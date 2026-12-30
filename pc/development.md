@@ -26,11 +26,22 @@ curl http://localhost:8080/ping
 
 ### 安装依赖并启动热更新
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+pnpm config set registry https://registry.npmmirror.com
+pnpm install
+pnpm dev
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install
 pnpm dev
 ```
+
+:::
 
 Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 

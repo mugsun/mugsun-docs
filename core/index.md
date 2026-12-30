@@ -39,14 +39,23 @@
 </dependencies>
 ```
 
-::: details 调试尚未发布的主干代码
+:::: details 调试尚未发布的主干代码
 克隆仓库并安装到本地 Maven 仓库，再将工程里的版本号与根 `pom.xml` 对齐：
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-core.git && cd mugsun-core
+mvn -B clean install -DskipTests
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-core.git && cd mugsun-core
 mvn -B clean install -DskipTests
 ```
+
 :::
+::::
 
 ## 写一个接口
 

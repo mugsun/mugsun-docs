@@ -43,13 +43,27 @@ More ways to explore:
 
 The public read-only demo disables writes, uploads, and external LLM calls. To test full read/write flows and the AI center across all 103 pages with Docker (Compose v2.17+):
 
-```bash
+::: code-group
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d
 docker compose -f docker-compose.full.yml run --rm init show
 ```
 
+```bash [Gitee (CN mirror)]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+docker compose -f docker-compose.full.yml run --rm init show
+```
+
+:::
+
 This pulls prebuilt GHCR multi-arch images by default with zero compilation; append `--build` to rebuild from source.
+
+In mainland China, Docker `daemon.json` does not accelerate `ghcr.io`; see [China mainland mirror setup](/en/guide/getting-started#cn-mirrors).
+
+Before pulling an Aliyun ACR image, verify the organization image is published and public; otherwise layer `docker-compose.cn.yml` to build locally with domestic mirrors.
 
 Open <http://127.0.0.1:8088> and sign in with `admin` and the password printed by the last command.
 

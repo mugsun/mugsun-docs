@@ -11,10 +11,19 @@ description: 三条 Docker 命令 5 分钟在本机启动 mugsun 1.0.0，或从�
 
 ### 克隆并启动整套环境
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose -f docker-compose.full.yml up -d
 ```
+
+:::
 
 默认拉取 GHCR 多架构预构建镜像，免本地编译；改源码后可加 `--build` 重新构建。
 
@@ -48,10 +57,37 @@ docker compose -f docker-compose.full.yml run --rm init show
 | 先看移动端组件效果 | 直接打开[在线演示](/demo#ms-ui)实时交互，无需装任何工具 |
 
 ::: details 启动卡住？先查这三项
-- 镜像拉取慢或超时：在 Docker `daemon.json` 配镜像加速或代理后重启 Docker。
+- 国内拉取慢或超时：`daemon.json` 无法加速 `ghcr.io`，请按[国内网络加速](#cn-mirrors)配置。
 - 本机 5432 / 6379 被占用：先导出 `MUGSUN_DB_PORT=55432 MUGSUN_REDIS_PORT=56379` 再启动。
 - 源码 JAR 缺 `dev` 直接退出：生产守卫会拦截空密钥，详情见[报错速查](/guide/errors#startup)。
 :::
+
+## 国内网络加速一键配置 {#cn-mirrors}
+
+中国大陆无代理环境下，建议按下方配置国内镜像后再执行 Docker、Maven 或 pnpm 命令。
+
+注意：Docker `daemon.json` 的 `registry-mirrors` 仅加速 Docker Hub，无法加速 `ghcr.io`。
+
+使用 ACR 镜像前请确认组织镜像已推送公开；否则可直接叠加 `docker-compose.cn.yml` 本地构建。
+
+- Docker 与 `ghcr.io`：叠加 `docker-compose.cn.yml` 或覆盖 `MUGSUN_PG_IMAGE`。
+- Maven 与 Wrapper：套用 `.mvn/settings-cn.xml.example` 并导出 `MVNW_REPOURL`。
+- pnpm 与 Playwright：切换 `npmmirror` 源并配置 Playwright 国内镜像。
+
+```bash
+# 1. Docker / ghcr.io 加速（默认叠加 docker-compose.cn.yml 通过国内源构建）
+docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
+# 若组织阿里云 ACR 镜像已推送并公开，也可按需直接拉取：
+# export MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4
+
+# 2. Maven Wrapper 与阿里云中央仓库镜像
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+mkdir -p ~/.m2 && cp mugsun-boot/.mvn/settings-cn.xml.example ~/.m2/settings.xml
+
+# 3. pnpm 与 Playwright 国内镜像
+pnpm config set registry https://registry.npmmirror.com
+export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
+```
 
 ## 从源码启动 {#本地开发}
 
@@ -61,7 +97,18 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 ### 启动依赖与后端
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
+export MVNW_REPOURL=https://maven.aliyun.com/repository/public
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+./mvnw -pl mugsun-boot-server -am package -DskipTests
+export MUGSUN_INIT_PASSWORD='<自定义初始口令>'
+java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
+```
+
+```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
 docker compose up -d
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
@@ -69,14 +116,26 @@ export MUGSUN_INIT_PASSWORD='<自定义初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
+:::
+
 执行 `curl http://localhost:8080/ping`，看到 `"code":200` 与 `mugsun-boot 运行中` 即成功。
 
 ### 启动管理后台 {#2-启动管理台}
 
-```bash
+::: code-group
+
+```bash [Gitee（国内推荐）]
+cd .. && git clone https://gitee.com/mugsun/mugsun-pc.git && cd mugsun-pc
+pnpm config set registry https://registry.npmmirror.com
+pnpm install && pnpm dev
+```
+
+```bash [GitHub]
 cd .. && git clone https://github.com/mugsun/mugsun-pc.git && cd mugsun-pc
 pnpm install && pnpm dev
 ```
+
+:::
 
 打开 <http://localhost:3006>，用 `admin` 和上一步设置的口令登录。
 

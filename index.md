@@ -366,7 +366,7 @@ landing:
       link: /guide/getting-started
     # step 是这条命令对应上面第几步，从 0 数
     lines:
-      - comment: 克隆后端仓库
+      - comment: 克隆后端仓库（国内可用 gitee.com/mugsun/mugsun-boot.git）
         cmd: git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
         step: 0
       - comment: 拉取 GHCR 预构建镜像并启动（改源码可加 --build）
