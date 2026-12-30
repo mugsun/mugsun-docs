@@ -7,6 +7,7 @@
 
 ## [Unreleased]
 
+- 重建 `public/demo/` 为 `ms-ui v1.1.3` 实时 H5 演示产物
 - 忽略 Python 字节码缓存并清理误追踪的 `scripts/__pycache__`
 - 同步 `ms-ui`、`mugsun-app` 与 `mugsun-skills` 至 `v1.1.3` 并刷新九仓基线
 - 加固文档发布链路与上游同步门禁，并同步全栈最新双语指南与九仓基线
