@@ -102,7 +102,10 @@ Secret-free Nacos configuration templates live in `deploy/nacos/` and can be see
 
 ## MELT observability and governance stack
 
-Optional overlays live in `deploy/observability/`, `deploy/docker/docker-compose.sentinel.yml`, and `docker-compose.seata.yml`:
+Observability files live in `deploy/observability/`. Two optional Compose overlays are included:
+
+- `deploy/docker/docker-compose.sentinel.yml`
+- `deploy/docker/docker-compose.seata.yml`
 
 | Component | Integration | Verified Capability |
 | --- | --- | --- |

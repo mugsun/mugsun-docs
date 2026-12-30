@@ -335,7 +335,7 @@ landing:
         repo: https://github.com/mugsun/mugsun-uniappx-ui
       - name: mugsun-app
         role: Mobile Starter · 1.1.0
-        text: Vapor-mode starter built on ms-ui with 4-tab / 18-route shell, offline queue, appearance studio, and AI MCP gate.
+        text: Vapor starter built on ms-ui with 12 app pages including 2 tabs, an offline queue and a local MCP server.
         tags: [uni-app x, ms-ui, TypeScript]
         link: /en/app/
       - name: mugsun-core

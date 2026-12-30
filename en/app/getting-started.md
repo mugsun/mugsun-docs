@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` has zero third-party npm dependencies, so `npm install` is not required.
 
-It runs all 7 static gates followed by the native `tests/*.test.mjs` test suite.
+It runs 9 static checks followed by the 21 test files matching `tests/*.test.mjs`.
 
 Open the repository root in HBuilderX and run directly on Web, WeChat Mini Program, iOS or Android.
 
@@ -71,9 +71,9 @@ Updates are scoped to `PROD_CONFIG`, `STAGING_CONFIG` and `DEV_CONFIG` without o
 
 ## Sync UI library and verify integrity lock
 
-The repository vendors `ms-ui` (`2.1.0`), `ms-kits` (`2.0.0`) and `ms-markdown` (`2.0.0`).
+The repository bundles `ms-ui`, `ms-kits` and `ms-webview`, all at version `1.1.2`.
 
-`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 363 files to prevent unintended edits.
+`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 384 files to prevent unintended edits.
 
 ```bash
 # Offline SHA-256 lock check (included in check:all)
@@ -94,7 +94,7 @@ Regression scripts for Web and native Vapor targets live in `scripts/e2e/`:
 # Web (Chrome) regression (start HBuilderX Web preview first)
 node scripts/e2e/web-e2e.mjs --url http://localhost:5173 --out ./unpackage/e2e-web
 
-# Android device / iOS simulator 17-page patrol (with HBuilderX vapor devtools)
+# Check 12 pages on an Android device or iOS simulator with HBuilderX Vapor devtools
 node scripts/e2e/native-vapor-e2e.mjs --platform android --serial <adbSerial> --port <devtoolsPort>
 node scripts/e2e/native-vapor-e2e.mjs --platform ios --port <devtoolsPort>
 ```
@@ -103,8 +103,8 @@ node scripts/e2e/native-vapor-e2e.mjs --platform ios --port <devtoolsPort>
 
 <div class="ms-cards">
 
-- [Core & backend integration](/en/app/core-and-backend) Explore the 11 hooks, offline queue and `mugsun-boot` contract.
+- [Core & backend integration](/en/app/core-and-backend) Explore common hooks, the offline queue and the `mugsun-boot` contract.
 - [Production & store compliance](/en/app/production-compliance) Review compliance config, security helpers and release gates.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Use the 10-tool MCP server and 3 zero-dependency generators.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Use the 20 MCP tools and the code generators.
 
 </div>

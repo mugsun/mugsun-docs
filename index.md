@@ -334,7 +334,7 @@ landing:
         repo: https://github.com/mugsun/mugsun-uniappx-ui
       - name: mugsun-app
         role: 跨端应用基座 · 1.1.0
-        text: 基于蒸汽模式与 ms-ui，内置 4 Tab / 18 路由骨架、离线队列、外观工作室与 AI 门禁。
+        text: 基于蒸汽模式与 ms-ui，提供 12 个业务页（含 2 个底部标签页）、离线队列与本地 MCP 服务。
         tags: [uni-app x, ms-ui, TypeScript]
         link: /app/
       - name: mugsun-core

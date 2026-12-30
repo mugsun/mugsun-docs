@@ -1,43 +1,43 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30",
-  "note": "Initial baseline pinned to previous already-synced SHAs so check-upstream-sync.py reports current drift until Phase 4 runs --update-baseline.",
+  "updatedAt": "2026-12-31",
+  "note": "9-repo upstream baseline synced to origin/main with zero drift.",
   "repos": {
     "mugsun-pc": {
       "path": "../mugsun-pc",
-      "lastSyncedSha": "1db92f1142a7264796a884425fb0ca35d7b4e199"
+      "lastSyncedSha": "474a212467054e2f5863e69251fc60be24dbebdf"
     },
     "mugsun-boot": {
       "path": "../mugsun-boot",
-      "lastSyncedSha": "4bcec673e994d6b1889c6aeba2856c08760621af"
+      "lastSyncedSha": "6a52ef6ac8f91f22eed9f69158a6e79f812305d6"
     },
     "mugsun-cloud": {
       "path": "../mugsun-cloud",
-      "lastSyncedSha": "5a17c6e403ea030441527b11fe1e028b36f1b86d"
+      "lastSyncedSha": "e8d9c18c8ff40ed28c8aee57fe30bb1adb014d04"
     },
     "mugsun-app": {
       "path": "../mugsun-app",
-      "lastSyncedSha": "90464bd07a5aa716fe661a404c2ebf95bf5bf762"
+      "lastSyncedSha": "d807c6aef3eb45e2c7dba38822f09c09f26053cc"
     },
     "mugsun-start": {
       "path": "../mugsun-start",
-      "lastSyncedSha": "52b48192c709732c770be9689cede2de7f07beee"
+      "lastSyncedSha": "f65fa07db0de68d22b66372bc3d87bf3c03f5f54"
     },
     "mugsun-uniappx-ui": {
       "path": "../mugsun-uniappx-ui",
-      "lastSyncedSha": "8adbb97d0ad83488ec792eca8299dc347c05c8f4"
+      "lastSyncedSha": "9f47bc035154222c27db4006f29c79a1bcbe365b"
     },
     "mugsun-track": {
       "path": "../mugsun-track",
-      "lastSyncedSha": "6d6f9c0e3351ae2c058b054ac1bc864d21e41aa7"
+      "lastSyncedSha": "9566f7ef50fcfd7afc5ca73b4a32ce6f0581ca0f"
     },
     "mugsun-core": {
       "path": "../mugsun-core",
-      "lastSyncedSha": "5d6dcce2329bb0150622d9c5cbdeafcdc74dd3e1"
+      "lastSyncedSha": "40b47ada7b7556bb001e456dd902562fab7436e0"
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "f75bd1725dc1d6bc82c06e047362039f5af3ccf6"
+      "lastSyncedSha": "21a323cb92f21ac96ff6eb424f154be664e1f745"
     }
   },
   "rules": [
@@ -268,6 +268,10 @@
       "repo": "mugsun-app",
       "globs": [
         "pages.json",
+        "config/tabs.ts",
+        "package.json",
+        ".agents/skills/**/SKILL.md",
+        "tests/*.test.mjs",
         "core/offline/**",
         "core/hooks/**",
         "tools/mcp-server.mjs",
@@ -278,11 +282,32 @@
         "app/*.md",
         "en/app/*.md",
         "index.md",
-        "en/index.md"
+        "en/index.md",
+        "guide/introduction.md",
+        "en/guide/introduction.md",
+        "README.md",
+        "README_EN.md"
       ],
       "homepageSections": [
         "products"
       ],
+      "screenshots": []
+    },
+    {
+      "id": "start-generator",
+      "repo": "mugsun-start",
+      "globs": [
+        "catalog/**",
+        "server/pom.xml",
+        "server/src/main/**",
+        "cli/package.json",
+        "cli/src/**"
+      ],
+      "docs": [
+        "start/index.md",
+        "en/start/index.md"
+      ],
+      "homepageSections": [],
       "screenshots": []
     },
     {
@@ -384,6 +409,8 @@
       "docs": [
         "core/index.md",
         "en/core/index.md",
+        "start/index.md",
+        "en/start/index.md",
         "index.md",
         "en/index.md"
       ],
@@ -433,6 +460,44 @@
         ".vitepress/theme/components/InlinePhoneDemo.vue"
       ],
       "pattern": "(?:ms-ui[^\\n]{0,40}?|仓库\\s+`?v?|repo\\s+`?v?)(1\\.\\d+\\.\\d+)"
+    },
+    {
+      "id": "start-catalog",
+      "sourceType": "start-catalog",
+      "sourceFile": "../mugsun-start/catalog/catalog.json",
+      "docs": [
+        "start/index.md",
+        "en/start/index.md"
+      ],
+      "snapshot": {
+        "catalogVersion": "1.1.0",
+        "platform": {
+          "mugsunCoreVersion": "1.1.0",
+          "springBootVersion": "4.1.4",
+          "bootVersion": "1.1.0",
+          "pcVersion": "1.1.0",
+          "appVersion": "1.1.0"
+        },
+        "starterIds": [
+          "web",
+          "i18n",
+          "xss",
+          "excel",
+          "holidays",
+          "mybatis",
+          "datasource",
+          "cache",
+          "lock",
+          "mq",
+          "tx",
+          "trace",
+          "observability",
+          "doc",
+          "http",
+          "cloud",
+          "test"
+        ]
+      }
     }
   ],
   "countAssertions": {
@@ -454,7 +519,46 @@
         "file": "en/pc/index.md",
         "pattern": "(\\d{3,4})\\s*unit tests"
       }
-    ]
+    ],
+    "app": {
+      "sourceCommit": "d807c6aef3eb45e2c7dba38822f09c09f26053cc",
+      "businessPages": 12,
+      "tabs": 2,
+      "prompts": 4,
+      "staticChecks": 9,
+      "testFiles": 21,
+      "tools": [
+        "get_routes",
+        "get_components",
+        "get_apis",
+        "get_tokens",
+        "verify_vapor",
+        "check_page_contract",
+        "inspect_component",
+        "verify_component_usage",
+        "scaffold_module",
+        "plan_cleanup",
+        "list_addons",
+        "get_architecture",
+        "plan_feature",
+        "get_recipe",
+        "recommend_addons",
+        "check_code_snippet",
+        "scaffold_tab",
+        "scaffold_page",
+        "apply_brand",
+        "check_release"
+      ],
+      "skills": [
+        "mugsun-app-backend",
+        "mugsun-app-build",
+        "mugsun-app-ms-ui",
+        "mugsun-app-recipes",
+        "mugsun-app-ship",
+        "mugsun-app-ui-craft",
+        "mugsun-app-vapor-redlines"
+      ]
+    }
   },
   "homepageParityKeys": [
     "facts",

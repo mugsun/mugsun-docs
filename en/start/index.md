@@ -72,10 +72,36 @@ Project types, platform versions, pruning rules, and local container definitions
 | --- | --- | --- | --- |
 | `fullstack` | Full-Stack Platform (default) | Tailored `mugsun-boot` + `mugsun-pc` workspace with optional `mugsun-app` client and custom biz module | `boot`, `pc` (optional `app`) |
 | `backend` | Backend Platform | Modular `mugsun-boot` backend with selective modules, 7 dialects, custom biz module, and optional `mugsun-app` | `boot` (optional `app`) |
-| `starter-service` | Standalone Service | Greenfield Spring Boot 4 service on Maven Central `com.mugsun:mugsun-bom:1.1.0` with 17 cherry-pickable starters | None (works offline) |
+| `starter-service` | Standalone service | The generated Spring Boot `4.1.4` project imports `com.mugsun:mugsun-bom:1.1.0` and offers 17 starters | None (offline generation) |
 | `mobile-app` | Cross-Platform Mobile App | Pre-initialized `mugsun-app` (uni-app x Vapor) five-platform project aligned with all `init-app.mjs` options | `app` |
 
+The catalog specifies source archives for `boot 1.1.0`, `pc 1.1.0` and `app 1.1.0`.
+
 `cloud` ([mugsun-cloud](/en/cloud/) 6 core + 4 optional autonomous microservices) is reserved in `catalog/catalog.json` as `planned` and currently returns `400`.
+
+### Starters for standalone services
+
+Pass comma-separated IDs to `--starters`. For example, `--starters web,mybatis,datasource` adds support for read/write splitting.
+
+| ID | Maven artifactId | Purpose |
+| --- | --- | --- |
+| `web` | `mugsun-starter-web` | Web requests and error handling |
+| `i18n` | `mugsun-starter-i18n` | Message translation |
+| `xss` | `mugsun-starter-xss` | Request sanitization |
+| `excel` | `mugsun-starter-excel` | Streaming Excel import and export |
+| `holidays` | `mugsun-starter-holidays` | Chinese holidays and workdays |
+| `mybatis` | `mugsun-starter-mybatis` | MyBatis-Flex persistence |
+| `datasource` | `mugsun-starter-datasource` | Read/write splitting |
+| `cache` | `mugsun-starter-cache` | Multi-level caching |
+| `lock` | `mugsun-starter-lock` | Distributed locking |
+| `mq` | `mugsun-starter-mq` | Local messaging and Redis Streams |
+| `tx` | `mugsun-starter-tx` | Outbox and Seata transactions |
+| `trace` | `mugsun-starter-trace` | Distributed tracing |
+| `observability` | `mugsun-starter-observability` | Metrics and Actuator access control |
+| `doc` | `mugsun-starter-doc` | OpenAPI documentation |
+| `http` | `mugsun-starter-http` | Declarative HTTP clients |
+| `cloud` | `mugsun-starter-cloud` | Service discovery and load balancing |
+| `test` | `mugsun-starter-test` | Integration testing (test scope) |
 
 ## Key capabilities
 
@@ -115,7 +141,7 @@ When options hit dialect constraints, generation stays non-blocking while surfac
 - Enabling `track` on a non-PG/MySQL database emits `TRACK_UNSUPPORTED_DATABASE`, sets `MUGSUN_TRACK_ENABLED=false`, and documents `TRACK_JDBC_URL`.
 - Selecting `opengauss` or `kingbase` emits `FLYWAY_MANUAL_INIT_REQUIRED`, disables Flyway, and bundles an executable `scripts/init-db.sh`.
 - Enabling `gis` or `ai` on a non-PG dialect emits `DIALECT_EXTENSION_FALLBACK` noting Java spatial / keyword search fallback.
-- Selecting `mybatis`, `cache`, `cloud`, or `test` in `starter-service` auto-wires test-scoped H2, mock cache, or offline test config so `mvnw test` passes offline.
+- Selecting `mybatis`, `cache` or `cloud` adds the corresponding test configuration.
 
 ### Optional local containers and secret bootstrap
 
@@ -250,7 +276,7 @@ See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local 
 
 ## Current status and limitations
 
-- [start.mugsun.com](https://start.mugsun.com) is live publicly with catalog `v1.1.0`, all four project types, five optional local containers, and `1.1.0` upstream archives ready.
+- Check `sourcesReady` in the response to `GET /api/v1/metadata` to see which archives are ready on your instance.
 - The `create-mugsun` CLI is not published on npm yet; build it from `cli/` in the repository and it connects to `https://start.mugsun.com` by default.
 - The `cloud` ([mugsun-cloud](/en/cloud/)) project type is reserved as `planned` and cannot be generated yet.
 - For self-hosting, `fullstack`, `backend`, and `mobile-app` require mounted upstream archives, while `starter-service` works offline with zero snapshots.
@@ -259,8 +285,8 @@ See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local 
 
 <div class="ms-cards">
 
-- [Getting started](/en/guide/getting-started) Launch the full mugsun `1.1.0` stack locally with three Docker commands.
-- [Core libraries](/en/core/) Explore all 17 Spring Boot 4 starters available in `starter-service`.
+- [Getting started](/en/guide/getting-started) Start the full stack locally with three Docker commands.
+- [Core libraries](/en/core/) Learn how to import the BOM and configure each starter.
 - [Xinchuang & multi-DB](/en/guide/xinchuang) Review seven-database dialect support and domestic DB setup.
 - [Backend overview](/en/boot/) Inspect `mugsun-boot` module layout and development conventions.
 

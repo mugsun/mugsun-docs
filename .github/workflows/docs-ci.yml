@@ -5,12 +5,17 @@ on:
   push:
     branches: ['**']
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish the checked site (main only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.ref == 'refs/heads/main' && format('-{0}', github.sha) || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -85,6 +90,8 @@ jobs:
         run: python3 scripts/check-changelog.py "$DIFF_BASE"
 
   build:
+    outputs:
+      site-id: ${{ steps.site.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -92,6 +99,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # lastUpdated needs git history
+
+      - name: Test upstream sync checks
+        run: python3 scripts/test-upstream-sync.py
+
+      - name: Check upstream sync and bilingual guides
+        run: python3 scripts/check-upstream-sync.py --strict
 
       - name: Setup pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -107,6 +120,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build (VitePress fails on internal dead links)
+        env:
+          # Canonical domain: https://mugsun.com/ (served directly on Alibaba Cloud ICP ECS)
+          DOCS_BASE: /
+          # Opt-in analytics IDs (GitHub repo variables; empty by default -> zero telemetry)
+          VITE_LA51_ID: ${{ vars.VITE_LA51_ID }}
+          VITE_LA51_CK: ${{ vars.VITE_LA51_CK }}
+          VITE_CLARITY_ID: ${{ vars.VITE_CLARITY_ID }}
         run: pnpm run docs:build
 
       - name: Install lychee (pinned, sha256 verified)
@@ -128,3 +148,26 @@ jobs:
           --exclude-path .vitepress/dist/demo
           --exclude-path .vitepress/dist/public
           '.vitepress/dist/**/*.html'
+
+      - name: Save the site checked by lychee
+        id: site
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-${{ github.sha }}-${{ github.run_attempt }}
+          path: .vitepress/dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: [workflows, lint, build]
+    if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    uses: ./.github/workflows/deploy-docs.yml
+    with:
+      site-id: ${{ needs.build.outputs.site-id }}
+    secrets:
+      ALIYUN_DOCS_SSH_KEY: ${{ secrets.ALIYUN_DOCS_SSH_KEY }}
+      ALIYUN_DOCS_HOST: ${{ secrets.ALIYUN_DOCS_HOST }}
+      ALIYUN_DOCS_USER: ${{ secrets.ALIYUN_DOCS_USER }}
+      ALIYUN_DOCS_HOST_KEY: ${{ secrets.ALIYUN_DOCS_HOST_KEY }}

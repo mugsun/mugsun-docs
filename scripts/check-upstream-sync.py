@@ -11,20 +11,33 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fnmatch
-import glob
 import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_PATH = ROOT / "scripts" / "sync-baseline.json"
 MANIFEST_PATH = ROOT / "scripts" / "screenshots.manifest.json"
-IGNORED_REF_DIRS = ("node_modules", ".git/", ".vitepress/dist", ".vitepress/cache", "public/demo/")
+SKIP_DIRS = {".git", "node_modules", "dist", "target", "unpackage"}
 REF_EXTS = (".md", ".vue", ".ts", ".js", ".mjs", ".css", ".yml", ".yaml", ".json")
+
+
+def source_files(root: Path) -> Iterator[Path]:
+    """Prune generated trees before traversal, including in local full checkouts."""
+    for current, dirs, files in os.walk(root):
+        base = Path(current)
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".env")
+                   and base / d not in (ROOT / ".vitepress/cache", ROOT / "public/demo")]
+        for name in files:
+            if name.startswith(".env") or name.endswith((".key", ".pem")) or name == "application-prod.yml":
+                continue
+            path = base / name
+            if not path.is_symlink():
+                yield path
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -41,12 +54,15 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def run_git(repo_path: Path, args: list[str]) -> tuple[int, str, str]:
-    proc = subprocess.run(
-        ["git", "-C", str(repo_path), *args],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_path), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        return 1, "", str(exc)
     return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
 
 
@@ -147,6 +163,7 @@ def check_git_drift(baseline: dict[str, Any], require_all: bool) -> dict[str, An
     repos_cfg = baseline.get("rules", [])
     repo_reports: list[dict[str, Any]] = []
     warnings: list[str] = []
+    errors: list[str] = []
     impacted_docs: set[str] = set()
     impacted_sections: set[str] = set()
     impacted_shots: set[str] = set()
@@ -163,9 +180,9 @@ def check_git_drift(baseline: dict[str, Any], require_all: bool) -> dict[str, An
                 warnings.append(msg)
             continue
 
-        rc, head, err = run_git(repo_path, ["rev-parse", "HEAD"])
-        if rc != 0:
-            warnings.append(f"{name}: failed to read HEAD: {err}")
+        rc, head, err = run_git(repo_path, ["rev-parse", "--verify", "HEAD^{commit}"])
+        if rc != 0 or not head:
+            errors.append(f"{name}: failed to read HEAD: {err or 'empty result'}")
             continue
         head_shas[name] = head
 
@@ -176,11 +193,16 @@ def check_git_drift(baseline: dict[str, Any], require_all: bool) -> dict[str, An
             repo_reports.append({"repo": name, "head": head, "lastSyncedSha": last_sha, "commits": 0, "files": [], "rules": []})
             continue
 
-        rc_cnt, cnt_out, _ = run_git(repo_path, ["rev-list", "--count", f"{last_sha}..HEAD"])
-        commit_count = int(cnt_out) if rc_cnt == 0 and cnt_out.isdigit() else -1
-        rc_files, files_out, files_err = run_git(repo_path, ["log", "--name-only", "--format=", f"{last_sha}..HEAD"])
+        # Use the same resolved commit for both reads even if HEAD moves.
+        span = f"{last_sha}..{head}"
+        rc_cnt, cnt_out, cnt_err = run_git(repo_path, ["rev-list", "--count", span])
+        if rc_cnt != 0 or not cnt_out.isdigit():
+            errors.append(f"{name}: git rev-list {last_sha[:8]}..HEAD failed: {cnt_err or 'invalid count'}")
+            continue
+        commit_count = int(cnt_out)
+        rc_files, files_out, files_err = run_git(repo_path, ["log", "--name-only", "--format=", span])
         if rc_files != 0:
-            warnings.append(f"{name}: git log {last_sha[:8]}..HEAD failed: {files_err}")
+            errors.append(f"{name}: git log {last_sha[:8]}..HEAD failed: {files_err}")
             continue
         changed_files = sorted({line.strip() for line in files_out.splitlines() if line.strip()})
 
@@ -211,6 +233,7 @@ def check_git_drift(baseline: dict[str, Any], require_all: bool) -> dict[str, An
         "headShas": head_shas,
         "missingRepos": missing_repos,
         "warnings": warnings,
+        "errors": errors,
         "impactedDocs": sorted(impacted_docs),
         "impactedHomepageSections": sorted(impacted_sections),
         "impactedScreenshots": sorted(impacted_shots),
@@ -218,10 +241,138 @@ def check_git_drift(baseline: dict[str, Any], require_all: bool) -> dict[str, An
     }
 
 
+def visible_markdown(text: str) -> str:
+    """Keep prose and table boundaries, ignoring example blocks and HTML comments."""
+    lines = []
+    fence = ""
+    in_comment = False
+    for raw in text.splitlines():
+        if fence:
+            closing = re.fullmatch(r" {0,3}(`{3,}|~{3,})[ \t]*", raw)
+            if closing and closing[1].startswith(fence):
+                fence = ""
+            lines.append("")
+            continue
+        if not in_comment:
+            opening = re.match(r"^ {0,3}(`{3,}|~{3,})", raw)
+            if opening or raw.startswith(("    ", "\t")):
+                fence = opening[1] if opening else ""
+                lines.append("")
+                continue
+        line = ""
+        while raw:
+            if in_comment:
+                _, end, raw = raw.partition("-->")
+                in_comment = not end
+            else:
+                prefix, start, raw = raw.partition("<!--")
+                line += prefix
+                in_comment = bool(start)
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def table_rows(text: str, header: tuple[str, ...]) -> list[list[str]]:
+    """Read one complete guide table. Unknown or malformed rows must never disappear."""
+    def cells(line: str) -> list[str]:
+        body = line.strip().removeprefix("|").removesuffix("|")
+        values = []
+        for cell in re.split(r"(?<!\\)\|", body):
+            value = cell.strip()
+            if len(value) >= 2 and value.startswith("`") and value.endswith("`"):
+                value = value[1:-1].strip()
+            values.append(value)
+        return values
+
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines) if "|" in line and tuple(cells(line)) == header]
+    if len(starts) != 1:
+        raise ValueError(f"expected one {header} table, found {len(starts)}")
+    start = starts[0] + 1
+    divider = cells(lines[start]) if start < len(lines) else []
+    if len(divider) != len(header) or not all(re.fullmatch(r":?-+:?", c) for c in divider):
+        raise ValueError(f"invalid {header} table separator")
+    rows = []
+    for line in lines[start + 1:]:
+        if not line.strip() or line.startswith("#"):
+            break
+        row = cells(line)
+        if len(row) != len(header) or not all(row):
+            raise ValueError(f"malformed {header} data row {len(rows) + 1}")
+        rows.append(row)
+    return rows
+
+
+def check_start_catalog(item: dict[str, Any], src: Path, require_all: bool) -> list[dict[str, Any]]:
+    """Check both guides against the pinned catalog subset, even in docs-only CI."""
+    issues = []
+    snapshot = item["snapshot"]
+    platform = snapshot["platform"]
+    starters = sorted((name, f"mugsun-starter-{name}") for name in snapshot["starterIds"])
+
+    def fail(file: str, detail: str) -> None:
+        issues.append({"id": item["id"], "file": file, "error": f"{file}: {detail}"})
+
+    # A missing checkout is optional. A missing catalog in an existing checkout is not.
+    if src.is_file():
+        try:
+            catalog = load_json(src)
+            for key, version in platform.items():
+                if catalog["platform"][key] != version:
+                    fail(item["sourceFile"], f"snapshot platform.{key} differs from catalog")
+            if catalog["catalogVersion"] != snapshot["catalogVersion"]:
+                fail(item["sourceFile"], "snapshot catalogVersion differs from catalog")
+            if any(s["groupId"] != "com.mugsun" for s in catalog["starters"]):
+                fail(item["sourceFile"], "unexpected starter groupId")
+            if sorted((s["id"], s["artifactId"]) for s in catalog["starters"]) != starters:
+                fail(item["sourceFile"], "snapshot starter IDs or artifacts differ from catalog")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            fail(item["sourceFile"], f"invalid catalog: {exc}")
+    elif require_all or src.parent.parent.exists():
+        fail(item["sourceFile"], "missing upstream catalog")
+
+    checks = {
+        "description": (r'^description:\s*"?mugsun-start\s+([\w.-]+)', snapshot["catalogVersion"]),
+        "catalogVersion": (r"(?:元数据|catalog)\s+`v([^`\n]+)`", snapshot["catalogVersion"]),
+        "metadata": (r"`catalog\.json`\s*[（(]`v([^`\n]+)`", snapshot["catalogVersion"]),
+        "BOM": (r"`com\.mugsun:mugsun-bom:([^`\n]+)`", platform["mugsunCoreVersion"]),
+        "Spring Boot": (r"Spring Boot `([\w.-]+)`", platform["springBootVersion"]),
+        "starter count": (r"\b(\d+)\s*(?:个\s*)?starters?\b", str(len(starters))),
+    }
+    for name in ("boot", "pc", "app"):
+        checks[name] = (rf"`{name} ([\w.-]+)`", platform[f"{name}Version"])
+
+    for doc in item["docs"]:
+        path = ROOT / doc
+        if not path.is_file():
+            fail(doc, "missing guide")
+            continue
+        text = visible_markdown(path.read_text(encoding="utf-8"))
+        for field, (pattern, expected) in checks.items():
+            found = re.findall(pattern, text, re.MULTILINE | re.IGNORECASE)
+            if set(found) != {expected}:
+                fail(doc, f"{field}: expected {expected}, found {found}")
+        try:
+            rows = table_rows(text, ("ID", "Maven artifactId", "Purpose" if doc.startswith("en/") else "用途"))
+        except ValueError as exc:
+            fail(doc, f"starter table: {exc}")
+            continue
+        if len(rows) != len(starters):
+            fail(doc, f"starter table: expected {len(starters)} rows, found {len(rows)}")
+        if any(len({row[i] for row in rows}) != len(rows) for i in (0, 1)):
+            fail(doc, "duplicate starter ID or artifactId")
+        if sorted((row[0], row[1]) for row in rows) != starters:
+            fail(doc, "starter ID / artifactId table differs from catalog")
+    return issues
+
+
 def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     for item in baseline.get("versionAssertions", []):
         src = (ROOT / item["sourceFile"]).resolve()
+        if item["sourceType"] == "start-catalog":
+            issues.extend(check_start_catalog(item, src, require_all))
+            continue
         if not src.exists():
             if require_all:
                 issues.append({"id": item["id"], "error": f"Missing upstream file: {src}"})
@@ -254,6 +405,51 @@ def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> lis
     return issues
 
 
+def check_app_guides(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
+    """Check the pinned App inventory in both languages without a private checkout."""
+    issues = []
+    fields = {
+        "businessPages": (snapshot["businessPages"], r"个业务页|pages, including|app pages\b"),
+        "tabs": (snapshot["tabs"], r"个底部标签页|main-package tabs\b"),
+        "subpackagePages": (snapshot["businessPages"] - snapshot["tabs"], r"个分包页|subpackage pages\b"),
+        "tools": (len(snapshot["tools"]), r"个\s*(?:MCP\s*)?工具|(?:MCP\s+)?tools\b"),
+        "skills": (len(snapshot["skills"]), r"套技能|skills\b"),
+        "prompts": (snapshot["prompts"], r"个提示词|prompts\b"),
+        "staticChecks": (snapshot["staticChecks"], r"项静态检查|static checks\b"),
+        "testFiles": (snapshot["testFiles"], r"个测试文件|test files\b"),
+    }
+    guides = {
+        "index.md": ("businessPages", "tabs", "subpackagePages", "tools", "skills"),
+        "ai-factory.md": ("skills", "tools", "prompts", "staticChecks", "testFiles"),
+        "getting-started.md": ("staticChecks", "testFiles", "tools"),
+    }
+    for prefix in ("app/", "en/app/"):
+        for page, keys in guides.items():
+            doc = prefix + page
+            path = ROOT / doc
+            if not path.is_file():
+                issues.append({"id": "app-guide", "file": doc, "error": "missing guide"})
+                continue
+            text = visible_markdown(path.read_text(encoding="utf-8"))
+            for key in keys:
+                expected, units = fields[key]
+                found = re.findall(rf"(\d+)\s*(?:{units})", text, re.IGNORECASE)
+                if set(found) != {str(expected)}:
+                    issues.append({"id": f"app-{key}", "file": doc, "expected": expected, "found": found})
+            if page == "ai-factory.md":
+                tables = {"tools": ("工具名", "作用"), "skills": ("技能", "用途")}
+                if prefix.startswith("en/"):
+                    tables = {"tools": ("Tool name", "Purpose"), "skills": ("Skill", "Purpose")}
+                for key, header in tables.items():
+                    try:
+                        names = [row[0] for row in table_rows(text, header)]
+                        if sorted(names) != sorted(snapshot[key]):
+                            raise ValueError(f"{key} list differs from App snapshot")
+                    except ValueError as exc:
+                        issues.append({"id": f"app-{key}-list", "file": doc, "error": str(exc)})
+    return issues
+
+
 def check_count_assertions(baseline: dict[str, Any], require_all: bool) -> dict[str, Any]:
     cfg = baseline.get("countAssertions", {})
     issues: list[dict[str, Any]] = []
@@ -262,7 +458,9 @@ def check_count_assertions(baseline: dict[str, Any], require_all: bool) -> dict[
     # 1. ZH vs EN page parity
     zh_pages = set()
     en_pages = set()
-    for p in ROOT.rglob("*.md"):
+    for p in source_files(ROOT):
+        if p.suffix != ".md":
+            continue
         rel = p.relative_to(ROOT).as_posix()
         if any(x in rel for x in ("node_modules/", ".vitepress/", ".github/", "docs/", "public/")):
             continue
@@ -282,7 +480,8 @@ def check_count_assertions(baseline: dict[str, Any], require_all: bool) -> dict[
     # 2. Skills count parity
     skills_repo = (ROOT / cfg.get("skillsRepo", "../mugsun-skills")).resolve()
     if skills_repo.exists():
-        actual_skills = len(list(skills_repo.glob("*/SKILL.md")))
+        actual_skills = sum((d / "SKILL.md").is_file() for d in skills_repo.iterdir()
+                            if d.name not in SKIP_DIRS and not d.name.startswith(".env") and d.is_dir())
         summary["skillsActual"] = actual_skills
         for readme in ("README.md", "README_EN.md"):
             rp = ROOT / readme
@@ -309,6 +508,9 @@ def check_count_assertions(baseline: dict[str, Any], require_all: bool) -> dict[
     if len(set(found_counts.values())) > 1:
         issues.append({"id": "pc-unit-test-mismatch", "counts": found_counts})
 
+    if "app" in cfg:
+        issues.extend(check_app_guides(cfg["app"]))
+
     return {"summary": summary, "issues": issues}
 
 
@@ -330,18 +532,13 @@ def check_image_integrity() -> dict[str, Any]:
         base = ROOT / sub
         if not base.exists():
             continue
-        for p in base.rglob("*"):
-            if p.is_file():
-                assets.add(p.relative_to(ROOT / "public").as_posix())
+        for p in source_files(base):
+            assets.add(p.relative_to(ROOT / "public").as_posix())
 
     refs: dict[str, set[str]] = {}
     ref_re = re.compile(r"(?:screenshots|readme)/[A-Za-z0-9_./-]+\.(?:png|gif|jpg|jpeg|webp)")
-    for p in ROOT.rglob("*"):
-        if not p.is_file():
-            continue
+    for p in source_files(ROOT):
         rel = p.relative_to(ROOT).as_posix()
-        if any(x in rel for x in IGNORED_REF_DIRS):
-            continue
         if rel == "scripts/screenshots.manifest.json":
             continue
         if p.suffix not in REF_EXTS:
@@ -387,7 +584,9 @@ def main() -> int:
     baseline = load_json(BASELINE_PATH)
     git_res = check_git_drift(baseline, args.require_all)
 
-    if args.update_baseline:
+    missing_repo_err = args.require_all and bool(git_res["missingRepos"])
+    git_failed = bool(git_res["errors"]) or missing_repo_err
+    if args.update_baseline and not git_failed:
         updated = 0
         for name, sha in git_res["headShas"].items():
             if name in baseline["repos"] and baseline["repos"][name]["lastSyncedSha"] != sha:
@@ -403,10 +602,10 @@ def main() -> int:
     hp_issues = check_homepage_parity(baseline)
     img_res = check_image_integrity()
 
-    missing_repo_err = args.require_all and bool(git_res["missingRepos"])
     has_failure = any(
         [
             git_res["hasDrift"],
+            git_failed,
             bool(ver_issues),
             bool(cnt_res["issues"]),
             bool(hp_issues),
@@ -414,7 +613,6 @@ def main() -> int:
             bool(img_res["missingRefs"]),
             bool(img_res["untrackedInManifest"]),
             bool(img_res["manifestMissingFiles"]),
-            missing_repo_err,
         ]
     )
 
@@ -435,6 +633,8 @@ def main() -> int:
             print(f"[info] Optional sibling repos not present: {', '.join(git_res['missingRepos'])}")
         for w in git_res["warnings"]:
             print(f"[warn] {w}")
+        for error in git_res["errors"]:
+            print(f"[error] {error}")
 
         print("\n[1] Git commit drift:")
         for r in git_res["repos"]:
@@ -497,7 +697,7 @@ def main() -> int:
 
         print(f"\nResult: {'DRIFT / ISSUES DETECTED' if has_failure else 'CLEAN'}")
 
-    return 1 if (args.strict and has_failure) else 0
+    return 1 if (args.strict or args.update_baseline) and has_failure else 0
 
 
 if __name__ == "__main__":

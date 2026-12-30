@@ -2,16 +2,16 @@
 
 mugsun-app is a cross-platform mobile application starter built on uni-app x Vapor Mode and `ms-ui`. One standard TypeScript codebase targets five platforms.
 
-It ships with 4 tab pages and 13 subpackage pages covering auth, AI chat, store compliance, an appearance studio, an offline optimistic queue, and Pro DevTools.
+The app has 12 pages, including 2 main-package tabs and 10 subpackage pages. The main package also registers one feedback dialog, `ms-feedback-dialog`, which is counted separately.
 
 ## Where to start
 
 <div class="ms-cards">
 
 - [Getting started & initialization](/en/app/getting-started) Run mock mode in minutes, initialize a project, switch adapters and verify UI locks.
-- [Core & backend integration](/en/app/core-and-backend) Explore the 11 core hooks, offline queue and the live `mugsun-boot` API contract.
+- [Core & backend integration](/en/app/core-and-backend) Explore common hooks, the offline queue and the `mugsun-boot` API contract.
 - [Production & store compliance](/en/app/production-compliance) Bilingual offline compliance, URL allowlist, redaction and four-store release gates.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Use 4 built-in skills, the 10-tool local MCP server and 3 zero-dependency code generators.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Use 7 skills, 20 MCP tools and the code generators.
 
 </div>
 
@@ -20,26 +20,26 @@ It ships with 4 tab pages and 13 subpackage pages covering auth, AI chat, store 
 | Item | Details |
 | --- | --- |
 | Engine & language | uni-app x Vapor Mode (Bytecode), standard TypeScript |
-| Component library | Vendored `ms-ui` (`1.1.2`) + `ms-kits` + `ms-markdown`; public repo docs at `mugsun-uniappx-ui` (`v1.1.2`) |
+| Component library | Bundled `ms-ui`, `ms-kits` and `ms-webview` (all `1.1.2`). See the [component docs](/en/uniappx/). |
 | Target platforms | iOS, Android, HarmonyOS NEXT (pending device QA), WeChat Mini Program, Web (H5) |
 | Backend adapters | Built-in `mock`, `rest` and `mugsun-boot` adapters; works without a backend |
 | Tooling runtime | Node.js 22.15+ for all CLI scaffolds, gates and the MCP server, zero npm dependencies |
 | License | MIT; `mugsun-app` repository is currently private (use open-source [ms-ui](https://github.com/mugsun/mugsun-uniappx-ui) and [start.mugsun.com](https://start.mugsun.com)) |
 
-## Layered directory layout and 17-page shell
+## Directory layout for the 12 app pages
 
 Framework internals and business code live in separate directories so base upgrades stay low-risk.
 
 | Path | Responsibility | Notes |
 | --- | --- | --- |
-| `core/` | HTTP, SSE, `offline/queue.ts`, router, stores, storage, security and 11 hooks | Upgrade-safe core; import hooks by deep path |
-| `config/` | `env.ts`, `routes.ts`, `compliance.ts` | Single source of truth for project config |
+| `core/` | HTTP, SSE, `offline/queue.ts`, routing, storage, security and 20 hooks | Import hooks by deep path |
+| `config/` | `tabs.ts` defines the bottom tabs and `routes.ts` defines app routes | Keep both in sync with `pages.json` |
 | `api/` | Business API modules calling `getHttpClient()` or generated clients | Business workspace |
 | `components/app-page` | Shared page shell integrating `ms-page` v2, feedback host and dev trigger | Main-package wrapper component |
-| `pages/` | 4 tab pages (`home`, `discover`, `inbox`, `mine`) plus `ms-feedback-dialog` | 5 main-package entries in `pages.json` |
-| `subpackages/` | `auth`, `ai`, `dev`, `settings` (5 pages) and `common` (5 pages), 13 total | Includes appearance studio, compliance and Pro DevTools |
-| `uni_modules/ms-*` | `ms-ui`, `ms-kits` and `ms-markdown` locked by SHA-256 checksums | Managed via `npm run sync:ui` |
-| `scripts/` & `tools/` | Static gates, generators, `check-i18n` and 10-tool local MCP server | Zero third-party dependencies |
+| `pages/` | Home (`pages/home/index`) and Mine (`pages/mine/index`) | These 2 pages form the bottom tab bar |
+| `subpackages/` | `auth/login`, `settings` (5 pages), `common` (3 pages) and `dev/inspector` | 10 pages total |
+| `uni_modules/ms-*` | UI library and add-ons with a SHA-256 sync lock | Managed via `npm run sync:ui` |
+| `scripts/` & `tools/` | Static checks, code generators and local MCP server | Zero third-party dependencies |
 
 ## Vapor Mode coding rules
 

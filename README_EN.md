@@ -14,7 +14,6 @@
   <p>
     <a href="https://github.com/mugsun/mugsun-docs/releases/latest"><img src="https://img.shields.io/github/v/release/mugsun/mugsun-docs?style=flat-square&color=1d84ff" alt="Release" /></a>
     <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/docs-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/docs-ci.yml?branch=main&style=flat-square&label=Docs%20CI" alt="Docs CI" /></a>
-    <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/deploy-docs.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/deploy-docs.yml?branch=main&style=flat-square&label=Deploy" alt="Deploy" /></a>
     <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/security.yml?branch=main&style=flat-square&label=Security" alt="Security" /></a>
     <img src="https://img.shields.io/badge/VitePress-2-646CFF?style=flat-square&logo=vitepress&logoColor=white" alt="VitePress 2" />
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/mugsun/mugsun-docs?style=flat-square&color=2ea44f" alt="License: MIT" /></a>
@@ -62,6 +61,8 @@ Before committing, run the production build, Chinese paragraph width check, and 
 pnpm run docs:build
 python3 scripts/check-doc-width.py --all
 python3 scripts/check-workflows.py
+python3 scripts/test-upstream-sync.py
+python3 scripts/check-upstream-sync.py --strict
 ```
 
 ### Writing Rules
@@ -75,7 +76,11 @@ python3 scripts/check-workflows.py
 <details>
 <summary>Production build, sub-path deployment, and live site settings</summary>
 
-Pushing to `main` triggers `deploy-docs.yml` to build `.vitepress/dist` and deploy atomically to Alibaba Cloud (`mugsun.com`).
+On pushes to `main`, Docs CI checks workflows, paragraph width, the changelog and upstream sync, then verifies the build and offline links.
+
+Once all checks pass, `deploy-docs.yml` deploys the same build artifact atomically to Alibaba Cloud (`mugsun.com`).
+
+To publish manually, select `main` in the Docs CI workflow and enable `deploy`. Manual runs only check the site by default.
 
 The site base path is controlled by `DOCS_BASE` (defaults to `/` for custom domains). To build for a sub-path or preview the production output locally:
 
@@ -98,7 +103,7 @@ pnpm run docs:preview
 ```mermaid
 flowchart LR
   SRC["ZH/EN Markdown & Assets (512 pages)"] --> BUILD["VitePress 2 Build & llms.txt"]
-  BUILD --> CI["Docs CI Width, Link & Security Gates"]
+  BUILD --> CI["Docs CI Workflows, Width, Changelog, Sync & Links"]
   CI --> DEPLOY["Aliyun Atomic Deploy (mugsun.com)"]
 ```
 
@@ -126,10 +131,11 @@ flowchart LR
 | Gate | Workflow / Script | What It Enforces |
 | --- | --- | --- |
 | Chinese Width Gate | `docs-ci.yml` · `scripts/check-doc-width.py` | Every added/modified Chinese paragraph or list item stays `<= 80` visible chars on one line |
+| Upstream sync | `docs-ci.yml` · `scripts/check-upstream-sync.py --strict` | Check both languages against the starter and App snapshots, including counts, tools and skills. With sibling repos present, failures reading Git history or the Start catalog block deployment |
 | Dead-Link Blocking | `docs-ci.yml` · `docs:build` + `lychee` | VitePress fails on internal dead links + offline `lychee` scans `.vitepress/dist/**/*.html` |
 | Repo Hygiene & Changelog | `docs-ci.yml` · `repo-checks.yml` | `check-changelog.py`, full-file `CHANGELOG.md <= 80` chars, `CLAUDE.md -> AGENTS.md` symlink, and Gitleaks |
 | Secret & Dependency Security | `security.yml` · `scripts/check-vulns.py` | Full-history `gitleaks`, `osv-scanner`, and `pnpm audit` high-severity gates (plus daily cron) |
-| Workflow Guard & Pages Deploy | `docs-ci.yml` · `deploy-docs.yml` | `check-workflows.py` checks least-privilege permissions & pinned SHAs; `main` deploys to Pages |
+| Workflow checks and deployment | `docs-ci.yml` · `deploy-docs.yml` | `check-workflows.py` verifies permissions and pinned Action SHAs. Deployment on `main` uses only the checked artifact from the same run |
 
 ## Mugsun Ecosystem
 
@@ -141,7 +147,7 @@ flowchart LR
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.1.0` | Maven Central foundation (BOM + zero-Spring core tool + 17 starters incl. read/write split) |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | Self-hosted browser analytics SDK (`@mugsun/track-web`: events, Web Vitals, errors & replay) |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.2` | Native uni-app x Vapor UI library for 5 platforms (137 core + 6 compliance + 8 addons, 151 total + 9 scene templates) |
-| `mugsun-app` (private) | `v1.1.0` | Five-platform Vapor mobile app starter (17 app pages + 4 tabs, offline queue & 10-tool MCP server, [docs](https://mugsun.com/en/app/)) |
+| `mugsun-app` (private) | `v1.1.0` | Five-platform Vapor mobile app starter (12 app pages including 2 tabs, offline queue and 20 MCP tools, [docs](https://mugsun.com/en/app/)) |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **Bilingual documentation site [mugsun.com](https://mugsun.com/en/) & `llms.txt` source** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.1.0` | 13 Agent Skills for AI coding workflows (incl. `mugsun-ui`, `mugsun-article`, plan, spec, design, DB, debug, TDD, patrol, review, docs & commit) |

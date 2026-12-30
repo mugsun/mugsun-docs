@@ -34,7 +34,7 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [mugsun-pc](/en/pc/) | Admin console (103 verified pages + cloud dashboard) | `1.1.0` | Vue 3, Vite 7, Element Plus |
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
 | [ms-ui](/en/uniappx/) | uni-app x UI library (137 core + 6 compliance + 8 addons, 151 total) | `v1.1.2` | uni-app x Vapor mode, uvue, TypeScript |
-| [mugsun-app](/en/app/) | Cross-platform mobile starter (17 app pages, 4 tabs) | `1.1.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
+| [mugsun-app](/en/app/) | Cross-platform mobile starter (12 app pages including 2 tabs) | `1.1.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 17 Starters (incl. read/write split) | `1.1.0` | Maven Central (`com.mugsun`) |
 | [mugsun-start](/en/start/) | Project generator (Spec Sheet & CLI) | `1.1.0` | JDK 21, Spring Boot 4, Vue 3 |
 

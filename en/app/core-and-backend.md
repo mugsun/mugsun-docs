@@ -2,9 +2,9 @@
 
 `mugsun-app` consolidates reusable mobile primitives under `core/`. Modules are imported by deep path with no barrel files.
 
-## 11 core hooks
+## Common core hooks
 
-`core/hooks/` provides 11 reusable hooks:
+The table covers 11 of the 20 hook files in `core/hooks/`.
 
 | File path | Key exports | Responsibility |
 | --- | --- | --- |

@@ -102,7 +102,10 @@ Nacos 标准模板位于 `deploy/nacos/`，支持 `nacos-init config seed /seed`
 
 ## MELT 全栈可观测与治理闭环
 
-仓库内置 `deploy/observability/` 与 `docker-compose.sentinel.yml`、`seata.yml`：
+可观测性配置位于 `deploy/observability/`。两个可选的 Compose 叠加文件如下。
+
+- `deploy/docker/docker-compose.sentinel.yml`
+- `deploy/docker/docker-compose.seata.yml`
 
 | 组件 | 接入方式 | 实测能力 |
 | --- | --- | --- |

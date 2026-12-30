@@ -14,7 +14,6 @@
   <p>
     <a href="https://github.com/mugsun/mugsun-docs/releases/latest"><img src="https://img.shields.io/github/v/release/mugsun/mugsun-docs?style=flat-square&color=1d84ff" alt="Release" /></a>
     <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/docs-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/docs-ci.yml?branch=main&style=flat-square&label=Docs%20CI" alt="Docs CI" /></a>
-    <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/deploy-docs.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/deploy-docs.yml?branch=main&style=flat-square&label=Deploy" alt="Deploy" /></a>
     <a href="https://github.com/mugsun/mugsun-docs/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/mugsun/mugsun-docs/security.yml?branch=main&style=flat-square&label=Security" alt="Security" /></a>
     <img src="https://img.shields.io/badge/VitePress-2-646CFF?style=flat-square&logo=vitepress&logoColor=white" alt="VitePress 2" />
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/mugsun/mugsun-docs?style=flat-square&color=2ea44f" alt="License: MIT" /></a>
@@ -64,6 +63,8 @@ pnpm run docs:dev
 pnpm run docs:build
 python3 scripts/check-doc-width.py --all
 python3 scripts/check-workflows.py
+python3 scripts/test-upstream-sync.py
+python3 scripts/check-upstream-sync.py --strict
 ```
 
 ### 写作约定
@@ -77,7 +78,11 @@ python3 scripts/check-workflows.py
 <details>
 <summary>生产构建、子路径部署与线上站点配置</summary>
 
-推送到 `main` 后，`deploy-docs.yml` 自动构建并原子发布至阿里云（`mugsun.com`）。
+推送到 `main` 后，Docs CI 完成工作流、行宽、变更日志、上游同步、构建和离线链接检查。
+
+全部通过后，`deploy-docs.yml` 复用本次构建产物，原子发布至阿里云（`mugsun.com`）。
+
+手动发布时，在 Actions 的 Docs CI 中选择 `main` 并勾选 `deploy`。默认只运行检查。
 
 站点路径由 `DOCS_BASE` 决定（默认 `/`）。部署到子路径或在本地预览构建产物：
 
@@ -100,7 +105,7 @@ pnpm run docs:preview
 ```mermaid
 flowchart LR
   SRC["中英 Markdown 与公共素材（512 页）"] --> BUILD["VitePress 2 构建与 llms.txt"]
-  BUILD --> CI["Docs CI 行宽、死链与安全门禁"]
+  BUILD --> CI["Docs CI 工作流、行宽、变更日志、同步与链接检查"]
   CI --> DEPLOY["阿里云原子发布（mugsun.com）"]
 ```
 
@@ -128,10 +133,11 @@ flowchart LR
 | 门禁 | 工作流 / 脚本 | 检查内容 |
 | --- | --- | --- |
 | 中文行宽门禁 | `docs-ci.yml` · `scripts/check-doc-width.py` | 新增或修改的中文段落与列表项单行可见字符 `<= 80`，禁止硬折行 |
+| 上游同步 | `docs-ci.yml` · `scripts/check-upstream-sync.py --strict` | 按快照检查双语 Starter 表、App 数量与工具和技能清单。有兄弟仓时再核对 Git 基线和 Start 目录，读取失败会阻止发布 |
 | 站内死链拦截 | `docs-ci.yml` · `docs:build` + `lychee` | VitePress 构建期报错 + 离线 `lychee` 扫描 `.vitepress/dist/**/*.html` |
 | 仓库规范与变更日志 | `docs-ci.yml` · `repo-checks.yml` | `check-changelog.py` 与全仓 `CHANGELOG.md <= 80` 字符、`CLAUDE.md -> AGENTS.md` 软链与 Gitleaks |
 | 密钥与漏洞扫描 | `security.yml` · `scripts/check-vulns.py` | `gitleaks` 全历史密钥扫描、`osv-scanner` 与 `pnpm audit` 高危阻断（含每日定时巡检） |
-| 工作流与自动发布 | `docs-ci.yml` · `deploy-docs.yml` | `check-workflows.py` 校验最小权限与 Action SHA 钉死，合并 `main` 自动发布 Pages |
+| 工作流与自动发布 | `docs-ci.yml` · `deploy-docs.yml` | `check-workflows.py` 校验权限和 Action SHA。`main` 的发布任务只下载同一次运行已检查的构建产物 |
 
 ## Mugsun 开源生态
 
@@ -143,7 +149,7 @@ flowchart LR
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.1.0` | Maven Central 公共库（BOM + 零 Spring 工具包 + 17 个 Starter，含读写分离） |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.2` | 原生 uni-app x 蒸汽模式五端 UI 组件库（137 核心 + 6 合规 + 8 扩展，共 151 组件 + 9 套场景模板） |
-| `mugsun-app`（暂未公开） | `v1.1.0` | 蒸汽模式五端跨端移动应用基座（17 个应用页 + 4 Tab、离线队列与 10 工具 MCP 服务，[文档](https://mugsun.com/app/)） |
+| `mugsun-app`（暂未公开） | `v1.1.0` | 蒸汽模式五端跨端移动应用基座（12 个应用页含 2 个 Tab、离线队列与 20 个 MCP 工具，[文档](https://mugsun.com/app/)） |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.1.0` | 13 套 Agent Skills 工程化协作技能包（含 `mugsun-ui`、`mugsun-article`，覆盖规划、设计、迁移、调试、TDD、巡检、审查、文档与提交） |

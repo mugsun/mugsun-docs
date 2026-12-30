@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+- 加固文档发布链路与上游同步门禁，并同步全栈最新双语指南与九仓基线
+  - `deploy-docs.yml` 改由 `Docs CI` `workflow_call` 复用同次已验产物，主分支串行发布
+  - `docs-ci.yml` 接入 `test-upstream-sync.py` 与 `check-upstream-sync.py --strict`
+  - 补全双语 Starter 17 项清单表、App 12 页/20 工具/7 技能/9 门禁/21 单测与 Cloud 路径
+  - 严格校验 `git.errors` 防静默跳过，并清零全部 9 仓提交漂移与 `ms-ui v1.1.2` 基线
 - 修复 `mirror-cn` 跨海大包推送 Gitee 超时问题（改用 HTTP/1.1、500MB 缓冲与 30m 超时）
 - 同步 `ms-ui` 至 `v1.1.2` 并刷新展示预览图与同步基线
 

@@ -72,10 +72,36 @@ pnpm dev
 | --- | --- | --- | --- |
 | `fullstack` | 全栈平台（默认） | 裁剪并参数化 `mugsun-boot` 与 `mugsun-pc`，可选附带 `mugsun-app` 与业务模块 | `boot`、`pc`（可选 `app`） |
 | `backend` | 单体后端 | 基于 `mugsun-boot` 按需裁剪模块与方言，可选附带 `mugsun-app` 与业务模块 | `boot`（可选 `app`） |
-| `starter-service` | 独立业务服务 | 基于 Maven Central `com.mugsun:mugsun-bom:1.1.0` 从零生成，自由勾选 17 个 Starter | 无（离线可用） |
+| `starter-service` | 独立业务服务 | 生成的 Spring Boot `4.1.4` 项目导入 `com.mugsun:mugsun-bom:1.1.0`，可选 17 个 Starter | 无（可离线生成） |
 | `mobile-app` | 跨端移动应用 | 基于 `mugsun-app`（uni-app x 蒸汽模式）预初始化五端工程，对齐 `init-app.mjs` 参数 | `app` |
 
+目录声明的源码归档版本为 `boot 1.1.0`、`pc 1.1.0`、`app 1.1.0`。
+
 `cloud`（[mugsun-cloud](/cloud/) 6 核心 + 4 可选微服务）在 `catalog.json` 预留为 `planned`，请求返回 `400`。
+
+### 独立业务服务的 Starter
+
+用 `--starters` 传入逗号分隔的 ID。例如，`--starters web,mybatis,datasource` 可加入读写分离支持。
+
+| ID | Maven artifactId | 用途 |
+| --- | --- | --- |
+| `web` | `mugsun-starter-web` | Web 请求与异常处理 |
+| `i18n` | `mugsun-starter-i18n` | 多语言消息 |
+| `xss` | `mugsun-starter-xss` | 请求内容过滤 |
+| `excel` | `mugsun-starter-excel` | Excel 流式读写 |
+| `holidays` | `mugsun-starter-holidays` | 中国节假日与工作日历 |
+| `mybatis` | `mugsun-starter-mybatis` | MyBatis-Flex 持久化 |
+| `datasource` | `mugsun-starter-datasource` | 数据库读写分离 |
+| `cache` | `mugsun-starter-cache` | 多级缓存 |
+| `lock` | `mugsun-starter-lock` | 分布式锁 |
+| `mq` | `mugsun-starter-mq` | 本地消息与 Redis Stream |
+| `tx` | `mugsun-starter-tx` | Outbox 与 Seata 事务 |
+| `trace` | `mugsun-starter-trace` | 链路追踪 |
+| `observability` | `mugsun-starter-observability` | 指标与 Actuator 访问控制 |
+| `doc` | `mugsun-starter-doc` | OpenAPI 文档 |
+| `http` | `mugsun-starter-http` | 声明式 HTTP 客户端 |
+| `cloud` | `mugsun-starter-cloud` | 服务发现与负载均衡 |
+| `test` | `mugsun-starter-test` | 集成测试（仅测试范围） |
 
 ## 核心能力
 
@@ -115,7 +141,7 @@ pnpm dev
 - 选 `track` 且主库非 PG/MySQL 时，返回 `TRACK_UNSUPPORTED_DATABASE` 并关闭埋点。
 - 选 openGauss 或金仓时，返回 `FLYWAY_MANUAL_INIT_REQUIRED` 并生成 `init-db.sh`。
 - 非 PG 启用 `gis` 或 `ai` 时，返回 `DIALECT_EXTENSION_FALLBACK`，提示空间与向量回落。
-- 独立服务选数据、缓存或云 Starter 时，自动补齐测试期 H2、Mock 或离线配置。
+- 选择 `mybatis`、`cache` 或 `cloud` 时，生成器会添加相应的测试配置。
 
 ### 可选本地容器与零弱口令初始化
 
@@ -250,7 +276,7 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 
 ## 当前状态与限制
 
-- [start.mugsun.com](https://start.mugsun.com) 已公网开放，元数据 `v1.1.0` 全部四形态、五项本地容器与 `1.1.0` 上游归档均就绪。
+- 访问 `GET /api/v1/metadata`，查看 `sourcesReady`，确认当前实例的上游归档是否就绪。
 - `create-mugsun` CLI 暂未发 npm，当前从仓库 `cli/` 构建运行，默认直连线上服务。
 - 微服务形态 `cloud`（[mugsun-cloud](/cloud/)）目前为 `planned` 预留位，暂不支持生成器直接输出。
 - 自托管时前后端与移动端需挂载上游归档，`starter-service` 无需归档即可离线生成。
@@ -259,8 +285,8 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 
 <div class="ms-cards">
 
-- [快速开始](/guide/getting-started) 三条 Docker 命令直接启动完整的 mugsun `1.1.0`。
-- [Core 公共库](/core/) 查看 `starter-service` 可选的 17 套 Spring Boot 4 Starter。
+- [快速开始](/guide/getting-started) 用三条 Docker 命令启动全栈平台。
+- [Core 公共库](/core/) 查看 BOM 的用法与各个 Starter 的配置。
 - [信创与多数据库](/guide/xinchuang) 查看七大数据库方言适配细节与国产库初始化说明。
 - [后端概述](/boot/) 了解 `mugsun-boot` 的目录结构与业务开发规范。
 
