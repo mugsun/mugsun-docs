@@ -6,7 +6,7 @@
 
 Run `npm run mcp` to start `tools/mcp-server.mjs`. It registers 21 tools and 4 prompts.
 
-When working with the [full-stack MCP server](/en/guide/ai-workflow#app), use unprefixed App tool names. The `polish_ui_ux` prompt guides an Apple HIG review.
+The [full-stack MCP server](/en/guide/ai-workflow#autopilot) uses the `mugsun_` prefix, while the App tools below use their own names. Use the `polish_ui_ux` prompt for an Apple HIG review.
 
 | Tool name | Purpose |
 | --- | --- |
@@ -94,7 +94,7 @@ npm run doctor
 npm run check:all
 ```
 
-`npm run check:all` runs 9 static checks followed by `node --test tests/*.test.mjs` (28 test files).
+`npm run check:all` runs 9 static checks followed by `node --test tests/*.test.mjs` (30 test files).
 
 | Command | What it checks |
 | --- | --- |
@@ -110,6 +110,22 @@ npm run check:all
 | `npm test` | Runs Node native unit tests in `tests/*.test.mjs` |
 
 Run `npm run check:release` and `npm run check:mp-budget` separately before store submission.
+
+## Audit mobile pixels and native behavior {#native}
+
+After the static checks, start [App H5](/en/guide/ai-workflow#boot) and open the changed page with a test account. Keep H5 running.
+
+In the [autonomous loop](/en/guide/ai-workflow#autopilot), `mugsun-autopilot` requests a plan from `mugsun_ux_audit_playbook` with `target: "app"` and the actual page paths in `routes`.
+
+Run the pixel auditor in the `mugsun-app` root.
+
+```bash
+npm run verify:native
+```
+
+1. Check 390×844 and 354×760 in Chinese and English, switching between light and dark themes. Inspect each screenshot for clipped titles, uneven spacing and buttons obscured by the bottom bar.
+2. Submit an order, open its details and try the empty, error and retry states. On a physical device, check touch targets, safe areas, scrolling, keyboard avoidance and the back gesture.
+3. Record the route and viewport for each issue, fix it, rebuild and replay the same steps. If you only tested H5, report native device checks as outstanding.
 
 ## Next steps
 

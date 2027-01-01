@@ -21,7 +21,7 @@ The stack uses `2.0.0` as its baseline. The UI library and `mugsun-skills` each 
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
 | mugsun-uniappx-ui | `1.1.5` (`ms-ui 1.1.5`) | `v1.1.5` | GitHub Releases / DCloud Plugin Market |
 | mugsun-app | `2.0.0` | `v2.0.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
-| mugsun-skills | `2.0.0` (19 Agent Skills) | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code plugin marketplace (`mugsun-stack` and `mugsun-engineering`) |
+| mugsun-skills | `2.0.0` (20 Agent Skills, 10 MCP tools) | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code plugin marketplace (`mugsun-stack` and `mugsun-engineering`) |
 | mugsun-docs | `2.0.0` | `v2.0.0` | [mugsun.com](https://mugsun.com/en/) |
 
 Both `mugsun-core 2.0.0` and `mugsun-boot` (`main`) target JDK 25, Spring Boot 4.1, and Jackson 3.

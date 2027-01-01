@@ -43,6 +43,14 @@
 
 Source repository for the bilingual Mugsun documentation portal (258 Chinese pages at root and 258 mirrored English pages under `en/`), shipping with auto-generated `llms.txt`, benchmark charts, and an embedded H5 component playground.
 
+## Request a feature in one sentence
+
+[Try the zero-jargon prompt](https://mugsun.com/en/guide/ai-workflow#prompt) to add purchase order approvals. `mugsun-autopilot` starts the stack, builds the feature and walks through it as both requester and approver.
+
+Follow `mugsun_ux_audit_playbook` and run [`pnpm run verify:visual --interactive`](https://mugsun.com/en/pc/development#visual) in the PC checkout.
+
+Run [`npm run verify:native`](https://mugsun.com/en/app/ai-factory#native) in App, review every screenshot and test on a device. Rebuild and retest after fixes, then report results and any outstanding checks.
+
 ## 60-Second Local Preview & Writing
 
 Prerequisites: Node.js 22 and pnpm 11.
@@ -150,7 +158,7 @@ flowchart LR
 | `mugsun-app` (private) | `v2.0.0` | Five-platform Vapor mobile app starter (12 app pages including 2 tabs, offline queue and 21 MCP tools, [docs](https://mugsun.com/en/app/)) |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `2.0.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v2.0.0`** | **Bilingual documentation site [mugsun.com](https://mugsun.com/en/) & `llms.txt` source** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 19 Agent Skills (9 in `mugsun-stack`, 10 in `mugsun-engineering`). Install with `npx skills` or through the [plugin marketplace](https://github.com/mugsun/mugsun-skills/blob/main/README_EN.md#2-claude-code) |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 20 Agent Skills and 10 MCP tools for full-stack development. Install with `npx skills` or through the [plugin marketplace](https://github.com/mugsun/mugsun-skills/blob/main/README_EN.md#2-claude-code) |
 
 > ⭐ **100% MIT open source — no paywalls, no encrypted bundles.** If Mugsun saves your team engineering time, give the repository a **Star** or open an [Issue](https://github.com/mugsun/mugsun-docs/issues) with feedback and feature requests.
 

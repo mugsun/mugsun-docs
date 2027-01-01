@@ -5,7 +5,7 @@
   "repos": {
     "mugsun-pc": {
       "path": "../mugsun-pc",
-      "lastSyncedSha": "42d0714a13001179cb50842ff238fb3933c1008b"
+      "lastSyncedSha": "f6f01372a822bad1b7a8772658315eeb0c23f343"
     },
     "mugsun-boot": {
       "path": "../mugsun-boot",
@@ -17,7 +17,7 @@
     },
     "mugsun-app": {
       "path": "../mugsun-app",
-      "lastSyncedSha": "9e3973ca2605ae23dc5ad8ca3d996fcbf74a837a"
+      "lastSyncedSha": "7e1c1bfaac352257a91a68c7af3643f07b4c87ab"
     },
     "mugsun-start": {
       "path": "../mugsun-start",
@@ -37,7 +37,7 @@
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "64cc7bf7b6a46c18a49c987499f32f3a6f50e040"
+      "lastSyncedSha": "a5b67dbab4407c2889da3b16334b6f9ef72edde4"
     }
   },
   "rules": [
@@ -73,6 +73,10 @@
       "docs": [
         "pc/development.md",
         "en/pc/development.md",
+        "README.md",
+        "README_EN.md",
+        "guide/changelog.md",
+        "en/guide/changelog.md",
         "guide/ai-workflow.md",
         "en/guide/ai-workflow.md",
         ".vitepress/config/llms.ts"
@@ -348,6 +352,8 @@
         "scripts/sync-skills.mjs",
         "scripts/gen-module.mjs",
         "scripts/check-vapor.mjs",
+        "scripts/ai-native-audit.mjs",
+        "scripts/lib/native-audit-browser.mjs",
         "uni_modules/ms-ui/styles/**/*.scss"
       ],
       "docs": [
@@ -361,6 +367,8 @@
         "en/guide/introduction.md",
         "README.md",
         "README_EN.md",
+        "guide/changelog.md",
+        "en/guide/changelog.md",
         "guide/ai-workflow.md",
         "en/guide/ai-workflow.md",
         ".vitepress/config/llms.ts"
@@ -536,6 +544,12 @@
       "docs": [
         "README.md",
         "README_EN.md",
+        "index.md",
+        "en/index.md",
+        "app/ai-factory.md",
+        "en/app/ai-factory.md",
+        "pc/development.md",
+        "en/pc/development.md",
         "guide/introduction.md",
         "en/guide/introduction.md",
         "guide/upgrade/index.md",
@@ -548,7 +562,10 @@
         "en/guide/ai-workflow.md",
         ".vitepress/config/llms.ts"
       ],
-      "homepageSections": [],
+      "homepageSections": [
+        "products",
+        "paths"
+      ],
       "screenshots": []
     }
   ],
@@ -697,12 +714,12 @@
       }
     ],
     "app": {
-      "sourceCommit": "8e562184d8789b83cda93d8e0527335f9d890027",
+      "sourceCommit": "7e1c1bfaac352257a91a68c7af3643f07b4c87ab",
       "businessPages": 12,
       "tabs": 2,
       "prompts": 4,
       "staticChecks": 9,
-      "testFiles": 28,
+      "testFiles": 30,
       "tools": [
         "get_routes",
         "get_components",
@@ -735,7 +752,7 @@
         "mugsun-app-ui-craft",
         "mugsun-app-vapor-redlines"
       ],
-      "toolSource": "mugsun-app/tools/mcp-server.mjs (working tree, including get_ui_craft_spec)"
+      "toolSource": "mugsun-app/tools/mcp-server.mjs"
     }
   },
   "homepageParityKeys": [

@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` has zero third-party npm dependencies, so `npm install` is not required.
 
-It runs 9 static checks followed by the 28 test files matching `tests/*.test.mjs`.
+It runs 9 static checks followed by the 30 test files matching `tests/*.test.mjs`.
 
 Open the repository root in HBuilderX and run directly on Web, WeChat Mini Program, iOS or Android.
 

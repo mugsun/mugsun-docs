@@ -349,6 +349,12 @@ landing:
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /start/
         repo: https://github.com/mugsun/mugsun-start
+      - name: mugsun-skills
+        role: AI 自主交付
+        text: 一句话说清需求，AI 完成开发，走通 PC 和 App 流程，再逐像素检查并修复界面。
+        tags: [mugsun-autopilot, 20 套技能, 10 个 MCP 工具]
+        link: /guide/ai-workflow
+        repo: https://github.com/mugsun/mugsun-skills
   start:
     title:
       - 三条命令，
@@ -391,6 +397,8 @@ landing:
             link: /guide/introduction
           - text: 快速开始
             link: /guide/getting-started
+          - text: 一句话让 AI 开发
+            link: /guide/ai-workflow#prompt
           - text: 架构
             link: /guide/architecture
           - text: 微服务架构

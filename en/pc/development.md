@@ -79,6 +79,7 @@ Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend 
 | `pnpm test:smoke` | Live golden smoke test (zero mock: login, WS handshake, core pages) |
 | `pnpm test:patrol` | Full-menu headless crawler asserting zero console and network errors |
 | `pnpm test:e2e` | Playwright end-to-end suites, see [below](#e2e) |
+| `pnpm run verify:visual --interactive` | [Inspect a route and its interactive states](#visual) pixel by pixel |
 | `pnpm check:cdc` / `pnpm check:wild-buttons` | Cross-stack contract check / AST button-action guard |
 | `pnpm check:dist-eval` / `pnpm check:dist-budget` | Enforce zero `eval` and bundle size budgets in `dist/` |
 | `pnpm lint` / `pnpm fix` | ESLint check / auto-fix |
@@ -99,6 +100,27 @@ Six ESLint rules inspect Vue and script ASTs for issues including route roots, d
 Two Stylelint rules flag literal hex colors and unscoped `:deep()` selectors. Use the [full-stack guide](/en/guide/ai-workflow#checks) to run `--fix` on changed files.
 
 The dialog backdrop policy supports automatic fixes. Review permission codes and theme colors against your requirements.
+
+## Audit an interactive page pixel by pixel {#visual}
+
+Keep the backend and PC dev server running. Open a second terminal in the `mugsun-pc` root and replace the example with the actual menu route, omitting hashes and query parameters.
+
+```bash
+pnpm exec playwright install chromium
+pnpm run verify:visual --route /biz/purchase-order --dry-run
+pnpm run verify:visual --interactive --route /biz/purchase-order --login \
+  --out test-results/visual/biz-purchase-order
+```
+
+For protected routes, use `--login` and sign in with a test account. Give each route its own `--out` directory so screenshots and reports from one run cannot overwrite another route’s results.
+
+Preview the eight combinations, then check Chinese and English in both themes at 1440×900 and 390×844.
+
+1. Run a search, open the approval dialog and submit an empty required field. Check that the error is visible, focus moves correctly and the dialog stays on screen.
+2. Review each PNG alongside `report.json` in the route’s output directory. Look for wrong routes, blank views, clipped labels and horizontal overflow.
+3. Fix issues, rebuild and replay the same interactions at the failing size. Compare the new screenshots and verify that saved changes survive a refresh.
+
+During [autonomous delivery](/en/guide/ai-workflow#autopilot), `mugsun-autopilot` calls `mugsun_ux_audit_playbook` with `target: "pc"` and the changed paths in `routes`. Follow the plan and record the observed results.
 
 ## Add a page
 

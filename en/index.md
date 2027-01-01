@@ -350,6 +350,12 @@ landing:
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /en/start/
         repo: https://github.com/mugsun/mugsun-start
+      - name: mugsun-skills
+        role: Autonomous delivery
+        text: Describe a feature in one sentence and let AI build it, try it on PC and App and fix visual issues.
+        tags: [mugsun-autopilot, 20 skills, 10 MCP tools]
+        link: /en/guide/ai-workflow
+        repo: https://github.com/mugsun/mugsun-skills
   start:
     title:
       - Three commands,
@@ -391,6 +397,8 @@ landing:
             link: /en/guide/introduction
           - text: Getting started
             link: /en/guide/getting-started
+          - text: Build with one prompt
+            link: /en/guide/ai-workflow#prompt
           - text: Architecture
             link: /en/guide/architecture
           - text: Microservices

@@ -1,11 +1,32 @@
 ---
 title: AI 优先的全栈开发指南
-description: 从安装技能到验收采购单，用 MCP 生成 Boot 接口和管理后台，再接入 App H5。
+description: 用一句话描述采购单审批，让 AI 启动本地系统、开发功能、走通审批，再逐像素检查 PC 与 App 并修复问题。
 ---
 
 # AI 优先的全栈开发指南
 
-跟着做一张采购单，让 AI 先列出要改的文件，再生成接口和页面。
+## 零术语一句话提示词 {#prompt}
+
+::: tip 傻子只需说人话
+帮我把本地系统跑起来，加个采购单审批功能，让手机 App 和 PC 后台都好看好用，做完像真实用户一样从头点一遍，逐像素检查界面，修好再交给我。
+:::
+
+## AI 自主交付的六个阶段 {#autopilot}
+
+装好[技能和工具](#install)后，把上面一句话发给助手即可。`mugsun-autopilot` 负责选择工具、脚本和参数。
+
+1. **理解意图**。明确谁提交、谁审批、从哪里进入，以及待审批、通过和退回时各自能做什么。
+2. **静默启动**。检查工作区，按[启动计划](#boot)启动缺少的服务，确认能登录并打开目标页面。
+3. **全栈开发**。核对接口与权限，[预览改动](#scaffold)，实现审批流程、管理后台和 App，再跑[本地检查](#checks)。
+4. **模拟真实用户**。用申请人和审批人账号[走通审批](#walkthrough)，刷新两端核对状态和操作记录。
+5. **逐像素审查原生体验**。按 `mugsun_ux_audit_playbook` [检查两端](#verify)，逐张看截图，再上真机操作。
+6. **自修复循环**。修复问题，重新构建，重走出错步骤并复查，直到已检查的流程没有遗留缺陷。
+
+PC 运行 `pnpm run verify:visual --interactive`，App 运行 `npm run verify:native`。
+
+启动和审查手册只提供计划。助手要实际执行并汇报结果，缺少账号、设备或项目时，列出受阻步骤和未验证项。
+
+以下是助手执行时的技术细节，方便你核对结果或手动复现。
 
 ## 用一分钟安装技能 {#install}
 
@@ -25,7 +46,7 @@ git clone https://github.com/mugsun/mugsun-skills.git
 
 :::
 
-[技能仓库](https://github.com/mugsun/mugsun-skills)提供 19 套技能。第二项先预览，再合并项目的 `.mcp.json` 和 `.claude/hooks.json`。
+[技能仓库](https://github.com/mugsun/mugsun-skills)提供 20 套技能和 10 个 MCP 工具。第二项先预览，再合并项目的 `.mcp.json` 和 `.claude/hooks.json`。
 
 保留克隆目录，重载客户端。若未发现工具，把下列命令注册为 [stdio 服务](https://github.com/mugsun/mugsun-skills/blob/main/mcp/mugsun-mcp-server.mjs)，工作目录设为当前目录。
 
@@ -33,18 +54,11 @@ git clone https://github.com/mugsun/mugsun-skills.git
 node mugsun-skills/mcp/mugsun-mcp-server.mjs
 ```
 
-把这段发给助手。只装技能时可用下文的 PC 命令预览。
+先读 `mugsun-skills/AGENTS.md` 和 `mugsun-skills/llms.txt`，用 `tools/list` 核对工具。
 
-```text
-若检出目录里有 mugsun-skills/AGENTS.md 和 mugsun-skills/llms.txt，先读开发规则和工具索引。
-调用 MCP 的 tools/list。把 W 替换成工作目录的绝对路径，两次调用用同一个目录。
-mugsun_inspect_workspace {"workspaceRoot":"W"}
-mugsun_boot_playbook {"workspaceRoot":"W"}
-第 9 个工具只生成启动计划。若 ready 为 false，先列出 blockers；缺少工具时按下文手动启动。
-调用 mugsun_list_recipes，传 {}，确认返回 crud-standard。
-我要做采购单列表，能按单号搜索、编辑标题并保存。先预览，不写文件。
-缺少工具或仓库时指出缺项。不要打印凭据。
-```
+用相同的 `workspaceRoot` 调用 `mugsun_inspect_workspace` 和 `mugsun_boot_playbook`。
+
+若 `ready` 为 `false`，先处理 `blockers`，再执行启动计划。只装技能时，可按下文手动启动和预览。
 
 ## 启动本地全栈 {#boot}
 
@@ -114,7 +128,9 @@ PC 启动后在 Boot 目录重跑探针，确认 `ready` 为 `true`。App H5 需
 
 ![登录管理后台后显示的工作台](/screenshots/pc-workbench.png)
 
-### 启动 App H5
+### 启动 HBuilderX Web 预览
+
+按 `mugsun_boot_playbook` 的计划启动 App H5。命令行不可用时，在 HBuilderX 中运行到 Web，使用预览窗口的实际地址。
 
 在终端 C 将已有的 `mugsun-app` 工程放在同级目录。用 HBuilderX 5.38+ 导入工程，把 [HBuilderX CLI](https://hx.dcloud.net.cn/cli/launch-web) 加入 PATH。
 
@@ -125,13 +141,13 @@ npm run doctor && cli launch web --project "$PWD" --browser Chrome
 
 打开终端 C 输出的地址。默认 `mock` 只验证页面，联调时按[适配器说明](/app/getting-started)切到 `mugsun-boot`。
 
-将 `bootBaseUrl` 指向 `http://localhost:8080`，重启 H5 并检查网络请求。缺少 App 工程时跳过移动端步骤，单独验收 PC。
+将 `bootBaseUrl` 指向 `http://localhost:8080`，重启 H5 并检查网络请求。缺少 App 工程时只能验收 PC，移动端仍待验证。
 
 </div>
 
-## 让 AI 先预览采购单 {#scaffold}
+## 预览采购单模块 {#scaffold}
 
-把下面的流程交给助手。工具参数使用绝对路径，含启动手册的统一服务有 9 个带 `mugsun_` 前缀的工具。
+全栈 MCP 工具名都以 `mugsun_` 开头。以下示例只预览列表和表单，审批规则、状态流转与权限还要单独实现。
 
 ```text
 将 W 替换为工作目录的绝对路径，B、P、A 分别指向其中的 Boot、PC 和 App 仓库。
@@ -146,7 +162,7 @@ npm run doctor && cli launch web --project "$PWD" --browser Chrome
   "recipe":"crud-standard","domain":"biz","targets":["boot","pc"],
   "bootDir":"B","pcDir":"P","dryRun":true
 }
-核对迁移号、权限前缀、路径冲突和双语词条，列出差异后停止。
+核对迁移号、权限前缀、路径冲突和双语词条，列出预览差异。
 ```
 
 确认预览后，把 `dryRun` 改为 `false` 并加上 `"apply":true`，再次调用生成工具。
@@ -160,7 +176,7 @@ pnpm run gen:module -- --name purchase-order --domain biz \
   --title 采购单 --en "Purchase orders" --layout crud --dry-run
 ```
 
-## 运行 Harness v3.0 检查 {#checks}
+## 运行本地检查 {#checks}
 
 正则能找出文本，难以区分注释里的 SQL 和真正的建表语句。以下检查分别读取编译结果或抽象语法树（AST）。
 
@@ -187,11 +203,13 @@ node mugsun-skills/scripts/post-edit-guard.mjs --strict --file "mugsun-pc/$view/
 
 修复剩余报错，核对测试报告中两组用例都已执行。生成器只提供菜单草稿，先核对父菜单和编号。
 
-按[页面开发说明](/pc/development)接入菜单和权限，重新打包并启动 Boot。用有列表和保存权限的测试账号联调。
+按[页面开发说明](/pc/development)接入菜单和权限，重新打包并启动 Boot。分别给申请人和审批人准备测试账号。
+
+服务端要校验角色和单据当前状态。测试申请人无法自行审批，重复点击通过也只产生一次审批记录。
 
 ## 生成移动端页面 {#app}
 
-在 App 根目录用 `node tools/mcp-server.mjs` 注册[独立的 21 工具服务](/app/ai-factory)。把这段发给助手。
+在 App 根目录用 `node tools/mcp-server.mjs` 注册[独立的 21 工具服务](/app/ai-factory)。助手按下面的顺序调用 App 工具。
 
 ```text
 使用 App 服务，依次执行以下步骤。
@@ -223,28 +241,57 @@ npm run gen:module -- --subpkg orders --entity purchase-order \
 
 运行 `npm run check:vapor` 校验 `<ms-*>` 标签。未知组件先核对拼写，缺少扩展时用 `list_addons` 查安装状态。
 
-## 验收界面和数据 {#verify}
+## 按真实角色走通审批 {#walkthrough}
 
-保留 PC 开发服务器，另开终端进入 PC 仓库。用实际菜单路径替换示例，不要带 `#` 或查询参数。
+两端连接同一个测试后端，使用同一租户下的两个账号。用测试单据验证以下路径。
+
+1. 申请人在 App 新建 `PO-01` 并提交，审批人在 PC 按单号查到一条待审批记录。
+2. 审批人退回并填写原因。申请人重新打开详情，核对原因，修改标题后再次提交。
+3. 审批人在 PC 核对新标题并通过。刷新两端，确认状态一致，历史记录完整，审批按钮不再可用。
+4. 再检查空列表、加载失败和重试。切回申请人账号，确认看不到审批操作。
+
+## 逐像素检查 PC 和 App {#verify}
+
+分两次调用 `mugsun_ux_audit_playbook`，将 `target` 设为 `pc` 或 `app`，向 `routes` 传入实际路径。
+
+### 检查管理后台
+
+保留 PC 开发服务器，另开终端进入 PC 仓库。用实际菜单路径替换示例，去掉 `#` 和查询参数。
 
 ```bash
 pnpm exec playwright install chromium
 pnpm run verify:visual --route /biz/purchase-order --dry-run
-pnpm run verify:visual --route /biz/purchase-order --login
+pnpm run verify:visual --interactive --route /biz/purchase-order --login \
+  --out test-results/visual/biz-purchase-order
 ```
 
-`scripts/ai-visual-verify.mjs` 先预览 8 种组合。第二条验证命令会打开窗口，请手动登录测试账号。
+受保护路由加 `--login`，用测试账号登录。每条路由单独指定 `--out` 目录，避免覆盖其他路由的截图和报告。
+
+先预览 8 种组合，再在交互审查中打开审批弹窗。检查焦点、按钮和错误提示，详见[交互式审查](/pc/development#visual)。
 
 每种语言（`zh`、`en`）和主题（`light`、`dark`）都检查 1440×900 与 390×844 两种视口。
 
-查看 `test-results/visual/` 下的 PNG 和 `report.json`，排查错页、空白和横向溢出。失败后修复并重跑。
+逐张查看该路由输出目录中的 PNG，对照 `report.json` 排查错页、空白和横向溢出。
 
-旧版没有此脚本时，运行[界面自检](/pc/ui-check)命令 `pnpm test:ui-check`，再手动验证新路由和 390px 窄屏。
+旧版缺少此脚本时，可运行[界面自检](/pc/ui-check)命令 `pnpm test:ui-check`，另行记录未完成的交互检查。
 
-1. 在管理后台新建单号 `PO-01`，按单号查找，刷新后确认只有一条。
-2. 在 H5 修改标题并保存，回到管理后台刷新，确认读到新标题。
-3. 在 390 像素宽的 H5 和桌面端切换中英文及亮暗主题，检查空列表、加载失败和重试。
-4. 让助手附上无敏感信息的截图和测试结果，标出未执行项。
+### 检查移动端
+
+保持 H5 服务运行，在 App 仓库执行[移动端像素审查](/app/ai-factory#native)。
+
+```bash
+npm run verify:native
+```
+
+在 390×844 和 354×760 下核对中英文及亮暗主题。逐张检查截图里的文字截断、按钮间距和底部遮挡。
+
+用真机输入退回原因，确认键盘没有挡住提交按钮，返回手势和滚动正常。仅测 H5 时，把真机体验列为未验证。
+
+### 修复并复验
+
+记录复现问题的角色、路由、屏幕尺寸和操作。修复并重新构建，再用同一条件重跑审查和审批流程。
+
+交付时附上脱敏截图、实际测试结果和未验证项。若有缺陷仍能复现，继续修复并复验。
 
 ## 下一步
 

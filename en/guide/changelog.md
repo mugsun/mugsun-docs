@@ -1,17 +1,24 @@
 ---
 pageClass: ms-first-col-nowrap
 title: Changelog
-description: Highlights of mugsun-skills 2.0.0 and full-stack mugsun releases, with links to each repository's changelog.
+description: One-sentence feature requests, autonomous delivery, PC and App pixel audits, and release notes for each Mugsun repository.
 ---
 
 # Changelog
 
-This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
+This page covers the latest documentation and release highlights. See [full records by repository](#repos) for each changelog.
+
+## Autonomous delivery in one sentence
+
+- [Start with a plain-language request](/en/guide/ai-workflow#prompt). `mugsun-autopilot` handles the six stages from intent to retesting, with 20 skills and 10 MCP tools.
+- `mugsun_ux_audit_playbook` plans the walkthrough and pixel audit. The assistant runs the checks, reviews screenshots and retests fixes.
+- [PC](/en/pc/development#visual) uses `pnpm run verify:visual --interactive` to inspect interactive states.
+- [App](/en/app/ai-factory#native) uses `npm run verify:native` for the pixel audit, followed by device checks for touch, keyboard and back gestures.
 
 ## ms-ui 1.1.5 and AI-first development (2027-01-01)
 
 - [ms-ui](/en/uniappx/) handles null input across five platforms and adds optional runtime diagnostics with a debug panel.
-- The [AI-first guide](/en/guide/ai-workflow) covers the nine Harness v3.0 MCP tools and post-edit checks.
+- The [AI-first guide](/en/guide/ai-workflow) explains the startup playbook and post-edit checks.
 - Boot checks code and migrations with ArchUnit and JSqlParser, and PC adds a page generator and style checks.
 - App still bundles `ms-ui 1.1.4` and limits skill synchronization to `mugsun-app-*`.
 
@@ -23,18 +30,18 @@ Unified `2.0.0` full-stack release standardizing all Java repositories on JDK 25
 | --- | --- |
 | mugsun-core | Published `2.0.0` to Maven Central built on JDK 25 LTS (classfile 69) across all 19 modules. See [Core overview](/en/core/) |
 | mugsun-boot | Released `2.0.0` and multi-arch GHCR images on JDK 25 + `mugsun-core 2.0.0`, adding ArchUnit/JSqlParser AST guards and V20/V21 + T6/T7 migrations. See [Backend overview](/en/boot/) |
-| mugsun-pc | Released `2.0.0` and multi-arch GHCR images with ESLint/Stylelint AST plugins, `gen:module` scaffolding, and `verify:visual` inspection. See [Admin console](/en/pc/) |
+| mugsun-pc | Released `2.0.0` and multi-arch GHCR images with ESLint/Stylelint AST plugins, `gen:module` scaffolding, and [single-route visual inspection](/en/pc/development#visual). See [Admin console](/en/pc/) |
 | mugsun-app | Released `2.0.0` pinned to `ms-ui 1.1.4` (385 files) with Android 16 Vapor gates and MCP `get_ui_craft_spec`. See [mugsun-app](/en/app/) |
 | mugsun-start | Released `2.0.0` on JDK 25 with `catalog.json` v2.0.0 aligned to `core`/`boot`/`pc`/`app` 2.0.0 and Boot 2.0 SQL AST guard pruning. See [Project generator](/en/start/) |
-| mugsun-skills | Released `2.0.0` with 19 dual-plugin Agent Skills, unified full-stack MCP, PostToolUse hooks, and local playbook tools |
+| mugsun-skills | Released `2.0.0` with two skill plugins, unified full-stack MCP, PostToolUse hooks, and local playbook tools |
 | mugsun-docs | Released `2.0.0` syncing bilingual guides, architecture diagrams, AI-native workflow docs, and 9-repo upstream baselines |
 
 ## mugsun-skills 2.0.0 (2027-01-01)
 
-The 19 Agent Skills are split between two Claude Code plugins that you can install independently.
+The skills are split between two Claude Code plugins that you can install independently.
 
-- `mugsun-stack` provides 9 skills for the Mugsun stack.
-- `mugsun-engineering` provides 10 skills for engineering workflows.
+- `mugsun-stack` covers the Mugsun stack.
+- `mugsun-engineering` covers engineering workflows.
 
 Run `npx skills add mugsun/mugsun-skills` to install the skills, or use `scripts/install.sh` or the plugin marketplace.
 

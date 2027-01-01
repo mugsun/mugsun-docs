@@ -79,6 +79,7 @@ Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 | `pnpm test:smoke` | 真链路黄金冒烟（零 Mock，校验登录、WS 与核心页零报错） |
 | `pnpm test:patrol` | 全菜单无头巡检，逐页校验控制台与网络零异常 |
 | `pnpm test:e2e` | Playwright 端到端测试，见[下文](#e2e) |
+| `pnpm run verify:visual --interactive` | [逐像素审查路由与交互状态](#visual) |
 | `pnpm check:cdc` / `pnpm check:wild-buttons` | 跨栈契约校验 / 按钮权限与动作规范 AST 检查 |
 | `pnpm check:dist-eval` / `pnpm check:dist-budget` | 校验生产产物零 `eval` / 产物体积预算门禁 |
 | `pnpm lint` / `pnpm fix` | ESLint 检查 / 自动修复 |
@@ -99,6 +100,29 @@ ESLint 的 6 条规则检查 Vue 和脚本的语法树，包括路由单根节�
 Stylelint 的两条规则检查硬编码十六进制颜色和缺少作用域的 `:deep()`。按[全栈指南](/guide/ai-workflow#checks)对改动文件执行 `--fix`。
 
 对话框的遮罩关闭配置可以自动修复。权限码与主题色仍需对照业务和设计规范复核。
+
+## 逐像素审查页面交互 {#visual}
+
+保持后端和 PC 开发服务器运行。另开终端进入 `mugsun-pc` 根目录，用实际菜单路径替换示例，去掉 `#` 和查询参数。
+
+```bash
+pnpm exec playwright install chromium
+pnpm run verify:visual --route /biz/purchase-order --dry-run
+pnpm run verify:visual --interactive --route /biz/purchase-order --login \
+  --out test-results/visual/biz-purchase-order
+```
+
+受保护路由加 `--login`，用测试账号登录。每条路由单独指定 `--out` 目录，避免覆盖其他路由的截图和报告。
+
+先预览 8 种组合，再在 1440×900 和 390×844 下分别检查中英文与亮暗主题。
+
+1. 执行搜索，打开审批弹窗，留空必填项并提交。检查错误提示是否可见、焦点是否正确、弹窗是否越界。
+2. 逐张查看该路由输出目录里的 PNG，对照 `report.json` 排查错页、空白、文字裁切和横向溢出。
+3. 修复后重新构建，在出错的尺寸下重复交互。对比新截图，刷新页面确认保存的改动仍在。
+
+[自主交付](/guide/ai-workflow#autopilot)时，`mugsun-autopilot` 调用 `mugsun_ux_audit_playbook` 获取审查计划。
+
+将 `target` 设为 `"pc"`，在 `routes` 中传入改动的路径。按计划实际操作并记录结果。
 
 ## 新增一个页面
 

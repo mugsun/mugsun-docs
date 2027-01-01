@@ -1,17 +1,24 @@
 ---
 pageClass: ms-first-col-nowrap
 title: 更新日志
-description: mugsun-skills 2.0.0 与 mugsun 全栈版本的发布摘要及各仓库完整变更记录入口。
+description: 一句话提出需求、AI 自主交付、PC 与 App 像素审查及各仓库的版本变更记录。
 ---
 
 # 更新日志
 
-本页汇总各公开仓库正式发布的重要变更。各仓库详细记录请查阅根目录的 `CHANGELOG.md`，见[各仓库完整记录](#repos)。
+本页汇总最新文档与各仓库的发布要点。详细变更见[各仓库完整记录](#repos)。
+
+## 一句话让 AI 自主交付
+
+- [用一句话描述需求](/guide/ai-workflow#prompt)，`mugsun-autopilot` 通过六个阶段完成交付，可用 20 套技能和 10 个 MCP 工具。
+- `mugsun_ux_audit_playbook` 提供走查和像素审查计划。助手实际操作、逐张看图，修复后复验。
+- [PC 管理后台](/pc/development#visual)用 `pnpm run verify:visual --interactive` 检查交互状态。
+- [App](/app/ai-factory#native)用 `npm run verify:native` 做像素审查，再用真机验证触控、键盘和返回手势。
 
 ## ms-ui 1.1.5 与 AI 全栈开发（2027-01-01）
 
 - [ms-ui](/uniappx/) 加强五端空值处理，新增可选的运行期诊断和调试面板。
-- [AI 全栈开发指南](/guide/ai-workflow) 演示 Harness v3.0 的 9 个 MCP 工具与编辑后检查。
+- [AI 全栈开发指南](/guide/ai-workflow)演示本地启动手册和编辑后检查。
 - Boot 用 ArchUnit 和 JSqlParser 检查代码与迁移，PC 新增页面生成器和样式检查。
 - App 内置的组件包仍为 `ms-ui 1.1.4`，技能同步只管理 `mugsun-app-*`。
 
@@ -23,18 +30,18 @@ description: mugsun-skills 2.0.0 与 mugsun 全栈版本的发布摘要及各仓
 | --- | --- |
 | mugsun-core | 发布 `2.0.0` 至 Maven Central，全仓 19 构件升级至 JDK 25（classfile 69），见 [Core 概述](/core/) |
 | mugsun-boot | 发布 `2.0.0` 与多架构 GHCR 镜像，升级 JDK 25 与 `mugsun-core 2.0.0`，新增 ArchUnit/JSqlParser AST 门禁与 V20/V21、T6/T7，见[后端概述](/boot/) |
-| mugsun-pc | 发布 `2.0.0` 与 GHCR 镜像，新增 ESLint/Stylelint AST 插件、`gen:module` 四布局脚手架与 `verify:visual` 单路由视觉自检，见[管理后台](/pc/) |
+| mugsun-pc | 发布 `2.0.0` 与 GHCR 镜像，新增 ESLint/Stylelint AST 插件、`gen:module` 四布局脚手架与 [单路由视觉自检](/pc/development#visual)，见[管理后台](/pc/) |
 | mugsun-app | 发布 `2.0.0`，锁定 `ms-ui 1.1.4`（385 文件），新增 Android 16 蒸汽永久门禁与 MCP `get_ui_craft_spec`，见 [mugsun-app](/app/) |
 | mugsun-start | 发布 `2.0.0`，服务与生成模板全量升级 JDK 25，目录对齐全栈 `2.0.0` 并适配 Boot 2.0 SQL AST 守卫，见[项目生成器](/start/) |
-| mugsun-skills | 发布 `2.0.0`，19 套技能拆分为双插件并内置统一全栈 MCP、实时钩子与本地启停手册，见[技能仓库](https://github.com/mugsun/mugsun-skills) |
+| mugsun-skills | 发布 `2.0.0`，技能拆分为双插件并内置统一全栈 MCP、实时钩子与本地启停手册，见[技能仓库](https://github.com/mugsun/mugsun-skills) |
 | mugsun-docs | 发布 `2.0.0`，全站双语指南、架构图、AI 原生全栈开发手册与九仓基线同步更新 |
 
 ## mugsun-skills 2.0.0（2027-01-01）
 
-19 套 Agent Skills 分为两个可单独安装的 Claude Code 插件。
+技能分为两个可单独安装的 Claude Code 插件。
 
-- `mugsun-stack` 提供 9 套技术栈技能。
-- `mugsun-engineering` 提供 10 套工程技能。
+- `mugsun-stack` 提供技术栈技能。
+- `mugsun-engineering` 提供工程技能。
 
 运行 `npx skills add mugsun/mugsun-skills` 安装，也可使用 `scripts/install.sh` 或插件市场。
 

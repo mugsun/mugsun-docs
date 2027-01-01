@@ -1,11 +1,32 @@
 ---
 title: AI-First Full-Stack Development Guide
-description: Install skills, scaffold a purchase order in Boot and the admin console with MCP, and verify it in the H5 app.
+description: Describe purchase order approval in one sentence and let AI start the local stack, build the feature, walk through approval and fix visual issues on desktop and mobile.
 ---
 
 # AI-First Full-Stack Development Guide
 
-Build a purchase order with an AI assistant that previews the files before generating the API and pages.
+## Zero-Jargon One-Sentence Prompt {#prompt}
+
+::: tip Just say what you need
+Start my local system and add purchase order approvals that look good and feel easy to use in the phone app and desktop admin console, then try the whole process as a real user, check both interfaces pixel by pixel and fix any issues before handing it over.
+:::
+
+## AI Autonomous 6-Stage Loop {#autopilot}
+
+Once you [install the skills and tools](#install), send the sentence above to your assistant. `mugsun-autopilot` chooses the tools, scripts and options.
+
+1. **Intent**. Identify who submits and approves orders, where each person starts and what they can do with pending, approved and returned orders.
+2. **Silent boot**. Inspect the workspace, follow the [startup plan](#boot) to start missing services and verify sign-in and navigation.
+3. **Full-stack build**. Check contracts and permissions, [preview changes](#scaffold), implement approvals across the backend, admin console and app, then run [local checks](#checks).
+4. **Real-user walkthrough**. [Walk through approval](#walkthrough) as the requester and approver, then refresh both clients to compare status and history.
+5. **Pixel-level visual audit and native feel**. Follow `mugsun_ux_audit_playbook` to [inspect both clients](#verify), review every screenshot and test on a physical device.
+6. **Self-heal loop**. Fix issues, rebuild, replay the failing steps and repeat the checks until the tested flows have no outstanding defects.
+
+In stage 5, run `pnpm run verify:visual --interactive` in the PC checkout and `npm run verify:native` in the App checkout.
+
+The startup and audit playbooks only return plans. The assistant runs the steps and reports outcomes, including any checks blocked by a missing account, device or project.
+
+The technical details below let you review the results or reproduce the steps yourself.
 
 ## Install skills in one minute {#install}
 
@@ -25,7 +46,7 @@ git clone https://github.com/mugsun/mugsun-skills.git
 
 :::
 
-The [skills repository](https://github.com/mugsun/mugsun-skills) offers 19 skills. The second option previews changes, then merges the project's `.mcp.json` and `.claude/hooks.json`.
+The [skills repository](https://github.com/mugsun/mugsun-skills) provides 20 skills and 10 MCP tools. The second option previews changes, then merges the project's `.mcp.json` and `.claude/hooks.json`.
 
 Keep the checkout and reload your client. If tools are missing, register this [stdio server](https://github.com/mugsun/mugsun-skills/blob/main/mcp/mugsun-mcp-server.mjs) with the workspace as its working directory.
 
@@ -33,18 +54,11 @@ Keep the checkout and reload your client. If tools are missing, register this [s
 node mugsun-skills/mcp/mugsun-mcp-server.mjs
 ```
 
-Paste this into your assistant. With skills alone, use the PC preview command below.
+The assistant reads the project's `mugsun-skills/AGENTS.md` and `mugsun-skills/llms.txt`, then checks available tools with `tools/list`.
 
-```text
-Read mugsun-skills/AGENTS.md and mugsun-skills/llms.txt if present for local rules and tools.
-Call MCP tools/list. Replace W with the same absolute workspace path in both calls.
-mugsun_inspect_workspace {"workspaceRoot":"W"}
-mugsun_boot_playbook {"workspaceRoot":"W"}
-The ninth tool only produces a plan. List blockers if ready is false, or use the manual steps below if it is absent.
-Call mugsun_list_recipes with {} and confirm it returns crud-standard.
-I need a purchase order list with code search and editable titles. Preview only and write no files.
-List missing tools or repositories. Never print credentials.
-```
+Call `mugsun_inspect_workspace` followed by `mugsun_boot_playbook` with the same `workspaceRoot`.
+
+If `ready` is `false`, address `blockers` before executing the plan. With skills alone, follow the manual startup and preview steps below.
 
 ## Start the local stack {#boot}
 
@@ -114,7 +128,9 @@ Open <http://localhost:3006> and sign in with your local admin account. Change t
 
 ![The admin console workbench after sign-in](/screenshots/pc-workbench.png)
 
-### Run the H5 app
+### Start the HBuilderX Web preview
+
+For App H5, follow `mugsun_boot_playbook` and start the HBuilderX Web preview. If the CLI is unavailable, launch the Web preview from HBuilderX and use its actual URL.
 
 In terminal C, place your existing `mugsun-app` project alongside the other checkouts. Import it into HBuilderX 5.38+ and add the [HBuilderX CLI](https://hx.dcloud.net.cn/cli/launch-web) to PATH.
 
@@ -125,13 +141,13 @@ npm run doctor && cli launch web --project "$PWD" --browser Chrome
 
 Open the URL printed in terminal C. The default `mock` verifies the UI only, so switch to `mugsun-boot` using the [adapter guide](/en/app/getting-started) for integration.
 
-Point `bootBaseUrl` to `http://localhost:8080`, restart H5 and inspect the network requests. If the app is unavailable, skip mobile steps and verify PC separately.
+Point `bootBaseUrl` to `http://localhost:8080`, restart H5 and inspect the network requests. Without the App checkout you can verify PC only, leaving mobile unverified.
 
 </div>
 
-## Ask the assistant to preview purchase orders {#scaffold}
+## Preview the purchase order module {#scaffold}
 
-Give your assistant the following steps. Use absolute paths for tool arguments and look for the `mugsun_` prefix on all nine shared tools, including the boot playbook.
+All full-stack MCP tool names start with `mugsun_`. This example previews the list and form only, so implement approval rules, state transitions and permissions separately.
 
 ```text
 Resolve W to the absolute workspace path and B, P, A to the Boot, PC and App checkout paths.
@@ -146,7 +162,7 @@ Resolve W to the absolute workspace path and B, P, A to the Boot, PC and App che
   "recipe":"crud-standard","domain":"biz","targets":["boot","pc"],
   "bootDir":"B","pcDir":"P","dryRun":true
 }
-Check migration numbers, permission prefixes, path conflicts and translations. Report the diff and stop.
+Check migration numbers, permission prefixes, path conflicts and translations. List the changes in the preview.
 ```
 
 After reviewing the preview, rerun the generator with `dryRun` set to `false` and add `"apply":true`.
@@ -160,7 +176,7 @@ pnpm run gen:module -- --name purchase-order --domain biz \
   --title 采购单 --en "Purchase orders" --layout crud --dry-run
 ```
 
-## Run Harness v3.0 checks {#checks}
+## Run local checks {#checks}
 
 A regex can find text but struggles to distinguish commented SQL from a real table definition. These checks inspect compiled code or abstract syntax trees (ASTs).
 
@@ -187,11 +203,13 @@ node mugsun-skills/scripts/post-edit-guard.mjs --strict --file "mugsun-pc/$view/
 
 Resolve remaining errors and confirm both test classes ran. Check the parent menu and IDs in the generated menu draft.
 
-Wire up the menu and permissions using the [page guide](/en/pc/development), then rebuild and restart Boot. Test with an account allowed to list and save orders.
+Follow the [page development guide](/en/pc/development) to wire up menus and permissions, then rebuild and restart Boot. Prepare separate test accounts for the requester and approver.
+
+Validate the role and current order status on the server. Test that requesters cannot approve their own orders and that repeated clicks create only one approval record.
 
 ## Generate the mobile pages {#app}
 
-Register the [separate 21-tool server](/en/app/ai-factory) with `node tools/mcp-server.mjs` in the App root. Send this prompt to your assistant.
+Register the [separate 21-tool server](/en/app/ai-factory) with `node tools/mcp-server.mjs` in the App root. The assistant calls the App tools in this order.
 
 ```text
 Use the App server and follow these steps.
@@ -202,7 +220,7 @@ get_tokens {}
 inspect_component {"name":"ms-page"}
 scaffold_module {"subpkg":"orders","entity":"purchase-order","title":"采购单",
   "titleEn":"Purchase orders","auth":true,"dryRun":true}
-Review routes and translations. After approval, rerun with dryRun=false.
+Review routes and translations. After review, rerun with dryRun=false.
 Match pagination and fields to GET /biz/purchase-order/page and POST /biz/purchase-order/submit.
 Check mobile session access. If the app needs separate endpoints, implement and test server-side authorization first.
 Use mugsun-app-ui-craft and the polish_ui_ux prompt, passing the generated list path as target.
@@ -223,28 +241,57 @@ Remove `--dry-run` after review. With the `mock` adapter, the list, detail and f
 
 Run `npm run check:vapor` to validate `<ms-*>` tags. Check spelling for unknown components and use `list_addons` to identify missing extensions.
 
-## Verify the UI and data {#verify}
+## Walk through approval as each user {#walkthrough}
+
+Connect both clients to the same test backend with two accounts in one tenant. Use test orders for the following steps.
+
+1. As the requester, create and submit `PO-01` in the app, then find exactly one pending order by that code as the approver on PC.
+2. Return it with a reason. As the requester, reopen the details, check the reason, edit the title and resubmit.
+3. As the approver, check the new title and approve on PC. Refresh both clients and verify matching status, complete history and a disabled or absent approval button.
+4. Test empty lists, load failures and retries. Switch back to the requester and confirm approval actions are hidden.
+
+## Inspect PC and App pixel by pixel {#verify}
+
+Call `mugsun_ux_audit_playbook` separately with `target: "pc"` and `target: "app"`, passing each client's actual paths in `routes`.
+
+### Inspect the admin console
 
 Keep the PC dev server running and open another terminal in the PC checkout. Substitute the actual menu route without a hash or query.
 
 ```bash
 pnpm exec playwright install chromium
 pnpm run verify:visual --route /biz/purchase-order --dry-run
-pnpm run verify:visual --route /biz/purchase-order --login
+pnpm run verify:visual --interactive --route /biz/purchase-order --login \
+  --out test-results/visual/biz-purchase-order
 ```
 
-`scripts/ai-visual-verify.mjs` first previews eight cases. Sign in manually with a test account when the second verification command opens a browser.
+For protected routes, use `--login` and sign in with a test account. Give each route its own `--out` directory so screenshots and reports from one run cannot overwrite another route’s results.
+
+Preview the eight combinations, then open the approval dialog in the interactive run. Check focus, buttons and error messages as described in the [interactive audit](/en/pc/development#visual).
 
 Each language (`zh`, `en`) and theme (`light`, `dark`) combination runs at both 1440×900 and 390×844.
 
-Review the PNGs and `report.json` under `test-results/visual/` for route changes, blank pages and horizontal overflow. Fix failures and rerun.
+Inspect every PNG and `report.json` in the route’s output directory for wrong pages, blank views and horizontal overflow.
 
-On older checkouts without this script, run the [UI self-check](/en/pc/ui-check) with `pnpm test:ui-check` and check the new route and 390px viewport manually.
+On older checkouts without this script, run the [UI self-check](/en/pc/ui-check) with `pnpm test:ui-check` and record any outstanding interactive checks.
 
-1. Create `PO-01` in the admin console, search by code and confirm one row remains after a refresh.
-2. Edit and save the title in H5, then refresh the admin console and confirm the updated title.
-3. Switch languages and themes on a 390-pixel H5 viewport and a desktop, checking empty lists, failures and retries.
-4. Ask the assistant for redacted screenshots, test results and a list of skipped steps.
+### Inspect the mobile app
+
+Keep H5 running and start the [mobile pixel audit](/en/app/ai-factory#native) in the App checkout.
+
+```bash
+npm run verify:native
+```
+
+Check Chinese and English in light and dark mode at 390×844 and 354×760. Inspect every screenshot for clipped text, button spacing and content hidden at the bottom.
+
+Enter a return reason on a physical device and check that the keyboard leaves Submit visible, scrolling works and the back gesture behaves as expected. With H5 alone, mark device behavior as unverified.
+
+### Fix and retest
+
+Record the role, route, viewport and steps that reproduce each issue. Fix the issue, rebuild and rerun the audit and approval flow under the same conditions.
+
+Deliver redacted screenshots, observed test results and a list of unverified checks. Keep fixing and retesting any defect you can still reproduce.
 
 ## Next steps
 

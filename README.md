@@ -43,6 +43,14 @@
 
 本站托管 Mugsun 全栈中英文文档（258 页中文与 258 页英文一一对应），并随构建生成 `llms.txt` 与在线演示。
 
+## 一句话让 AI 开发
+
+用[零术语提示词](https://mugsun.com/guide/ai-workflow#prompt)试做采购单审批。`mugsun-autopilot` 启动本地系统、实现功能，再分别以申请人和审批人的身份走完流程。
+
+按 `mugsun_ux_audit_playbook`，PC 运行 [`pnpm run verify:visual --interactive`](https://mugsun.com/pc/development#visual)。
+
+在 App 运行 [`npm run verify:native`](https://mugsun.com/app/ai-factory#native)，逐张看图并上真机验证。修复后重新构建和复测，交付时列出结果与未验证项。
+
 ## 60 秒本地预览与写作
 
 环境要求：Node.js 22 与 pnpm 11。
@@ -152,7 +160,7 @@ flowchart LR
 | `mugsun-app`（暂未公开） | `v2.0.0` | 蒸汽模式五端跨端移动应用基座（12 个应用页含 2 个 Tab、离线队列与 21 个 MCP 工具，[文档](https://mugsun.com/app/)） |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `2.0.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v2.0.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 19 套 Agent Skills（`mugsun-stack` 9 套，`mugsun-engineering` 10 套）。用 `npx skills` 或[插件市场](https://github.com/mugsun/mugsun-skills/blob/main/README.md#2-claude-code)安装 |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 20 套 Agent Skills 和 10 个 MCP 工具，支持全栈开发。用 `npx skills` 或[插件市场](https://github.com/mugsun/mugsun-skills/blob/main/README.md#2-claude-code)安装 |
 
 > ⭐ **100% MIT 开源，无加密包、无商业墙。** 如果文档帮你省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。
 

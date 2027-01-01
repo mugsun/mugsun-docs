@@ -170,6 +170,7 @@ class SyncGate(unittest.TestCase):
         self.assertEqual(rule["repo"], "mugsun-skills")
         for path, expected in (
             ("skills/mugsun-ui/SKILL.md", True),
+            ("skills/mugsun-autopilot/SKILL.md", True),
             ("README.md", True),
             ("README_EN.md", True),
             ("mcp/mugsun-mcp-server.mjs", True),
@@ -207,19 +208,24 @@ class SyncGate(unittest.TestCase):
         with patch.object(sync, "run_git", return_value=(0, head, "")):
             self.assertEqual(sync.count_skills(repo), 2)
 
-    def test_skills_drift_in_both_readmes_against_head(self):
+    def test_autopilot_skills_count_in_both_readmes_against_head(self):
         repo = self.root.parent / "mugsun-skills"
         (repo / ".git").mkdir(parents=True)
-        (self.root / "README.md").write_text("18 套 Agent Skills", encoding="utf-8")
-        (self.root / "README_EN.md").write_text("18 Agent Skills", encoding="utf-8")
-        head = "\n".join(f"skills/s{n}/SKILL.md" for n in range(19))
-        with patch.object(sync, "run_git", return_value=(0, head, "")) as git:
-            counts = sync.check_count_assertions(self.config, require_all=False)
-            git.assert_called_once_with(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
-        self.assertEqual(counts["issues"], [
-            {"id": "skills-count", "file": name, "expected": 19, "found": 18}
-            for name in ("README.md", "README_EN.md")
-        ])
+        catalog = [f"skills/s{n}/SKILL.md" for n in range(19)]
+        catalog.append("skills/mugsun-autopilot/SKILL.md")
+        head = "\n".join(catalog)
+        for count in (20, 19):
+            with self.subTest(documented=count):
+                (self.root / "README.md").write_text(f"{count} 套 Agent Skills", encoding="utf-8")
+                (self.root / "README_EN.md").write_text(f"{count} Agent Skills", encoding="utf-8")
+                with patch.object(sync, "run_git", return_value=(0, head, "")) as git:
+                    counts = sync.check_count_assertions(self.config, require_all=False)
+                    git.assert_called_once_with(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
+                self.assertEqual(counts["summary"]["skillsActual"], 20)
+                self.assertEqual(counts["issues"], [] if count == 20 else [
+                    {"id": "skills-count", "file": name, "expected": 20, "found": 19}
+                    for name in ("README.md", "README_EN.md")
+                ])
 
     def test_skills_count_v2_fallback(self):
         repo = self.make_skills("old", "skills/a", "skills/b", "skills/dist", "skills/b/sub")
@@ -345,14 +351,15 @@ class SyncGate(unittest.TestCase):
             path.write_text(original, encoding="utf-8")
 
     def test_app_drift_in_one_language(self):
-        for prefix, pages, tools, tests in (("app/", "12 个业务页", "21 个工具", "28 个测试文件"),
-                                            ("en/app/", "12 pages", "21 tools", "28 test files")):
+        count = self.config["countAssertions"]["app"]["testFiles"]
+        for prefix, pages, tools, tests in (("app/", "12 个业务页", "21 个工具", f"{count} 个测试文件"),
+                                            ("en/app/", "12 pages", "21 tools", f"{count} test files")):
             for page, before, after in (
                 ("index.md", pages, pages.replace("12", "11")),
                 ("ai-factory.md", tools, tools.replace("21", "20")),
                 ("ai-factory.md", "`get_ui_craft_spec`", "`get_unknown_spec`"),
-                ("ai-factory.md", tests, tests.replace("28", "21")),
-                ("getting-started.md", tests, tests.replace("28", "21")),
+                ("ai-factory.md", tests, tests.replace(str(count), str(count - 1))),
+                ("getting-started.md", tests, tests.replace(str(count), str(count - 1))),
                 ("ai-factory.md", "`get_routes`", "`get_components`"),
                 ("ai-factory.md", "`mugsun-app-build`", "`mugsun-app-other`"),
             ):

@@ -206,6 +206,39 @@ function sectionOrder(isEn: boolean): string[] {
       ]
 }
 
+function autonomousLoop(isEn: boolean): string[] {
+  const audit = '`mugsun_ux_audit_playbook`'
+  const pc = '`pnpm run verify:visual --interactive`'
+  const app = '`npm run verify:native`'
+  return [
+    isEn ? '## Zero-Jargon Autonomous 6-Stage Loop' : '## 零术语自主交付六阶段闭环',
+    '',
+    isEn
+      ? 'Accept one plain-language request. Use `mugsun-autopilot` (20 skills, 10 MCP tools) and choose tools, scripts and flags for the user.'
+      : '用户只需说一句需求。由 `mugsun-autopilot` 从 20 套技能和 10 个 MCP 工具中选择所需能力，自行处理脚本和参数。',
+    '',
+    isEn
+      ? '1. Intent — Define roles, navigation, states and acceptance criteria.'
+      : '1. 理解意图。明确角色、入口、状态和验收条件。',
+    isEn
+      ? '2. Silent boot — Follow `mugsun_boot_playbook` in the selected workspace, start the HBuilderX Web preview for App H5 and verify readiness.'
+      : '2. 静默启动。在指定工作区执行 `mugsun_boot_playbook` 的计划，用 HBuilderX Web 预览启动 App H5 并验证服务就绪。',
+    isEn
+      ? '3. Full-stack build — Inspect contracts, preview changes, implement the requested feature and run local checks.'
+      : '3. 全栈开发。核对接口，预览改动，按需求实现功能并运行本地检查。',
+    isEn
+      ? '4. Real-user walkthrough — Sign in as each role, complete the flow and verify saved data after a refresh.'
+      : '4. 真实用户走查。按角色登录并走完流程，刷新后核对保存的数据。',
+    isEn
+      ? `5. Pixel-level visual audit and native feel — Follow ${audit}. Run ${pc} in PC and ${app} in App. Review every PNG and test on device.`
+      : `5. 像素级原生体验审查。按 ${audit} 的计划在 PC 运行 ${pc}，在 App 运行 ${app}。逐张看图并用真机验证。`,
+    isEn
+      ? '6. Self-heal loop — Fix, rebuild and replay until no known defects remain. Report evidence and unverified steps. Both playbooks only return plans.'
+      : '6. 自修复循环。修复后重新构建并复验，直至没有已知缺陷。报告证据和未验证项。两份手册只返回计划。',
+    '',
+  ]
+}
+
 function aiQuickstart(base: string, isEn: boolean): string[] {
   const workflow = toPublicUrl(`${isEn ? 'en/' : ''}guide/ai-workflow.md`, base)
   const repo = 'https://github.com/mugsun/mugsun-skills'
@@ -216,7 +249,7 @@ function aiQuickstart(base: string, isEn: boolean): string[] {
   const rules = '`mugsun-skills/AGENTS.md` + `mugsun-skills/llms.txt`'
   const playbook = '`mugsun_inspect_workspace` → `mugsun_boot_playbook`'
   const probe = '`bash scripts/ai-stack-status.sh --json`'
-  const visual = '`pnpm run verify:visual --route /biz/purchase-order --login`'
+  const visual = '`pnpm run verify:visual --interactive --route /biz/purchase-order --login --out test-results/visual/biz-purchase-order`'
   const boot = [
     'docker compose up -d --wait postgres redis',
     './mvnw -pl mugsun-boot-server -am package -DskipTests',
@@ -237,8 +270,8 @@ function aiQuickstart(base: string, isEn: boolean): string[] {
       ? `- Install skills with ${install} or clone mugsun-skills and run ${harness}.`
       : `- 用 ${install} 安装技能，或克隆 mugsun-skills 后运行 ${harness}。`,
     isEn
-      ? `- Read ${rules}. Call ${playbook} with the same absolute \`workspaceRoot\`. The ninth tool plans only. Resolve \`blockers\` first.`
-      : `- 阅读 ${rules}。用相同的绝对路径 \`workspaceRoot\` 调用 ${playbook}。第 9 个工具只生成计划，先处理 \`blockers\`。`,
+      ? `- Read ${rules}. Call ${playbook} with the same absolute \`workspaceRoot\`. Resolve \`blockers\` before running the plan.`
+      : `- 阅读 ${rules}。用相同的绝对路径 \`workspaceRoot\` 调用 ${playbook}。先处理 \`blockers\`，再执行计划。`,
     isEn
       ? `- [Set local credentials](${workflow}#boot) first. Start each service in its own shell from the named checkout.`
       : `- 先[设置本地口令](${workflow}#boot)，再从各仓库根目录分别打开终端启动服务。`,
@@ -247,7 +280,9 @@ function aiQuickstart(base: string, isEn: boolean): string[] {
       ? `  - Run ${probe} in another Boot shell. Check \`services.boot.healthy\` before PC and \`ready\` after PC starts.`
       : `  - 在 Boot 另开终端运行 ${probe}。先检查 \`services.boot.healthy\`，启动 PC 后再查 \`ready\`。`,
     '  - mugsun-pc (:3006) `pnpm install --frozen-lockfile && pnpm dev`',
-    '  - mugsun-app (H5, HBuilderX) `cli launch web --project "$PWD"`',
+    isEn
+      ? '  - mugsun-app (HBuilderX Web preview) `cli launch web --project "$PWD" --browser Chrome`. Verify the URL shown by HBuilderX.'
+      : '  - mugsun-app（HBuilderX Web 预览）`cli launch web --project "$PWD" --browser Chrome`。打开 HBuilderX 显示的地址验证。',
     isEn
       ? `- [Preview](${workflow}#scaffold) with ${scaffold} or use \`pnpm run gen:module\` with \`--dry-run\` for PC only.`
       : `- [预览](${workflow}#scaffold)按 ${scaffold} 执行。仅做 PC 时用 \`pnpm run gen:module\` 加 \`--dry-run\`。`,
@@ -255,11 +290,14 @@ function aiQuickstart(base: string, isEn: boolean): string[] {
       ? `- Review before writing. Run \`mugsun_check_file\` and [verify the result](${workflow}#checks).`
       : `- 核对后写入，逐个文件运行 \`mugsun_check_file\` 并[验证结果](${workflow}#checks)。`,
     isEn
-      ? `- [PC visual check](${workflow}#verify) ${visual} (scripts/ai-visual-verify.mjs). Check zh/en × light/dark at 1440px and 390px.`
-      : `- [PC 单路由自检](${workflow}#verify) ${visual}（scripts/ai-visual-verify.mjs）。在 1440px 和 390px 检查 zh/en × light/dark。`,
+      ? `- [Interactive PC audit](${workflow}#verify) ${visual}. Use \`--login\` for protected routes and a separate \`--out\` directory per route. Check zh/en × light/dark at 1440×900 and 390×844.`
+      : `- [PC 交互审查](${workflow}#verify) ${visual}。受保护路由加 \`--login\`，每条路由单独指定 \`--out\` 目录。在 1440×900 和 390×844 检查 zh/en × light/dark。`,
     isEn
       ? `- [App MCP](${workflow}#app) (21 tools) · \`get_ui_craft_spec\` → \`get_tokens\` (469 SCSS tokens via recursive imports) → Apple HIG \`npm run gen:module\` with the \`mock\` adapter → \`npm run check:vapor\` for \`<ms-*>\` tags.`
       : `- [App MCP](${workflow}#app)（21 个工具）先用 \`get_ui_craft_spec\` 和 \`get_tokens\`（递归读取 469 个 SCSS 令牌），再用 \`npm run gen:module\` 生成 Apple HIG 页面，切到 \`mock\` 适配器，用 \`npm run check:vapor\` 校验 \`<ms-*>\` 标签。`,
+    isEn
+      ? `- [App pixel audit](${workflow}#verify) \`npm run verify:native\`. Inspect 390×844 and 354×760, then verify keyboard and back gestures on device.`
+      : `- [App 像素审查](${workflow}#verify) \`npm run verify:native\`。检查 390×844 和 354×760，再用真机核对键盘和返回手势。`,
     '',
   ]
 }
@@ -271,6 +309,7 @@ function buildLlmsIndex(pages: PageMeta[], base: string, isEn: boolean, scope: '
   const lines: string[] = [
     '# mugsun',
     '',
+    ...(scope === 'site' ? autonomousLoop(isEn) : []),
     isEn
       ? `> Official docs for mugsun and ms-ui (uni-app x). For Markdown, append \`.md\` to page paths or \`index.md\` to paths ending in \`/\` (e.g. \`${cleanBase}en/cloud/index.md\`). Full ms-ui docs: ${fullUrl}`
       : `> mugsun 与 ms-ui（uni-app x）官方文档。获取 Markdown 时，普通页面路径加 \`.md\`，以 \`/\` 结尾的目录路径加 \`index.md\`（如 \`${cleanBase}cloud/index.md\`）。ms-ui 全文：${fullUrl}`,

@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` 零第三方依赖，无需执行 `npm install`。
 
-它会依次执行 9 项静态检查，再运行 `tests/*.test.mjs` 匹配的 28 个测试文件。
+它会依次执行 9 项静态检查，再运行 `tests/*.test.mjs` 匹配的 30 个测试文件。
 
 用 HBuilderX 打开仓库根目录，直接运行到 Web、微信小程序或 iOS/Android 基座即可体验。
 

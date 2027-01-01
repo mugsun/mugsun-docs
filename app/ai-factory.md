@@ -6,7 +6,7 @@
 
 运行 `npm run mcp` 启动 `tools/mcp-server.mjs`。它注册了 21 个工具和 4 个提示词。
 
-与[全栈 MCP 服务](/guide/ai-workflow#app)配合时，App 工具名不带 `mugsun_` 前缀。可用 `polish_ui_ux` 提示词检查 Apple HIG。
+[全栈 MCP 服务](/guide/ai-workflow#autopilot)使用 `mugsun_` 前缀，下面的 App 工具名不带此前缀。可用 `polish_ui_ux` 提示词检查 Apple HIG。
 
 | 工具名 | 作用 |
 | --- | --- |
@@ -94,7 +94,7 @@ npm run doctor
 npm run check:all
 ```
 
-`npm run check:all` 先执行 9 项静态检查，再运行 `node --test tests/*.test.mjs`（28 个测试文件）。
+`npm run check:all` 先执行 9 项静态检查，再运行 `node --test tests/*.test.mjs`（30 个测试文件）。
 
 | 命令 | 检查内容 |
 | --- | --- |
@@ -110,6 +110,22 @@ npm run check:all
 | `npm test` | 运行 `tests/*.test.mjs` Node 原生单元测试 |
 
 发版前另行运行 `npm run check:release` 与 `npm run check:mp-budget`。
+
+## 审查移动端像素与原生体验 {#native}
+
+静态检查通过后，[启动 App H5](/guide/ai-workflow#boot)，用测试账号打开改动的页面。保持 H5 服务运行。
+
+[自主交付](/guide/ai-workflow#autopilot)时，`mugsun-autopilot` 调用 `mugsun_ux_audit_playbook` 获取审查计划。
+
+将 `target` 设为 `"app"`，在 `routes` 中传入实际页面路径。进入 `mugsun-app` 根目录运行像素审查。
+
+```bash
+npm run verify:native
+```
+
+1. 在 390×844 和 354×760 下切换中英文和亮暗主题。逐张检查截图，核对标题截断、间距不齐和底栏遮挡。
+2. 提交采购单并打开详情，再试空列表、出错和重试。用真机检查触控范围、安全区、滚动、键盘避让和返回手势。
+3. 记录问题对应的路由和尺寸，修复后重新构建，按原步骤复验。只测过 H5 时，把真机检查列为未验证。
 
 ## 下一步
 
