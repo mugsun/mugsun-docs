@@ -37,6 +37,7 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [mugsun-app](/en/app/) | Cross-platform mobile starter (12 app pages including 2 tabs) | `1.1.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 17 Starters (incl. read/write split) | `1.1.0` | Maven Central (`com.mugsun`) |
 | [mugsun-start](/en/start/) | Project generator (Spec Sheet & CLI) | `1.1.0` | JDK 21, Spring Boot 4, Vue 3 |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | 19 Agent Skills | `v2.0.0` | `mugsun-stack` (9 skills) and `mugsun-engineering` (10 skills) |
 
 Every repository is MIT-licensed. Adopt the complete platform, or import `mugsun-core`, `@mugsun/track-web`, or `ms-ui` independently.
 

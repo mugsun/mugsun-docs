@@ -133,48 +133,86 @@ class SyncGate(unittest.TestCase):
         issues = self.check(1, "--strict")["versionIssues"]
         self.assertEqual([i["file"] for i in issues], ["index.md"])
 
-    def test_skills_count_uses_head(self):
+    def make_skills(self, *names):
         repo = self.root.parent / "mugsun-skills"
-        repo.mkdir()
-        (repo / ".git").mkdir()
-        # The worktree drops one committed skill and adds two new skills.
-        for name in ("kept", "added", "skills/new"):
+        for name in names:
             path = repo / name / "SKILL.md"
             path.parent.mkdir(parents=True)
             path.touch()
-        head = "\n".join(("kept/SKILL.md", "skills/deleted/SKILL.md", "target/SKILL.md",
-                          "skills/.env-test/SKILL.md", "skills/dist/SKILL.md", "other/nested/SKILL.md"))
+        return repo
+
+    def test_skills_catalog_matches_v2_paths(self):
+        rule = next(r for r in self.config["rules"] if r["id"] == "skills-catalog")
+        self.assertEqual(rule["repo"], "mugsun-skills")
+        for path, expected in (
+            ("skills/mugsun-ui/SKILL.md", True),
+            ("README.md", True),
+            ("README_EN.md", True),
+            ("mugsun-ui/SKILL.md", False),
+            ("skills/a/sub/SKILL.md", False),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(any(sync.match_glob(path, g) for g in rule["globs"]), expected)
+
+    def test_skills_count_prefers_v2_in_head(self):
+        repo = self.make_skills("old")
+        (repo / ".git").mkdir()
+        head = "\n".join(("old/SKILL.md", "skills/a/SKILL.md", "skills/b/SKILL.md",
+                          "skills/.env-x/SKILL.md", "skills/dist/SKILL.md", "skills/target/SKILL.md",
+                          "skills/a/sub/SKILL.md", "skills/SKILL.md", "other/b/SKILL.md"))
         with patch.object(sync, "run_git", return_value=(0, head, "")) as git:
             counts = sync.check_count_assertions(self.config, require_all=False)
             self.assertEqual(counts["summary"]["skillsActual"], 2)
             git.assert_called_once_with(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
 
+    def test_skills_count_empty_v2_catalog_in_head(self):
+        repo = self.make_skills("old")
+        (repo / ".git").mkdir()
+        head = "old/SKILL.md\nskills/README.md"
+        with patch.object(sync, "run_git", return_value=(0, head, "")):
+            self.assertEqual(sync.count_skills(repo), 0)
+
+    def test_skills_count_legacy_head_ignores_untracked_v2(self):
+        repo = self.make_skills("skills/new")
+        (repo / ".git").touch()
+        head = "\n".join(("a/SKILL.md", "b/SKILL.md", "dist/SKILL.md", ".env-x/SKILL.md",
+                          "a/sub/SKILL.md", "skills-old/c/SKILL.md"))
+        with patch.object(sync, "run_git", return_value=(0, head, "")):
+            self.assertEqual(sync.count_skills(repo), 2)
+
     def test_skills_drift_in_both_readmes_against_head(self):
         repo = self.root.parent / "mugsun-skills"
         (repo / ".git").mkdir(parents=True)
-        (self.root / "README.md").write_text("13 套 Agent Skills", encoding="utf-8")
-        (self.root / "README_EN.md").write_text("13 Agent Skills", encoding="utf-8")
-        head = "\n".join(f"skill-{n}/SKILL.md" for n in range(12))
+        (self.root / "README.md").write_text("18 套 Agent Skills", encoding="utf-8")
+        (self.root / "README_EN.md").write_text("18 Agent Skills", encoding="utf-8")
+        head = "\n".join(f"skills/s{n}/SKILL.md" for n in range(19))
         with patch.object(sync, "run_git", return_value=(0, head, "")) as git:
             counts = sync.check_count_assertions(self.config, require_all=False)
             git.assert_called_once_with(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
         self.assertEqual(counts["issues"], [
-            {"id": "skills-count", "file": name, "expected": 12, "found": 13}
+            {"id": "skills-count", "file": name, "expected": 19, "found": 18}
             for name in ("README.md", "README_EN.md")
         ])
 
-    def test_skills_count_fallback(self):
-        repo = self.root.parent / "mugsun-skills"
-        for name in ("root", "skills/nested", "target", "skills/dist", "other/ignored"):
-            path = repo / name / "SKILL.md"
-            path.parent.mkdir(parents=True)
-            path.touch()
+    def test_skills_count_v2_fallback(self):
+        repo = self.make_skills("old", "skills/a", "skills/b", "skills/dist", "skills/b/sub")
         with patch.object(sync, "run_git", return_value=(1, "", "unavailable")) as git:
             self.assertEqual(sync.count_skills(repo), 2)
             git.assert_not_called()
             (repo / ".git").touch()
             self.assertEqual(sync.count_skills(repo), 2)
             git.assert_called_once()
+
+    def test_skills_count_legacy_fallback_until_skills_dir_exists(self):
+        repo = self.make_skills("a", "b", "target", "a/sub")
+        self.assertEqual(sync.count_skills(repo), 2)
+        (repo / "skills").mkdir()
+        self.assertEqual(sync.count_skills(repo), 0)
+
+    def test_skills_count_legacy_fallback_with_regular_skills_file(self):
+        repo = self.make_skills("a", "b")
+        (repo / "skills").touch()
+        self.assertEqual(sync.count_skills(repo), 2)
 
     def test_cloud_prerequisites_without_checkout(self):
         for prefix in ("", "en/"):

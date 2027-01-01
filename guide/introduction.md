@@ -39,6 +39,7 @@ mugsun 1.1.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 | [mugsun-app](/app/) | 跨端移动应用基座（12 个业务页，含 2 个 Tab） | `1.1.0` | uni-app x 蒸汽模式、`ms-ui`、TypeScript |
 | [mugsun-core](/core/) | 后端公共 BOM 与 17 套 Starter（含读写分离） | `1.1.0` | Maven Central（`com.mugsun`） |
 | [mugsun-start](/start/) | 项目生成器（规格单与 CLI） | `1.1.0` | JDK 21、Spring Boot 4、Vue 3 |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | 19 套 Agent Skills | `v2.0.0` | `mugsun-stack`（9 套）与 `mugsun-engineering`（10 套） |
 
 每个仓库都遵循 MIT 许可，既可整套落地，也可单独引入 `mugsun-core`、`@mugsun/track-web` 或 `ms-ui`。
 

@@ -72,7 +72,8 @@ def match_glob(path: str, pattern: str) -> bool:
     norm = path.replace("\\", "/")
     pat = pattern.replace("\\", "/")
     if "**" not in pat:
-        return fnmatch.fnmatch(norm, pat)
+        # fnmatch treats "/" as an ordinary character. Only ** may cross directories.
+        return norm.count("/") == pat.count("/") and fnmatch.fnmatch(norm, pat)
     regex_parts = []
     i = 0
     while i < len(pat):
@@ -504,22 +505,27 @@ def check_app_guides(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def count_skills(repo: Path) -> int:
-    """Count committed skills in both supported layouts, falling back for source archives."""
+    """Prefer skills/ over the legacy root layout, using HEAD when available."""
     def included(name: str) -> bool:
         return name not in SKIP_DIRS and not name.startswith(".env")
 
     if (repo / ".git").exists():
         status, files, _ = run_git(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
         if status == 0:
+            paths = files.splitlines()
+            prefix = "skills/" if any(path.startswith("skills/") for path in paths) else ""
+            pattern = re.compile(prefix + r"([^/]+)/SKILL\.md")
             return sum(
-                1 for path in files.splitlines()
-                if re.fullmatch(r"([^/]+|skills/[^/]+)/SKILL\.md", path)
-                and included(path.split("/")[-2])
+                1 for path in paths
+                if (match := pattern.fullmatch(path)) and included(match.group(1))
             )
 
+    if not repo.is_dir():
+        return 0
+    catalog = repo / "skills"
+    base = catalog if catalog.is_dir() else repo
     return sum(
-        1 for base in (repo, repo / "skills") if base.is_dir()
-        for directory in base.iterdir()
+        1 for directory in base.iterdir()
         if included(directory.name) and directory.is_dir() and (directory / "SKILL.md").is_file()
     )
 

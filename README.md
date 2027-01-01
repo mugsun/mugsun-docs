@@ -152,7 +152,7 @@ flowchart LR
 | `mugsun-app`（暂未公开） | `v1.1.0` | 蒸汽模式五端跨端移动应用基座（12 个应用页含 2 个 Tab、离线队列与 20 个 MCP 工具，[文档](https://mugsun.com/app/)） |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.1.0` | 13 套 Agent Skills 工程化协作技能包（含 `mugsun-ui`、`mugsun-article`，覆盖规划、设计、迁移、调试、TDD、巡检、审查、文档与提交） |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 19 套 Agent Skills（`mugsun-stack` 9 套，`mugsun-engineering` 10 套）。用 `npx skills` 或[插件市场](https://github.com/mugsun/mugsun-skills/blob/main/README.md#2-claude-code)安装 |
 
 > ⭐ **100% MIT 开源，无加密包、无商业墙。** 如果文档帮你省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。
 

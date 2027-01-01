@@ -10,7 +10,7 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 
 ## 各仓版本总览
 
-全栈版本以 `1.1.0` 为基线。组件库独立发布，Cloud 跟踪 `main` 分支。
+全栈版本以 `1.1.0` 为基线。组件库与 `mugsun-skills` 各自独立发布，Cloud 跟踪 `main` 分支。
 
 | 仓库 | 当前版本 | git tag | 分发渠道 |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
 | mugsun-uniappx-ui | `1.1.4`（`ms-ui 1.1.4`） | `v1.1.4` | GitHub Releases / DCloud 插件市场 |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com)（仓库暂未公开） |
-| mugsun-skills | `1.1.0` | `v1.1.0` | GitHub Releases（13 套 Agent Skills） |
+| mugsun-skills | `2.0.0`（19 套 Agent Skills） | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code 插件市场（`mugsun-stack` 和 `mugsun-engineering`） |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/) |
 
 `mugsun-core` 与 `mugsun-boot` `1.1.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
@@ -68,5 +68,6 @@ Boot 的 `main` 分支在此基础上追加主库 `V20`、`V21` 和埋点库 `T6
 git ls-remote --tags https://github.com/mugsun/mugsun-core.git
 git ls-remote --tags https://github.com/mugsun/mugsun-boot.git
 git ls-remote --tags https://github.com/mugsun/mugsun-uniappx-ui.git
+git ls-remote --tags https://github.com/mugsun/mugsun-skills.git
 npm view @mugsun/track-web version
 ```

@@ -150,7 +150,7 @@ flowchart LR
 | `mugsun-app` (private) | `v1.1.0` | Five-platform Vapor mobile app starter (12 app pages including 2 tabs, offline queue and 20 MCP tools, [docs](https://mugsun.com/en/app/)) |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | Official project generator [start.mugsun.com](https://start.mugsun.com) (spec sheet, inspector, local containers & CLI) |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **Bilingual documentation site [mugsun.com](https://mugsun.com/en/) & `llms.txt` source** |
-| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v1.1.0` | 13 Agent Skills for AI coding workflows (incl. `mugsun-ui`, `mugsun-article`, plan, spec, design, DB, debug, TDD, patrol, review, docs & commit) |
+| [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 19 Agent Skills (9 in `mugsun-stack`, 10 in `mugsun-engineering`). Install with `npx skills` or through the [plugin marketplace](https://github.com/mugsun/mugsun-skills/blob/main/README_EN.md#2-claude-code) |
 
 > ⭐ **100% MIT open source — no paywalls, no encrypted bundles.** If Mugsun saves your team engineering time, give the repository a **Star** or open an [Issue](https://github.com/mugsun/mugsun-docs/issues) with feedback and feature requests.
 

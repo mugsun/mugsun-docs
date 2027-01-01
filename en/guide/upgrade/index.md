@@ -10,7 +10,7 @@ This chapter summarizes official `mugsun 1.1.0` versions, database single-baseli
 
 ## Versions by repository
 
-The stack uses `1.1.0` as its baseline. The UI library has its own release cycle, and Cloud tracks the `main` branch.
+The stack uses `1.1.0` as its baseline. The UI library and `mugsun-skills` each have their own release cycle, and Cloud tracks the `main` branch.
 
 | Repository | Current version | git tag | Distribution |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ The stack uses `1.1.0` as its baseline. The UI library has its own release cycle
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
 | mugsun-uniappx-ui | `1.1.4` (`ms-ui 1.1.4`) | `v1.1.4` | GitHub Releases / DCloud Plugin Market |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
-| mugsun-skills | `1.1.0` | `v1.1.0` | GitHub Releases (13 Agent Skills) |
+| mugsun-skills | `2.0.0` (19 Agent Skills) | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code plugin marketplace (`mugsun-stack` and `mugsun-engineering`) |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/en/) |
 
 Both `mugsun-core 1.1.0` and `mugsun-boot 1.1.0` target JDK 21, Spring Boot 4.1, and Jackson 3.
@@ -68,5 +68,6 @@ Verify repository tags and npm releases with:
 git ls-remote --tags https://github.com/mugsun/mugsun-core.git
 git ls-remote --tags https://github.com/mugsun/mugsun-boot.git
 git ls-remote --tags https://github.com/mugsun/mugsun-uniappx-ui.git
+git ls-remote --tags https://github.com/mugsun/mugsun-skills.git
 npm view @mugsun/track-web version
 ```

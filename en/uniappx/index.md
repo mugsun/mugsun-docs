@@ -48,7 +48,7 @@ Tap the phone stage below to switch between the home, button, form, chart, and s
 - [Config Provider](/en/uniappx/components/config-provider) Scoped light/dark themes, brand colors, large-font scale, locale, and perf tiers.
 - [Chart](/en/uniappx/components/chart) Optional pack powered by zero-dep 2D Canvas on all five platforms with optional Apache ECharts 6 on Web.
 - [Scene Templates](/en/uniappx/scenes/) Nine copy-paste production page skeletons with live interactive phone previews.
-- [AI Agent Skill](https://github.com/mugsun/mugsun-skills/blob/main/mugsun-ui/SKILL.md) Install `mugsun-ui` and pair with [en/uniappx/llms.txt](/en/uniappx/llms.txt) for accurate Vapor code generation.
+- [AI Agent Skill](https://github.com/mugsun/mugsun-skills/blob/main/skills/mugsun-ui/SKILL.md) Install `mugsun-ui` and pair with [en/uniappx/llms.txt](/en/uniappx/llms.txt) for accurate Vapor code generation.
 
 </div>
 

@@ -48,7 +48,7 @@
 - [Config Provider 主题配置](/uniappx/components/config-provider) 局部覆盖明暗主题、品牌色、字号缩放与性能分级。
 - [Chart 图表](/uniappx/components/chart) 八种跨端图表，五端内置 2D Canvas 零依赖直出，Web 可选接入 ECharts 6。
 - [场景模板](/uniappx/scenes/) 九套可整页复制的生产场景模板，打开右侧手机即可直接交互。
-- [AI 助手与技能](https://github.com/mugsun/mugsun-skills/blob/main/mugsun-ui/SKILL.md) 装入 `mugsun-ui` 技能与 [uniappx/llms.txt](/uniappx/llms.txt)，规范生成蒸汽代码。
+- [AI 助手与技能](https://github.com/mugsun/mugsun-skills/blob/main/skills/mugsun-ui/SKILL.md) 装入 `mugsun-ui` 技能与 [uniappx/llms.txt](/uniappx/llms.txt)，规范生成蒸汽代码。
 
 </div>
 

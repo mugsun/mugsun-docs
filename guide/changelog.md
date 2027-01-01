@@ -1,12 +1,23 @@
 ---
 pageClass: ms-first-col-nowrap
 title: 更新日志
-description: mugsun 1.1.0 与 1.0.0 全栈发布摘要及各仓库完整变更记录入口。
+description: mugsun-skills 2.0.0 与 mugsun 全栈版本的发布摘要及各仓库完整变更记录入口。
 ---
 
 # 更新日志
 
 本页汇总各公开仓库正式发布的重要变更。各仓库详细记录请查阅根目录的 `CHANGELOG.md`，见[各仓库完整记录](#repos)。
+
+## mugsun-skills 2.0.0（2027-01-01）
+
+19 套 Agent Skills 分为两个可单独安装的 Claude Code 插件。
+
+- `mugsun-stack` 提供 9 套技术栈技能。
+- `mugsun-engineering` 提供 10 套工程技能。
+
+运行 `npx skills add mugsun/mugsun-skills` 安装，也可使用 `scripts/install.sh` 或插件市场。
+
+技能入口迁至 `skills/<name>/SKILL.md`，单体后端技能 `mugsun-design` 更名为 `mugsun-boot`。
 
 ## 1.1.0（2026-12-30）
 
@@ -60,4 +71,5 @@ mugsun 首个全栈正式版本 `1.0.0` 发布，所有公开仓库统一以 MIT
 | mugsun-pc | [Releases](https://github.com/mugsun/mugsun-pc/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-pc/blob/main/CHANGELOG.md) |
 | mugsun-track | [Releases](https://github.com/mugsun/mugsun-track/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-track/blob/main/CHANGELOG.md) |
 | mugsun-uniappx-ui | [Releases](https://github.com/mugsun/mugsun-uniappx-ui/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-uniappx-ui/blob/main/CHANGELOG.md) |
+| mugsun-skills | [Releases](https://github.com/mugsun/mugsun-skills/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-skills/blob/main/CHANGELOG.md) |
 | mugsun-docs | [CHANGELOG](https://github.com/mugsun/mugsun-docs/blob/main/CHANGELOG.md) |

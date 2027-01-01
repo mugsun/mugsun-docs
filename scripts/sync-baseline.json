@@ -37,7 +37,7 @@
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "60603f6ce8b558a2aa0d56309634d345f25b2295"
+      "lastSyncedSha": "04be40dd74fb1af315c89fdc33b6e04b81937d32"
     }
   },
   "rules": [
@@ -467,14 +467,20 @@
       "id": "skills-catalog",
       "repo": "mugsun-skills",
       "globs": [
-        "*/SKILL.md",
+        "skills/*/SKILL.md",
         "README*.md"
       ],
       "docs": [
         "README.md",
         "README_EN.md",
         "guide/introduction.md",
-        "en/guide/introduction.md"
+        "en/guide/introduction.md",
+        "guide/upgrade/index.md",
+        "en/guide/upgrade/index.md",
+        "guide/changelog.md",
+        "en/guide/changelog.md",
+        "uniappx/index.md",
+        "en/uniappx/index.md"
       ],
       "homepageSections": [],
       "screenshots": []

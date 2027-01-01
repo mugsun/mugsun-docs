@@ -1,12 +1,23 @@
 ---
 pageClass: ms-first-col-nowrap
 title: Changelog
-description: Highlights of the mugsun 1.1.0 and 1.0.0 releases and links to per-repository changelogs.
+description: Highlights of mugsun-skills 2.0.0 and full-stack mugsun releases, with links to each repository's changelog.
 ---
 
 # Changelog
 
 This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
+
+## mugsun-skills 2.0.0 (2027-01-01)
+
+The 19 Agent Skills are split between two Claude Code plugins that you can install independently.
+
+- `mugsun-stack` provides 9 skills for the Mugsun stack.
+- `mugsun-engineering` provides 10 skills for engineering workflows.
+
+Run `npx skills add mugsun/mugsun-skills` to install the skills, or use `scripts/install.sh` or the plugin marketplace.
+
+Skill files moved to `skills/<name>/SKILL.md`, and the monolithic backend skill `mugsun-design` was renamed to `mugsun-boot`.
 
 ## 1.1.0 (2026-12-30)
 
@@ -60,4 +71,5 @@ Review these points when deploying `1.0.0` or moving from an earlier development
 | mugsun-pc | [Releases](https://github.com/mugsun/mugsun-pc/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-pc/blob/main/CHANGELOG.md) |
 | mugsun-track | [Releases](https://github.com/mugsun/mugsun-track/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-track/blob/main/CHANGELOG.md) |
 | mugsun-uniappx-ui | [Releases](https://github.com/mugsun/mugsun-uniappx-ui/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-uniappx-ui/blob/main/CHANGELOG.md) |
+| mugsun-skills | [Releases](https://github.com/mugsun/mugsun-skills/releases) · [CHANGELOG](https://github.com/mugsun/mugsun-skills/blob/main/CHANGELOG.md) |
 | mugsun-docs | [CHANGELOG](https://github.com/mugsun/mugsun-docs/blob/main/CHANGELOG.md) |
