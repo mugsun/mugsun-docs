@@ -9,7 +9,7 @@ description: "mugsun-start 1.1.0 project generator (start.mugsun.com): Swiss edi
 
 Configure project type, coordinates, database, modules, and optional local containers on a single-screen Swiss spec sheet, then inspect code and steps on demand.
 
-The generator service runs on JDK 21, Spring Boot 4, and Jackson 3 with zero database or session state, usable online or self-hosted.
+The generator service runs on JDK 25, Spring Boot 4, and Jackson 3 with zero database or session state, usable online or self-hosted.
 
 ![mugsun-start English Swiss spec sheet showing project type, coordinates, database, modules, local containers, and bottom action dock](/readme/start-wizard-en.png)
 
@@ -38,7 +38,7 @@ curl -fsS https://start.mugsun.com/healthz
 ```bash [Run from source (GitHub)]
 git clone https://github.com/mugsun/mugsun-start.git
 
-# 1. Start the generator service (JDK 21, default :8090)
+# 1. Start the generator service (JDK 25, default :8090)
 cd mugsun-start/server && ./mvnw spring-boot:run
 
 # 2. Start the web wizard in another terminal (Node.js 22 + pnpm 11, default :3093)
@@ -72,7 +72,7 @@ Project types, platform versions, pruning rules, and local container definitions
 | --- | --- | --- | --- |
 | `fullstack` | Full-Stack Platform (default) | Tailored `mugsun-boot` + `mugsun-pc` workspace with optional `mugsun-app` client and custom biz module | `boot`, `pc` (optional `app`) |
 | `backend` | Backend Platform | Modular `mugsun-boot` backend with selective modules, 7 dialects, custom biz module, and optional `mugsun-app` | `boot` (optional `app`) |
-| `starter-service` | Standalone service | The generated Spring Boot `4.1.4` project imports `com.mugsun:mugsun-bom:1.1.0` and offers 17 starters | None (offline generation) |
+| `starter-service` | Standalone service | The generated Spring Boot `4.1.4` project imports `com.mugsun:mugsun-bom:2.0.0` and offers 17 starters | None (offline generation) |
 | `mobile-app` | Cross-Platform Mobile App | Pre-initialized `mugsun-app` (uni-app x Vapor) five-platform project aligned with all `init-app.mjs` options | `app` |
 
 The catalog specifies source archives for `boot 1.1.0`, `pc 1.1.0` and `app 1.1.0`.
@@ -189,7 +189,7 @@ The current open-source repository contains `server/` and `web/`, ready for loca
 ```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-start.git
 
-# 1. Start the generator service (JDK 21, default :8090)
+# 1. Start the generator service (JDK 25, default :8090)
 cd mugsun-start/server && ./mvnw spring-boot:run
 
 # 2. Start the web UI (Node.js 22 + pnpm 11, default :3093)
@@ -201,7 +201,7 @@ pnpm dev
 ```bash [Gitee (CN mirror)]
 git clone https://gitee.com/mugsun/mugsun-start.git
 
-# 1. Start the generator service (JDK 21, default :8090)
+# 1. Start the generator service (JDK 25, default :8090)
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
 cd mugsun-start/server && ./mvnw spring-boot:run
 

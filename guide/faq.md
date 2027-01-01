@@ -58,7 +58,7 @@ description: 按现象 1 秒定位安装、端口冲突、多库切换、埋点�
 
 ### 从源码启动需要本地安装 `mugsun-core` 吗？
 
-不需要。`mugsun-core 1.1.0` 已发布到 Maven Central，构建 `mugsun-boot` 时自动下载。
+不需要。`mugsun-core 2.0.0` 已发布到 Maven Central，构建 `mugsun-boot` 时自动下载。
 
 仅在修改 `mugsun-core` 源码本地联调时，才需在其目录先执行 `mvn clean install -DskipTests`。
 

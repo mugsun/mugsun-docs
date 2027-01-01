@@ -14,7 +14,7 @@ The stack uses `1.1.0` as its baseline. The UI library and `mugsun-skills` each 
 
 | Repository | Current version | git tag | Distribution |
 | --- | --- | --- | --- |
-| mugsun-core | `1.1.0` | `v1.1.0` | Maven Central (`com.mugsun`) |
+| mugsun-core | `2.0.0` | `v2.0.0` | Maven Central (`com.mugsun`) |
 | mugsun-boot | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker Compose |
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
@@ -24,9 +24,9 @@ The stack uses `1.1.0` as its baseline. The UI library and `mugsun-skills` each 
 | mugsun-skills | `2.0.0` (19 Agent Skills) | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code plugin marketplace (`mugsun-stack` and `mugsun-engineering`) |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/en/) |
 
-Both `mugsun-core 1.1.0` and `mugsun-boot 1.1.0` target JDK 21, Spring Boot 4.1, and Jackson 3.
+Both `mugsun-core 2.0.0` and `mugsun-boot` (`main`) target JDK 25, Spring Boot 4.1, and Jackson 3.
 
-`mugsun-boot` downloads `mugsun-core 1.1.0` directly from Maven Central during build, so no local install is needed.
+`mugsun-boot` downloads `mugsun-core 2.0.0` directly from Maven Central during build, so no local install is needed.
 
 `mugsun-start` (`1.1.0`) is live at [start.mugsun.com](https://start.mugsun.com) with `1.1.0` upstream archives, a Swiss spec sheet, full-canvas inspector, local containers, and CLI.
 

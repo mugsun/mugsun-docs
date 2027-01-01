@@ -28,7 +28,7 @@ Ignoring tenant isolation removes only the `tenant_id` predicate and never disab
 
 ## Async tasks and trace propagation
 
-`@Async` methods run on the JDK 21 virtual-thread executor configured in `AsyncConfig` with `MAX_CONCURRENCY = 256`.
+`@Async` methods run on the JDK 25 virtual-thread executor configured in `AsyncConfig` with `MAX_CONCURRENCY = 256`.
 
 The executor attaches `TenantTaskDecorator`, which captures three contexts on the submitting thread and clears them on worker exit:
 

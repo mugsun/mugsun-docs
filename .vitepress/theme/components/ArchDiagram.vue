@@ -17,7 +17,7 @@ const t = computed(() =>
           { name: 'Open Platform & MCP', note: 'OAuth2 · API Key · AI MCP', via: '/open · /api/mcp' },
         ],
         bootHead: 'mugsun-boot 1.1.0',
-        bootSub: 'Single executable JAR · Spring Boot 4.1 · JDK 21 · Built on mugsun-core 1.1.0 (BOM + 17 Starters)',
+        bootSub: 'Single executable JAR · Spring Boot 4.1 · JDK 25 · Built on mugsun-core 2.0.0 (BOM + 17 Starters)',
         optional: 'optional',
         modules: [
           { name: 'boot-core', note: 'Auth · RBAC · 3-Mode Tenant · Warm-Flow · Codegen · Audit Chain' },
@@ -54,7 +54,7 @@ const t = computed(() =>
           { name: '开放平台与 MCP', note: 'OAuth2 · API Key · AI MCP', via: '/open · /api/mcp' },
         ],
         bootHead: 'mugsun-boot 1.1.0',
-        bootSub: '单个可执行 JAR · Spring Boot 4.1 · JDK 21 · 基于 mugsun-core 1.1.0（BOM + 17 Starters）',
+        bootSub: '单个可执行 JAR · Spring Boot 4.1 · JDK 25 · 基于 mugsun-core 2.0.0（BOM + 17 Starters）',
         optional: '可选',
         modules: [
           { name: 'boot-core', note: '鉴权 · RBAC · 三模式租户 · 工作流 · 代码生成 · 审计链' },

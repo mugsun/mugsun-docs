@@ -305,7 +305,7 @@ landing:
       - name: mugsun-boot
         role: 后端 · 1.1.0
         text: 单体模块化 JAR，内置权限、多租户、读写分离、按租户分链审计、AppCDS 与三大可选模块。
-        tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
+        tags: [JDK 25, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /boot/
         repo: https://github.com/mugsun/mugsun-boot
       - name: mugsun-cloud

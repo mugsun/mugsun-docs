@@ -26,7 +26,7 @@ Boot 默认运行时只需 PostgreSQL 与 Redis，可按 Profile 切换到 MySQL
 | [mugsun-app](/app/) | 五端跨端移动应用基座（认证、合规、离线队列与 AI 脚手架） | 12 页工程骨架，支持 `mock` / `rest` / `mugsun-boot` |
 | [mugsun-start](/start/) | 四形态项目脚手架、本地容器编排与实时预览 | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
 
-`mugsun-boot` 基于 JDK 21、Spring Boot 4.1 与 Jackson 3，自动拉取 `mugsun-core`。
+`mugsun-boot` 基于 JDK 25、Spring Boot 4.1 与 Jackson 3，自动拉取 `mugsun-core`。
 
 管理后台与移动端通过 HTTP 和 WebSocket 访问后端，无需依赖 Java 代码或 `mugsun-core`。
 

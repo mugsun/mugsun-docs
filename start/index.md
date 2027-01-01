@@ -9,7 +9,7 @@ description: mugsun-start 1.1.0 四形态工程生成器指南：start.mugsun.co
 
 页面采用瑞士规格单版式，一屏完成形态、数据库、模块与本地容器配置，并随时检视源码与步骤。
 
-生成服务基于 JDK 21、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持线上直连或内网自托管。
+生成服务基于 JDK 25、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持线上直连或内网自托管。
 
 ![mugsun-start 中文规格单：工程形态、项目坐标、数据库、模块与本地容器及底部操作坞](/readme/start-wizard.png)
 
@@ -53,7 +53,7 @@ pnpm dev
 ```bash [本地源码启动（GitHub）]
 git clone https://github.com/mugsun/mugsun-start.git
 
-# 1. 启动后端生成服务（JDK 21，默认 :8090）
+# 1. 启动后端生成服务（JDK 25，默认 :8090）
 cd mugsun-start/server && ./mvnw spring-boot:run
 
 # 2. 另开终端启动 Web 向导（Node.js 22 + pnpm 11，默认 :3093）
@@ -72,7 +72,7 @@ pnpm dev
 | --- | --- | --- | --- |
 | `fullstack` | 全栈平台（默认） | 裁剪并参数化 `mugsun-boot` 与 `mugsun-pc`，可选附带 `mugsun-app` 与业务模块 | `boot`、`pc`（可选 `app`） |
 | `backend` | 单体后端 | 基于 `mugsun-boot` 按需裁剪模块与方言，可选附带 `mugsun-app` 与业务模块 | `boot`（可选 `app`） |
-| `starter-service` | 独立业务服务 | 生成的 Spring Boot `4.1.4` 项目导入 `com.mugsun:mugsun-bom:1.1.0`，可选 17 个 Starter | 无（可离线生成） |
+| `starter-service` | 独立业务服务 | 生成的 Spring Boot `4.1.4` 项目导入 `com.mugsun:mugsun-bom:2.0.0`，可选 17 个 Starter | 无（可离线生成） |
 | `mobile-app` | 跨端移动应用 | 基于 `mugsun-app`（uni-app x 蒸汽模式）预初始化五端工程，对齐 `init-app.mjs` 参数 | `app` |
 
 目录声明的源码归档版本为 `boot 1.1.0`、`pc 1.1.0`、`app 1.1.0`。
@@ -189,7 +189,7 @@ pnpm dev
 ```bash [Gitee（国内推荐）]
 git clone https://gitee.com/mugsun/mugsun-start.git
 
-# 1. 启动生成服务（JDK 21，默认 :8090）
+# 1. 启动生成服务（JDK 25，默认 :8090）
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
 cd mugsun-start/server && ./mvnw spring-boot:run
 
@@ -203,7 +203,7 @@ pnpm dev
 ```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-start.git
 
-# 1. 启动生成服务（JDK 21，默认 :8090）
+# 1. 启动生成服务（JDK 25，默认 :8090）
 cd mugsun-start/server && ./mvnw spring-boot:run
 
 # 2. 启动 Web 前端（Node.js 22 + pnpm 11，默认 :3093）

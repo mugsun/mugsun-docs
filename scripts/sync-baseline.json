@@ -5,15 +5,15 @@
   "repos": {
     "mugsun-pc": {
       "path": "../mugsun-pc",
-      "lastSyncedSha": "b6a4713611b469e531fd5a60638dffeaf83340b1"
+      "lastSyncedSha": "29c02ed7c4ce53600a3ce139af0d075b2c428157"
     },
     "mugsun-boot": {
       "path": "../mugsun-boot",
-      "lastSyncedSha": "23abc0912185c38568bcc08f7fd4350f7b7735a3"
+      "lastSyncedSha": "5ac31bca72ec81aad7e426dca5734045a4555efc"
     },
     "mugsun-cloud": {
       "path": "../mugsun-cloud",
-      "lastSyncedSha": "61d41781fe6184eda47e9e6057e06786275749b0"
+      "lastSyncedSha": "e70b69649135b1e50a3c19d5df03678cdda12b96"
     },
     "mugsun-app": {
       "path": "../mugsun-app",
@@ -21,7 +21,7 @@
     },
     "mugsun-start": {
       "path": "../mugsun-start",
-      "lastSyncedSha": "e2f3d42ff30704e48e69555dc59e6cfe88a149db"
+      "lastSyncedSha": "782dfcd8a34256af289cae2f3b828e34782fe0a9"
     },
     "mugsun-uniappx-ui": {
       "path": "../mugsun-uniappx-ui",
@@ -33,11 +33,11 @@
     },
     "mugsun-core": {
       "path": "../mugsun-core",
-      "lastSyncedSha": "1935c59cc052c89728d6b9ae7b0e8d3a5be73133"
+      "lastSyncedSha": "769bcc14016e4b28d29d449077a968169ce0f9af"
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "04be40dd74fb1af315c89fdc33b6e04b81937d32"
+      "lastSyncedSha": "659b221a56c9749988bc01d92304e2d066847564"
     }
   },
   "rules": [
@@ -540,7 +540,7 @@
       "snapshot": {
         "catalogVersion": "1.1.0",
         "platform": {
-          "mugsunCoreVersion": "1.1.0",
+          "mugsunCoreVersion": "2.0.0",
           "springBootVersion": "4.1.4",
           "bootVersion": "1.1.0",
           "pcVersion": "1.1.0",

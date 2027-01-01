@@ -56,7 +56,7 @@ No. `docker-compose.full.yml` in [Getting started](/en/guide/getting-started) pu
 
 ### Do I need to build `mugsun-core` locally first?
 
-No. `mugsun-core 1.1.0` is published on Maven Central and downloaded automatically when building `mugsun-boot`.
+No. `mugsun-core 2.0.0` is published on Maven Central and downloaded automatically when building `mugsun-boot`.
 
 Only run `mvn clean install -DskipTests` in `mugsun-core` when testing local edits to `mugsun-core` itself.
 

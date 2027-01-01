@@ -18,7 +18,7 @@ We strictly separate databases verified in live 10M-row benchmarks (Tier 1) from
 | Layer | Verified Component | Notes |
 | --- | --- | --- |
 | Architecture & OS | `aarch64` / openEuler 24.03 LTS-SP4 | Deployed and tested on dedicated ARM64 node |
-| Java runtime | BiSheng JDK 21 (OpenJDK 21 compatible) | Virtual threads + ZGC/G1GC verified |
+| Java runtime | OpenJDK 25 LTS (`1.0.0` benchmarked on BiSheng JDK 21) | Virtual threads + ZGC/G1GC verified |
 | Cryptography | SM2, SM3, SM4-GCM, HMAC-SM3 Blind Index | Full GM/T stack with MLPS 2.0 Level 3 self-check |
 | Domestic DBs | openGauss 6.0, Dameng DM8, KingbaseES V9 | 91/91 routes passed at 10M rows with 0% error |
 | Air-gapped hosting | Local Docker / private intranet | Zero SaaS dependency; analytics and AI self-hosted |

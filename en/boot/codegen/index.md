@@ -2,7 +2,7 @@
 
 Skip repetitive Entity, Mapper, Controller, and CRUD page boilerplate: start from an existing table or natural-language modeling to generate ready-to-build full-stack code and menu SQL.
 
-Generated artifacts target Spring Boot 4, JDK 21, Jackson 3, MyBatis-Flex, and Vue 3 + Element Plus out of the box.
+Generated artifacts target Spring Boot 4, JDK 25, Jackson 3, MyBatis-Flex, and Vue 3 + Element Plus out of the box.
 
 ![Code generation page with the datasource and import controls on top and imported tables below](/screenshots/codegen/gen-list.png)
 

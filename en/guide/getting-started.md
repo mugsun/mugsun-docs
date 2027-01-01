@@ -91,7 +91,7 @@ export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
 
 ## Start from source {#local-development}
 
-Prerequisites: JDK 21, Maven 3.9+, Docker, Node.js 22.13+, and pnpm 11.11+.
+Prerequisites: JDK 25, Maven 3.9+, Docker, Node.js 22.13+, and pnpm 11.11+.
 
 <div class="ms-steps">
 

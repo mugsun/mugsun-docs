@@ -142,7 +142,7 @@ MUGSUN_GATEWAY_CIDRS=10.0.0.0/16,192.168.10.5/32
 
 ### 克隆前后端仓库
 
-将 `mugsun-boot` 与 `mugsun-pc` 放在同一父目录。`mugsun-core 1.1.0` 构建时由 Maven Central 拉取。
+将 `mugsun-boot` 与 `mugsun-pc` 放在同一父目录。`mugsun-core 2.0.0` 构建时由 Maven Central 拉取。
 
 ::: code-group
 

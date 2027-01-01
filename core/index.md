@@ -2,7 +2,7 @@
 
 [mugsun-core](https://github.com/mugsun/mugsun-core) 是发布在 Maven Central 的 Spring Boot 4 公共内核。
 
-正式版 `1.1.0` 共 19 个模块（1 个 BOM、1 个工具包与 17 个 Starter），已发布 Maven Central。
+正式版 `2.0.0` 共 19 个模块（1 个 BOM、1 个工具包与 17 个 Starter），已发布 Maven Central。
 
 不必在每个新工程反复复制统一响应、异常处理、长整型序列化、分布式锁、多语言与加解密样板代码。
 
@@ -10,7 +10,7 @@
 
 ## 安装
 
-正式版 `1.1.0` 已发 Maven Central，基于 Spring Boot `4.1.4` 与 Jackson `3.1.9`，需 JDK 21。
+正式版 `2.0.0` 已发 Maven Central，基于 Spring Boot `4.1.4` 与 Jackson `3.1.9`，需 JDK 25。
 
 先在 `dependencyManagement` 导入 `mugsun-bom`，再按需引入 Starter：
 
@@ -20,7 +20,7 @@
     <dependency>
       <groupId>com.mugsun</groupId>
       <artifactId>mugsun-bom</artifactId>
-      <version>1.1.0</version>
+      <version>2.0.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -113,7 +113,7 @@ public class BookController {
 
 ## 19 个模块总览
 
-Maven Central `1.1.0` 含 1 BOM、1 工具包与 17 个 Starter，所有默认 Bean 均支持同名覆盖。
+Maven Central `2.0.0` 含 1 BOM、1 工具包与 17 个 Starter，所有默认 Bean 均支持同名覆盖。
 
 | 模块 | 作用 |
 | --- | --- |
@@ -139,13 +139,13 @@ Maven Central `1.1.0` 含 1 BOM、1 工具包与 17 个 Starter，所有默认 B
 
 ### BOM 托管的核心版本
 
-`mugsun-bom` `1.1.0` 锁定 Spring Boot `4.1.4` 与 Jackson `3.1.9` 基线。
+`mugsun-bom` `2.0.0` 锁定 Spring Boot `4.1.4` 与 Jackson `3.1.9` 基线。
 
 构建期由 Enforcer 拦截 Jackson 2 自动配置与旧版 `jdk15on`。
 
-| 分类 | 组件与锁定版本（`1.1.0`） |
+| 分类 | 组件与锁定版本（`2.0.0`） |
 | --- | --- |
-| 基础平台 | JDK `21`、Spring Boot `4.1.4`、Tomcat `11.0.30` |
+| 基础平台 | JDK `25`、Spring Boot `4.1.4`、Tomcat `11.0.30` |
 | 序列化 | Jackson 3 `3.1.9`（主管道），Jackson 2 `2.21.9`（中间件） |
 | 持久层与缓存 | MyBatis-Flex `1.11.8`、JetCache `2.7.9` |
 | 认证与安全 | Sa-Token `1.46.0`、BouncyCastle `1.85.2`（`jdk18on`）、Jsoup `1.23.2` |
@@ -273,7 +273,7 @@ throw new ServiceException(I18n.get("用户 {0} 不存在", username));
 
 ## 目前的限制
 
-- 要求 Spring Boot 4.1 与 JDK 21，业务 JSON 统一用 Jackson 3，见 [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4)。
+- 要求 Spring Boot 4.1 与 JDK 25，业务 JSON 统一用 Jackson 3，见 [Spring Boot 4 与 Jackson 3](/guide/upgrade/spring-boot-4)。
 - `mugsun-starter-web` 仅面向 Spring MVC，`trace` 与 `i18n` 另支持 WebFlux。
 - 分布式锁等锁采用定时轮询重试，不保证严格先来先得，关键写操作须配合数据库唯一约束或乐观锁。
 - 多语言按整句精确匹配，字符串拼接的动态文案须改为 `I18n.get` 占位符写法。

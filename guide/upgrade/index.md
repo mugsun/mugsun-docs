@@ -14,7 +14,7 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 
 | 仓库 | 当前版本 | git tag | 分发渠道 |
 | --- | --- | --- | --- |
-| mugsun-core | `1.1.0` | `v1.1.0` | Maven Central（`com.mugsun`） |
+| mugsun-core | `2.0.0` | `v2.0.0` | Maven Central（`com.mugsun`） |
 | mugsun-boot | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker Compose |
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
@@ -24,9 +24,9 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 | mugsun-skills | `2.0.0`（19 套 Agent Skills） | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code 插件市场（`mugsun-stack` 和 `mugsun-engineering`） |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/) |
 
-`mugsun-core` 与 `mugsun-boot` `1.1.0` 均基于 JDK 21、Spring Boot 4.1 与 Jackson 3。
+`mugsun-core` `2.0.0` 与 `mugsun-boot` 主干均基于 JDK 25、Spring Boot 4.1 与 Jackson 3。
 
-`mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 1.1.0`，无需本地安装。
+`mugsun-boot` 构建时直接从 Maven Central 拉取 `mugsun-core 2.0.0`，无需本地安装。
 
 `mugsun-start`（`1.1.0`）已上线 [start.mugsun.com](https://start.mugsun.com)，内置 `1.1.0` 上游归档，支持源码检视、本地容器与 CLI。
 

@@ -306,7 +306,7 @@ landing:
       - name: mugsun-boot
         role: Backend · 1.1.0
         text: Single executable JAR with RBAC, 3-mode tenancy, read/write split, tenant audit chains, AppCDS, and 3 optional modules.
-        tags: [JDK 21, Spring Boot 4, MyBatis-Flex, Sa-Token]
+        tags: [JDK 25, Spring Boot 4, MyBatis-Flex, Sa-Token]
         link: /en/boot/
         repo: https://github.com/mugsun/mugsun-boot
       - name: mugsun-cloud

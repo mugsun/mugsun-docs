@@ -8,6 +8,13 @@ description: Highlights of mugsun-skills 2.0.0 and full-stack mugsun releases, w
 
 This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
 
+## mugsun-core 2.0.0 & Full-Stack JDK 25 LTS (2027-01-01)
+
+All Java repositories now standardize on JDK 25 LTS, matching `mugsun-cloud`'s build and runtime baseline.
+
+- `mugsun-core 2.0.0` is published on Maven Central built for JDK 25 (classfile 69).
+- `mugsun-boot`, `mugsun-cloud`, `mugsun-start`, Dockerfiles, and CI workflows are upgraded to JDK 25 and `2.0.0`.
+
 ## mugsun-skills 2.0.0 (2027-01-01)
 
 The 19 Agent Skills are split between two Claude Code plugins that you can install independently.

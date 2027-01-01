@@ -103,7 +103,7 @@ java -Xms2g -Xmx4g \
 
 | Tuning Area | Recommended Baseline | Rationale |
 | --- | --- | --- |
-| Container & cold start | `jarmode=tools` layers + JDK 21 AppCDS (`/app/app.jsa`) | Built into `mugsun-boot` and `mugsun-cloud` Dockerfiles; cuts cold start by ~50% |
+| Container & cold start | `jarmode=tools` layers + JDK 25 AppCDS (`/app/app.jsa`) | Built into `mugsun-boot` and `mugsun-cloud` Dockerfiles; cuts cold start by ~50% |
 | JVM heap & GC | `-Xms2g -Xmx4g`, Generational ZGC or G1GC | Smooth GC cycles; `-Djdk.tracePinnedThreads=full` catches virtual-thread pinning |
 | HikariCP pool | `maximum-pool-size = 32 ~ 64` per replica | Follow `cores × 2 ~ 4`; oversized pools (e.g., 500) cause DB context-switch collapse |
 | Read/write splitting | `@ReadOnly` + 2s write stickiness + `ReadReplicaHealthTracker` | Routes reads to standby replicas; evicts dead replicas in `2.41 s` with `0` HTTP 500s |

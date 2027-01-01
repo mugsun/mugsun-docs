@@ -135,7 +135,7 @@ cells:
 
 ### Read/write splitting and Zero-Trust 2.0
 
-- Read/write splitting, Transactional Outbox (`MugsunOutboxAutoConfiguration`), and OTLP tracing consume Maven Central `mugsun-core` `1.1.0` starters directly (`mugsun-starter-datasource`, `mugsun-starter-tx`, `mugsun-starter-trace`), with `CloudInfrastructureConfig` providing thin SPI adapters for tenant routing, write-sticky actors, and Micrometer metrics.
+- Read/write splitting, Transactional Outbox (`MugsunOutboxAutoConfiguration`), and OTLP tracing consume Maven Central `mugsun-core` `2.0.0` starters directly (`mugsun-starter-datasource`, `mugsun-starter-tx`, `mugsun-starter-trace`), with `CloudInfrastructureConfig` providing thin SPI adapters for tenant routing, write-sticky actors, and Micrometer metrics.
 - Internal `/inner/**` RPC enforces HMAC-SHA256 mutual signing, Nonce replay protection, and `strict-allowlist=true` by default, with optional mTLS.
 - The gateway WebSocket guard rejects unauthorized `Origin` headers with `403` (zero 101 upgrades) and missing tickets with `401`.
 

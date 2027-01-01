@@ -1,6 +1,6 @@
 # Core overview
 
-[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—19 modules in `1.1.0` (1 BOM, 1 Spring-free tool library, and 17 Starters).
+[mugsun-core](https://github.com/mugsun/mugsun-core) is the shared Spring Boot 4 kernel published on Maven Central—19 modules in `2.0.0` (1 BOM, 1 Spring-free tool library, and 17 Starters).
 
 Instead of copy-pasting response wrappers, global error handlers, 64-bit safe JSON rules, distributed locks, i18n, and API crypto across projects, import `mugsun-bom` once and pick the starters you need.
 
@@ -8,7 +8,7 @@ Every auto-configured bean can be overridden with your own bean. For the complet
 
 ## Installation
 
-The `1.1.0` GA release is published on Maven Central for Spring Boot `4.1.4` and Jackson `3.1.9`, requiring JDK 21 and Maven 3.9+.
+The `2.0.0` GA release is published on Maven Central for Spring Boot `4.1.4` and Jackson `3.1.9`, requiring JDK 25 and Maven 3.9+.
 
 Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
 
@@ -18,7 +18,7 @@ Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
     <dependency>
       <groupId>com.mugsun</groupId>
       <artifactId>mugsun-bom</artifactId>
-      <version>1.1.0</version>
+      <version>2.0.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -111,7 +111,7 @@ Uncaught exceptions also notify `ErrorLogListener`. Register a bean implementing
 
 ## All 19 modules
 
-Maven Central `1.1.0` ships 1 BOM, 1 Spring-free tool library, and 17 Starters. Every default bean can be overridden by declaring a bean of the same type.
+Maven Central `2.0.0` ships 1 BOM, 1 Spring-free tool library, and 17 Starters. Every default bean can be overridden by declaring a bean of the same type.
 
 | Module | Role |
 | --- | --- |
@@ -137,11 +137,11 @@ Maven Central `1.1.0` ships 1 BOM, 1 Spring-free tool library, and 17 Starters. 
 
 ### Core versions managed by the BOM
 
-`mugsun-bom` `1.1.0` is published on Maven Central on the Spring Boot `4.1.4` and Jackson `3.1.9` baseline. Build-time Maven Enforcer rules block Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
+`mugsun-bom` `2.0.0` is published on Maven Central on the Spring Boot `4.1.4` and Jackson `3.1.9` baseline. Build-time Maven Enforcer rules block Jackson 2 auto-configuration and legacy BouncyCastle `jdk15on`.
 
-| Category | Components and pinned versions (`1.1.0`) |
+| Category | Components and pinned versions (`2.0.0`) |
 | --- | --- |
-| Platform | JDK `21`, Spring Boot `4.1.4`, Tomcat `11.0.30` |
+| Platform | JDK `25`, Spring Boot `4.1.4`, Tomcat `11.0.30` |
 | Serialization | Jackson 3 `3.1.9` (primary), Jackson 2 `2.21.9` (middleware only) |
 | Data & cache | MyBatis-Flex `1.11.8`, JetCache `2.7.9` |
 | Auth & security | Sa-Token `1.46.0`, BouncyCastle `1.85.2` (`jdk18on`), Jsoup `1.23.2` |
@@ -269,7 +269,7 @@ Clients send `Accept-Language`; the admin console updates this header automatica
 
 ## Current limitations
 
-- Requires Spring Boot 4.1 and JDK 21 with Jackson 3 (`tools.jackson`) as the business JSON pipeline; see [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4).
+- Requires Spring Boot 4.1 and JDK 25 with Jackson 3 (`tools.jackson`) as the business JSON pipeline; see [Spring Boot 4 & Jackson 3](/en/guide/upgrade/spring-boot-4).
 - `mugsun-starter-web` targets Spring MVC, whereas `mugsun-starter-trace` and `mugsun-starter-i18n` also support WebFlux.
 - Distributed locks poll on a retry interval rather than strict FIFO; back critical writes with unique constraints or optimistic locking.
 - Translation matches complete phrases; concatenated strings must be converted to `I18n.get` placeholders.

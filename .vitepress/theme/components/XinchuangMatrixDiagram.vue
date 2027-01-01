@@ -12,7 +12,7 @@ const t = computed(() =>
         title: 'Xinchuang Stack & 7-Database Single-Baseline Dialect Matrix',
         stack: [
           { k: 'OS & CPU', v: 'openEuler 24.03 LTS · aarch64 (ARM64) & x86_64' },
-          { k: 'Runtime', v: 'BiSheng JDK 21 / OpenJDK 21 · Spring Boot 4.1' },
+          { k: 'Runtime', v: 'OpenJDK 25 LTS / BiSheng JDK · Spring Boot 4.1' },
           { k: 'Crypto', v: 'GM/T SM2 · SM3 Blind Index · SM4-GCM · Audit Chain' },
           { k: 'Schema', v: 'Single-Baseline V1__baseline.sql × SqlDialect' },
         ],
@@ -39,7 +39,7 @@ const t = computed(() =>
         title: '信创全栈与 7 大数据库单基线方言分级矩阵',
         stack: [
           { k: '系统与芯片', v: 'openEuler 24.03 LTS · aarch64 (ARM64) 与 x86_64' },
-          { k: '运行时', v: '毕昇 JDK 21 / OpenJDK 21 · Spring Boot 4.1' },
+          { k: '运行时', v: 'OpenJDK 25 LTS / 毕昇 JDK · Spring Boot 4.1' },
           { k: '国密合规', v: 'SM2 传输验签 · SM3 盲索引与审计链 · SM4-GCM 落库' },
           { k: '迁移基线', v: '六方言单基线 V1__baseline.sql × SqlDialect 抽象' },
         ],

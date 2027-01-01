@@ -26,7 +26,7 @@ Boot requires only PostgreSQL and Redis by default. Profiles support MySQL, open
 | [mugsun-app](/en/app/) | Five-platform mobile app starter with auth, compliance, offline queue, and AI scaffolds | 12-page starter shell (`mock` / `rest` / `mugsun-boot`) |
 | [mugsun-start](/en/start/) | Four-mode scaffolding, local containers, and live preview | [start.mugsun.com](https://start.mugsun.com) / Docker / CLI |
 
-`mugsun-boot` runs on JDK 21, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 1.1.0` directly from Maven Central.
+`mugsun-boot` runs on JDK 25, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 2.0.0` directly from Maven Central.
 
 The console and mobile app use HTTP and WebSocket without depending on Java code or `mugsun-core`.
 

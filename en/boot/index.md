@@ -1,6 +1,6 @@
 # Backend overview
 
-[mugsun-boot](https://github.com/mugsun/mugsun-boot) is the mugsun `1.1.0` backend, built directly on `mugsun-core` `1.1.0` from Maven Central and packaged as a single executable JAR on Spring Boot 4.1, JDK 21, Jackson 3, and virtual threads.
+[mugsun-boot](https://github.com/mugsun/mugsun-boot) is the mugsun backend, built directly on `mugsun-core` `2.0.0` from Maven Central and packaged as a single executable JAR on Spring Boot 4.1, JDK 25, Jackson 3, and virtual threads.
 
 Rather than a bare-bones CRUD starter, it ships production-ready RBAC, three multi-tenant isolation modes, GM/T cryptography, 8 object-storage providers, 7-database dialect coverage, and live MLPS 2.0 Level 3 self-checks out of the box.
 
@@ -21,7 +21,7 @@ GIS, product analytics, and AI (Spring AI `2.0.3` plus an authenticated MCP Serv
 
 ## Quick launch
 
-Requires JDK 21, Maven 3.9+, and Docker. `mugsun-core` `1.1.0` is downloaded automatically from Maven Central during build.
+Requires JDK 25, Maven 3.9+, and Docker. `mugsun-core` `2.0.0` is downloaded automatically from Maven Central during build.
 
 ::: code-group
 

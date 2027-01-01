@@ -135,7 +135,7 @@ cells:
 
 ### 读写分离与 Zero-Trust 2.0
 
-- 读写分离、Outbox 与 OTLP 链路直接消费 Maven Central `mugsun-core` `1.1.0` 上游 Starter：
+- 读写分离、Outbox 与 OTLP 链路直接消费 Maven Central `mugsun-core` `2.0.0` 上游 Starter：
 - `mugsun-starter-datasource` 承载 `@ReadOnly` 分流与探活降级，云端仅留薄 SPI 适配。
 - `/inner/**` 默认开启 HMAC-SHA256、Nonce 防重放与 `strict-allowlist=true`，可选 mTLS。
 - 网关 WebSocket 前置守卫拦截非法 `Origin`（返回 403，无 101 预升级）与缺失票据请求（返回 401）。

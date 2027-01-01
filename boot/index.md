@@ -1,8 +1,8 @@
 # 后端概述
 
-[mugsun-boot](https://github.com/mugsun/mugsun-boot) 是 mugsun `1.1.0` 的单体后端，直接构建于 Maven Central 的 `mugsun-core` `1.1.0`。
+[mugsun-boot](https://github.com/mugsun/mugsun-boot) 是 mugsun 的单体后端，直接构建于 Maven Central 的 `mugsun-core` `2.0.0`。
 
-基于 Spring Boot 4.1、JDK 21、Jackson 3 与虚拟线程，最终打包为单个可执行 JAR。
+基于 Spring Boot 4.1、JDK 25、Jackson 3 与虚拟线程，最终打包为单个可执行 JAR。
 
 相比只搭个空壳的脚手架，它开箱提供 RBAC、三模式多租户、国密安全、8 类存储、7 库支持与等保三级自检。
 
@@ -23,7 +23,7 @@ GIS、埋点分析与 AI（含 Spring AI `2.0.3` 与鉴权 MCP Server）作为�
 
 ## 快速启动
 
-需 JDK 21、Maven 3.9+ 与 Docker，`mugsun-core` `1.1.0` 构建时自动从 Maven Central 拉取。
+需 JDK 25、Maven 3.9+ 与 Docker，`mugsun-core` `2.0.0` 构建时自动从 Maven Central 拉取。
 
 ::: code-group
 

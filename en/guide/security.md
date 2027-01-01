@@ -17,7 +17,7 @@ Database column encryption usually forces an ugly trade-off: deterministic ECB l
 
 mugsun 1.0.0 standardizes on GM/T cryptography (via BouncyCastle and Hutool), writing authenticated SM4-GCM ciphertexts on every encrypted column and pairing searchable fields with HMAC-SM3 blind indexes.
 
-Password hashing uses concurrency-bounded Argon2id so credential-stuffing spikes cannot exhaust memory under Java 21 Virtual Threads.
+Password hashing uses concurrency-bounded Argon2id so credential-stuffing spikes cannot exhaust memory under Java 25 Virtual Threads.
 
 | Scope | Algorithm & Implementation | Protection Details |
 | --- | --- | --- |

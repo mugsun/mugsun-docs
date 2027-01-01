@@ -8,6 +8,13 @@ description: mugsun-skills 2.0.0 与 mugsun 全栈版本的发布摘要及各仓
 
 本页汇总各公开仓库正式发布的重要变更。各仓库详细记录请查阅根目录的 `CHANGELOG.md`，见[各仓库完整记录](#repos)。
 
+## mugsun-core 2.0.0 与全栈 JDK 25 LTS（2027-01-01）
+
+全栈 Java 仓库统一升级至 JDK 25 LTS，与 `mugsun-cloud` 编译和运行基线对齐。
+
+- `mugsun-core 2.0.0` 已发布至 Maven Central，基于 JDK 25（classfile 69）构建。
+- `mugsun-boot`、`mugsun-cloud`、`mugsun-start` 与 CI 门禁全面切换至 JDK 25 与 `2.0.0`。
+
 ## mugsun-skills 2.0.0（2027-01-01）
 
 19 套 Agent Skills 分为两个可单独安装的 Claude Code 插件。

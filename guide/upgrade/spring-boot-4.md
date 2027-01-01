@@ -105,7 +105,7 @@ Spring Framework 7 的 `HttpHeaders` 不再实现 `Map`，检查请求头存在�
 | 范围 | 组件与版本基线（`1.0.0` / 主干） |
 | --- | --- |
 | 核心框架 | Spring Boot `4.1.3` / `4.1.4`、Spring Framework 7、Spring Security 7 |
-| 运行与数据 | JDK 21、Tomcat `11.0.29` / `11.0.30`、Flyway 12、Lettuce 7 |
+| 运行与数据 | JDK 25（`1.0.0` 首发为 JDK 21）、Tomcat `11.0.29` / `11.0.30`、Flyway 12、Lettuce 7 |
 | 生态组件 | MyBatis-Flex `1.11.8`、Sa-Token `1.46.0`、SpringDoc `3.1.1`、Jackson `3.1.8` / `3.1.9` |
 
 ## 下一步

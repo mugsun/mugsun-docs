@@ -91,7 +91,7 @@ export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
 
 ## 从源码启动 {#本地开发}
 
-准备环境：JDK 21、Maven 3.9+、Docker、Node.js 22.13+ 与 pnpm 11.11+。
+准备环境：JDK 25、Maven 3.9+、Docker、Node.js 22.13+ 与 pnpm 11.11+。
 
 <div class="ms-steps">
 

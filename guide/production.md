@@ -103,7 +103,7 @@ java -Xms2g -Xmx4g \
 
 | 调优项 | 推荐基线 | 原因 |
 | --- | --- | --- |
-| 容器镜像与冷启 | `jarmode=tools` 分层展开 + JDK 21 AppCDS（`/app/app.jsa`） | `mugsun-boot` 与 `mugsun-cloud` Dockerfile 已内置，冷启耗时降约 50% |
+| 容器镜像与冷启 | `jarmode=tools` 分层展开 + JDK 25 AppCDS（`/app/app.jsa`） | `mugsun-boot` 与 `mugsun-cloud` Dockerfile 已内置，冷启耗时降约 50% |
 | JVM 内存与 GC | `-Xms2g -Xmx4g`，ZGC 分代或 G1GC | 堆稳态回收，`-Djdk.tracePinnedThreads=full` 巡检零虚拟线程 Pin |
 | HikariCP 连接池 | 单实例 `maximum-pool-size = 32 ~ 64` | 按 `核心数 × 2 ~ 4` 控制，严禁盲目设成 500 导致数据库雪崩 |
 | 读写分离 | `@ReadOnly` + 2 秒写后主库粘滞 + `ReadReplicaHealthTracker` | 读请求分流至从库，突发停从库约 `2.41 s` 摘除且 `0` 次 HTTP 500 |
