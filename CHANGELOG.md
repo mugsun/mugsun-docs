@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
+- 发布全栈 `v2.0.0` 文档基线：同步 `core`/`boot`/`pc`/`app`/`start`/`skills` `2.0.0`。
+
 - 补充 MCP 启动手册、Boot 就绪探针、PC 单路由视觉检查和 App 第 21 个工具。
 - 新增中英文 AI 全栈开发指南，在导航与两份主 `llms.txt` 中提供启动和生成步骤。
 - 补齐 Harness v3.0 的 MCP、Hooks、Boot 架构与迁移检查及 PC 页面生成和样式检查。

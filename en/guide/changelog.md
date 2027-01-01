@@ -15,12 +15,19 @@ This page summarizes official release highlights across public mugsun repositori
 - Boot checks code and migrations with ArchUnit and JSqlParser, and PC adds a page generator and style checks.
 - App still bundles `ms-ui 1.1.4` and limits skill synchronization to `mugsun-app-*`.
 
-## mugsun-core 2.0.0 & Full-Stack JDK 25 LTS (2027-01-01)
+## 2.0.0 (2027-01-01)
 
-All Java repositories now standardize on JDK 25 LTS, matching `mugsun-cloud`'s build and runtime baseline.
+Unified `2.0.0` full-stack release standardizing all Java repositories on JDK 25 LTS with AI-native scaffolding and AST quality gates:
 
-- `mugsun-core 2.0.0` is published on Maven Central built for JDK 25 (classfile 69).
-- `mugsun-boot`, `mugsun-cloud`, `mugsun-start`, Dockerfiles, and CI workflows are upgraded to JDK 25 and `2.0.0`.
+| Repository | Key Changes |
+| --- | --- |
+| mugsun-core | Published `2.0.0` to Maven Central built on JDK 25 LTS (classfile 69) across all 19 modules. See [Core overview](/en/core/) |
+| mugsun-boot | Released `2.0.0` and multi-arch GHCR images on JDK 25 + `mugsun-core 2.0.0`, adding ArchUnit/JSqlParser AST guards and V20/V21 + T6/T7 migrations. See [Backend overview](/en/boot/) |
+| mugsun-pc | Released `2.0.0` and multi-arch GHCR images with ESLint/Stylelint AST plugins, `gen:module` scaffolding, and `verify:visual` inspection. See [Admin console](/en/pc/) |
+| mugsun-app | Released `2.0.0` pinned to `ms-ui 1.1.4` (385 files) with Android 16 Vapor gates and MCP `get_ui_craft_spec`. See [mugsun-app](/en/app/) |
+| mugsun-start | Released `2.0.0` on JDK 25 with `catalog.json` v2.0.0 aligned to `core`/`boot`/`pc`/`app` 2.0.0 and Boot 2.0 SQL AST guard pruning. See [Project generator](/en/start/) |
+| mugsun-skills | Released `2.0.0` with 19 dual-plugin Agent Skills, unified full-stack MCP, PostToolUse hooks, and local playbook tools |
+| mugsun-docs | Released `2.0.0` syncing bilingual guides, architecture diagrams, AI-native workflow docs, and 9-repo upstream baselines |
 
 ## mugsun-skills 2.0.0 (2027-01-01)
 

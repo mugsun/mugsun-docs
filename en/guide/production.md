@@ -1,13 +1,13 @@
 ---
 title: Production Deployment & Go-Live
-description: Production topology, secret generation, Nginx WebSocket/SSE rules, JVM and database tuning, health probes, backup/rollback, and interactive pre-launch checklist for mugsun 1.1.0.
+description: Production topology, secret generation, Nginx WebSocket/SSE rules, JVM and database tuning, health probes, backup/rollback, and interactive pre-launch checklist for mugsun 2.0.0.
 ---
 
 # Production Deployment & Go-Live
 
 Most production incidents on day one trace back to missing secrets, broken proxy headers, oversized connection pools, or missing observability.
 
-This playbook distills verified `1.1.0` settings directly from `mugsun-boot` and `mugsun-pc` production configs into a repeatable launch guide.
+This playbook distills verified `2.0.0` settings directly from `mugsun-boot` and `mugsun-pc` production configs into a repeatable launch guide.
 
 ## Recommended Production Topology
 

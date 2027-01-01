@@ -1,6 +1,6 @@
 # 管理后台概述
 
-[mugsun-pc](https://github.com/mugsun/mugsun-pc) 是 mugsun `1.1.0` 的配套管理后台，基于 Vue 3、Vite 7 与 Element Plus。
+[mugsun-pc](https://github.com/mugsun/mugsun-pc) 是 mugsun `2.0.0` 的配套管理后台，基于 Vue 3、Vite 7 与 Element Plus。
 
 它不依赖硬编码路由或假数据：所有菜单、按钮权限与业务接口均由 [mugsun-boot](/boot/) 实下发。
 
@@ -21,7 +21,7 @@
 
 ## 工程指标与实证
 
-以下指标来自 `mugsun-pc 1.1.0` 源码与无头 Chrome 实测，完整压测见[性能压测基准](/guide/benchmark)。
+以下指标来自 `mugsun-pc 2.0.0` 源码与无头 Chrome 实测，完整压测见[性能压测基准](/guide/benchmark)。
 
 | 维度 | 实测基线 | 说明 |
 | --- | --- | --- |

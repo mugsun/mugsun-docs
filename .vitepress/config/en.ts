@@ -2,7 +2,7 @@ import type { DefaultTheme, LocaleSpecificConfig } from 'vitepress'
 
 export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
   description:
-    'mugsun 1.1.0 is an open-source full-stack enterprise platform with optional analytics, GIS, and AI modules, verified with 10M-row multi-DB benchmarks and GM/T security.',
+    'mugsun 2.0.0 is an open-source full-stack enterprise platform with optional analytics, GIS, and AI modules, verified with 10M-row multi-DB benchmarks and GM/T security.',
   themeConfig: {
     nav: [
       {

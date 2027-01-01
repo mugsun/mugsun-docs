@@ -8,7 +8,7 @@
 | --- | --- |
 | Node.js | `22.13` 及以上 |
 | pnpm | `11.11` 及以上，`package.json` 锁定为 `pnpm@11.28.2` |
-| 后端 | [mugsun-boot](/boot/) `1.1.0` 已在 `8080` 端口就绪，见[快速开始](/guide/getting-started) |
+| 后端 | [mugsun-boot](/boot/) `2.0.0` 已在 `8080` 端口就绪，见[快速开始](/guide/getting-started) |
 
 `@mugsun/track-web 1.0.0` 直接从 npm 安装，无需克隆 `mugsun-track` 仓库。
 

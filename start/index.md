@@ -1,11 +1,11 @@
 ---
 title: 项目生成器
-description: mugsun-start 1.1.0 四形态工程生成器指南：start.mugsun.com 瑞士规格单、全画幅源码检视器、七库方言、可选本地容器与 CLI。
+description: mugsun-start 2.0.0 四形态工程生成器指南：start.mugsun.com 瑞士规格单、全画幅源码检视器、七库方言、可选本地容器与 CLI。
 ---
 
 # 项目生成器
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun 官方项目生成器（元数据 `v1.1.0`），入口为 [start.mugsun.com](https://start.mugsun.com)。
+[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun 官方项目生成器（元数据 `v2.0.0`），入口为 [start.mugsun.com](https://start.mugsun.com)。
 
 页面采用瑞士规格单版式，一屏完成形态、数据库、模块与本地容器配置，并随时检视源码与步骤。
 
@@ -75,7 +75,7 @@ pnpm dev
 | `starter-service` | 独立业务服务 | 生成的 Spring Boot `4.1.4` 项目导入 `com.mugsun:mugsun-bom:2.0.0`，可选 17 个 Starter | 无（可离线生成） |
 | `mobile-app` | 跨端移动应用 | 基于 `mugsun-app`（uni-app x 蒸汽模式）预初始化五端工程，对齐 `init-app.mjs` 参数 | `app` |
 
-目录声明的源码归档版本为 `boot 1.1.0`、`pc 1.1.0`、`app 1.1.0`。
+目录声明的源码归档版本为 `boot 2.0.0`、`pc 2.0.0`、`app 2.0.0`。
 
 `cloud`（[mugsun-cloud](/cloud/) 6 核心 + 4 可选微服务）在 `catalog.json` 预留为 `planned`，请求返回 `400`。
 
@@ -242,7 +242,7 @@ pnpm dev
 
 | 接口 | 说明 |
 | --- | --- |
-| `GET /api/v1/metadata` | 返回 `catalog.json`（`v1.1.0`）全量元数据与 `sourcesReady`，支持 `ETag` 与 `304` |
+| `GET /api/v1/metadata` | 返回 `catalog.json`（`v2.0.0`）全量元数据与 `sourcesReady`，支持 `ETag` 与 `304` |
 | `POST /api/v1/preview` | 返回目录树、统计摘要、`keyFiles`、提醒、启动步骤与 CLI / `curl` 命令（并预热文件缓存） |
 | `POST /api/v1/preview/file` | 预览单个文本文件（上限 `256 KiB`，拒绝二进制与路径穿越，独立 `240`/分限流桶） |
 | `POST /api/v1/generate/prepare` | 校验参数并预热 ZIP，返回规范化 `GET /starter.zip?rev=...` 地址与精确字节数 |

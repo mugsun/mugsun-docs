@@ -8,7 +8,7 @@ const isEn = computed(() => (lang.value || '').toLowerCase().startsWith('en'))
 const t = computed(() =>
   isEn.value
     ? {
-        aria: 'Mugsun 1.1.0 full-stack platform architecture diagram',
+        aria: 'Mugsun 2.0.0 full-stack platform architecture diagram',
         clientsTitle: 'CLIENTS & INTEGRATIONS',
         clients: [
           { name: 'mugsun-pc', note: 'Vue 3 · Element Plus · 103 Pages', via: '/api · SM2/SM4' },
@@ -16,7 +16,7 @@ const t = computed(() =>
           { name: '@mugsun/track-web', note: 'Browser SDK · rrweb Replay', via: '/track/collect' },
           { name: 'Open Platform & MCP', note: 'OAuth2 · API Key · AI MCP', via: '/open · /api/mcp' },
         ],
-        bootHead: 'mugsun-boot 1.1.0',
+        bootHead: 'mugsun-boot 2.0.0',
         bootSub: 'Single executable JAR · Spring Boot 4.1 · JDK 25 · Built on mugsun-core 2.0.0 (BOM + 17 Starters)',
         optional: 'optional',
         modules: [
@@ -45,7 +45,7 @@ const t = computed(() =>
         ],
       }
     : {
-        aria: 'mugsun 1.1.0 全栈平台架构图',
+        aria: 'mugsun 2.0.0 全栈平台架构图',
         clientsTitle: '接入端与生态集成',
         clients: [
           { name: 'mugsun-pc', note: 'Vue 3 · Element Plus · 103 页', via: '/api · 国密传输' },
@@ -53,7 +53,7 @@ const t = computed(() =>
           { name: '@mugsun/track-web', note: '埋点 SDK · rrweb 会话回放', via: '/track/collect' },
           { name: '开放平台与 MCP', note: 'OAuth2 · API Key · AI MCP', via: '/open · /api/mcp' },
         ],
-        bootHead: 'mugsun-boot 1.1.0',
+        bootHead: 'mugsun-boot 2.0.0',
         bootSub: '单个可执行 JAR · Spring Boot 4.1 · JDK 25 · 基于 mugsun-core 2.0.0（BOM + 17 Starters）',
         optional: '可选',
         modules: [

@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Launch mugsun 1.1.0 locally in 5 minutes with three Docker commands, or run from source to build your first module.
+description: Launch mugsun 2.0.0 locally in 5 minutes with three Docker commands, or run from source to build your first module.
 ---
 
 # Getting started

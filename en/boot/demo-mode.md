@@ -19,7 +19,7 @@ Once demo mode is active, no accounts can be created or passwords changed. Prepa
 
 ## Turnkey public demo deploy kit {#turnkey-deploy}
 
-The `deploy/demo/` kit (designed for `demo.mugsun.com`) pulls prebuilt multi-arch GHCR `1.1.0` images with zero local Maven or Node compilation:
+The `deploy/demo/` kit (designed for `demo.mugsun.com`) pulls prebuilt multi-arch GHCR `2.0.0` images with zero local Maven or Node compilation:
 
 ```bash
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot

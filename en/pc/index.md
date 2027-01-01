@@ -1,6 +1,6 @@
 # Admin console overview
 
-[mugsun-pc](https://github.com/mugsun/mugsun-pc) is the companion `1.1.0` admin console for mugsun, built with Vue 3, Vite 7, and Element Plus.
+[mugsun-pc](https://github.com/mugsun/mugsun-pc) is the companion `2.0.0` admin console for mugsun, built with Vue 3, Vite 7, and Element Plus.
 
 Instead of hardcoded demo routes or mock data, every sidebar menu, button permission, and API call is driven live by [mugsun-boot](/en/boot/).
 
@@ -21,7 +21,7 @@ System administration, multi-tenancy, workflows, and low-code pages ship built i
 
 ## Verified engineering baseline
 
-All metrics below come from `mugsun-pc 1.1.0` source tests and headless Chrome runs; see [Benchmarks](/en/guide/benchmark) for full methodology.
+All metrics below come from `mugsun-pc 2.0.0` source tests and headless Chrome runs; see [Benchmarks](/en/guide/benchmark) for full methodology.
 
 | Dimension | Verified baseline | Details |
 | --- | --- | --- |

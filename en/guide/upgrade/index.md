@@ -1,34 +1,34 @@
 ---
 pageClass: ms-first-col-nowrap
 title: Upgrade guide
-description: Official 1.1.0 repository versions, six-dialect single-baseline SQL paths, and upgrade verification commands.
+description: Official 2.0.0 repository versions, six-dialect single-baseline SQL paths, and upgrade verification commands.
 ---
 
 # Upgrade guide
 
-This chapter summarizes official `mugsun 1.1.0` versions, database single-baseline paths, and dedicated upgrade references.
+This chapter summarizes official `mugsun 2.0.0` versions, database single-baseline paths, and dedicated upgrade references.
 
 ## Versions by repository
 
-The stack uses `1.1.0` as its baseline. The UI library and `mugsun-skills` each have their own release cycle, and Cloud tracks the `main` branch.
+The stack uses `2.0.0` as its baseline. The UI library and `mugsun-skills` each have their own release cycle, and Cloud tracks the `main` branch.
 
 | Repository | Current version | git tag | Distribution |
 | --- | --- | --- | --- |
 | mugsun-core | `2.0.0` | `v2.0.0` | Maven Central (`com.mugsun`) |
-| mugsun-boot | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker Compose |
+| mugsun-boot | `2.0.0` | `v2.0.0` | GitHub Releases / GHCR / Docker Compose |
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
-| mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
+| mugsun-pc | `2.0.0` | `v2.0.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
 | mugsun-uniappx-ui | `1.1.5` (`ms-ui 1.1.5`) | `v1.1.5` | GitHub Releases / DCloud Plugin Market |
-| mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
+| mugsun-app | `2.0.0` | `v2.0.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
 | mugsun-skills | `2.0.0` (19 Agent Skills) | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code plugin marketplace (`mugsun-stack` and `mugsun-engineering`) |
-| mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/en/) |
+| mugsun-docs | `2.0.0` | `v2.0.0` | [mugsun.com](https://mugsun.com/en/) |
 
 Both `mugsun-core 2.0.0` and `mugsun-boot` (`main`) target JDK 25, Spring Boot 4.1, and Jackson 3.
 
 `mugsun-boot` downloads `mugsun-core 2.0.0` directly from Maven Central during build, so no local install is needed.
 
-`mugsun-start` (`1.1.0`) is live at [start.mugsun.com](https://start.mugsun.com) with `1.1.0` upstream archives, a Swiss spec sheet, full-canvas inspector, local containers, and CLI.
+`mugsun-start` (`2.0.0`) is live at [start.mugsun.com](https://start.mugsun.com) with `2.0.0` upstream archives, a Swiss spec sheet, full-canvas inspector, local containers, and CLI.
 
 ## Topic guides
 

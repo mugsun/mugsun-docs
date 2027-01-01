@@ -8,7 +8,7 @@ Get `mugsun-pc` running with Vite HMR against a live backend in three minutes, t
 | --- | --- |
 | Node.js | `22.13` or later |
 | pnpm | `11.11` or later; `package.json` pins `pnpm@11.28.2` |
-| Backend | [mugsun-boot](/en/boot/) `1.1.0` running on port `8080`, see [Getting started](/en/guide/getting-started) |
+| Backend | [mugsun-boot](/en/boot/) `2.0.0` running on port `8080`, see [Getting started](/en/guide/getting-started) |
 
 `@mugsun/track-web 1.0.0` installs directly from npm—no sibling `mugsun-track` clone required.
 

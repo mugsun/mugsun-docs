@@ -1,11 +1,11 @@
 ---
 title: Project generator
-description: "mugsun-start 1.1.0 project generator (start.mugsun.com): Swiss editorial spec sheet, full-canvas source inspector, four project types, 7 database dialects, optional local containers, and CLI."
+description: "mugsun-start 2.0.0 project generator (start.mugsun.com): Swiss editorial spec sheet, full-canvas source inspector, four project types, 7 database dialects, optional local containers, and CLI."
 ---
 
 # Project generator
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) is the official Mugsun scaffold generator (catalog `v1.1.0`), live at [start.mugsun.com](https://start.mugsun.com).
+[mugsun-start](https://github.com/mugsun/mugsun-start) is the official Mugsun scaffold generator (catalog `v2.0.0`), live at [start.mugsun.com](https://start.mugsun.com).
 
 Configure project type, coordinates, database, modules, and optional local containers on a single-screen Swiss spec sheet, then inspect code and steps on demand.
 
@@ -75,7 +75,7 @@ Project types, platform versions, pruning rules, and local container definitions
 | `starter-service` | Standalone service | The generated Spring Boot `4.1.4` project imports `com.mugsun:mugsun-bom:2.0.0` and offers 17 starters | None (offline generation) |
 | `mobile-app` | Cross-Platform Mobile App | Pre-initialized `mugsun-app` (uni-app x Vapor) five-platform project aligned with all `init-app.mjs` options | `app` |
 
-The catalog specifies source archives for `boot 1.1.0`, `pc 1.1.0` and `app 1.1.0`.
+The catalog specifies source archives for `boot 2.0.0`, `pc 2.0.0` and `app 2.0.0`.
 
 `cloud` ([mugsun-cloud](/en/cloud/) 6 core + 4 optional autonomous microservices) is reserved in `catalog/catalog.json` as `planned` and currently returns `400`.
 
@@ -242,7 +242,7 @@ Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-or
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /api/v1/metadata` | Returns full `catalog.json` (`v1.1.0`) metadata plus `sourcesReady`, with `ETag` and `304` support |
+| `GET /api/v1/metadata` | Returns full `catalog.json` (`v2.0.0`) metadata plus `sourcesReady`, with `ETag` and `304` support |
 | `POST /api/v1/preview` | Returns directory tree, summary, `keyFiles`, notices, next steps, and CLI / `curl` commands (warms file cache) |
 | `POST /api/v1/preview/file` | Previews a single text file (up to `256 KiB`; rejects binaries and path traversal; dedicated `240`/min bucket) |
 | `POST /api/v1/generate/prepare` | Validates and pre-warms ZIP, returning canonical `GET /starter.zip?rev=...` URL and exact byte size |

@@ -116,13 +116,13 @@ flowchart LR
 | `guide/` | [快速开始](https://mugsun.com/guide/getting-started) · [AI 全栈开发](https://mugsun.com/guide/ai-workflow) · [架构](https://mugsun.com/guide/architecture) | 项目介绍、快速开始、架构、生产上线、压测、安全、信创、报错、FAQ 与升级（15 页×双语） |
 | `guide/benchmark.md` | [性能压测](https://mugsun.com/guide/benchmark) | 五大数据库三档规模压测基准、自适应交互图表 + 103 页明细矩阵 |
 | `core/` | [公共库文档](https://mugsun.com/core/) | `mugsun-core`（`v2.0.0`）Maven BOM、工具包与 17 个 Starter |
-| `boot/` | [后端文档](https://mugsun.com/boot/) | `mugsun-boot`（`v1.1.0`）权限、多租户、工作流、GIS、AI、分链审计与六库方言（40 页×双语） |
+| `boot/` | [后端文档](https://mugsun.com/boot/) | `mugsun-boot`（`v2.0.0`）权限、多租户、工作流、GIS、AI、分链审计与六库方言（40 页×双语） |
 | `cloud/` | [微服务文档](https://mugsun.com/cloud/) | `mugsun-cloud` 6 核心 + 4 可选领域服务、8 物理分库、Outbox、Cell 单元化与极简 K8s（2 页×双语） |
-| `pc/` | [管理后台文档](https://mugsun.com/pc/) | `mugsun-pc`（`v1.1.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
+| `pc/` | [管理后台文档](https://mugsun.com/pc/) | `mugsun-pc`（`v2.0.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
 | `track/` | [埋点 SDK 文档](https://mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
 | `uniappx/` | [组件库文档](https://mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.1.5`）`ms-ui` 蒸汽模式五端组件与场景模板（163 页×双语） |
-| `app/` | [跨端应用文档](https://mugsun.com/app/) | `mugsun-app`（`v1.1.0`）蒸汽模式五端移动应用基座、合规与 AI 脚手架（5 页×双语） |
-| `start/` | [项目生成器](https://mugsun.com/start/) | `mugsun-start`（`1.1.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
+| `app/` | [跨端应用文档](https://mugsun.com/app/) | `mugsun-app`（`v2.0.0`）蒸汽模式五端移动应用基座、合规与 AI 脚手架（5 页×双语） |
+| `start/` | [项目生成器](https://mugsun.com/start/) | `mugsun-start`（`2.0.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
 | `demo.md` & `public/` | [在线演示页](https://mugsun.com/demo) · [H5 组件演示](https://mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
 | `.vitepress/config/` | [llms.txt](https://mugsun.com/llms.txt) · [en/llms.txt](https://mugsun.com/en/llms.txt) | `zh.ts`/`en.ts` 双语导航与构建期自动生成的 AI 索引文件 |
 | `en/` | [English Site](https://mugsun.com/en/) | 上述全部分区的 1:1 英文镜像（258 页） |
@@ -143,15 +143,15 @@ flowchart LR
 
 | 仓库 | 版本 | 定位 |
 | --- | --- | --- |
-| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v1.1.0` | Spring Boot 4 模块化后端（权限、多租户、读写分离、按租户分链、AppCDS 与六库方言） |
+| [mugsun-boot](https://github.com/mugsun/mugsun-boot) | `v2.0.0` | Spring Boot 4 模块化后端（权限、多租户、读写分离、按租户分链、AppCDS 与六库方言） |
 | [mugsun-cloud](https://github.com/mugsun/mugsun-cloud) | `main` | 自治领域微服务版（6 核心 + 4 可选、8 物理分库、Outbox、Cell 单元化、AppCDS 与极简 K8s） |
-| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.1.0` | Vue 3.5 + Vite 7 + Element Plus 管理后台，动态菜单权限、云治理驾驶舱与亮暗双主题 |
+| [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v2.0.0` | Vue 3.5 + Vite 7 + Element Plus 管理后台，动态菜单权限、云治理驾驶舱与亮暗双主题 |
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v2.0.0` | Maven Central 公共库（BOM + 零 Spring 工具包 + 17 个 Starter，含读写分离） |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
 | [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.5` | 原生 uni-app x 蒸汽模式五端 UI 组件库（137 核心 + 6 合规 + 8 扩展，共 151 组件 + 9 套场景模板） |
-| `mugsun-app`（暂未公开） | `v1.1.0` | 蒸汽模式五端跨端移动应用基座（12 个应用页含 2 个 Tab、离线队列与 21 个 MCP 工具，[文档](https://mugsun.com/app/)） |
-| [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
-| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
+| `mugsun-app`（暂未公开） | `v2.0.0` | 蒸汽模式五端跨端移动应用基座（12 个应用页含 2 个 Tab、离线队列与 21 个 MCP 工具，[文档](https://mugsun.com/app/)） |
+| [mugsun-start](https://github.com/mugsun/mugsun-start) | `2.0.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
+| **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v2.0.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |
 | [mugsun-skills](https://github.com/mugsun/mugsun-skills) | `v2.0.0` | 19 套 Agent Skills（`mugsun-stack` 9 套，`mugsun-engineering` 10 套）。用 `npx skills` 或[插件市场](https://github.com/mugsun/mugsun-skills/blob/main/README.md#2-claude-code)安装 |
 
 > ⭐ **100% MIT 开源，无加密包、无商业墙。** 如果文档帮你省下了搭建与排查时间，欢迎点亮 **Star**，或在 [Issues](https://github.com/mugsun/mugsun-docs/issues) 反馈建议。

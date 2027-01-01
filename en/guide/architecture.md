@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Repository responsibilities, storage, security boundaries, and two-layer module switches in mugsun 1.1.0.
+description: Repository responsibilities, storage, security boundaries, and two-layer module switches in mugsun 2.0.0.
 ---
 
 # Architecture
@@ -38,7 +38,7 @@ Default deployments separate the primary business database `mugsun` from the ana
 - Analytics ships `T1__baseline.sql` and `T5__track_perf_indexes.sql` for PostgreSQL and MySQL 8, with monthly partitioning on PostgreSQL.
 - On PostgreSQL, `scripts/pg-enable-log-partitions.sql` upgrades the five high-volume main log tables to native monthly partitions.
 - Redis powers Sa-Token sessions, JetCache distributed caching, distributed locks, dynamic rate limits, and WebSocket broadcast.
-- `@ReadOnly` read/write splitting via `mugsun-starter-datasource` (`1.1.0`) combines 2s write-sticky primary routing and active replica health checks for zero-500 failover on standby outages.
+- `@ReadOnly` read/write splitting via `mugsun-starter-datasource` (`2.0.0`) combines 2s write-sticky primary routing and active replica health checks for zero-500 failover on standby outages.
 
 `mugsun-boot` enforces acyclic domain boundaries via `DomainModuleBoundaryGuardTest` using JDK AST scanning.
 

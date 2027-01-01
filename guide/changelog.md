@@ -15,12 +15,19 @@ description: mugsun-skills 2.0.0 与 mugsun 全栈版本的发布摘要及各仓
 - Boot 用 ArchUnit 和 JSqlParser 检查代码与迁移，PC 新增页面生成器和样式检查。
 - App 内置的组件包仍为 `ms-ui 1.1.4`，技能同步只管理 `mugsun-app-*`。
 
-## mugsun-core 2.0.0 与全栈 JDK 25 LTS（2027-01-01）
+## 2.0.0（2027-01-01）
 
-全栈 Java 仓库统一升级至 JDK 25 LTS，与 `mugsun-cloud` 编译和运行基线对齐。
+全栈正式发布 `2.0.0`：全部 Java 仓库统一升级至 JDK 25 LTS，AI 原生脚手架全面落地。
 
-- `mugsun-core 2.0.0` 已发布至 Maven Central，基于 JDK 25（classfile 69）构建。
-- `mugsun-boot`、`mugsun-cloud`、`mugsun-start` 与 CI 门禁全面切换至 JDK 25 与 `2.0.0`。
+| 仓库 | 关键变更 |
+| --- | --- |
+| mugsun-core | 发布 `2.0.0` 至 Maven Central，全仓 19 构件升级至 JDK 25（classfile 69），见 [Core 概述](/core/) |
+| mugsun-boot | 发布 `2.0.0` 与多架构 GHCR 镜像，升级 JDK 25 与 `mugsun-core 2.0.0`，新增 ArchUnit/JSqlParser AST 门禁与 V20/V21、T6/T7，见[后端概述](/boot/) |
+| mugsun-pc | 发布 `2.0.0` 与 GHCR 镜像，新增 ESLint/Stylelint AST 插件、`gen:module` 四布局脚手架与 `verify:visual` 单路由视觉自检，见[管理后台](/pc/) |
+| mugsun-app | 发布 `2.0.0`，锁定 `ms-ui 1.1.4`（385 文件），新增 Android 16 蒸汽永久门禁与 MCP `get_ui_craft_spec`，见 [mugsun-app](/app/) |
+| mugsun-start | 发布 `2.0.0`，服务与生成模板全量升级 JDK 25，目录对齐全栈 `2.0.0` 并适配 Boot 2.0 SQL AST 守卫，见[项目生成器](/start/) |
+| mugsun-skills | 发布 `2.0.0`，19 套技能拆分为双插件并内置统一全栈 MCP、实时钩子与本地启停手册，见[技能仓库](https://github.com/mugsun/mugsun-skills) |
+| mugsun-docs | 发布 `2.0.0`，全站双语指南、架构图、AI 原生全栈开发手册与九仓基线同步更新 |
 
 ## mugsun-skills 2.0.0（2027-01-01）
 

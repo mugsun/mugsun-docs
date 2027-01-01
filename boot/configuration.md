@@ -1,6 +1,6 @@
 # 配置参考
 
-`mugsun-boot` `1.1.0` 按三层叠加配置：默认走安全闭环，环境按 profile，本机放 `application-local.yml`。
+`mugsun-boot` `2.0.0` 按三层叠加配置：默认走安全闭环，环境按 profile，本机放 `application-local.yml`。
 
 记住优先级即可快速定位任何配置项（后加载覆盖前者，环境变量与命令行参数最高）：
 

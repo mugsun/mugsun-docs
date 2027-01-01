@@ -56,7 +56,7 @@ docker compose -f docker-compose.full.yml run --rm init show
 
 :::
 
-`docker-compose.full.yml` pulls prebuilt multi-arch GHCR images (`1.1.0`) by default; add `--build` to rebuild from modified source code.
+`docker-compose.full.yml` pulls prebuilt multi-arch GHCR images (`2.0.0`) by default; add `--build` to rebuild from modified source code.
 
 A response from `curl http://localhost:8080/ping` confirms startup; dev API docs are available at <http://localhost:8080/swagger-ui/index.html>.
 
@@ -103,7 +103,7 @@ python3 scripts/customize.py \
 
 ## Built-in capabilities
 
-| Area | What ships in 1.1.0 |
+| Area | What ships in 2.0.0 |
 | --- | --- |
 | [Permissions & attachments](/en/boot/permissions) | Sa-Token RBAC, menu/button codes, private attachments, and direct upload allowlist |
 | [Data permissions](/en/boot/datascope/) | Six `@DataScope` row rules plus `sys_api_scope` interface scoping |
@@ -114,7 +114,7 @@ python3 scripts/customize.py \
 | [Object storage](/en/boot/features/storage) | Eight providers: `local`, `minio`, `rustfs`, `aliyun`, `tencent`, `huawei`, `qiniu`, `s3` |
 | [Crypto & security](/en/boot/crypto-keys) | SM4-GCM storage/transport, HMAC-SM3 blind index, Argon2id, TOTP MFA, per-tenant audit chain |
 | [Logs & monthly partitions](/en/boot/features/log) | Six log tables, per-tenant chain verification, `scripts/pg-enable-log-partitions.sql`, batched purge |
-| Read/write split & AppCDS | `@ReadOnly` replica failover via `mugsun-starter-datasource` `1.1.0` (zero 500s), layered AppCDS (~50% faster cold start), AST boundary guard |
+| Read/write split & AppCDS | `@ReadOnly` replica failover via `mugsun-starter-datasource` `2.0.0` (zero 500s), layered AppCDS (~50% faster cold start), AST boundary guard |
 | [Scheduled jobs](/en/boot/features/job) | PowerJob integration alongside lightweight `@Scheduled` tasks |
 
 See [Features overview](/en/boot/features/) for dynamic rate limiting, rule chains, forms, reports, messaging, and holidays.
