@@ -49,7 +49,9 @@ curl http://localhost:8088/healthz
 </div>
 
 ::: details 常见容器构建与转发卡点
-- 构建阶段 Node 内存溢出：调高 Docker 内存至 8GB+，或传 `--build-arg NODE_MAX_OLD_SPACE=4096`。
+- 若 V8 报 `JavaScript heap out of memory`，先确认容器有余量，再提高老生代上限（默认 6144 MB）。
+- 例如，构建时传入 `--build-arg NODE_MAX_OLD_SPACE=8192`，并确保容器可用内存高于该值。
+- 若容器因内存不足被终止（`OOMKilled`），提高 Docker 或构建容器的内存配额，为堆外内存和其他进程留出空间。
 - `/healthz` 返回 `ok` 但 `/api` 报 502：核对 `MUGSUN_API_UPSTREAM` 与后端同网且未加 `/api`。
 - 启动报 `15-mugsun-gateway.sh` 错误：检查网关网段与 CSP 地址是否用了宽网段或 `http://`。
 :::

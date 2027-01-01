@@ -87,7 +87,7 @@ npm run doctor
 npm run check:all
 ```
 
-`npm run check:all` 先执行 9 项静态检查，再运行 `node --test tests/*.test.mjs`（21 个测试文件）。
+`npm run check:all` 先执行 9 项静态检查，再运行 `node --test tests/*.test.mjs`（27 个测试文件）。
 
 | 命令 | 检查内容 |
 | --- | --- |

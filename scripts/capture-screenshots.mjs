@@ -106,10 +106,63 @@ function filterEntries(entries, args) {
   return out
 }
 
-async function applyThemeAndLang(page, theme, lang) {
+export function isAppUrl(value, expectedOrigin) {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') &&
+      !url.username && !url.password && url.origin === expectedOrigin
+  } catch {
+    return false
+  }
+}
+
+function appTarget(baseUrl, route, expectedOrigin) {
+  const target = `${baseUrl}/#${route}`
+  if (!/^\/(?![\\/])/.test(route) || !isAppUrl(target, expectedOrigin)) {
+    throw new Error('Invalid application capture URL')
+  }
+  return target
+}
+
+// Remember even a transient departure. Closing the page cancels pending form actions.
+export function guardPageOrigin(page, expectedOrigin) {
+  let departed = false
+  function abort() {
+    if (departed) return
+    departed = true
+    void page.close().catch(() => {})
+  }
+  // A redirect chain can leave the origin and return without committing a document.
+  page.on('request', (request) => {
+    if (!request.isNavigationRequest() || isAppUrl(request.url(), expectedOrigin)) return
+    try {
+      if (request.frame() !== page.mainFrame()) return
+    } catch {
+      // An early navigation can lack a frame. Never assume it belongs to a child.
+    }
+    abort()
+  })
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame() && !isAppUrl(frame.url(), expectedOrigin)) abort()
+  })
+  return () => {
+    if (departed || !isAppUrl(page.url(), expectedOrigin)) {
+      throw new Error('Aborting screenshot run: unexpected application origin')
+    }
+  }
+}
+
+export async function initCapture(page, expectedOrigin, theme, lang, storage) {
   await page.addInitScript(
-    ({ themeVal, langVal }) => {
+    ({ expectedOrigin, themeVal, langVal, storage }) => {
       try {
+        if (window !== window.top || window.location.origin !== expectedOrigin) return
+        // about:blank may inherit its opener's origin. Opaque sandboxes have a null origin.
+        if (!['http:', 'https:'].includes(window.location.protocol) || window.origin === 'null') return
+        if (storage) {
+          for (const [k, v] of storage.ls) localStorage.setItem(k, v)
+          for (const [k, v] of storage.ss) sessionStorage.setItem(k, v)
+        }
         localStorage.setItem('sys-theme', themeVal)
         const settingKey = 'sys-v1.0.0-setting'
         const rawSetting = localStorage.getItem(settingKey)
@@ -127,15 +180,16 @@ async function applyThemeAndLang(page, theme, lang) {
         if (themeVal === 'dark') document.documentElement.classList.add('dark')
         else document.documentElement.classList.remove('dark')
       } catch {
-        // ignore storage errors
+        // Sandboxed documents can deny access to location or either storage area.
       }
     },
-    { themeVal: theme || 'light', langVal: lang || 'zh' }
+    { expectedOrigin, themeVal: theme || 'light', langVal: lang || 'zh', storage }
   )
 }
 
-async function attemptLogin(page, baseUrl, creds) {
-  await page.goto(`${baseUrl}/#/auth/login`, { waitUntil: 'networkidle' })
+async function attemptLogin(page, loginUrl, creds, assertOrigin) {
+  await page.goto(loginUrl, { waitUntil: 'networkidle' })
+  assertOrigin()
   const tenantInput = page.locator('input[placeholder*="租户"], input[placeholder*="Tenant"]').first()
   if (await tenantInput.isVisible().catch(() => false)) {
     await tenantInput.fill(creds.tenant)
@@ -149,8 +203,8 @@ async function attemptLogin(page, baseUrl, creds) {
 
   try {
     await page.waitForURL(/#\/dashboard/, { timeout: 12_000 })
-    return { ok: true }
   } catch {
+    assertOrigin()
     const captchaOpen = await page
       .locator('.captcha-dialog, [role="dialog"]:has-text("安全验证"), [role="dialog"]:has-text("Captcha")')
       .first()
@@ -159,8 +213,10 @@ async function attemptLogin(page, baseUrl, creds) {
     if (captchaOpen) {
       return { ok: false, reason: 'CAPTCHA_GATE' }
     }
-    return { ok: false, reason: `LOGIN_STILL_AT_${page.url()}` }
+    return { ok: false, reason: 'LOGIN_DID_NOT_REACH_DASHBOARD' }
   }
+  assertOrigin()
+  return { ok: true }
 }
 
 function pngDimensions(buf) {
@@ -183,6 +239,17 @@ async function main() {
 
   const actionable = selected.filter((e) => e.category === 'HOMEPAGE_SHOWCASE' || e.category === 'DOC_PC_RECAPTURE')
   const skipped = selected.filter((e) => e.category !== 'HOMEPAGE_SHOWCASE' && e.category !== 'DOC_PC_RECAPTURE')
+  const base = new URL(args.baseUrl)
+  const expectedOrigin = base.origin
+  if (!isAppUrl(base, expectedOrigin) || base.search || base.hash) {
+    throw new Error('Expected an HTTP(S) application base URL without credentials, query or hash')
+  }
+  const baseUrl = expectedOrigin + base.pathname.replace(/\/+$/, '')
+  const loginUrl = appTarget(baseUrl, '/auth/login', expectedOrigin)
+  const targets = actionable.map(entry => ({
+    entry,
+    url: appTarget(baseUrl, entry.route, expectedOrigin)
+  }))
 
   if (args.dryRun) {
     console.log(`[dry-run] Base URL: ${args.baseUrl}`)
@@ -205,8 +272,7 @@ async function main() {
   const needsAuth = actionable.some((e) => e.auth)
   const creds = readCreds(args)
   let authBlockedReason = null
-  let savedSessionStorage = null
-  let savedLocalStorage = null
+  let savedStorage = null
 
   const browser = await chromium.launch({
     executablePath: chromePath,
@@ -230,17 +296,17 @@ async function main() {
         })
         const loginPage = await loginCtx.newPage()
         loginPage.setDefaultTimeout(args.timeout)
-        const loginRes = await attemptLogin(loginPage, args.baseUrl, creds)
+        const assertOrigin = guardPageOrigin(loginPage, expectedOrigin)
+        const loginRes = await attemptLogin(loginPage, loginUrl, creds, assertOrigin)
         if (!loginRes.ok) {
           authBlockedReason = loginRes.reason
           console.warn(`[auth] Blocked: ${authBlockedReason}. Authenticated shots will be skipped; unauthenticated shots will still run.`)
         } else {
-          const snap = await loginPage.evaluate(() => ({
-            ls: Object.entries(localStorage),
-            ss: Object.entries(sessionStorage)
-          }))
-          savedLocalStorage = snap.ls
-          savedSessionStorage = snap.ss
+          savedStorage = await loginPage.evaluate((origin) => {
+            if (window !== window.top || window.location.origin !== origin) throw new Error('Unexpected login origin')
+            return { ls: Object.entries(localStorage), ss: Object.entries(sessionStorage) }
+          }, expectedOrigin)
+          assertOrigin()
           console.log('[auth] Logged in successfully; session captured in memory.')
         }
         await loginCtx.close()
@@ -253,7 +319,7 @@ async function main() {
     const [defW, defH] = manifest.defaultViewport || [1440, 900]
     const defDsf = manifest.defaultDsf || 2
 
-    for (const entry of actionable) {
+    for (const { entry, url } of targets) {
       if (entry.auth && authBlockedReason) {
         results.skipped.push({ id: entry.id, reason: authBlockedReason })
         console.log(`SKIP    ${entry.id}: ${authBlockedReason}`)
@@ -275,6 +341,7 @@ async function main() {
       const ctx = await browser.newContext(ctxOpts)
       const page = await ctx.newPage()
       page.setDefaultTimeout(args.timeout)
+      const assertOrigin = guardPageOrigin(page, expectedOrigin)
 
       const consoleErrors = []
       const pageErrors = []
@@ -282,20 +349,12 @@ async function main() {
       page.on('pageerror', (err) => pageErrors.push(String(err)))
 
       try {
-        if (entry.auth && savedLocalStorage && savedSessionStorage) {
-          await page.addInitScript(
-            ({ ls, ss }) => {
-              for (const [k, v] of ls) localStorage.setItem(k, v)
-              for (const [k, v] of ss) sessionStorage.setItem(k, v)
-            },
-            { ls: savedLocalStorage, ss: savedSessionStorage }
-          )
-        }
-        await applyThemeAndLang(page, entry.theme, entry.lang)
-
-        await page.goto(`${args.baseUrl}/#${entry.route}`, { waitUntil: 'networkidle' }).catch(async () => {
+        await initCapture(page, expectedOrigin, entry.theme, entry.lang, entry.auth ? savedStorage : null)
+        await page.goto(url, { waitUntil: 'networkidle' }).catch(async (err) => {
+          if (err.name !== 'TimeoutError') throw err
           await page.waitForLoadState('domcontentloaded')
         })
+        assertOrigin()
 
         // Ensure dark class stays synced after Vue mounts
         await page.evaluate((isDark) => {
@@ -328,6 +387,7 @@ async function main() {
           .catch(() => {})
 
         if (entry.waitMs) await page.waitForTimeout(entry.waitMs)
+        assertOrigin()
 
         // Basic guard against error/empty pages before overwriting good PNG
         const health = await page.evaluate(() => {
@@ -352,6 +412,7 @@ async function main() {
         const outPath = path.join(DOCS_ROOT, entry.output)
         fs.mkdirSync(path.dirname(outPath), { recursive: true })
         const buf = await page.screenshot({ fullPage: false, animations: 'disabled' })
+        assertOrigin()
         const dims = pngDimensions(buf)
         if (!dims || dims.width !== vw * dsf || dims.height !== vh * dsf) {
           throw new Error(`Unexpected PNG dimensions: ${JSON.stringify(dims)}`)
@@ -372,6 +433,7 @@ async function main() {
           `CAPTURE ${entry.id.padEnd(28)} ${dims.width}x${dims.height} ${String(buf.length).padStart(7)}B consoleErr=${consoleErrors.length} pageErr=${pageErrors.length} errToast=${health.hasErrorToast}`
         )
       } catch (err) {
+        if (entry.auth) assertOrigin()
         results.skipped.push({ id: entry.id, reason: String(err.message || err).slice(0, 160) })
         console.warn(`FAIL    ${entry.id}: ${err.message || err}`)
       } finally {
@@ -385,7 +447,9 @@ async function main() {
   console.log(`\nSummary: captured=${results.captured.length} skipped=${results.skipped.length}`)
 }
 
-main().catch((err) => {
-  console.error(err)
-  process.exit(1)
-})
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err)
+    process.exitCode = 1
+  })
+}

@@ -20,7 +20,7 @@ The app has 12 pages, including 2 main-package tabs and 10 subpackage pages. The
 | Item | Details |
 | --- | --- |
 | Engine & language | uni-app x Vapor Mode (Bytecode), standard TypeScript |
-| Component library | Bundled `ms-ui`, `ms-kits` and `ms-webview` (all `1.1.3`). See the [component docs](/en/uniappx/). |
+| Component library | Bundles `ms-ui` `1.1.4` with `ms-kits` and `ms-webview` at `1.1.3`. See the [component docs](/en/uniappx/). |
 | Target platforms | iOS, Android, HarmonyOS NEXT (pending device QA), WeChat Mini Program, Web (H5) |
 | Backend adapters | Built-in `mock`, `rest` and `mugsun-boot` adapters; works without a backend |
 | Tooling runtime | Node.js 22.15+ for all CLI scaffolds, gates and the MCP server, zero npm dependencies |

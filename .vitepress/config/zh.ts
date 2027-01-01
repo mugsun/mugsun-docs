@@ -59,6 +59,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
             { text: '介绍', link: '/guide/introduction' },
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '架构', link: '/guide/architecture' },
+            { text: 'Boot 与 Cloud 架构护栏', link: '/guide/boot-cloud-parity' },
             { text: '在线演示', link: '/demo' },
           ],
         },

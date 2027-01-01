@@ -87,8 +87,33 @@ function extractDescription(fm: Record<string, string>, body: string): string {
 }
 
 function toPublicUrl(relPath: string, base: string): string {
+  // Use the same relative filename as the mirror, including index.md for directories.
   const cleanBase = base.endsWith('/') ? base : `${base}/`
   return `${SITE_ORIGIN}${cleanBase}${relPath}`
+}
+
+// Raw Markdown bypasses VitePress's HTML link renderer on subpath deployments.
+function withBaseLinks(body: string, base: string): string {
+  const prefix = base.replace(/\/$/, '')
+  if (!prefix) return body
+
+  let fence = ''
+  return body.split('\n').map((line) => {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
+    if (fence) {
+      if (marker?.startsWith(fence) && line.trim() === marker) fence = ''
+      return line
+    }
+    if (marker) {
+      fence = marker
+      return line
+    }
+    // Skip inline code, protocol-relative URLs, and links already under the base.
+    return line.replace(/(`+).*?\1|\]\((\/(?!\/)[^\s)]*)/g, (match, _, url) => {
+      if (!url || url === prefix || url.startsWith(prefix + '/')) return match
+      return `](${prefix}${url}`
+    })
+  }).join('\n')
 }
 
 function readPageMeta(srcDir: string, relPath: string, base: string): PageMeta | null {
@@ -105,7 +130,7 @@ function readPageMeta(srcDir: string, relPath: string, base: string): PageMeta |
     url: toPublicUrl(relPath, base),
     title,
     description,
-    body: cleanBody,
+    body: withBaseLinks(cleanBody, base),
   }
 }
 
@@ -189,8 +214,8 @@ function buildLlmsIndex(pages: PageMeta[], base: string, isEn: boolean): string 
     '# mugsun',
     '',
     isEn
-      ? `> Official documentation for mugsun and the ms-ui uni-app x component library. Every doc page is available as clean Markdown by appending \`.md\` to its URL. Full uni-app x (ms-ui) docs in a single file: ${fullUrl}`
-      : `> mugsun 全栈平台与 ms-ui（uni-app x 组件库）官方文档。每个页面在 URL 末尾加 \`.md\` 即可获取纯 Markdown 原文；uni-app x（ms-ui）完整单文件汇总：${fullUrl}`,
+      ? `> Official docs for mugsun and ms-ui (uni-app x). For Markdown, append \`.md\` to page paths or \`index.md\` to paths ending in \`/\` (e.g. \`${cleanBase}en/cloud/index.md\`). Full ms-ui docs: ${fullUrl}`
+      : `> mugsun 与 ms-ui（uni-app x）官方文档。获取 Markdown 时，普通页面路径加 \`.md\`，以 \`/\` 结尾的目录路径加 \`index.md\`（如 \`${cleanBase}cloud/index.md\`）。ms-ui 全文：${fullUrl}`,
     '',
   ]
 
@@ -264,7 +289,7 @@ export function generateLlmsArtifacts(siteConfig: SiteConfig): void {
     const meta = readPageMeta(srcDir, relPath, base)
     if (!meta) continue
 
-    // Emit clean raw Markdown next to each built HTML page (cleanUrls compatible).
+    // Keep directory indexes at <dir>/index.md, matching toPublicUrl.
     writeFileEnsured(path.join(outDir, relPath), `${meta.body}\n`)
 
     if (relPath.startsWith('en/')) {

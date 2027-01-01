@@ -5,7 +5,7 @@ After cloning `mugsun-app`, the default `mock` adapter runs the full flow withou
 ## Prerequisites
 
 - Node.js 22.15 or newer (for gates, unit tests, scaffolds and the MCP server).
-- HBuilderX 5.33 or newer (5.39+ recommended to compile and run Vapor Mode projects).
+- HBuilderX 5.38 or newer (5.39+ recommended to compile and run Vapor Mode projects).
 
 ## Clone and run self-checks
 
@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` has zero third-party npm dependencies, so `npm install` is not required.
 
-It runs 9 static checks followed by the 21 test files matching `tests/*.test.mjs`.
+It runs 9 static checks followed by the 27 test files matching `tests/*.test.mjs`.
 
 Open the repository root in HBuilderX and run directly on Web, WeChat Mini Program, iOS or Android.
 
@@ -71,20 +71,26 @@ Updates are scoped to `PROD_CONFIG`, `STAGING_CONFIG` and `DEV_CONFIG` without o
 
 ## Sync UI library and verify integrity lock
 
-The repository bundles `ms-ui`, `ms-kits` and `ms-webview`, all at version `1.1.3`.
+The repository bundles `ms-ui` `1.1.4` with `ms-kits` and `ms-webview` at `1.1.3`.
 
-`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 384 files to prevent unintended edits.
+`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 385 files to prevent unintended edits.
 
 ```bash
-# Offline SHA-256 lock check (included in check:all)
+# Check SHA-256 hashes offline (included in check:all)
 npm run check:ui
 
-# Verify or preview sync from upstream (prefers sibling repo, falls back to GitHub)
+# Preview changes without writing components or the lock file
+npm run sync:ui -- --dry-run
+
+# Write components and the lock file, then run npm run check:all
 npm run sync:ui -- --verify
-npm run sync:ui -- --ref main --dry-run
 ```
 
-`sync-ui.mjs` supports `--source`, `--ref`, `--remote`, `--check`, `--offline`, `--verify` and `--dry-run`.
+By default, the script prefers the sibling UI checkout and falls back to GitHub. Use the same source options for the preview and the sync.
+
+Use `--source` for a local directory, `--ref main` to select the remote branch, and `--remote` for a custom remote repository.
+
+`npm run check:ui` runs `node scripts/sync-ui.mjs --check --offline`.
 
 ## Multi-platform E2E regression
 

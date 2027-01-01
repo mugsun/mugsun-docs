@@ -5,7 +5,7 @@
 ## 准备环境
 
 - 安装 Node.js 22.15 或更高版本（用于门禁脚本、单测、脚手架与 MCP 服务）。
-- 安装 HBuilderX 5.33 或更高版本（建议 5.39+，用于编译运行蒸汽模式工程）。
+- 安装 HBuilderX 5.38 或更高版本（建议 5.39+，用于编译运行蒸汽模式工程）。
 
 ## 克隆并运行体检
 
@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` 零第三方依赖，无需执行 `npm install`。
 
-它会依次执行 9 项静态检查，再运行 `tests/*.test.mjs` 匹配的 21 个测试文件。
+它会依次执行 9 项静态检查，再运行 `tests/*.test.mjs` 匹配的 27 个测试文件。
 
 用 HBuilderX 打开仓库根目录，直接运行到 Web、微信小程序或 iOS/Android 基座即可体验。
 
@@ -71,22 +71,26 @@ npm run init:app -- \
 
 ## 同步上游组件库与校验锁文件
 
-仓库内置 `ms-ui`、`ms-kits` 与 `ms-webview`，版本均为 `1.1.3`。
+仓库内置 `ms-ui` `1.1.4`，`ms-kits` 和 `ms-webview` 均为 `1.1.3`。
 
-`uni_modules/.ms-ui-sync.json` 记录了 384 个文件的 SHA-256 哈希，防止误改组件源码。
+`uni_modules/.ms-ui-sync.json` 记录了 385 个文件的 SHA-256 哈希，防止误改组件源码。
 
 ```bash
-# 离线校验 SHA-256 锁完整性（已纳入 check:all）
+# 离线核对 SHA-256 哈希，已纳入 check:all
 npm run check:ui
 
-# 对比并验证上游组件库（优先本地同级仓，回落 GitHub 远端）
+# 预览文件变更，不写入组件或锁文件
+npm run sync:ui -- --dry-run
+
+# 写入组件和锁文件，再运行 npm run check:all
 npm run sync:ui -- --verify
-npm run sync:ui -- --ref main --dry-run
 ```
 
-`sync-ui.mjs` 支持 `--source`、`--ref`、`--remote` 与 `--check` 参数。
+默认优先使用同级组件库，找不到时从 GitHub 获取。预览和同步时请使用相同的来源参数。
 
-离线校验与预览可加 `--offline`、`--verify` 与 `--dry-run`。
+用 `--source` 指定本地目录，用 `--ref main` 选择远端分支，用 `--remote` 指定远端仓库。
+
+`npm run check:ui` 等同于 `node scripts/sync-ui.mjs --check --offline`。
 
 ## 多端自动化 E2E 回归
 

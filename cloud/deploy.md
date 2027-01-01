@@ -1,13 +1,23 @@
 ---
 title: 微服务部署与治理
-description: mugsun-cloud 的 Docker 分层 AppCDS 编排、K8s 极简 Helm Profile、Nacos 与 MELT 可观测闭环及高可用压测实证。
+description: mugsun-cloud 的 Docker 分层 AOT 编排、K8s 极简 Helm Profile、Nacos 与 MELT 可观测闭环及高可用压测实证。
 ---
 
 # 微服务部署与治理
 
 本页整理 `mugsun-cloud` 的容器化构建、Kubernetes 极简部署、核心环境变量与高可用压测实证。
 
-全仓 10 个服务镜像均采用非 root（`uid=10001`）、`jarmode=tools` 分层展开与构建期 JDK 21 AppCDS 归档。
+Cloud 用 JDK 25 构建，运行于 Java 25。
+
+镜像用 `jarmode=tools` 分层展开，以非 root 用户（`uid=10001`）启动。
+
+镜像构建时用 JDK 25 生成 AOT 缓存 `/app/app.aot`。启动时仅在未使用该缓存且旧归档可用时回退到 AppCDS。
+
+拆分部署时，`auth`、`system`、`flow`、`resource` 和 `log` 的可执行包带有 `exec` 分类器。
+
+用 `java -jar` 启动这五个服务时，请选择 `*-exec.jar`，例如 `mugsun-cloud-auth-exec.jar`。
+
+选择 Cell 拓扑时，用 `mugsun-cloud-cell.jar`（`8100`）替代这五个进程。网关（`8080`）仍独立运行。
 
 ## Docker Compose 一键启动
 
@@ -25,6 +35,11 @@ docker compose -f deploy/docker/docker-compose.yml run --rm init show
 docker compose -f deploy/docker/docker-compose.yml --profile full up -d --build
 ```
 
+```bash [Cell 合并部署]
+docker compose -f deploy/docker/docker-compose.yml \
+  -f deploy/docker/docker-compose.cell.yml up -d --build
+```
+
 ```bash [国内镜像源加速]
 docker compose -f deploy/docker/docker-compose.yml \
   -f deploy/docker/docker-compose.cn.yml up -d --build
@@ -33,8 +48,8 @@ docker compose -f deploy/docker/docker-compose.yml \
 :::
 
 - 宿主机默认仅映射管理后台 `127.0.0.1:8188` 与监控中心 `127.0.0.1:8200`，口令自动生成。
-- 镜像构建期离线训练 `/app/app.jsa`（51–87 MB），核心 6 服务空卷冷启 `65.94 s`（`-44.3%`）。
-- 同环境 AppCDS 对照：`gateway` 降 `25.3%`（`3.934 s`），`system` 降 `12.4%`（`12.026 s`）。
+- 旧版 AppCDS 归档 `/app/app.jsa` 为 51–87 MB，核心 6 服务空卷冷启 `65.94 s`（`-44.3%`）。
+- 旧版同环境 AppCDS 对照：`gateway` 降 `25.3%`（`3.934 s`），`system` 降 `12.4%`（`12.026 s`）。
 
 ## Kubernetes（Helm）生产部署
 

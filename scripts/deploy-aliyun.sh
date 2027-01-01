@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Atomic static site deployment for mugsun-docs to an SSH target (e.g. aliyun-bj).
+# The Linux target needs GNU coreutils, find and flock for isolated, atomic publication.
 #
 # Environment variables (all optional; zero hardcoded IPs or secrets):
 #   MUGSUN_DOCS_DEPLOY_HOST     SSH host alias or user@host (default: aliyun-bj)
 #   MUGSUN_DOCS_DEPLOY_ROOT     Remote deploy root (default: /opt/mugsun-docs)
 #   MUGSUN_DOCS_KEEP_RELEASES   Number of releases to keep (default: 3)
 #   MUGSUN_DOCS_SKIP_BUILD      Set to 1 to skip `pnpm run docs:build`
-#   MUGSUN_DOCS_RELEASE_ID      Override release directory name (default: git short SHA)
+#   MUGSUN_DOCS_RELEASE_ID      Release name (default: git short SHA, unique suffix on reuse)
 #   MUGSUN_DOCS_SSH_OPTS        Optional extra ssh arguments (space-separated)
 #
 # Usage:
@@ -39,7 +40,7 @@ for arg in "$@"; do
 done
 
 case "${DEPLOY_ROOT}" in
-  /|""|*[!A-Za-z0-9._/-]*)
+  */|""|*//*|*/./*|*/../*|*/.|*/..|*[!A-Za-z0-9._/-]*)
     echo "Refusing unsafe DEPLOY_ROOT: ${DEPLOY_ROOT}" >&2
     exit 2
     ;;
@@ -73,7 +74,7 @@ else
 fi
 
 case "${RELEASE_ID}" in
-  ""|*[!A-Za-z0-9._-]*)
+  ""|.|..|.stage.*|*[!A-Za-z0-9._-]*)
     echo "Refusing unsafe RELEASE_ID: ${RELEASE_ID}" >&2
     exit 2
     ;;
@@ -96,47 +97,101 @@ if [ -n "${SSH_OPTS_RAW}" ]; then
   SSH_ARGS=(${SSH_OPTS_RAW})
 fi
 
-RELEASE_DIR="${DEPLOY_ROOT}/releases/${RELEASE_ID}"
-echo "==> Ensuring remote release dir ${DEPLOY_HOST}:${RELEASE_DIR}"
-ssh ${SSH_ARGS[@]+"${SSH_ARGS[@]}"} "${DEPLOY_HOST}" "mkdir -p '${RELEASE_DIR}'"
+RELEASES_DIR="${DEPLOY_ROOT}/releases"
+remote() {
+  # Resolve on the host before creating, publishing or cleaning a stage. Reject linked parents.
+  # shellcheck disable=SC2029
+  ssh ${SSH_ARGS[@]+"${SSH_ARGS[@]}"} "${DEPLOY_HOST}" \
+    "test \"\$(realpath -m -- '${RELEASES_DIR}')\" = '${RELEASES_DIR}' || { echo 'Unsafe releases path' >&2; exit 2; };" "$@"
+}
 
-echo "==> Syncing ${DIST_DIR}/ -> ${DEPLOY_HOST}:${RELEASE_DIR}/"
+# Never rsync into a published directory, even when retrying the same commit.
+STAGE_DIR="$(remote "mkdir -p '${RELEASES_DIR}' && mktemp -d '${RELEASES_DIR}/.stage.XXXXXXXXXX'")"
+suffix="${STAGE_DIR##*.}"
+if [[ ! "${suffix}" =~ ^[a-zA-Z0-9]{10}$ || "${STAGE_DIR}" != "${RELEASES_DIR}/.stage.${suffix}" ]]; then
+  echo "Invalid remote staging directory" >&2
+  exit 1
+fi
+cleanup_stage() {
+  remote "rm -rf -- '${STAGE_DIR}'" || echo "Failed to clean remote staging directory" >&2
+}
+trap cleanup_stage EXIT
+
+echo "==> Syncing ${DIST_DIR}/ -> ${DEPLOY_HOST}:${STAGE_DIR}/"
 RSYNC_RSH="ssh"
 if [ -n "${SSH_OPTS_RAW}" ]; then
   RSYNC_RSH="ssh ${SSH_OPTS_RAW}"
 fi
-rsync -az --delete --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r -e "${RSYNC_RSH}" "${DIST_DIR}/" "${DEPLOY_HOST}:${RELEASE_DIR}/"
+rsync -az --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r -e "${RSYNC_RSH}" "${DIST_DIR}/" "${DEPLOY_HOST}:${STAGE_DIR}/"
 
-echo "==> Atomically switching ${DEPLOY_ROOT}/current -> releases/${RELEASE_ID} (keep ${KEEP_RELEASES})"
-ssh ${SSH_ARGS[@]+"${SSH_ARGS[@]}"} "${DEPLOY_HOST}" bash -s -- "${DEPLOY_ROOT}" "${RELEASE_ID}" "${KEEP_RELEASES}" <<'EOF'
+echo "==> Publishing ${RELEASE_ID} (keep ${KEEP_RELEASES})"
+remote bash -s -- "${DEPLOY_ROOT}" "${RELEASE_ID}" "${KEEP_RELEASES}" "${suffix}" <<'EOF'
 set -euo pipefail
 deploy_root="$1"
 release_id="$2"
 keep="$3"
 releases_dir="${deploy_root}/releases"
-release_dir="${releases_dir}/${release_id}"
-tmp_link="${deploy_root}/.current.next.$$"
+stage_dir="${releases_dir}/.stage.$4"
+tmp_link="${deploy_root}/.current.next.$4"
+current="${deploy_root}/current"
 
-if [ ! -f "${release_dir}/index.html" ]; then
-  echo "Remote release missing index.html: ${release_dir}" >&2
+if [ -L "${stage_dir}" ] || [ ! -f "${stage_dir}/index.html" ]; then
+  echo "Invalid remote stage or missing index.html" >&2
+  exit 1
+fi
+linked_file="$(find "${stage_dir}" -type l -print -quit)"
+if [ -n "${linked_file}" ]; then
+  echo "Refusing symlinks in the staged site" >&2
   exit 1
 fi
 
-chmod -R a+rX "${release_dir}"
-
-# Touch release directory so re-deploying the same SHA stays newest in mtime order.
-touch "${release_dir}"
-
-# Atomic symlink replacement via rename(2).
-ln -s "releases/${release_id}" "${tmp_link}"
-mv -Tf "${tmp_link}" "${deploy_root}/current"
+chmod -R a+rX "${stage_dir}"
+# The directory lock belongs to fd 9 and is released on exit, including failed publication.
+exec 9<"${releases_dir}"
+flock -x 9
+if [ -L "${current}" ]; then
+  target="$(readlink "${current}")"
+  if [[ ! "${target}" =~ ^releases/[A-Za-z0-9._-]+$ || "${target}" == releases/.stage.* ||
+        "${target}" == releases/. || "${target}" == releases/.. || -L "${deploy_root}/${target}" ]]; then
+    echo "Refusing an unmanaged current link" >&2
+    exit 1
+  fi
+elif [ -e "${current}" ]; then
+  echo "Expected current to be a release symlink" >&2
+  exit 1
+fi
+if [ -L "${releases_dir}/${release_id}" ]; then
+  echo "Refusing a symlink at the requested release" >&2
+  exit 1
+fi
+if [ -d "${releases_dir}/${release_id}" ]; then
+  release_id="${release_id}-$4"
+fi
+release_dir="${releases_dir}/${release_id}"
+if [ -e "${release_dir}" ] || [ -L "${release_dir}" ]; then
+  echo "Release directory already exists" >&2
+  exit 1
+fi
+touch "${stage_dir}"
+ln -sT "releases/${release_id}" "${tmp_link}"
+trap 'rm -f -- "${tmp_link}"' EXIT
+mv -T "${stage_dir}" "${release_dir}"
+if ! mv -Tf "${tmp_link}" "${current}"; then
+  # Return the unpublished directory to the caller's EXIT cleanup.
+  mv -T "${release_dir}" "${stage_dir}"
+  exit 1
+fi
 
 active_name="$(basename "$(readlink "${deploy_root}/current")")"
-count=0
+count=1
 while IFS= read -r name; do
-  [ -z "${name}" ] && continue
+  case "${name}" in
+    ""|.|..|.stage.*|*[!A-Za-z0-9._-]*|"${active_name}") continue ;;
+  esac
+  [ -d "${releases_dir}/${name}" ] || continue
+  [ ! -L "${releases_dir}/${name}" ] || continue
   count=$((count + 1))
-  if [ "${count}" -le "${keep}" ] || [ "${name}" = "${active_name}" ]; then
+  if [ "${count}" -le "${keep}" ]; then
     continue
   fi
   rm -rf -- "${releases_dir:?}/${name}"
@@ -146,3 +201,4 @@ LIST
 
 echo "Active release: ${deploy_root}/current -> $(readlink "${deploy_root}/current")"
 EOF
+trap - EXIT

@@ -1,6 +1,6 @@
 # Configuration
 
-`mugsun-boot` `1.0.0` layers configuration across three files: fail-closed defaults in `application.yml`, profile overrides, and gitignored local overrides in `application-local.yml`.
+`mugsun-boot` `1.1.0` layers configuration across three files: fail-closed defaults in `application.yml`, profile overrides, and gitignored local overrides in `application-local.yml`.
 
 Later files override earlier ones, and environment variables or CLI flags always take top precedence:
 

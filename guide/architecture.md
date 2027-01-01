@@ -5,20 +5,20 @@ description: mugsun 1.1.0 的仓库分工、数据存储、安全隔离与可选
 
 # 架构
 
-mugsun 1.1.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 JAR 与 `mugsun-pc` 配套运行。
+mugsun 提供模块化单体 `mugsun-boot` 与微服务 `mugsun-cloud`。管理后台和移动端共用两种部署形态的接口契约。
 
 相比一开始就拆十几个微服务，单 JAR 省去了注册中心与分布式事务运维成本，同时借 Redis 实现多实例水平扩展。
 
 <ArchDiagram />
 
-默认运行时只需 PostgreSQL 与 Redis，并可按 Profile 平滑切换到 MySQL、openGauss、达梦与金仓。
+Boot 默认运行时只需 PostgreSQL 与 Redis，可按 Profile 切换到 MySQL、openGauss、达梦与金仓。
 
 ## 仓库分工
 
 | 仓库 | 职责 | 交付形式 |
 | --- | --- | --- |
 | [mugsun-boot](/boot/) | 单体核心业务与埋点、GIS、AI 可选模块，Flyway 管理表结构 | 单 JAR，默认 HTTP `8080` |
-| [mugsun-cloud](/cloud/) | 6 核心 + 4 可选领域微服务，8 物理分库、Outbox 与 Cell 单元化 | 10 镜像，网关 `8080` |
+| [mugsun-cloud](/cloud/) | 6 核心 + 4 可选服务，8 分库与 Outbox | 分服务或 Cell，网关 `8080` |
 | [mugsun-pc](/pc/) | 管理后台，路由菜单与按钮权限由后端实时下发 | SPA，开发端口 `3006` |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK，零后端强绑定 | npm 包 `@mugsun/track-web` |
 | [mugsun-core](/core/) | 统一响应、异常、缓存、锁与读写分离等 17 套 Starter | Maven Central `com.mugsun` |
@@ -28,7 +28,7 @@ mugsun 1.1.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 
 `mugsun-boot` 基于 JDK 21、Spring Boot 4.1 与 Jackson 3，自动拉取 `mugsun-core`。
 
-管理后台通过 `/api` 调用后端接口，不依赖 Java 代码或 `mugsun-core`。
+管理后台与移动端通过 HTTP 和 WebSocket 访问后端，无需依赖 Java 代码或 `mugsun-core`。
 
 ## 数据存储与单基线迁移
 
@@ -44,16 +44,16 @@ mugsun 1.1.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 
 ## 单体与微服务演进
 
-团队初期推荐用单体 `mugsun-boot` 降低运维成本；当多团队分域发布或大客户单元隔离成为刚需时，可无缝切至 [mugsun-cloud](/cloud/)。
+团队初期可用 `mugsun-boot` 降低运维成本。需要按领域独立发布或按租户隔离部署时，可评估 [mugsun-cloud](/cloud/)。
 
 | 对比维度 | 单体 `mugsun-boot` | 微服务 `mugsun-cloud` |
 | --- | --- | --- |
 | 进程拓扑 | 1 个可执行 JAR（可选模块按 Profile 裁剪） | 6 核心必选 + 4 可选领域服务（25 模块） |
 | 数据边界 | 主库 + 埋点库，支持 `@ReadOnly` 主从读写分离 | 默认 8 独立物理分库 + Transactional Outbox |
-| 代码维护 | 领域边界单测守卫零环依赖 | 全仓 `com.mugsun.cloud.*` 独立演进，零拷贝同步 |
+| 代码维护 | `com.mugsun.boot.*` 通过领域边界测试防止循环依赖 | `com.mugsun.cloud.*` 由各领域服务独立维护 |
 | 扩展机制 | 多实例 + Redis Pub/Sub + PG 按月分区 | `MUGSUN_SYSTEM_ROLE`、Cell 单元化与极简 K8s |
 
-管理后台 `mugsun-pc` 全部 652 个接口与 `/ws/message` 在两套形态下保持 100% 兼容。
+切换前对拍 HTTP 响应、鉴权结果与 WebSocket 握手。步骤见[架构护栏](/guide/boot-cloud-parity)。
 
 数据库分级验证状态与切换命令见[信创与多数据库](/guide/xinchuang)。
 
@@ -111,7 +111,8 @@ mugsun 1.1.0 采用单体模块化后端 `mugsun-boot`，打成一个可执行 J
 
 ## 端到端请求约定
 
-- 管理后台发往 `/api` 的请求由开发代理或 Nginx 剥离前缀后转发给 `mugsun-boot`。
+- 开发代理或 Nginx 剥离 `/api` 前缀后，将请求转发到 Boot 或 Cloud 网关。
+- WebSocket 使用一次性票据连接 `/ws/message`。切换后端时关闭旧连接，重新申请票据。
 - 登录令牌放在 `Authorization` 请求头中（不加 `Bearer`），默认存于 `sessionStorage`。
 - 埋点 SDK 上报至 `/track/collect`，通过 `appKey` 标识应用，不携带用户登录令牌。
 - 开放平台与 AI 模块内置 MCP Server（`McpServerController`）统一走 API Key 或 OAuth2 鉴权。

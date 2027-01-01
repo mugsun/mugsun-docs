@@ -87,7 +87,7 @@ npm run doctor
 npm run check:all
 ```
 
-`npm run check:all` runs 9 static checks followed by `node --test tests/*.test.mjs` (21 test files).
+`npm run check:all` runs 9 static checks followed by `node --test tests/*.test.mjs` (27 test files).
 
 | Command | What it checks |
 | --- | --- |

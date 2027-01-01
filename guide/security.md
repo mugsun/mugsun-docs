@@ -78,7 +78,7 @@ SaaS 初期可用共享表降本，大客户进场又常要求独立 Schema 或�
 | --- | --- | --- |
 | 后端单元测试 | JUnit 5 + jqwik 属性测试 | `mugsun-boot` 2,043 用例与 `mugsun-cloud` 1,622 用例全绿 |
 | 核心安全变异测试 | PITest（安全核心类 + 网关/RPC/Common） | **100%** 变异覆盖率（`boot` 551/551、`cloud` 424/424） |
-| 前端核心变异测试 | StrykerJS（`http/*`、`modules/cloud/api.ts`） | **90%** 熔断门禁（实测 `94.64%`），1080 项单测（136 个测试文件） |
+| 前端核心变异测试 | StrykerJS（`http/*`、`modules/cloud/api.ts`） | **90%** 熔断门禁（实测 `94.64%`），3083 项单测（215 个测试文件） |
 | 静态安全扫描 | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`，零告警阻断合并 |
 | 依赖与镜像安全 | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVE，0 硬编码密钥 |
 | 供应链溯源 | CycloneDX SBOM + Sigstore OIDC Attestation | 构建产物随 CI 自动签名存证 |

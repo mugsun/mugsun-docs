@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
-import { generateLlmsArtifacts } from './llms'
-import { taskLists } from './task-lists'
+import { generateLlmsArtifacts } from './llms.ts'
+import { taskLists } from './task-lists.ts'
 
 /** Site root default for mugsun.com; use DOCS_BASE=/mugsun-docs/ only for github.io project path. */
 const base = process.env.DOCS_BASE ?? '/'
@@ -39,6 +39,43 @@ export const shared = defineConfig({
   srcExclude: ['**/CHANGELOG.md', 'README.md', 'README_EN.md', 'CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md', 'docs/**', 'public/**'],
   lastUpdated: true,
   metaChunk: true,
+  vite: {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Match the dataset before VitePress groups theme dependencies together.
+            groups: [{ name: 'benchmark-data', test: /benchmark-data\.json$/, priority: 100 }],
+          },
+        },
+      },
+    },
+    plugins: [
+      {
+        name: 'mugsun:search-index-assets',
+        apply: 'build',
+        enforce: 'post',
+        transform(code, id, options) {
+          // Keep VitePress's lazy per-locale loader and its serialized MiniSearch string.
+          const locale = /^\/@localSearchIndex([\w-]+)$/.exec(id)?.[1]
+          if (options?.ssr || !locale) return
+          const match = /^export default (".*");?$/s.exec(code.trim())
+          if (!match) return
+          const ref = this.emitFile({
+            type: 'asset',
+            name: `localSearchIndex-${locale}.json`,
+            source: JSON.parse(match[1]),
+          })
+          return {
+            code: `const response = await fetch(import.meta.ROLLUP_FILE_URL_${ref})
+if (!response.ok) throw new Error('Search index HTTP ' + response.status)
+export default await response.text()`,
+            map: null,
+          }
+        },
+      },
+    ],
+  },
   markdown: {
     config: (md) => taskLists(md),
   },

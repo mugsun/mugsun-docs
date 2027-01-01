@@ -27,7 +27,7 @@ All metrics below come from `mugsun-pc 1.1.0` source tests and headless Chrome r
 | --- | --- | --- |
 | Full route coverage | 103 routed pages | Zero-bypass real-UI Playwright E2E passes across all routes |
 | Warm navigation at 10M rows | 17–46 ms | Measured on high-volume tables across L1–L3 with 0 console or page errors |
-| Unit & mutation gates | 1080 unit tests / 90% mutation gate | Vitest plus StrykerJS protecting HTTP errors, i18n, and cloud API (`94.64%` measured) |
+| Unit & mutation gates | 3083 unit tests (215 test files) / 90% mutation gate | Vitest plus StrykerJS protecting HTTP errors, i18n, and cloud API (`94.64%` measured) |
 | Transport & build hardening | SM2 / SM4-GCM / zero `eval` | Zero `.map` or `eval` in production `dist/`, non-root Nginx, and strict CSP |
 | Themes & locales | Light & dark / ZH & EN | Zero-image frosted-glass + inline SVG stages (login/exceptions/lock/settings) and single-file white-label config |
 

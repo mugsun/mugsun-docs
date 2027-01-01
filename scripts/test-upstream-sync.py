@@ -26,7 +26,8 @@ class SyncGate(unittest.TestCase):
         self.root = Path(temp.name) / "docs"
         self.config = sync.load_json(sync.BASELINE_PATH)
         for prefix in ("", "en/"):
-            for name in ("index.md", "start/index.md", "app/index.md", "app/ai-factory.md", "app/getting-started.md"):
+            for name in ("index.md", "start/index.md", "app/index.md", "app/ai-factory.md",
+                         "app/getting-started.md", "cloud/index.md", "cloud/deploy.md"):
                 dest = self.root / prefix / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(SOURCE / prefix / name, dest)
@@ -53,6 +54,178 @@ class SyncGate(unittest.TestCase):
         self.assertFalse(report["hasFailure"])
         self.assertEqual(set(report["git"]["missingRepos"]), set(self.config["repos"]))
         self.check(1, "--strict", "--require-all")
+
+    def ms_ui(self):
+        return next(i for i in self.config["versionAssertions"] if i["id"] == "ms-ui-version")
+
+    def test_ms_ui_snapshot_without_checkout(self):
+        item = self.ms_ui()
+        version = item["snapshot"]["msUiVersion"]
+        self.assertTrue(version)
+        for doc in item["docs"]:
+            path = self.root / doc
+            path.parent.mkdir(parents=True, exist_ok=True)
+            original = (SOURCE / doc).read_text(encoding="utf-8")
+            with self.subTest(doc=doc):
+                self.assertIn(version, original)
+                path.write_text(original.replace(version, "1.1.2"), encoding="utf-8")
+                issues = sync.check_version_assertions(self.config, False)
+                self.assertEqual([(i["file"], i["expected"], i["found"]) for i in issues],
+                                 [(doc, version, "1.1.2")] * original.count(version))
+            path.write_text(original, encoding="utf-8")
+        self.assertEqual(self.check(0, "--strict")["versionIssues"], [])
+
+    def test_ms_ui_requires_a_match_in_each_existing_doc(self):
+        item = self.ms_ui()
+        doc = "app/index.md"
+        path = self.root / doc
+        original = path.read_text(encoding="utf-8")
+        # The companion packages still have versions. Neither can stand in for ms-ui.
+        path.write_text(original.replace(item["snapshot"]["msUiVersion"], "current"), encoding="utf-8")
+        issues = self.check(1, "--strict")["versionIssues"]
+        self.assertEqual([(i["id"], i["file"]) for i in issues], [("ms-ui-version", doc)])
+        self.assertIn("no match", issues[0]["error"])
+
+        path.write_text(original, encoding="utf-8")
+        item["pattern"] = r"unmatched-release-(\d+)"
+        issues = self.check(1, "--update-baseline")["versionIssues"]
+        existing = [name for name in item["docs"] if (self.root / name).is_file()]
+        self.assertEqual([i["file"] for i in issues], existing)
+
+    def test_ms_ui_upstream_mismatch(self):
+        item = self.ms_ui()
+        package = self.root / item["sourceFile"]
+        package.parent.mkdir(parents=True, exist_ok=True)
+        sync.save_json(package, {"version": item["snapshot"]["msUiVersion"]})
+        self.check(0, "--strict")
+        sync.save_json(package, {"version": "1.1.3"})
+        for flag in ("--strict", "--update-baseline"):
+            issues = self.check(1, flag)["versionIssues"]
+            self.assertEqual([i["file"] for i in issues], [item["sourceFile"]])
+            self.assertEqual(issues[0]["found"], "1.1.3")
+            self.assertEqual(issues[0]["expected"], item["snapshot"]["msUiVersion"])
+
+    def test_ms_ui_invalid_sources_do_not_disable_snapshot(self):
+        item = self.ms_ui()
+        package = self.root / item["sourceFile"]
+        package.parent.mkdir(parents=True, exist_ok=True)
+        doc = self.root / "app/index.md"
+        doc.write_text("ms-ui v1.1.3\n", encoding="utf-8")
+        for contents in ("{", "[]", "{}", '{"version": null}'):
+            with self.subTest(contents=contents):
+                package.write_text(contents, encoding="utf-8")
+                issues = sync.check_version_assertions(self.config, False)
+                self.assertEqual([i["file"] for i in issues], [item["sourceFile"], "app/index.md"])
+        del item["snapshot"]
+        issues = sync.check_version_assertions(self.config, False)
+        self.assertIn("snapshot.msUiVersion", issues[0]["error"])
+
+    def test_historical_changelogs_are_excluded(self):
+        docs = self.ms_ui()["docs"]
+        for doc in ("guide/changelog.md", "en/guide/changelog.md"):
+            self.assertNotIn(doc, docs)
+            docs.append(doc)  # A later config change must not reinterpret release history.
+            path = self.root / doc
+            path.parent.mkdir(parents=True)
+            path.write_text("ms-ui v1.1.3\n", encoding="utf-8")
+        self.check(0, "--strict")
+        (self.root / "index.md").write_text("ms-ui v1.1.3\n", encoding="utf-8")
+        issues = self.check(1, "--strict")["versionIssues"]
+        self.assertEqual([i["file"] for i in issues], ["index.md"])
+
+    def test_skills_count_uses_head(self):
+        repo = self.root.parent / "mugsun-skills"
+        repo.mkdir()
+        (repo / ".git").mkdir()
+        # The worktree drops one committed skill and adds two new skills.
+        for name in ("kept", "added", "skills/new"):
+            path = repo / name / "SKILL.md"
+            path.parent.mkdir(parents=True)
+            path.touch()
+        head = "\n".join(("kept/SKILL.md", "skills/deleted/SKILL.md", "target/SKILL.md",
+                          "skills/.env-test/SKILL.md", "skills/dist/SKILL.md", "other/nested/SKILL.md"))
+        with patch.object(sync, "run_git", return_value=(0, head, "")) as git:
+            counts = sync.check_count_assertions(self.config, require_all=False)
+            self.assertEqual(counts["summary"]["skillsActual"], 2)
+            git.assert_called_once_with(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
+
+    def test_skills_drift_in_both_readmes_against_head(self):
+        repo = self.root.parent / "mugsun-skills"
+        (repo / ".git").mkdir(parents=True)
+        (self.root / "README.md").write_text("13 套 Agent Skills", encoding="utf-8")
+        (self.root / "README_EN.md").write_text("13 Agent Skills", encoding="utf-8")
+        head = "\n".join(f"skill-{n}/SKILL.md" for n in range(12))
+        with patch.object(sync, "run_git", return_value=(0, head, "")) as git:
+            counts = sync.check_count_assertions(self.config, require_all=False)
+            git.assert_called_once_with(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
+        self.assertEqual(counts["issues"], [
+            {"id": "skills-count", "file": name, "expected": 12, "found": 13}
+            for name in ("README.md", "README_EN.md")
+        ])
+
+    def test_skills_count_fallback(self):
+        repo = self.root.parent / "mugsun-skills"
+        for name in ("root", "skills/nested", "target", "skills/dist", "other/ignored"):
+            path = repo / name / "SKILL.md"
+            path.parent.mkdir(parents=True)
+            path.touch()
+        with patch.object(sync, "run_git", return_value=(1, "", "unavailable")) as git:
+            self.assertEqual(sync.count_skills(repo), 2)
+            git.assert_not_called()
+            (repo / ".git").touch()
+            self.assertEqual(sync.count_skills(repo), 2)
+            git.assert_called_once()
+
+    def test_cloud_prerequisites_without_checkout(self):
+        for prefix in ("", "en/"):
+            for page in ("cloud/index.md", "cloud/deploy.md"):
+                doc = prefix + page
+                path = self.root / doc
+                original = path.read_text(encoding="utf-8")
+                self.assertIn("JDK 25", original)
+                self.assertIn("Java 25", original)
+                cases = {
+                    "build": original.replace("JDK 25", "JDK 21", 1),
+                    "runtime": original.replace("Java 25", "Java 21", 1),
+                    "comment only": "<!-- JDK 25 -->",
+                    "example only": "```\nJava 25\n```",
+                    "missing": None,
+                }
+                for name, text in cases.items():
+                    with self.subTest(doc=doc, case=name):
+                        if text is None:
+                            path.unlink()
+                        else:
+                            path.write_text(text, encoding="utf-8")
+                        issues = self.check(1, "--strict")["versionIssues"]
+                        self.assertEqual([i["file"] for i in issues], [doc])
+                path.write_text(original, encoding="utf-8")
+        self.assertEqual(self.check(0, "--strict")["versionIssues"], [])
+
+    def test_cloud_pom(self):
+        pom = self.root.parent / "mugsun-cloud" / "pom.xml"
+        pom.parent.mkdir()
+        for version, status in (("25", 0), ("26", 1), ("", 1)):
+            pom.write_text('<project xmlns="http://maven.apache.org/POM/4.0.0"><properties>'
+                           f'<java.version>{version}</java.version></properties></project>', encoding="utf-8")
+            self.check(status, "--strict")
+
+    def test_update_checks_before_writing(self):
+        git = sync.check_git_drift(self.config, False)
+        git.update(hasDrift=True, headShas={"mugsun-cloud": "a" * 40})
+        images = sync.check_image_integrity()
+        with patch.object(sync, "check_git_drift", return_value=git):
+            for check, result in (
+                ("check_version_assertions", [{"id": "test", "error": "version"}]),
+                ("check_count_assertions", {"issues": ["count"]}),
+                ("check_homepage_parity", [{"key": "test"}]),
+                *(("check_image_integrity", {**images, key: ["test"]}) for key in images if key != "totalAssets"),
+            ):
+                with self.subTest(check=check, result=result), patch.object(sync, check, return_value=result):
+                    self.assertTrue(self.check(1, "--update-baseline")["hasFailure"])
+                    self.assertEqual(sync.load_json(sync.BASELINE_PATH), self.config)
+            self.assertEqual(self.check(0, "--update-baseline")["updatedRepos"], 1)
+            self.assertEqual(sync.load_json(sync.BASELINE_PATH)["repos"]["mugsun-cloud"]["lastSyncedSha"], "a" * 40)
 
     def test_starter_table(self):
         for doc in ("start/index.md", "en/start/index.md"):
@@ -93,13 +266,13 @@ class SyncGate(unittest.TestCase):
             path.write_text(original, encoding="utf-8")
 
     def test_app_drift_in_one_language(self):
-        for prefix, pages, tools, tests in (("app/", "12 个业务页", "20 个工具", "21 个测试文件"),
-                                            ("en/app/", "12 pages", "20 tools", "21 test files")):
+        for prefix, pages, tools, tests in (("app/", "12 个业务页", "20 个工具", "27 个测试文件"),
+                                            ("en/app/", "12 pages", "20 tools", "27 test files")):
             for page, before, after in (
                 ("index.md", pages, pages.replace("12", "11")),
                 ("ai-factory.md", tools, tools.replace("20", "10")),
-                ("ai-factory.md", tests, tests.replace("21", "20")),
-                ("getting-started.md", tests, tests.replace("21", "20")),
+                ("ai-factory.md", tests, tests.replace("27", "21")),
+                ("getting-started.md", tests, tests.replace("27", "21")),
                 ("ai-factory.md", "`get_routes`", "`get_components`"),
                 ("ai-factory.md", "`mugsun-app-build`", "`mugsun-app-other`"),
             ):

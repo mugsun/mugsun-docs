@@ -1,6 +1,18 @@
 # 升级指南
 
-本页面向 `mugsun-boot` `1.0.0` 正式版，覆盖单基线迁移、安全默认变更、密码学升级与早期预览版迁入核对。
+本页说明 `mugsun-boot` `1.1.0` 的增量迁移，并保留 `1.0.0` 正式版的变更和早期预览版迁入步骤。
+
+## 从 1.0.0 升级到 1.1.0
+
+六种主库方言新增 `V18` 性能索引与 `V19` 租户审计链。PostgreSQL 和 MySQL 埋点库新增 `T5` 性能索引。
+
+Flyway 在启动时执行待应用的迁移。openGauss 需用 `gsql` 按版本顺序手工执行。
+
+### 部署 main 分支时的后续迁移
+
+`main` 在 `v1.1.0` 之后追加了主库 `V20` 和 `V21`，分别更新 GIS 图层摘要和安全与 AI 相关字段。
+
+埋点库追加 `T6` 回放分片和 `T7` 应用级身份隔离。升级时使用目标版本随附的迁移，保留已发布脚本。
 
 ## 1.0.0 关键变更一览
 
@@ -43,15 +55,21 @@
 
 社区版 Flyway 会发送 openGauss 拒绝的 `SET ROLE`，因此须手工导入基线。
 
-请先建 `DBCOMPATIBILITY 'PG'` 数据库，再用 `gsql` 依次执行基线与增量脚本：
+以下示例在空的 `DBCOMPATIBILITY 'PG'` 数据库中安装 `v1.1.0`。已有基线的库只执行尚未应用的增量脚本。
 
 ```bash
-for f in V1__baseline.sql V18__dba_perf_indexes.sql V19__tenant_audit_chain.sql; do
+for f in V1__baseline.sql V18__dba_perf_indexes.sql \
+         V19__tenant_audit_chain.sql; do
   gsql -d mugsun -U <用户名> \
     -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
     -1 -v ON_ERROR_STOP=1
 done
 ```
+
+部署 `main` 时，按顺序继续执行以下脚本。
+
+1. `V20__gis_feature_digest.sql` 增加 GIS 图层摘要。
+2. `V21__phase4_security_ai_hardening.sql` 更新安全与 AI 相关字段。
 
 内置 PG 驱动连 openGauss 6.0 会触发 SCRAM 认证失败。
 

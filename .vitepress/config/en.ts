@@ -290,6 +290,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
             { text: 'Introduction', link: '/en/guide/introduction' },
             { text: 'Getting started', link: '/en/guide/getting-started' },
             { text: 'Architecture', link: '/en/guide/architecture' },
+            { text: 'Boot and Cloud guardrails', link: '/en/guide/boot-cloud-parity' },
             { text: 'Live demo', link: '/en/demo' },
           ],
         },

@@ -120,7 +120,7 @@ flowchart LR
 | `cloud/` | [微服务文档](https://mugsun.com/cloud/) | `mugsun-cloud` 6 核心 + 4 可选领域服务、8 物理分库、Outbox、Cell 单元化与极简 K8s（2 页×双语） |
 | `pc/` | [管理后台文档](https://mugsun.com/pc/) | `mugsun-pc`（`v1.1.0`）前端开发、动态权限、亮暗主题与 Docker 部署（14 页×双语） |
 | `track/` | [埋点 SDK 文档](https://mugsun.com/track/) | `mugsun-track`（`v1.0.0`）接入指南、10 个插件、Web Vitals 与会话回放（15 页×双语） |
-| `uniappx/` | [组件库文档](https://mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.1.3`）`ms-ui` 蒸汽模式五端组件与场景模板（162 页×双语） |
+| `uniappx/` | [组件库文档](https://mugsun.com/uniappx/) | `mugsun-uniappx-ui`（`v1.1.4`）`ms-ui` 蒸汽模式五端组件与场景模板（162 页×双语） |
 | `app/` | [跨端应用文档](https://mugsun.com/app/) | `mugsun-app`（`v1.1.0`）蒸汽模式五端移动应用基座、合规与 AI 脚手架（5 页×双语） |
 | `start/` | [项目生成器](https://mugsun.com/start/) | `mugsun-start`（`1.1.0`）瑞士规格单 [start.mugsun.com](https://start.mugsun.com)、本地容器与 CLI 指南 |
 | `demo.md` & `public/` | [在线演示页](https://mugsun.com/demo) · [H5 组件演示](https://mugsun.com/demo/) | 在线演示指南、嵌入式 H5 组件演示、压测图表、品牌素材与各仓 README 截图 |
@@ -148,7 +148,7 @@ flowchart LR
 | [mugsun-pc](https://github.com/mugsun/mugsun-pc) | `v1.1.0` | Vue 3.5 + Vite 7 + Element Plus 管理后台，动态菜单权限、云治理驾驶舱与亮暗双主题 |
 | [mugsun-core](https://github.com/mugsun/mugsun-core) | `v1.1.0` | Maven Central 公共库（BOM + 零 Spring 工具包 + 17 个 Starter，含读写分离） |
 | [mugsun-track](https://github.com/mugsun/mugsun-track) | `v1.0.0` | 自托管浏览器埋点 SDK（`@mugsun/track-web`，行为、Web Vitals、错误与会话回放） |
-| [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.3` | 原生 uni-app x 蒸汽模式五端 UI 组件库（137 核心 + 6 合规 + 8 扩展，共 151 组件 + 9 套场景模板） |
+| [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) | `v1.1.4` | 原生 uni-app x 蒸汽模式五端 UI 组件库（137 核心 + 6 合规 + 8 扩展，共 151 组件 + 9 套场景模板） |
 | `mugsun-app`（暂未公开） | `v1.1.0` | 蒸汽模式五端跨端移动应用基座（12 个应用页含 2 个 Tab、离线队列与 20 个 MCP 工具，[文档](https://mugsun.com/app/)） |
 | [mugsun-start](https://github.com/mugsun/mugsun-start) | `1.1.0` | 官方项目生成器 [start.mugsun.com](https://start.mugsun.com)（规格单、源码检视器、本地容器与 CLI） |
 | **[mugsun-docs](https://github.com/mugsun/mugsun-docs)** | **`v1.1.0`** | **双语文档站 [mugsun.com](https://mugsun.com/) 与 `llms.txt` 源码** |

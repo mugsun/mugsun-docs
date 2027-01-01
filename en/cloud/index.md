@@ -7,7 +7,7 @@ description: Autonomous domain microservices in mugsun-cloud — 6 core + 4 opti
 
 [mugsun-cloud](https://github.com/mugsun/mugsun-cloud) is the autonomous domain-microservices edition of mugsun, keeping 100% API and WebSocket compatibility with the `mugsun-pc` admin console.
 
-The reactor comprises 25 modules organized into 6 required core services and 4 optional domain services, with all packages normalized under `com.mugsun.cloud.*`.
+Cloud builds with JDK 25 and runs on Java 25. The default split topology has 6 core and 4 optional services under `com.mugsun.cloud.*`.
 
 Every service owns its domain code under `src/main/` with zero `src/boot/` mirrors and zero copy-sync scripts.
 
@@ -17,7 +17,7 @@ Eight isolated domain databases and Transactional Outbox event decoupling are en
 
 <div class="ms-cards">
 
-- [Deploy & Governance](/en/cloud/deploy) Docker AppCDS, minimal K8s Helm profile, MELT observability, and chaos benchmarks.
+- [Deploy & Governance](/en/cloud/deploy) Docker AOT, minimal K8s Helm profile, MELT observability, and chaos benchmarks.
 - [Architecture](/en/guide/architecture) Compare the modular monolith `mugsun-boot` and `mugsun-cloud` boundaries.
 - [Core Libraries](/en/core/) Review Spring Boot `4.1.4`, `mugsun-starter-datasource`, and Outbox foundations.
 - [Xinchuang & Multi-DB](/en/guide/xinchuang) Six-dialect migrations and ARM64 domestic database tuning guides.
@@ -26,7 +26,11 @@ Eight isolated domain databases and Transactional Outbox event decoupling are en
 
 ## Service topology (6 core + 4 optional)
 
-Services are split by data ownership, I/O profile, and scaling elasticity into 6 required core processes and 4 optional domains. `mugsun-pc` connects solely to the gateway on port `8080`.
+In split deployments, `auth`, `system`, `flow`, `resource`, and `log` use executable `*-exec.jar` files with the `exec` classifier.
+
+Alternatively, `mugsun-cloud-cell.jar` combines those five services in one process on port `8100`. The gateway still runs separately on `8080`.
+
+The table lists the services and ports for split deployments. The admin console connects through the gateway.
 
 | Tier | Service | Port | Physical DB | Core Responsibilities |
 | --- | --- | ---: | --- | --- |
@@ -47,7 +51,7 @@ All 652 endpoints and `/ws/message` stay 100% drop-in compatible with `mugsun-pc
 
 ## Module layering and compile-time guards
 
-All 25 modules form an acyclic dependency DAG enforced by Maven Enforcer and architecture tests:
+The modules form a dependency DAG enforced by Maven Enforcer and architecture tests:
 
 ```text
 mugsun-cloud-contracts (107 classes, pure JDK SPI / DTO / events, 0 framework deps)
@@ -139,7 +143,7 @@ cells:
 
 <div class="ms-cards">
 
-- [Deploy & Governance](/en/cloud/deploy) Docker Compose, AppCDS, minimal K8s Helm profile, and MELT stack setup.
+- [Deploy & Governance](/en/cloud/deploy) Docker Compose, AOT, minimal K8s Helm profile, and MELT stack setup.
 - [Architecture](/en/guide/architecture) Shared security, storage, and module conventions across Boot and Cloud.
 - [Benchmarks](/en/guide/benchmark) 10M-row single-node proofs and multi-replica chaos results.
 - [Core Libraries](/en/core/) Spring Boot `4.1.4` baseline and shared `mugsun-starter-datasource`.

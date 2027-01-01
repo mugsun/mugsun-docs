@@ -8,7 +8,7 @@ Get `mugsun-pc` running with Vite HMR against a live backend in three minutes, t
 | --- | --- |
 | Node.js | `22.13` or later |
 | pnpm | `11.11` or later; `package.json` pins `pnpm@11.28.2` |
-| Backend | [mugsun-boot](/en/boot/) `1.0.0` running on port `8080`, see [Getting started](/en/guide/getting-started) |
+| Backend | [mugsun-boot](/en/boot/) `1.1.0` running on port `8080`, see [Getting started](/en/guide/getting-started) |
 
 `@mugsun/track-web 1.0.0` installs directly from npm—no sibling `mugsun-track` clone required.
 
@@ -73,7 +73,7 @@ Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend 
 | `pnpm dev` / `pnpm serve` | Start the Vite dev server / preview the `dist/` bundle |
 | `pnpm build` / `pnpm typecheck` | Type-check and build / type-check only |
 | `pnpm gen:api` | Generate `src/types/api/openapi.d.ts` from `/v3/api-docs` |
-| `pnpm test` | Run Vitest unit and property tests (1080 tests) |
+| `pnpm test` | Run 3083 unit tests (215 test files) with Vitest, including property tests |
 | `pnpm test:mutation` | Run StrykerJS mutation tests (90% threshold on HTTP error & i18n) |
 | `pnpm test:ui-check` | Run backend-free [UI self-check](/en/pc/ui-check) (ZH/EN × light/dark) |
 | `pnpm test:smoke` | Live golden smoke test (zero mock: login, WS handshake, core pages) |

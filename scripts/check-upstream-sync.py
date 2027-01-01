@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -33,7 +34,7 @@ def source_files(root: Path) -> Iterator[Path]:
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".env")
                    and base / d not in (ROOT / ".vitepress/cache", ROOT / "public/demo")]
         for name in files:
-            if name.startswith(".env") or name.endswith((".key", ".pem")) or name == "application-prod.yml":
+            if name.startswith(".env") or name.endswith((".key", ".pem")) or fnmatch.fnmatch(name, "application-prod*.yml"):
                 continue
             path = base / name
             if not path.is_symlink():
@@ -366,6 +367,36 @@ def check_start_catalog(item: dict[str, Any], src: Path, require_all: bool) -> l
     return issues
 
 
+def check_java_version(item: dict[str, Any], src: Path, require_all: bool) -> list[dict[str, Any]]:
+    """Check the pinned major even in docs-only CI, and compare the POM when available."""
+    expected = item["expected"]
+    issues = []
+
+    def fail(file: str, message: str) -> None:
+        issues.append({"id": item["id"], "file": file, "error": f"{file}: {message}"})
+
+    if src.is_file():
+        try:
+            actual = ET.parse(src).findtext("./{*}properties/{*}java.version", "").strip()
+            if actual != expected:
+                fail(item["sourceFile"], f"expected java.version {expected}, found {actual or 'none'}")
+        except (OSError, ET.ParseError) as exc:
+            fail(item["sourceFile"], str(exc))
+    elif require_all:
+        fail(item["sourceFile"], "missing upstream POM")
+
+    pattern = re.compile(r"(?<![a-z])(?:JDK|Java)[\s`*-]*(\d+)", re.IGNORECASE)
+    for doc in item["docs"]:
+        path = ROOT / doc
+        if not path.is_file():
+            fail(doc, "missing Java prerequisite page")
+            continue
+        matches = pattern.findall(visible_markdown(path.read_text(encoding="utf-8")))
+        if not matches or any(version != expected for version in matches):
+            fail(doc, f"expected Java {expected}, found {', '.join(matches) or 'no prerequisite'}")
+    return issues
+
+
 def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     for item in baseline.get("versionAssertions", []):
@@ -373,23 +404,42 @@ def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> lis
         if item["sourceType"] == "start-catalog":
             issues.extend(check_start_catalog(item, src, require_all))
             continue
-        if not src.exists():
-            if require_all:
-                issues.append({"id": item["id"], "error": f"Missing upstream file: {src}"})
+        if item["sourceType"] == "maven-java":
+            issues.extend(check_java_version(item, src, require_all))
             continue
-        expected = None
-        if item["sourceType"] == "json":
-            expected = str(load_json(src).get(item["jsonKey"], "")).strip()
+        # Pin the docs independently of the checkout, including during a baseline refresh.
+        expected = item.get("snapshot", {}).get("msUiVersion")
+        if item["id"] == "ms-ui-version" and not expected:
+            issues.append({"id": item["id"], "error": "Missing snapshot.msUiVersion"})
+            continue
+        if src.is_file():
+            try:
+                package = load_json(src)
+                actual = package.get(item["jsonKey"]) if isinstance(package, dict) else None
+                if not isinstance(actual, str) or not actual.strip():
+                    raise ValueError(f"missing or invalid {item['jsonKey']}")
+                if expected and actual != expected:
+                    issues.append({"id": item["id"], "file": item["sourceFile"],
+                                   "expected": expected, "found": actual,
+                                   "error": f"{item['sourceFile']}: expected {expected}, found {actual}"})
+                expected = expected or actual
+            except (OSError, ValueError) as exc:
+                issues.append({"id": item["id"], "file": item["sourceFile"],
+                               "error": f"{item['sourceFile']}: {exc}"})
+        elif require_all:
+            issues.append({"id": item["id"], "error": f"Missing upstream file: {src}"})
         if not expected:
-            issues.append({"id": item["id"], "error": f"Could not extract version from {src}"})
             continue
         pat = re.compile(item["pattern"], re.IGNORECASE)
         for doc_rel in item.get("docs", []):
             doc_path = ROOT / doc_rel
-            if not doc_path.exists():
+            # Historical releases must keep their original versions, even if listed by mistake.
+            if doc_path.name.lower() == "changelog.md" or not doc_path.is_file():
                 continue
+            matched = False
             for idx, line in enumerate(doc_path.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1):
                 for m in pat.finditer(line):
+                    matched = True
                     found = m.group(1)
                     if found != expected:
                         issues.append(
@@ -402,6 +452,9 @@ def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> lis
                                 "snippet": line.strip()[:120],
                             }
                         )
+            if item["id"] == "ms-ui-version" and not matched:
+                issues.append({"id": item["id"], "file": doc_rel,
+                               "error": f"{doc_rel}: no match for ms-ui version (expected {expected})"})
     return issues
 
 
@@ -450,6 +503,27 @@ def check_app_guides(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
     return issues
 
 
+def count_skills(repo: Path) -> int:
+    """Count committed skills in both supported layouts, falling back for source archives."""
+    def included(name: str) -> bool:
+        return name not in SKIP_DIRS and not name.startswith(".env")
+
+    if (repo / ".git").exists():
+        status, files, _ = run_git(repo, ["ls-tree", "-r", "--name-only", "HEAD"])
+        if status == 0:
+            return sum(
+                1 for path in files.splitlines()
+                if re.fullmatch(r"([^/]+|skills/[^/]+)/SKILL\.md", path)
+                and included(path.split("/")[-2])
+            )
+
+    return sum(
+        1 for base in (repo, repo / "skills") if base.is_dir()
+        for directory in base.iterdir()
+        if included(directory.name) and directory.is_dir() and (directory / "SKILL.md").is_file()
+    )
+
+
 def check_count_assertions(baseline: dict[str, Any], require_all: bool) -> dict[str, Any]:
     cfg = baseline.get("countAssertions", {})
     issues: list[dict[str, Any]] = []
@@ -480,15 +554,14 @@ def check_count_assertions(baseline: dict[str, Any], require_all: bool) -> dict[
     # 2. Skills count parity
     skills_repo = (ROOT / cfg.get("skillsRepo", "../mugsun-skills")).resolve()
     if skills_repo.exists():
-        actual_skills = sum((d / "SKILL.md").is_file() for d in skills_repo.iterdir()
-                            if d.name not in SKIP_DIRS and not d.name.startswith(".env") and d.is_dir())
+        actual_skills = count_skills(skills_repo)
         summary["skillsActual"] = actual_skills
         for readme in ("README.md", "README_EN.md"):
             rp = ROOT / readme
             if not rp.exists():
                 continue
             txt = rp.read_text(encoding="utf-8")
-            m = re.search(r"(\d+)\s*(?:个|项)?\s*(?:Agent\s*)?Skills?", txt, re.IGNORECASE)
+            m = re.search(r"(\d+)\s*(?:个|项|套)?\s*(?:Agent\s*)?Skills?", txt, re.IGNORECASE)
             if m and int(m.group(1)) != actual_skills:
                 issues.append({"id": "skills-count", "file": readme, "expected": actual_skills, "found": int(m.group(1))})
     elif require_all:
@@ -551,7 +624,7 @@ def check_image_integrity() -> dict[str, Any]:
     missing = sorted(set(refs.keys()) - assets)
 
     manifest_missing: list[str] = []
-    manifest_extra: list[str] = []
+    manifest_extra = sorted(assets)
     if MANIFEST_PATH.exists():
         manifest = load_json(MANIFEST_PATH)
         m_outputs = {entry["output"].removeprefix("public/") for entry in manifest.get("screenshots", [])}
@@ -586,25 +659,14 @@ def main() -> int:
 
     missing_repo_err = args.require_all and bool(git_res["missingRepos"])
     git_failed = bool(git_res["errors"]) or missing_repo_err
-    if args.update_baseline and not git_failed:
-        updated = 0
-        for name, sha in git_res["headShas"].items():
-            if name in baseline["repos"] and baseline["repos"][name]["lastSyncedSha"] != sha:
-                baseline["repos"][name]["lastSyncedSha"] = sha
-                updated += 1
-        baseline["updatedAt"] = dt.date.today().isoformat()
-        save_json(BASELINE_PATH, baseline)
-        print(f"Updated baseline ({updated} repo SHA(s) changed) -> {BASELINE_PATH}")
-        return 0
-
     ver_issues = check_version_assertions(baseline, args.require_all)
     cnt_res = check_count_assertions(baseline, args.require_all)
     hp_issues = check_homepage_parity(baseline)
     img_res = check_image_integrity()
 
-    has_failure = any(
+    # Updating acknowledges Git drift only. All independent checks must pass first.
+    blocked = any(
         [
-            git_res["hasDrift"],
             git_failed,
             bool(ver_issues),
             bool(cnt_res["issues"]),
@@ -616,6 +678,21 @@ def main() -> int:
         ]
     )
 
+    if args.update_baseline and not blocked:
+        updated = 0
+        for name, sha in git_res["headShas"].items():
+            if name in baseline["repos"] and baseline["repos"][name]["lastSyncedSha"] != sha:
+                baseline["repos"][name]["lastSyncedSha"] = sha
+                updated += 1
+        baseline["updatedAt"] = dt.date.today().isoformat()
+        save_json(BASELINE_PATH, baseline)
+        if args.json:
+            print(json.dumps({"hasFailure": False, "updatedRepos": updated}))
+        else:
+            print(f"Updated baseline ({updated} repo SHA(s) changed) -> {BASELINE_PATH}")
+        return 0
+
+    has_failure = blocked or git_res["hasDrift"]
     report = {
         "hasFailure": has_failure,
         "git": git_res,

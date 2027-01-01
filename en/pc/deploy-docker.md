@@ -47,7 +47,9 @@ An `ok` response confirms Nginx is ready. Open <http://localhost:8088> to see th
 </div>
 
 ::: details Common container build and proxy issues
-- **Node runs out of memory during `docker build`**: allocate 8 GB+ to Docker or pass `--build-arg NODE_MAX_OLD_SPACE=4096`.
+- For `JavaScript heap out of memory`, check that the container has memory to spare, then raise the V8 old-space limit above 6144 MB.
+- For example, pass `--build-arg NODE_MAX_OLD_SPACE=8192` and allow more memory than that in the container.
+- For `OOMKilled`, raise the Docker or build container memory limit to leave room for non-heap memory and other processes.
 - **`/healthz` returns `ok` but `/api` returns 502**: verify `MUGSUN_API_UPSTREAM` is reachable on the same Docker network and omits `/api`.
 - **Container exits on `15-mugsun-gateway.sh`**: inspect `MUGSUN_GATEWAY_CIDRS` and `MUGSUN_CSP_*` for overly broad CIDRs (like `0.0.0.0/0`) or plain `http://` values.
 :::

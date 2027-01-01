@@ -10,7 +10,7 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 
 ## 各仓版本总览
 
-以下为正式发布版本基线（2026-12-30）：
+全栈版本以 `1.1.0` 为基线。组件库独立发布，Cloud 跟踪 `main` 分支。
 
 | 仓库 | 当前版本 | git tag | 分发渠道 |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
-| mugsun-uniappx-ui | `1.1.3`（`ms-ui 1.1.3`） | `v1.1.3` | GitHub Releases / DCloud 插件市场 |
+| mugsun-uniappx-ui | `1.1.4`（`ms-ui 1.1.4`） | `v1.1.4` | GitHub Releases / DCloud 插件市场 |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com)（仓库暂未公开） |
 | mugsun-skills | `1.1.0` | `v1.1.0` | GitHub Releases（13 套 Agent Skills） |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/) |
@@ -52,9 +52,11 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 | Oracle 19c+ / 23c | `db/migration-oracle/V1__baseline.sql` |
 | SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` |
 
-埋点库单基线 `T1__baseline.sql` 位于 `mugsun-boot-track`，另含 `T5` 性能索引。
+埋点库的 `T1__baseline.sql` 位于 `mugsun-boot-track`，支持 PostgreSQL 和 MySQL 8。
 
-主库在冻结的 `V1` 基线上按六方言递增 `V18` 性能索引与 `V19` 按租户分链审计。
+Boot `v1.1.0` 为六种主库方言新增 `V18` 性能索引与 `V19` 租户审计链，埋点库新增 `T5` 性能索引。
+
+Boot 的 `main` 分支在此基础上追加主库 `V20`、`V21` 和埋点库 `T6`、`T7`。升级时请使用目标版本随附的脚本。
 
 早期开发版建的库不能原地升级，请按[后端升级指南](/boot/upgrade#baseline)重建空库后再启动迁移。
 

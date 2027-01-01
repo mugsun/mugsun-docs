@@ -5,20 +5,20 @@ description: Repository responsibilities, storage, security boundaries, and two-
 
 # Architecture
 
-mugsun 1.1.0 ships `mugsun-boot` as a modular monolith packaged into one executable JAR alongside the `mugsun-pc` SPA.
+mugsun offers a modular monolith (`mugsun-boot`) and microservices (`mugsun-cloud`). The console and mobile app use the same client contracts across both deployments.
 
 Compared to splitting a dozen microservices on day one, a modular single JAR eliminates registry and distributed-transaction ops overhead while still scaling horizontally via Redis.
 
 <ArchDiagram />
 
-PostgreSQL and Redis are the only default runtime dependencies, with clean Maven profile switches for MySQL, openGauss, Dameng DM8, and KingbaseES.
+Boot requires only PostgreSQL and Redis by default. Profiles support MySQL, openGauss, Dameng DM8, and KingbaseES.
 
 ## Repository roles
 
 | Repository | Responsibility | Delivery |
 | --- | --- | --- |
 | [mugsun-boot](/en/boot/) | Core monolith plus optional analytics, GIS, and AI modules with Flyway migrations | Single JAR, HTTP `8080` |
-| [mugsun-cloud](/en/cloud/) | 6 core + 4 optional autonomous services, 8 isolated DBs, Outbox, and Cell routing | 10 images, gateway `8080` |
+| [mugsun-cloud](/en/cloud/) | 6 core + 4 optional autonomous services, 8 isolated DBs, Outbox, and Cell routing | Separate services or a combined Cell, gateway `8080` |
 | [mugsun-pc](/en/pc/) | Admin console with backend-driven menus, routes, and button permissions | SPA, dev port `3006` |
 | [@mugsun/track-web](/en/track/) | Browser product analytics SDK, decoupled from admin console | npm `@mugsun/track-web` |
 | [mugsun-core](/en/core/) | Shared response wrapper, error handling, cache, lock, and 17 Starters | Maven Central `com.mugsun` |
@@ -28,7 +28,7 @@ PostgreSQL and Redis are the only default runtime dependencies, with clean Maven
 
 `mugsun-boot` runs on JDK 21, Spring Boot 4.1, and Jackson 3, pulling `mugsun-core 1.1.0` directly from Maven Central.
 
-The admin console communicates purely over HTTP (`/api`) and has zero dependency on `mugsun-core`.
+The console and mobile app use HTTP and WebSocket without depending on Java code or `mugsun-core`.
 
 ## Storage and single-baseline migrations
 
@@ -44,16 +44,16 @@ Default deployments separate the primary business database `mugsun` from the ana
 
 ## Monolith to microservices evolution
 
-Start with `mugsun-boot` for minimal ops overhead. When teams need independent domain deploys or Cell-based VIP tenant isolation, move cleanly to [mugsun-cloud](/en/cloud/).
+Start with `mugsun-boot` to reduce operational overhead. Consider [mugsun-cloud](/en/cloud/) when teams need independent domain releases or tenant-specific deployments.
 
 | Dimension | Monolith (`mugsun-boot`) | Microservices (`mugsun-cloud`) |
 | --- | --- | --- |
 | Process topology | 1 executable JAR (optional modules trimmed by profile) | 6 required core + 4 optional services (25 modules) |
 | Data ownership | Main DB + Track DB with `@ReadOnly` read/write split | 8 isolated domain databases + Transactional Outbox |
-| Code maintenance | AST-guarded modular monolith | Independent `com.mugsun.cloud.*` repos, zero copy sync |
+| Code maintenance | Domain boundary tests prevent cycles in `com.mugsun.boot.*` | Domain services maintain `com.mugsun.cloud.*` independently |
 | Scaling primitives | Horizontal replicas + Redis Pub/Sub + PG log partitions | `MUGSUN_SYSTEM_ROLE`, Cell gateway, minimal K8s profile |
 
-All 652 `mugsun-pc` endpoints and `/ws/message` stay 100% compatible across both topologies.
+Before switching, compare HTTP responses, access decisions, and WebSocket handshakes. See [Boot and Cloud architecture guardrails](/en/guide/boot-cloud-parity) for acceptance checks and the shared domain proposal.
 
 See [Xinchuang & multi-DB](/en/guide/xinchuang) for database verification tiers and switching commands.
 
@@ -111,7 +111,8 @@ In `mugsun-pc`, set `VITE_ENABLE_GIS`, `VITE_ENABLE_TRACK`, or `VITE_ENABLE_AI` 
 
 ## End-to-end request conventions
 
-- Requests from `mugsun-pc` to `/api` have the prefix stripped by the Vite dev proxy or Nginx before reaching `mugsun-boot`.
+- The development proxy or Nginx strips the `/api` prefix and forwards requests to Boot or the Cloud gateway.
+- WebSocket clients connect to `/ws/message` with a single-use ticket. Close the old connection and request a new ticket when switching backends.
 - Session tokens travel in the `Authorization` header (without `Bearer`) and default to `sessionStorage`.
 - `@mugsun/track-web` posts events to `/track/collect` using `appKey` with no user session token.
 - Open API and the built-in AI MCP Server (`McpServerController`) enforce API Key or OAuth2 authentication.

@@ -10,7 +10,7 @@ This chapter summarizes official `mugsun 1.1.0` versions, database single-baseli
 
 ## Versions by repository
 
-Baseline versions for the `1.1.0` release (2026-12-30):
+The stack uses `1.1.0` as its baseline. The UI library has its own release cycle, and Cloud tracks the `main` branch.
 
 | Repository | Current version | git tag | Distribution |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Baseline versions for the `1.1.0` release (2026-12-30):
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
-| mugsun-uniappx-ui | `1.1.3` (`ms-ui 1.1.3`) | `v1.1.3` | GitHub Releases / DCloud Plugin Market |
+| mugsun-uniappx-ui | `1.1.4` (`ms-ui 1.1.4`) | `v1.1.4` | GitHub Releases / DCloud Plugin Market |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
 | mugsun-skills | `1.1.0` | `v1.1.0` | GitHub Releases (13 Agent Skills) |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/en/) |
@@ -52,9 +52,11 @@ Both `mugsun-core 1.1.0` and `mugsun-boot 1.1.0` target JDK 21, Spring Boot 4.1,
 | Oracle 19c+ / 23c | `db/migration-oracle/V1__baseline.sql` |
 | SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` |
 
-The analytics module ships `T1__baseline.sql` and `T5__track_perf_indexes.sql` for PostgreSQL and MySQL 8.
+The `mugsun-boot-track` module ships `T1__baseline.sql` for PostgreSQL and MySQL 8.
 
-On top of frozen `V1__baseline.sql`, all six main-DB dialects ship incremental `V18__dba_perf_indexes.sql` and `V19__tenant_audit_chain.sql`.
+Boot `v1.1.0` adds `V18` performance indexes and `V19` per-tenant audit chains for all six primary database dialects, plus `T5` performance indexes for the tracking database.
+
+Boot's `main` branch adds `V20` and `V21` for the primary database and `T6` and `T7` for the tracking database. Use the scripts shipped with your target version.
 
 Databases created by early pre-release snapshots cannot be migrated in place; recreate an empty DB per [Backend upgrade guide](/en/boot/upgrade#baseline).
 

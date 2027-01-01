@@ -126,7 +126,11 @@ Maven Enforcer still blocks unauthenticated Spring AI MCP auto-configuration and
 
 ## Seven-database support matrix
 
-The main database ships six-dialect migrations (`V1` baseline plus `V18` performance indexes and `V19` per-tenant audit chains; `T1` plus `T5` for tracking), split between live-benchmarked and dialect-supported tiers:
+In `v1.1.0`, SQL migrations for all six primary database dialects include the `V1` baseline, `V18` performance indexes, and `V19` per-tenant audit chains. The tracking database includes `T1` and `T5`.
+
+The `main` branch adds `V20` and `V21` for the primary database and `T6` and `T7` for the tracking database. See the [upgrade guide](/en/boot/upgrade).
+
+The table distinguishes tested databases from dialect support.
 
 | Tier | Database | Maven profile / bootstrap | Verification status |
 | --- | --- | --- | --- |

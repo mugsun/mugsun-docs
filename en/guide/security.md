@@ -74,7 +74,7 @@ High line coverage alone is easy to game with weak assertions. To guarantee secu
 | --- | --- | --- |
 | Backend tests | JUnit 5 + jqwik property-based tests | `mugsun-boot` 2,043 tests & `mugsun-cloud` 1,622 tests CI-green |
 | Backend mutation testing | PITest (core security + gateway/RPC/common) | **100%** mutation coverage (`boot` 551/551, `cloud` 424/424) |
-| Frontend mutation testing | StrykerJS (`http/*`, `modules/cloud/api.ts`) | **90%** break threshold (`94.64%` measured), 1080 unit tests (136 test files) |
+| Frontend mutation testing | StrykerJS (`http/*`, `modules/cloud/api.ts`) | **90%** break threshold (`94.64%` measured), 3083 unit tests (215 test files) |
 | Static security analysis | SpotBugs + FindSecBugs + Semgrep SAST | `failOnError=true`, zero findings |
 | Vulnerability & secret scan | Trivy + OSV-Scanner + Gitleaks | 0 Critical CVEs, 0 hardcoded secrets |
 | Supply-chain provenance | CycloneDX SBOM + Sigstore OIDC Attestation | Signed artifacts produced in CI |

@@ -1,46 +1,77 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "note": "9-repo upstream baseline synced to origin/main with zero drift.",
   "repos": {
     "mugsun-pc": {
       "path": "../mugsun-pc",
-      "lastSyncedSha": "474a212467054e2f5863e69251fc60be24dbebdf"
+      "lastSyncedSha": "b6a4713611b469e531fd5a60638dffeaf83340b1"
     },
     "mugsun-boot": {
       "path": "../mugsun-boot",
-      "lastSyncedSha": "6a52ef6ac8f91f22eed9f69158a6e79f812305d6"
+      "lastSyncedSha": "23abc0912185c38568bcc08f7fd4350f7b7735a3"
     },
     "mugsun-cloud": {
       "path": "../mugsun-cloud",
-      "lastSyncedSha": "e8d9c18c8ff40ed28c8aee57fe30bb1adb014d04"
+      "lastSyncedSha": "61d41781fe6184eda47e9e6057e06786275749b0"
     },
     "mugsun-app": {
       "path": "../mugsun-app",
-      "lastSyncedSha": "77100efbf9c8f5881abc86a58cbfca99085c006d"
+      "lastSyncedSha": "f81e23600801f11db2f99adf08a9691cba7b7030"
     },
     "mugsun-start": {
       "path": "../mugsun-start",
-      "lastSyncedSha": "f65fa07db0de68d22b66372bc3d87bf3c03f5f54"
+      "lastSyncedSha": "e2f3d42ff30704e48e69555dc59e6cfe88a149db"
     },
     "mugsun-uniappx-ui": {
       "path": "../mugsun-uniappx-ui",
-      "lastSyncedSha": "c8d547f4f51f094620c7746cdbfaa83e2401d8e3"
+      "lastSyncedSha": "83e464fbefca777f6dbc4b5bb201aabfa042c02c"
     },
     "mugsun-track": {
       "path": "../mugsun-track",
-      "lastSyncedSha": "9566f7ef50fcfd7afc5ca73b4a32ce6f0581ca0f"
+      "lastSyncedSha": "3b690e5f2555177f392c8d8f1f58958152b1b6c1"
     },
     "mugsun-core": {
       "path": "../mugsun-core",
-      "lastSyncedSha": "40b47ada7b7556bb001e456dd902562fab7436e0"
+      "lastSyncedSha": "1935c59cc052c89728d6b9ae7b0e8d3a5be73133"
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "af1b0f65c820b4dae9f43475c67b1ca144693bac"
+      "lastSyncedSha": "60603f6ce8b558a2aa0d56309634d345f25b2295"
     }
   },
   "rules": [
+    {
+      "id": "pc-session-scope",
+      "repo": "mugsun-pc",
+      "globs": [
+        "src/utils/sessionScope.ts",
+        "src/utils/sessionEpoch.ts",
+        "src/utils/socket/index.ts"
+      ],
+      "docs": [
+        "guide/boot-cloud-parity.md",
+        "en/guide/boot-cloud-parity.md"
+      ],
+      "homepageSections": [],
+      "screenshots": []
+    },
+    {
+      "id": "boot-contracts",
+      "repo": "mugsun-boot",
+      "globs": [
+        "**/LoginPublicPaths.java",
+        "**/common/mask/**",
+        "**/Sm4GcmTypeHandler.java",
+        "**/NoUnboundedCacheMapTest.java"
+      ],
+      "docs": [
+        "guide/boot-cloud-parity.md",
+        "en/guide/boot-cloud-parity.md"
+      ],
+      "homepageSections": [],
+      "screenshots": []
+    },
     {
       "id": "pc-auth-whitelabel",
       "repo": "mugsun-pc",
@@ -274,6 +305,8 @@
         "tests/*.test.mjs",
         "core/offline/**",
         "core/hooks/**",
+        "core/store/session-scope.ts",
+        "scripts/e2e/boot-cloud-parity.mjs",
         "tools/mcp-server.mjs",
         "subpackages/**",
         "README*.md"
@@ -281,6 +314,8 @@
       "docs": [
         "app/*.md",
         "en/app/*.md",
+        "guide/boot-cloud-parity.md",
+        "en/guide/boot-cloud-parity.md",
         "index.md",
         "en/index.md",
         "guide/introduction.md",
@@ -377,6 +412,10 @@
       "id": "cloud-arch-deploy",
       "repo": "mugsun-cloud",
       "globs": [
+        "**/LoginPublicPaths.java",
+        "**/common/mask/**",
+        "**/Sm4GcmTypeHandler.java",
+        "**/NoUnboundedCacheMapTest.java",
         "pom.xml",
         "docs/**",
         "deploy/docker/**",
@@ -390,7 +429,9 @@
         "index.md",
         "en/index.md",
         "guide/architecture.md",
-        "en/guide/architecture.md"
+        "en/guide/architecture.md",
+        "guide/boot-cloud-parity.md",
+        "en/guide/boot-cloud-parity.md"
       ],
       "homepageSections": [
         "products",
@@ -403,12 +444,15 @@
       "id": "core-lib",
       "repo": "mugsun-core",
       "globs": [
+        "**/BoundedLocalCache.java",
         "pom.xml",
         "README*.md"
       ],
       "docs": [
         "core/index.md",
         "en/core/index.md",
+        "guide/boot-cloud-parity.md",
+        "en/guide/boot-cloud-parity.md",
         "start/index.md",
         "en/start/index.md",
         "index.md",
@@ -438,6 +482,18 @@
   ],
   "versionAssertions": [
     {
+      "id": "cloud-java",
+      "sourceType": "maven-java",
+      "sourceFile": "../mugsun-cloud/pom.xml",
+      "expected": "25",
+      "docs": [
+        "cloud/index.md",
+        "cloud/deploy.md",
+        "en/cloud/index.md",
+        "en/cloud/deploy.md"
+      ]
+    },
+    {
       "id": "ms-ui-version",
       "sourceType": "json",
       "sourceFile": "../mugsun-uniappx-ui/uni_modules/ms-ui/package.json",
@@ -449,17 +505,23 @@
         "en/uniappx/index.md",
         "app/index.md",
         "en/app/index.md",
+        "app/getting-started.md",
+        "en/app/getting-started.md",
         "guide/introduction.md",
         "en/guide/introduction.md",
         "guide/faq.md",
         "en/guide/faq.md",
-        "guide/changelog.md",
-        "en/guide/changelog.md",
+        "guide/upgrade/index.md",
+        "en/guide/upgrade/index.md",
         "README.md",
         "README_EN.md",
+        "docs/STYLE.md",
         ".vitepress/theme/components/InlinePhoneDemo.vue"
       ],
-      "pattern": "(?:ms-ui[^\\n]{0,40}?|仓库\\s+`?v?|repo\\s+`?v?)(1\\.\\d+\\.\\d+)"
+      "pattern": "(?:\\b(?:ms-ui|mugsun-uniappx-ui)\\b(?:(?!\\bms-).){0,110}?|(?:仓库|repo(?:sitory)?(?: release)?|移动端(?:组件库)?|Mobile(?: UI)?)\\s+(?:·\\s+)?`?v?|`[）)] \\| `v)(\\d+\\.\\d+\\.\\d+)",
+      "snapshot": {
+        "msUiVersion": "1.1.4"
+      }
     },
     {
       "id": "start-catalog",
@@ -518,15 +580,23 @@
       {
         "file": "en/pc/index.md",
         "pattern": "(\\d{3,4})\\s*unit tests"
+      },
+      {
+        "file": "pc/development.md",
+        "pattern": "(\\d{3,4})\\s*项单测"
+      },
+      {
+        "file": "en/pc/development.md",
+        "pattern": "(\\d{3,4})\\s*unit tests"
       }
     ],
     "app": {
-      "sourceCommit": "d807c6aef3eb45e2c7dba38822f09c09f26053cc",
+      "sourceCommit": "f81e23600801f11db2f99adf08a9691cba7b7030",
       "businessPages": 12,
       "tabs": 2,
       "prompts": 4,
       "staticChecks": 9,
-      "testFiles": 21,
+      "testFiles": 27,
       "tools": [
         "get_routes",
         "get_components",

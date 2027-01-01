@@ -7,7 +7,7 @@ description: mugsun-cloud 自治领域微服务架构：6 核心必选 + 4 可�
 
 [mugsun-cloud](https://github.com/mugsun/mugsun-cloud) 是 mugsun 的自治领域微服务版，对外接口与管理后台 `mugsun-pc` 100% 兼容。
 
-仓库共 25 个模块，采用 6 核心必选加 4 可选服务拓扑，全仓包名统一为 `com.mugsun.cloud.*`。
+Cloud 使用 JDK 25 构建、Java 25 运行。默认拆分为 6 个核心服务和 4 个可选服务，包名为 `com.mugsun.cloud.*`。
 
 所有业务源码均在各领域服务独立维护，不再保留 `src/boot/` 目录或单向同步脚本。
 
@@ -17,7 +17,7 @@ description: mugsun-cloud 自治领域微服务架构：6 核心必选 + 4 可�
 
 <div class="ms-cards">
 
-- [微服务部署与治理](/cloud/deploy) 查看 Docker AppCDS、Helm 极简 K8s、MELT 可观测与压测实证。
+- [微服务部署与治理](/cloud/deploy) 查看 Docker AOT、Helm 极简 K8s、MELT 可观测与压测实证。
 - [架构总览](/guide/architecture) 对比单体版 `mugsun-boot` 与微服务版 `mugsun-cloud` 的选型边界。
 - [Core 公共库](/core/) 了解 Spring Boot `4.1.4`、`mugsun-starter-datasource` 与 Outbox 依赖基线。
 - [信创与多数据库](/guide/xinchuang) 查阅六套数据库方言迁移与 ARM64 国产库调优模板。
@@ -26,7 +26,11 @@ description: mugsun-cloud 自治领域微服务架构：6 核心必选 + 4 可�
 
 ## 服务拓扑（6 核心必选 + 4 可选）
 
-服务按数据主权、IO 模型与扩缩容特征划分为 6 个核心必选进程与 4 个可选独立域，管理后台统一连接网关 `8080` 端口。
+拆分部署时，`auth`、`system`、`flow`、`resource` 和 `log` 使用带 `exec` 分类器的 `*-exec.jar`。
+
+也可将这五个服务合为 `mugsun-cloud-cell.jar`，由单进程监听 `8100`。网关仍独立监听 `8080`。
+
+下表列出拆分部署的服务与端口，管理后台统一连接网关。
 
 | 类别 | 服务名 | 端口 | 物理库 | 核心职责 |
 | --- | --- | ---: | --- | --- |
@@ -47,7 +51,7 @@ description: mugsun-cloud 自治领域微服务架构：6 核心必选 + 4 可�
 
 ## 模块分层与依赖守卫
 
-全仓 25 个模块按严格单向 DAG 分层，由 Maven Enforcer 与架构单测在编译期守卫：
+各模块按严格单向 DAG 分层，由 Maven Enforcer 与架构单测在编译期守卫：
 
 ```text
 mugsun-cloud-contracts (107 类，纯 JDK 契约 / SPI / 领域事件，0 框架依赖)
@@ -140,7 +144,7 @@ cells:
 
 <div class="ms-cards">
 
-- [微服务部署与治理](/cloud/deploy) 获取 Docker Compose、AppCDS、K8s 极简 Profile 与 MELT 接入命令。
+- [微服务部署与治理](/cloud/deploy) 获取 Docker Compose、AOT、K8s 极简 Profile 与 MELT 接入命令。
 - [架构总览](/guide/architecture) 查看单体与微服务共用的安全、存储与模块约定。
 - [性能压测基准](/guide/benchmark) 查看千万级单机与微服务高可用混沌压测数据。
 - [Core 公共库](/core/) 查看 Spring Boot `4.1.4` 与共享读写分离模块详情。

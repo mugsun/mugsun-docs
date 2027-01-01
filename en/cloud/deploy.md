@@ -1,13 +1,23 @@
 ---
 title: Microservices Deployment & Governance
-description: Docker layered AppCDS images, minimal Kubernetes Helm profile, Nacos templates, MELT observability, and high-availability chaos benchmarks for mugsun-cloud.
+description: Docker layered AOT images, minimal Kubernetes Helm profile, Nacos templates, MELT observability, and high-availability chaos benchmarks for mugsun-cloud.
 ---
 
 # Microservices Deployment & Governance
 
 This guide covers containerized builds, minimal Kubernetes deployment, key environment variables, and verified high-availability benchmarks for `mugsun-cloud`.
 
-All 10 service images run as non-root (`uid=10001`) using `jarmode=tools` layered extraction and build-time JDK 21 AppCDS archives.
+Cloud builds with JDK 25 and runs on Java 25.
+
+Images use `jarmode=tools` for layered extraction and run as a non-root user (`uid=10001`).
+
+The image build uses JDK 25 to generate the AOT cache at `/app/app.aot`. If the cache is not used, the entrypoint can fall back to an existing AppCDS archive.
+
+In split deployments, the executable JARs for `auth`, `system`, `flow`, `resource`, and `log` use the `exec` classifier.
+
+When launching these five services with `java -jar`, choose the `*-exec.jar` file, for example `mugsun-cloud-auth-exec.jar`.
+
+The Cell topology replaces those five processes with `mugsun-cloud-cell.jar` on `8100`. The gateway stays separate on `8080`.
 
 ## One-command Docker Compose
 
@@ -25,6 +35,11 @@ docker compose -f deploy/docker/docker-compose.yml run --rm init show
 docker compose -f deploy/docker/docker-compose.yml --profile full up -d --build
 ```
 
+```bash [Combined Cell deployment]
+docker compose -f deploy/docker/docker-compose.yml \
+  -f deploy/docker/docker-compose.cell.yml up -d --build
+```
+
 ```bash [China mirror acceleration]
 docker compose -f deploy/docker/docker-compose.yml \
   -f deploy/docker/docker-compose.cn.yml up -d --build
@@ -33,8 +48,8 @@ docker compose -f deploy/docker/docker-compose.yml \
 :::
 
 - Only `127.0.0.1:8188` (admin console) and `127.0.0.1:8200` (Spring Boot Admin) bind on localhost by default; all secrets are generated automatically on first boot.
-- Build-time offline AppCDS training produces `/app/app.jsa` (51–87 MB), cutting cold-volume 6-core startup to `65.94 s` (`-44.3%` vs. the legacy 14-service stack).
-- Controlled A/B AppCDS measurements on the same host: `gateway` `5.263 s → 3.934 s` (`-25.3%`), `system` `13.736 s → 12.026 s` (`-12.4%`).
+- Earlier AppCDS images used a 51–87 MB `/app/app.jsa` archive. The six core services started in `65.94 s` on cold volumes (`-44.3%` vs. the legacy 14-service stack).
+- Earlier AppCDS A/B results on the same host: `gateway` `5.263 s → 3.934 s` (`-25.3%`), `system` `13.736 s → 12.026 s` (`-12.4%`).
 
 ## Production Kubernetes (Helm)
 

@@ -216,8 +216,8 @@ onBeforeUnmount(() => {
         <p class="ms-ipd-lead">
           {{
             isEn
-              ? 'Built from mugsun-uniappx-ui (ms-ui 1.1.3, 151 components & 9 scenes). Switch pages or toggle dark mode live.'
-              : '由 mugsun-uniappx-ui（ms-ui 1.1.3，151 个组件与 9 套场景）实时编译，可直接切换页面与深浅色主题。'
+              ? 'The ms-ui 1.1.4 docs cover 151 components and 9 scenes. Switch pages or toggle dark mode in the demo.'
+              : 'ms-ui 1.1.4 文档收录 151 个组件与 9 套场景。可在演示中切换页面与深浅色主题。'
           }}
         </p>
 
