@@ -11,7 +11,7 @@ The app has 12 pages, including 2 main-package tabs and 10 subpackage pages. The
 - [Getting started & initialization](/en/app/getting-started) Run mock mode in minutes, initialize a project, switch adapters and verify UI locks.
 - [Core & backend integration](/en/app/core-and-backend) Explore common hooks, the offline queue and the `mugsun-boot` API contract.
 - [Production & store compliance](/en/app/production-compliance) Bilingual offline compliance, URL allowlist, redaction and four-store release gates.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Use 7 skills, 20 MCP tools and the code generators.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Use 7 skills, 21 MCP tools and the code generators.
 
 </div>
 

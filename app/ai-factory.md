@@ -4,14 +4,17 @@
 
 ## 本地 MCP 服务
 
-运行 `npm run mcp` 启动 `tools/mcp-server.mjs`。它注册了 20 个工具和 4 个提示词。
+运行 `npm run mcp` 启动 `tools/mcp-server.mjs`。它注册了 21 个工具和 4 个提示词。
+
+与[全栈 MCP 服务](/guide/ai-workflow#app)配合时，App 工具名不带 `mugsun_` 前缀。可用 `polish_ui_ux` 提示词检查 Apple HIG。
 
 | 工具名 | 作用 |
 | --- | --- |
 | `get_routes` | 查看路由、参数与权限，读取 `config/tabs.ts` 中的标签栏配置 |
 | `get_components` | 扫描 `app-*` 组件及已安装的 `ms-*` 包 |
 | `get_apis` | 扫描 `api/` 接口模块，返回导出函数清单与支持的后端适配器 |
-| `get_tokens` | 读取 `ms-ui` 扁平 CSS 变量（`--ms-*`）与编译期 SCSS 令牌（`$ms-*`） |
+| `get_tokens` | 读取 CSS 变量，递归解析导入的 SCSS 令牌，当前不筛选时共 469 个 |
+| `get_ui_craft_spec` | 查看 Apple HIG 页面布局、交互状态、暗色适配与 H5 验收步骤 |
 | `verify_vapor` | 对单文件或全仓执行蒸汽模式静态红线与 `web-types.json` 体检 |
 | `check_page_contract` | 校验双登记路由、`usePageLifecycle`、`inheritAttrs:false`、蒸汽红线与双语门禁 |
 | `inspect_component` | 查阅组件的属性、事件与插槽定义 |
@@ -41,6 +44,8 @@
 | `uni_modules/ms-ui/{web-types.json,LLM.md,SKILL.md,llms.txt}` | 组件元数据与文档索引 |
 
 运行 `npm run sync:skills` 同步技能，再用 `npm run check:skills` 校验镜像。
+
+两条命令只管理 `mugsun-app-*`，保留外部技能。遇到同名冲突或托管路径中的符号链接时先排查，勿覆盖。
 
 | 技能 | 用途 |
 | --- | --- |
@@ -76,6 +81,8 @@ npm run gen:tab -- --name workspace --title "工作台" --title-en "Workspace" -
 
 `gen:module` 支持 `--subpkg`、`--entity`、`--title`、`--title-en`、`--auth` 与预览。
 
+使用 `mock` 适配器时，生成的列表、详情和表单共享内存数据。可直接验证分页、筛选、保存和取消。
+
 `gen:api` 支持 `--input`（本地 JSON 或 URL）与 `--out`（省略时输出到标准输出）。
 
 ## 静态门禁与环境体检
@@ -87,11 +94,11 @@ npm run doctor
 npm run check:all
 ```
 
-`npm run check:all` 先执行 9 项静态检查，再运行 `node --test tests/*.test.mjs`（27 个测试文件）。
+`npm run check:all` 先执行 9 项静态检查，再运行 `node --test tests/*.test.mjs`（28 个测试文件）。
 
 | 命令 | 检查内容 |
 | --- | --- |
-| `npm run check:vapor` | 蒸汽模式 TS 红线、五端 CSS 守卫与 `web-types.json` 属性校验 |
+| `npm run check:vapor` | 检查 TS、CSS 和 `<ms-*>` 标签，区分未知组件与未安装扩展，核对属性与插槽 |
 | `npm run check:i18n` | 中英双语键对齐与模板零硬编码中文 |
 | `npm run check:routes` | `config/routes.ts` 与 `pages.json` 路由强一致 |
 | `npm run check:secrets` | 密钥、证书与敏感配置文件泄漏扫描 |

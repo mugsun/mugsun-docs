@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+- 补充 MCP 启动手册、Boot 就绪探针、PC 单路由视觉检查和 App 第 21 个工具。
+- 新增中英文 AI 全栈开发指南，在导航与两份主 `llms.txt` 中提供启动和生成步骤。
+- 补齐 Harness v3.0 的 MCP、Hooks、Boot 架构与迁移检查及 PC 页面生成和样式检查。
+- 同步 ms-ui 1.1.5 的诊断面板，独立校验 App 内置的 1.1.4，更新 App 技能和测试清单。
+- 核对九仓基线，修正首页和 README 的 Core 版本，新增 Boot 与 Core 的 JDK 25 校验。
 - 同步全栈 JDK 25 LTS 与 `mugsun-core 2.0.0`，更新双语文档、架构图与同步基线。
 - 同步 `mugsun-skills` 2.0.0，在双语文档中列出两个插件的 19 套技能和安装方式。
 - 修正 `mugsun-ui` 技能链接，更新技能仓库基线与受影响的双语页面清单。

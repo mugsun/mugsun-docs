@@ -8,7 +8,7 @@ Every auto-configured bean can be overridden with your own bean. For the complet
 
 ## Installation
 
-The `2.0.0` GA release is published on Maven Central for Spring Boot `4.1.4` and Jackson `3.1.9`, requiring JDK 25 and Maven 3.9+.
+The `2.0.0` GA release is published on Maven Central for Spring Boot `4.1.4` and Jackson `3.1.9`, requiring JDK 25 LTS and Maven 3.9+.
 
 Import `mugsun-bom` in `dependencyManagement` and pick the starters you need:
 

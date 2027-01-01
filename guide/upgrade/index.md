@@ -19,7 +19,7 @@ description: mugsun 1.1.0 各公开仓库版本基线、六方言单基线迁移
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm（`@mugsun/track-web`） |
-| mugsun-uniappx-ui | `1.1.4`（`ms-ui 1.1.4`） | `v1.1.4` | GitHub Releases / DCloud 插件市场 |
+| mugsun-uniappx-ui | `1.1.5`（`ms-ui 1.1.5`） | `v1.1.5` | GitHub Releases / DCloud 插件市场 |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com)（仓库暂未公开） |
 | mugsun-skills | `2.0.0`（19 套 Agent Skills） | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code 插件市场（`mugsun-stack` 和 `mugsun-engineering`） |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/) |

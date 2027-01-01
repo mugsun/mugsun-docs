@@ -5,7 +5,15 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
     'mugsun 1.1.0 开源全栈企业级中后台平台：后端与管理后台配套，含埋点、GIS 与 AI 可选模块，千万级压测、等保安全与信创多库实证。',
   themeConfig: {
     nav: [
-      { text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
+      {
+        text: '指南',
+        activeMatch: '/guide/',
+        items: [
+          { text: '介绍', link: '/guide/introduction' },
+          { text: '快速开始', link: '/guide/getting-started' },
+          { text: 'AI 优先的全栈开发', link: '/guide/ai-workflow' },
+        ],
+      },
       { text: '后端', link: '/boot/', activeMatch: '/boot/' },
       { text: '管理后台', link: '/pc/', activeMatch: '/pc/' },
       {
@@ -58,6 +66,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
           items: [
             { text: '介绍', link: '/guide/introduction' },
             { text: '快速开始', link: '/guide/getting-started' },
+            { text: 'AI 优先的全栈开发', link: '/guide/ai-workflow' },
             { text: '架构', link: '/guide/architecture' },
             { text: 'Boot 与 Cloud 架构护栏', link: '/guide/boot-cloud-parity' },
             { text: '在线演示', link: '/demo' },

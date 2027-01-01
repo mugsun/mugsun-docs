@@ -4,14 +4,17 @@
 
 ## Local MCP server
 
-Run `npm run mcp` to start `tools/mcp-server.mjs`. It registers 20 tools and 4 prompts.
+Run `npm run mcp` to start `tools/mcp-server.mjs`. It registers 21 tools and 4 prompts.
+
+When working with the [full-stack MCP server](/en/guide/ai-workflow#app), use unprefixed App tool names. The `polish_ui_ux` prompt guides an Apple HIG review.
 
 | Tool name | Purpose |
 | --- | --- |
 | `get_routes` | List routes, parameters, permissions and the tabs defined in `config/tabs.ts` |
 | `get_components` | Scan `app-*` components and installed `ms-*` packages |
 | `get_apis` | Scan `api/` modules and report exported functions and supported adapters |
-| `get_tokens` | Read flat `ms-ui` CSS variables (`--ms-*`) and SCSS tokens (`$ms-*`) |
+| `get_tokens` | Read CSS variables and follow SCSS imports recursively (469 tokens without a filter) |
+| `get_ui_craft_spec` | Review Apple HIG layouts, interaction states, dark mode and H5 checks |
 | `verify_vapor` | Check one file or the whole repository against Vapor Mode rules and `web-types.json` |
 | `check_page_contract` | Verify dual route registration, `usePageLifecycle`, `inheritAttrs:false`, Vapor rules and i18n |
 | `inspect_component` | Look up component props, events and slots |
@@ -41,6 +44,8 @@ Run `npm run mcp` to start `tools/mcp-server.mjs`. It registers 20 tools and 4 p
 | `uni_modules/ms-ui/{web-types.json,LLM.md,SKILL.md,llms.txt}` | Component metadata and documentation indexes |
 
 Run `npm run sync:skills` to update the mirror, then `npm run check:skills` to verify it.
+
+Both commands manage only `mugsun-app-*` and preserve external skills. Resolve name collisions or symlinks in managed paths before syncing.
 
 | Skill | Purpose |
 | --- | --- |
@@ -76,6 +81,8 @@ Use `npm run gen:icons` separately to generate app icons.
 
 `gen:module` supports `--subpkg`, `--entity`, `--title`, `--title-en`, `--auth` and `--dry-run`.
 
+With the `mock` adapter, the generated list, detail and form share in-memory data. Test pagination, filtering, saving and cancellation locally.
+
 `gen:api` supports `--input` (local JSON or URL) and `--out` (prints to stdout when omitted).
 
 ## Static gates and environment doctor
@@ -87,11 +94,11 @@ npm run doctor
 npm run check:all
 ```
 
-`npm run check:all` runs 9 static checks followed by `node --test tests/*.test.mjs` (27 test files).
+`npm run check:all` runs 9 static checks followed by `node --test tests/*.test.mjs` (28 test files).
 
 | Command | What it checks |
 | --- | --- |
-| `npm run check:vapor` | Vapor TS rules, five-platform CSS guards and `web-types.json` prop validation |
+| `npm run check:vapor` | Check TS, CSS, props, slots and `<ms-*>` tags, distinguishing unknown components from missing add-ons |
 | `npm run check:i18n` | Bilingual key alignment and zero hardcoded Chinese in templates |
 | `npm run check:routes` | Consistency across `config/routes.ts` and `pages.json` |
 | `npm run check:secrets` | Scans for leaked keys, certificates and sensitive config files |

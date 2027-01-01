@@ -206,7 +206,65 @@ function sectionOrder(isEn: boolean): string[] {
       ]
 }
 
-function buildLlmsIndex(pages: PageMeta[], base: string, isEn: boolean): string {
+function aiQuickstart(base: string, isEn: boolean): string[] {
+  const workflow = toPublicUrl(`${isEn ? 'en/' : ''}guide/ai-workflow.md`, base)
+  const repo = 'https://github.com/mugsun/mugsun-skills'
+  const server = `${repo}/blob/main/mcp/mugsun-mcp-server.mjs`
+  const guide = isEn ? 'AI-first full-stack guide' : 'AI 优先的全栈开发指南'
+  const install = '`npx skills add mugsun/mugsun-skills`'
+  const harness = '`./mugsun-skills/scripts/install.sh --project "$PWD" --with-mcp --with-hooks`'
+  const rules = '`mugsun-skills/AGENTS.md` + `mugsun-skills/llms.txt`'
+  const playbook = '`mugsun_inspect_workspace` → `mugsun_boot_playbook`'
+  const probe = '`bash scripts/ai-stack-status.sh --json`'
+  const visual = '`pnpm run verify:visual --route /biz/purchase-order --login`'
+  const boot = [
+    'docker compose up -d --wait postgres redis',
+    './mvnw -pl mugsun-boot-server -am package -DskipTests',
+    'java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev',
+  ].join(' && ')
+  const scaffold = [
+    '`mugsun_inspect_boot_contracts`',
+    '`mugsun_inspect_pc_catalog`',
+    '`mugsun_list_recipes`',
+    '`mugsun_get_recipe` (`crud-standard`)',
+    '`mugsun_scaffold_feature` (`dryRun: true`)',
+  ].join(' → ')
+  return [
+    isEn ? '## AI-executable quickstart' : '## AI 可执行快速开始',
+    '',
+    `- [${guide}](${workflow}) · [mugsun-skills](${repo}) · [${isEn ? 'MCP server' : 'MCP 服务'}](${server})`,
+    isEn
+      ? `- Install skills with ${install} or clone mugsun-skills and run ${harness}.`
+      : `- 用 ${install} 安装技能，或克隆 mugsun-skills 后运行 ${harness}。`,
+    isEn
+      ? `- Read ${rules}. Call ${playbook} with the same absolute \`workspaceRoot\`. The ninth tool plans only. Resolve \`blockers\` first.`
+      : `- 阅读 ${rules}。用相同的绝对路径 \`workspaceRoot\` 调用 ${playbook}。第 9 个工具只生成计划，先处理 \`blockers\`。`,
+    isEn
+      ? `- [Set local credentials](${workflow}#boot) first. Start each service in its own shell from the named checkout.`
+      : `- 先[设置本地口令](${workflow}#boot)，再从各仓库根目录分别打开终端启动服务。`,
+    `  - mugsun-boot (JDK 25, :8080) \`${boot}\``,
+    isEn
+      ? `  - Run ${probe} in another Boot shell. Check \`services.boot.healthy\` before PC and \`ready\` after PC starts.`
+      : `  - 在 Boot 另开终端运行 ${probe}。先检查 \`services.boot.healthy\`，启动 PC 后再查 \`ready\`。`,
+    '  - mugsun-pc (:3006) `pnpm install --frozen-lockfile && pnpm dev`',
+    '  - mugsun-app (H5, HBuilderX) `cli launch web --project "$PWD"`',
+    isEn
+      ? `- [Preview](${workflow}#scaffold) with ${scaffold} or use \`pnpm run gen:module\` with \`--dry-run\` for PC only.`
+      : `- [预览](${workflow}#scaffold)按 ${scaffold} 执行。仅做 PC 时用 \`pnpm run gen:module\` 加 \`--dry-run\`。`,
+    isEn
+      ? `- Review before writing. Run \`mugsun_check_file\` and [verify the result](${workflow}#checks).`
+      : `- 核对后写入，逐个文件运行 \`mugsun_check_file\` 并[验证结果](${workflow}#checks)。`,
+    isEn
+      ? `- [PC visual check](${workflow}#verify) ${visual} (scripts/ai-visual-verify.mjs). Check zh/en × light/dark at 1440px and 390px.`
+      : `- [PC 单路由自检](${workflow}#verify) ${visual}（scripts/ai-visual-verify.mjs）。在 1440px 和 390px 检查 zh/en × light/dark。`,
+    isEn
+      ? `- [App MCP](${workflow}#app) (21 tools) · \`get_ui_craft_spec\` → \`get_tokens\` (469 SCSS tokens via recursive imports) → Apple HIG \`npm run gen:module\` with the \`mock\` adapter → \`npm run check:vapor\` for \`<ms-*>\` tags.`
+      : `- [App MCP](${workflow}#app)（21 个工具）先用 \`get_ui_craft_spec\` 和 \`get_tokens\`（递归读取 469 个 SCSS 令牌），再用 \`npm run gen:module\` 生成 Apple HIG 页面，切到 \`mock\` 适配器，用 \`npm run check:vapor\` 校验 \`<ms-*>\` 标签。`,
+    '',
+  ]
+}
+
+function buildLlmsIndex(pages: PageMeta[], base: string, isEn: boolean, scope: 'site' | 'uniappx'): string {
   const cleanBase = base.endsWith('/') ? base : `${base}/`
   const prefix = isEn ? 'en/' : ''
   const fullUrl = `${SITE_ORIGIN}${cleanBase}${prefix}uniappx/llms-full.txt`
@@ -218,6 +276,8 @@ function buildLlmsIndex(pages: PageMeta[], base: string, isEn: boolean): string 
       : `> mugsun 与 ms-ui（uni-app x）官方文档。获取 Markdown 时，普通页面路径加 \`.md\`，以 \`/\` 结尾的目录路径加 \`index.md\`（如 \`${cleanBase}cloud/index.md\`）。ms-ui 全文：${fullUrl}`,
     '',
   ]
+
+  if (scope === 'site') lines.push(...aiQuickstart(base, isEn))
 
   const grouped = new Map<string, PageMeta[]>()
   for (const page of pages) {
@@ -299,12 +359,12 @@ export function generateLlmsArtifacts(siteConfig: SiteConfig): void {
     }
   }
 
-  writeFileEnsured(path.join(outDir, 'llms.txt'), buildLlmsIndex(zhPages, base, false))
-  writeFileEnsured(path.join(outDir, 'en', 'llms.txt'), buildLlmsIndex(enPages, base, true))
+  writeFileEnsured(path.join(outDir, 'llms.txt'), buildLlmsIndex(zhPages, base, false, 'site'))
+  writeFileEnsured(path.join(outDir, 'en', 'llms.txt'), buildLlmsIndex(enPages, base, true, 'site'))
   const zhUniPages = zhPages.filter((p) => p.relPath.startsWith('uniappx/'))
   const enUniPages = enPages.filter((p) => p.relPath.startsWith('en/uniappx/'))
-  writeFileEnsured(path.join(outDir, 'uniappx', 'llms.txt'), buildLlmsIndex(zhUniPages, base, false))
-  writeFileEnsured(path.join(outDir, 'en', 'uniappx', 'llms.txt'), buildLlmsIndex(enUniPages, base, true))
+  writeFileEnsured(path.join(outDir, 'uniappx', 'llms.txt'), buildLlmsIndex(zhUniPages, base, false, 'uniappx'))
+  writeFileEnsured(path.join(outDir, 'en', 'uniappx', 'llms.txt'), buildLlmsIndex(enUniPages, base, true, 'uniappx'))
   writeFileEnsured(
     path.join(outDir, 'uniappx', 'llms-full.txt'),
     buildUniappxFull(zhPages, false),

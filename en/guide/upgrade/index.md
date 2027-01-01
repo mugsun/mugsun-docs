@@ -19,7 +19,7 @@ The stack uses `1.1.0` as its baseline. The UI library and `mugsun-skills` each 
 | mugsun-cloud | `main` | — | GitHub / Docker AppCDS / Helm |
 | mugsun-pc | `1.1.0` | `v1.1.0` | GitHub Releases / GHCR / Docker |
 | mugsun-track | `1.0.0` | `v1.0.0` | npm (`@mugsun/track-web`) |
-| mugsun-uniappx-ui | `1.1.4` (`ms-ui 1.1.4`) | `v1.1.4` | GitHub Releases / DCloud Plugin Market |
+| mugsun-uniappx-ui | `1.1.5` (`ms-ui 1.1.5`) | `v1.1.5` | GitHub Releases / DCloud Plugin Market |
 | mugsun-app | `1.1.0` | `v1.1.0` | [start.mugsun.com](https://start.mugsun.com) (repo private) |
 | mugsun-skills | `2.0.0` (19 Agent Skills) | `v2.0.0` | [GitHub Releases](https://github.com/mugsun/mugsun-skills/releases) / `npx skills` / Claude Code plugin marketplace (`mugsun-stack` and `mugsun-engineering`) |
 | mugsun-docs | `1.1.0` | `v1.1.0` | [mugsun.com](https://mugsun.com/en/) |

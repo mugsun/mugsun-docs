@@ -27,7 +27,8 @@ class SyncGate(unittest.TestCase):
         self.config = sync.load_json(sync.BASELINE_PATH)
         for prefix in ("", "en/"):
             for name in ("index.md", "start/index.md", "app/index.md", "app/ai-factory.md",
-                         "app/getting-started.md", "cloud/index.md", "cloud/deploy.md"):
+                         "app/getting-started.md", "cloud/index.md", "cloud/deploy.md",
+                         "boot/index.md", "core/index.md", "guide/ai-workflow.md"):
                 dest = self.root / prefix / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(SOURCE / prefix / name, dest)
@@ -55,8 +56,31 @@ class SyncGate(unittest.TestCase):
         self.assertEqual(set(report["git"]["missingRepos"]), set(self.config["repos"]))
         self.check(1, "--strict", "--require-all")
 
-    def ms_ui(self):
-        return next(i for i in self.config["versionAssertions"] if i["id"] == "ms-ui-version")
+    def ms_ui(self, name="ms-ui-version"):
+        return next(i for i in self.config["versionAssertions"] if i["id"] == name)
+
+    def test_app_ms_ui_is_pinned_independently(self):
+        release = self.ms_ui()
+        bundle = self.ms_ui("app-ms-ui-version")
+        self.assertTrue(set(release["docs"]).isdisjoint(bundle["docs"]))
+        self.assertEqual(set(bundle["docs"]), {
+            prefix + name for prefix in ("app/", "en/app/") for name in ("index.md", "getting-started.md")
+        })
+        for item in (release, bundle):
+            package = self.root / item["sourceFile"]
+            package.parent.mkdir(parents=True, exist_ok=True)
+            sync.save_json(package, {"version": item["snapshot"]["msUiVersion"]})
+        self.check(0, "--strict")
+        for doc in bundle["docs"]:
+            path = self.root / doc
+            original = path.read_text(encoding="utf-8")
+            path.write_text(original.replace(bundle["snapshot"]["msUiVersion"], "0.0.1"), encoding="utf-8")
+            issues = self.check(1, "--strict")["versionIssues"]
+            self.assertEqual([(i["id"], i["file"]) for i in issues], [(bundle["id"], doc)])
+            path.write_text(original, encoding="utf-8")
+        sync.save_json(self.root / bundle["sourceFile"], {"version": "0.0.1"})
+        issues = self.check(1, "--update-baseline")["versionIssues"]
+        self.assertEqual([i["file"] for i in issues], [bundle["sourceFile"]])
 
     def test_ms_ui_snapshot_without_checkout(self):
         item = self.ms_ui()
@@ -76,14 +100,14 @@ class SyncGate(unittest.TestCase):
         self.assertEqual(self.check(0, "--strict")["versionIssues"], [])
 
     def test_ms_ui_requires_a_match_in_each_existing_doc(self):
-        item = self.ms_ui()
+        item = self.ms_ui("app-ms-ui-version")
         doc = "app/index.md"
         path = self.root / doc
         original = path.read_text(encoding="utf-8")
         # The companion packages still have versions. Neither can stand in for ms-ui.
         path.write_text(original.replace(item["snapshot"]["msUiVersion"], "current"), encoding="utf-8")
         issues = self.check(1, "--strict")["versionIssues"]
-        self.assertEqual([(i["id"], i["file"]) for i in issues], [("ms-ui-version", doc)])
+        self.assertEqual([(i["id"], i["file"]) for i in issues], [(item["id"], doc)])
         self.assertIn("no match", issues[0]["error"])
 
         path.write_text(original, encoding="utf-8")
@@ -106,7 +130,7 @@ class SyncGate(unittest.TestCase):
             self.assertEqual(issues[0]["expected"], item["snapshot"]["msUiVersion"])
 
     def test_ms_ui_invalid_sources_do_not_disable_snapshot(self):
-        item = self.ms_ui()
+        item = self.ms_ui("app-ms-ui-version")
         package = self.root / item["sourceFile"]
         package.parent.mkdir(parents=True, exist_ok=True)
         doc = self.root / "app/index.md"
@@ -126,7 +150,7 @@ class SyncGate(unittest.TestCase):
             self.assertNotIn(doc, docs)
             docs.append(doc)  # A later config change must not reinterpret release history.
             path = self.root / doc
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("ms-ui v1.1.3\n", encoding="utf-8")
         self.check(0, "--strict")
         (self.root / "index.md").write_text("ms-ui v1.1.3\n", encoding="utf-8")
@@ -148,6 +172,9 @@ class SyncGate(unittest.TestCase):
             ("skills/mugsun-ui/SKILL.md", True),
             ("README.md", True),
             ("README_EN.md", True),
+            ("mcp/mugsun-mcp-server.mjs", True),
+            ("hooks/hooks.json", True),
+            ("scripts/install.sh", True),
             ("mugsun-ui/SKILL.md", False),
             ("skills/a/sub/SKILL.md", False),
         ):
@@ -240,6 +267,20 @@ class SyncGate(unittest.TestCase):
                 path.write_text(original, encoding="utf-8")
         self.assertEqual(self.check(0, "--strict")["versionIssues"], [])
 
+    def test_java_requirements_ignore_artifact_suffixes(self):
+        for module in ("boot", "core"):
+            for prefix in ("", "en/"):
+                doc = f"{prefix}{module}/index.md"
+                path = self.root / doc
+                original = path.read_text(encoding="utf-8")
+                path.write_text("JDK 25 LTS with `jdk15on` and `jdk18on`", encoding="utf-8")
+                self.check(0, "--strict")
+                for invalid in ("JDK21 and `jdk18on`", "`jdk15on`", "Java 25 and JDK 21"):
+                    path.write_text(invalid, encoding="utf-8")
+                    issues = self.check(1, "--strict")["versionIssues"]
+                    self.assertEqual([i["file"] for i in issues], [doc])
+                path.write_text(original, encoding="utf-8")
+
     def test_cloud_pom(self):
         pom = self.root.parent / "mugsun-cloud" / "pom.xml"
         pom.parent.mkdir()
@@ -304,13 +345,14 @@ class SyncGate(unittest.TestCase):
             path.write_text(original, encoding="utf-8")
 
     def test_app_drift_in_one_language(self):
-        for prefix, pages, tools, tests in (("app/", "12 个业务页", "20 个工具", "27 个测试文件"),
-                                            ("en/app/", "12 pages", "20 tools", "27 test files")):
+        for prefix, pages, tools, tests in (("app/", "12 个业务页", "21 个工具", "28 个测试文件"),
+                                            ("en/app/", "12 pages", "21 tools", "28 test files")):
             for page, before, after in (
                 ("index.md", pages, pages.replace("12", "11")),
-                ("ai-factory.md", tools, tools.replace("20", "10")),
-                ("ai-factory.md", tests, tests.replace("27", "21")),
-                ("getting-started.md", tests, tests.replace("27", "21")),
+                ("ai-factory.md", tools, tools.replace("21", "20")),
+                ("ai-factory.md", "`get_ui_craft_spec`", "`get_unknown_spec`"),
+                ("ai-factory.md", tests, tests.replace("28", "21")),
+                ("getting-started.md", tests, tests.replace("28", "21")),
                 ("ai-factory.md", "`get_routes`", "`get_components`"),
                 ("ai-factory.md", "`mugsun-app-build`", "`mugsun-app-other`"),
             ):

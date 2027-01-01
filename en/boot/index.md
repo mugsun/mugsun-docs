@@ -21,24 +21,24 @@ GIS, product analytics, and AI (Spring AI `2.0.3` plus an authenticated MCP Serv
 
 ## Quick launch
 
-Requires JDK 25, Maven 3.9+, and Docker. `mugsun-core` `2.0.0` is downloaded automatically from Maven Central during build.
+Requires JDK 25 LTS, Maven 3.9+, and Docker. `mugsun-core` `2.0.0` is downloaded automatically from Maven Central during build.
+
+[Set database, Redis and initial admin passwords](/en/guide/ai-workflow#boot) in the shell running Compose. Start the backend in that same shell.
 
 ::: code-group
 
 ```bash [Run from source (GitHub)]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose up -d    # Local PostgreSQL and Redis
+docker compose up -d --wait    # Local PostgreSQL and Redis
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<initial admin password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
 ```bash [Run from source (Gitee CN mirror)]
 git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d --wait
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<initial admin password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
@@ -61,6 +61,14 @@ docker compose -f docker-compose.full.yml run --rm init show
 A response from `curl http://localhost:8080/ping` confirms startup; dev API docs are available at <http://localhost:8080/swagger-ui/index.html>.
 
 Always build and run from the repository root with `-am`. Launching the JAR without an active profile triggers production startup guards.
+
+## Check architecture and migrations {#guards}
+
+`ArchUnitArchitectureGuardTest` uses ArchUnit to inspect bytecode for layer violations and remote calls inside transactions.
+
+`SqlAstMigrationGuardTest` uses JSqlParser to check column widths, defaults and soft-delete unique indexes in primary and analytics DDL.
+
+Run both tests with the [full-stack guide](/en/guide/ai-workflow#checks). On a parse error, use the file and line in the report to locate the migration statement.
 
 ## Five modules and optional trimming
 

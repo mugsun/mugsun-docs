@@ -91,6 +91,8 @@ export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
 
 ## 从源码启动 {#本地开发}
 
+在运行 Compose 的终端先[设置数据库、Redis 和初始管理员口令](/guide/ai-workflow#boot)。后端也要在同一终端启动。
+
 准备环境：JDK 25、Maven 3.9+、Docker、Node.js 22.13+ 与 pnpm 11.11+。
 
 <div class="ms-steps">
@@ -102,17 +104,15 @@ export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
 ```bash [Gitee（国内推荐）]
 git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d --wait
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<自定义初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
 ```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose up -d
+docker compose up -d --wait
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<自定义初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 

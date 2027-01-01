@@ -386,7 +386,8 @@ def check_java_version(item: dict[str, Any], src: Path, require_all: bool) -> li
     elif require_all:
         fail(item["sourceFile"], "missing upstream POM")
 
-    pattern = re.compile(r"(?<![a-z])(?:JDK|Java)[\s`*-]*(\d+)", re.IGNORECASE)
+    # Dependency artifact suffixes such as jdk15on and jdk18on are not JDK requirements.
+    pattern = re.compile(r"(?<![a-z])(?:JDK|Java)[\s`*-]*(\d+)(?![a-z0-9_])", re.IGNORECASE)
     for doc in item["docs"]:
         path = ROOT / doc
         if not path.is_file():
@@ -409,8 +410,9 @@ def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> lis
             issues.extend(check_java_version(item, src, require_all))
             continue
         # Pin the docs independently of the checkout, including during a baseline refresh.
+        is_ms_ui = item["id"] in {"ms-ui-version", "app-ms-ui-version"}
         expected = item.get("snapshot", {}).get("msUiVersion")
-        if item["id"] == "ms-ui-version" and not expected:
+        if is_ms_ui and not expected:
             issues.append({"id": item["id"], "error": "Missing snapshot.msUiVersion"})
             continue
         if src.is_file():
@@ -453,7 +455,7 @@ def check_version_assertions(baseline: dict[str, Any], require_all: bool) -> lis
                                 "snippet": line.strip()[:120],
                             }
                         )
-            if item["id"] == "ms-ui-version" and not matched:
+            if is_ms_ui and not matched:
                 issues.append({"id": item["id"], "file": doc_rel,
                                "error": f"{doc_rel}: no match for ms-ui version (expected {expected})"})
     return issues

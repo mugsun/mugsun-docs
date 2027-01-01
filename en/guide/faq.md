@@ -44,7 +44,7 @@ The public read-only admin console demo is live at <https://demo.mugsun.com> (vi
 
 ### Where is the `ms-ui` source, component count, and required HBuilderX version?
 
-Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.1.4`), containing 137 core components, 6 compliance components, and 8 addons (151 total) plus 9 scene templates.
+Source is open under MIT at [mugsun-uniappx-ui](https://github.com/mugsun/mugsun-uniappx-ui) (`v1.1.5`), containing 137 core components, 6 compliance components, and 8 addons (151 total) plus 9 scene templates.
 
 It requires `HBuilderX 5.38+` (recommended `5.39+`) in Vapor mode; this site hosts all 151 interactive component pages and 9 scene guides under [ms-ui overview](/en/uniappx/).
 

@@ -10,7 +10,7 @@
 
 ## 安装
 
-正式版 `2.0.0` 已发 Maven Central，基于 Spring Boot `4.1.4` 与 Jackson `3.1.9`，需 JDK 25。
+`2.0.0` 已发布到 Maven Central，需 JDK 25 LTS、Spring Boot `4.1.4` 与 Jackson `3.1.9`。
 
 先在 `dependencyManagement` 导入 `mugsun-bom`，再按需引入 Starter：
 

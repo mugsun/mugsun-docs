@@ -23,24 +23,24 @@ GIS、埋点分析与 AI（含 Spring AI `2.0.3` 与鉴权 MCP Server）作为�
 
 ## 快速启动
 
-需 JDK 25、Maven 3.9+ 与 Docker，`mugsun-core` `2.0.0` 构建时自动从 Maven Central 拉取。
+需 JDK 25 LTS、Maven 3.9+ 与 Docker，`mugsun-core` `2.0.0` 构建时自动从 Maven Central 拉取。
+
+在运行 Compose 的终端先[设置数据库、Redis 和初始管理员口令](/guide/ai-workflow#boot)。后端也要在同一终端启动。
 
 ::: code-group
 
 ```bash [源码启动（Gitee 国内推荐）]
 git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d --wait
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<admin 初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
 ```bash [源码启动（GitHub）]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose up -d    # 启动本地 PostgreSQL 与 Redis
+docker compose up -d --wait    # 启动本地 PostgreSQL 与 Redis
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<admin 初始口令>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
@@ -63,6 +63,14 @@ docker compose -f docker-compose.full.yml run --rm init show
 访问 `curl http://localhost:8080/ping` 有响应即启动成功；开发态接口文档在 <http://localhost:8080/swagger-ui/index.html>。
 
 构建和启动都要在仓库根目录执行，单模块打包务必带 `-am`；未指定 profile 运行 JAR 时默认按生产守卫拦截。
+
+## 检查分层和迁移 {#guards}
+
+`ArchUnitArchitectureGuardTest` 用 ArchUnit 读取字节码，检查跨层依赖和事务中的远程调用。
+
+`SqlAstMigrationGuardTest` 用 JSqlParser 解析主库与埋点库的 DDL，检查列宽、默认值和逻辑删除唯一索引。
+
+按[全栈指南](/guide/ai-workflow#checks)运行两组测试。解析失败时按报告中的文件和行号定位迁移语句。
 
 ## 五个模块与按需裁剪
 

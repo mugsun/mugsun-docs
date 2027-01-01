@@ -85,6 +85,18 @@ function onClearFold(_payload: Record<string, any>) : void {
 ```
 <!-- demo-snippets:end -->
 
+## Inspect runtime diagnostics {#diagnostics}
+
+Diagnostics are off by default. After the user consents, enable recording with `configureMsDiagnostics` and filter events by level in the diagnostics tab.
+
+```ts
+import { configureMsDiagnostics } from '@/uni_modules/ms-ui/common/diagnostics'
+
+configureMsDiagnostics({ enabled: true })
+```
+
+Revoking consent clears the records. Use `getMsDiagnostics()` to inspect events in development and keep the debug panel out of production pages.
+
 ## Props
 
 | Prop | Type | Default | Description |

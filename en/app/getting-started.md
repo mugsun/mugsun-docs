@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` has zero third-party npm dependencies, so `npm install` is not required.
 
-It runs 9 static checks followed by the 27 test files matching `tests/*.test.mjs`.
+It runs 9 static checks followed by the 28 test files matching `tests/*.test.mjs`.
 
 Open the repository root in HBuilderX and run directly on Web, WeChat Mini Program, iOS or Android.
 
@@ -111,6 +111,6 @@ node scripts/e2e/native-vapor-e2e.mjs --platform ios --port <devtoolsPort>
 
 - [Core & backend integration](/en/app/core-and-backend) Explore common hooks, the offline queue and the `mugsun-boot` contract.
 - [Production & store compliance](/en/app/production-compliance) Review compliance config, security helpers and release gates.
-- [AI factory & CLI scaffolds](/en/app/ai-factory) Use the 20 MCP tools and the code generators.
+- [AI factory & CLI scaffolds](/en/app/ai-factory) Use the 21 MCP tools and the code generators.
 
 </div>

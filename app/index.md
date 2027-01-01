@@ -11,7 +11,7 @@ mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模�
 - [快速开始与项目初始化](/app/getting-started) 五分钟跑通本地 Mock，完成初始化、适配器切换与组件校验。
 - [核心能力与后端对接](/app/core-and-backend) 查看常用 Hooks、离线队列与 `mugsun-boot` 接口契约。
 - [生产能力与上架过审](/app/production-compliance) 内置双语离线合规、外链白名单、脱敏与四商店提审门禁。
-- [AI 工厂与脚手架](/app/ai-factory) 使用 7 套技能、20 个 MCP 工具与代码生成器。
+- [AI 工厂与脚手架](/app/ai-factory) 使用 7 套技能、21 个 MCP 工具与代码生成器。
 
 </div>
 

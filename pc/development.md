@@ -73,7 +73,7 @@ Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 | `pnpm dev` / `pnpm serve` | 启动开发服务器 / 预览 `dist/` 构建产物 |
 | `pnpm build` / `pnpm typecheck` | TypeScript 类型检查并打包 / 仅类型检查 |
 | `pnpm gen:api` | 读取后端 `/v3/api-docs` 生成 `src/types/api/openapi.d.ts` |
-| `pnpm test` | 运行 Vitest 单元测试与属性测试，共 3083 项单测（215 个测试文件） |
+| `pnpm test` | 运行 Vitest 单元测试与属性测试，上次实测 3083 项单测，当前有 218 个测试文件 |
 | `pnpm test:mutation` | 运行 StrykerJS 变异测试（HTTP 错误与语言模块 90% 阈值） |
 | `pnpm test:ui-check` | 运行无后端 [UI 自检](/pc/ui-check)（中英 × 亮暗四组合） |
 | `pnpm test:smoke` | 真链路黄金冒烟（零 Mock，校验登录、WS 与核心页零报错） |
@@ -82,6 +82,23 @@ Vite 就绪后自动打开 <http://localhost:3006> 登录页。
 | `pnpm check:cdc` / `pnpm check:wild-buttons` | 跨栈契约校验 / 按钮权限与动作规范 AST 检查 |
 | `pnpm check:dist-eval` / `pnpm check:dist-budget` | 校验生产产物零 `eval` / 产物体积预算门禁 |
 | `pnpm lint` / `pnpm fix` | ESLint 检查 / 自动修复 |
+
+## 用脚手架预览业务模块 {#scaffold}
+
+在 PC 根目录运行以下命令。预览会列出接口、视图、单元测试和两份语言文件。
+
+```bash
+pnpm run gen:module -- --name purchase-order --domain biz \
+  --title 采购单 --en "Purchase orders" --layout crud --dry-run
+```
+
+布局可选 `crud`、`tree-table`、`master-detail` 或 `cockpit`。确认路径后去掉 `--dry-run` 生成文件。
+
+ESLint 的 6 条规则检查 Vue 和脚本的语法树，包括路由单根节点、弹窗关闭策略和危险操作权限。
+
+Stylelint 的两条规则检查硬编码十六进制颜色和缺少作用域的 `:deep()`。按[全栈指南](/guide/ai-workflow#checks)对改动文件执行 `--fix`。
+
+对话框的遮罩关闭配置可以自动修复。权限码与主题色仍需对照业务和设计规范复核。
 
 ## 新增一个页面
 

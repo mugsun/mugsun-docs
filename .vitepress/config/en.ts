@@ -5,7 +5,15 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
     'mugsun 1.1.0 is an open-source full-stack enterprise platform with optional analytics, GIS, and AI modules, verified with 10M-row multi-DB benchmarks and GM/T security.',
   themeConfig: {
     nav: [
-      { text: 'Guide', link: '/en/guide/introduction', activeMatch: '/en/guide/' },
+      {
+        text: 'Guide',
+        activeMatch: '/en/guide/',
+        items: [
+          { text: 'Introduction', link: '/en/guide/introduction' },
+          { text: 'Getting started', link: '/en/guide/getting-started' },
+          { text: 'AI-first full-stack development', link: '/en/guide/ai-workflow' },
+        ],
+      },
       { text: 'Backend', link: '/en/boot/', activeMatch: '/en/boot/' },
       { text: 'Console', link: '/en/pc/', activeMatch: '/en/pc/' },
       {
@@ -289,6 +297,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
           items: [
             { text: 'Introduction', link: '/en/guide/introduction' },
             { text: 'Getting started', link: '/en/guide/getting-started' },
+            { text: 'AI-first full-stack development', link: '/en/guide/ai-workflow' },
             { text: 'Architecture', link: '/en/guide/architecture' },
             { text: 'Boot and Cloud guardrails', link: '/en/guide/boot-cloud-parity' },
             { text: 'Live demo', link: '/en/demo' },

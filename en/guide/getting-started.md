@@ -91,6 +91,8 @@ export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
 
 ## Start from source {#local-development}
 
+[Set database, Redis and initial admin passwords](/en/guide/ai-workflow#boot) in the shell running Compose. Start the backend in that same shell.
+
 Prerequisites: JDK 25, Maven 3.9+, Docker, Node.js 22.13+, and pnpm 11.11+.
 
 <div class="ms-steps">
@@ -101,18 +103,16 @@ Prerequisites: JDK 25, Maven 3.9+, Docker, Node.js 22.13+, and pnpm 11.11+.
 
 ```bash [GitHub]
 git clone https://github.com/mugsun/mugsun-boot.git && cd mugsun-boot
-docker compose up -d
+docker compose up -d --wait
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<your initial password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 
 ```bash [Gitee (CN mirror)]
 git clone https://gitee.com/mugsun/mugsun-boot.git && cd mugsun-boot
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d
+MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4 docker compose up -d --wait
 ./mvnw -pl mugsun-boot-server -am package -DskipTests
-export MUGSUN_INIT_PASSWORD='<your initial password>'
 java -jar mugsun-boot-server/target/mugsun-boot.jar --spring.profiles.active=dev
 ```
 

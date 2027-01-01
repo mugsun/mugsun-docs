@@ -33,7 +33,7 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [mugsun-cloud](/en/cloud/) | Autonomous microservices (6 core + 4 optional, 8 DBs) | `main` | Spring Cloud, Nacos 3, Outbox, K8s |
 | [mugsun-pc](/en/pc/) | Admin console (103 verified pages + cloud dashboard) | `1.1.0` | Vue 3, Vite 7, Element Plus |
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
-| [ms-ui](/en/uniappx/) | uni-app x UI library (137 core + 6 compliance + 8 addons, 151 total) | `v1.1.4` | uni-app x Vapor mode, uvue, TypeScript |
+| [ms-ui](/en/uniappx/) | uni-app x UI library (137 core + 6 compliance + 8 addons, 151 total) | `v1.1.5` | uni-app x Vapor mode, uvue, TypeScript |
 | [mugsun-app](/en/app/) | Cross-platform mobile starter (12 app pages including 2 tabs) | `1.1.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 17 Starters (incl. read/write split) | `2.0.0` | Maven Central (`com.mugsun`, JDK 25) |
 | [mugsun-start](/en/start/) | Project generator (Spec Sheet & CLI) | `1.1.0` | JDK 25, Spring Boot 4, Vue 3 |
@@ -59,6 +59,7 @@ See [Architecture](/en/guide/architecture) for repository boundaries and two-lay
 | Your goal right now | Start here | Est. time |
 | --- | --- | --- |
 | Explore the live console with zero local SDKs | [Getting started (Docker)](/en/guide/getting-started) | 5 min |
+| Preview purchase order APIs and pages with AI | [AI-first full-stack development](/en/guide/ai-workflow) | 1 min to install |
 | Run from source and ship your first API | [Getting started (from source)](/en/guide/getting-started#local-development) | 10 min |
 | Review 10M-row multi-DB proof for architecture sign-off | [Performance benchmarks](/en/guide/benchmark) | 3 min |
 | Verify domestic DBs, ARM64, and GM/T compliance | [Xinchuang & multi-DB](/en/guide/xinchuang) · [Security & quality](/en/guide/security) | 5 min |

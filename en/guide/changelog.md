@@ -8,6 +8,13 @@ description: Highlights of mugsun-skills 2.0.0 and full-stack mugsun releases, w
 
 This page summarizes official release highlights across public mugsun repositories. Detailed per-repo entries live in each repo's `CHANGELOG.md`; see [Full records by repository](#repos).
 
+## ms-ui 1.1.5 and AI-first development (2027-01-01)
+
+- [ms-ui](/en/uniappx/) handles null input across five platforms and adds optional runtime diagnostics with a debug panel.
+- The [AI-first guide](/en/guide/ai-workflow) covers the nine Harness v3.0 MCP tools and post-edit checks.
+- Boot checks code and migrations with ArchUnit and JSqlParser, and PC adds a page generator and style checks.
+- App still bundles `ms-ui 1.1.4` and limits skill synchronization to `mugsun-app-*`.
+
 ## mugsun-core 2.0.0 & Full-Stack JDK 25 LTS (2027-01-01)
 
 All Java repositories now standardize on JDK 25 LTS, matching `mugsun-cloud`'s build and runtime baseline.

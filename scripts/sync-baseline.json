@@ -5,11 +5,11 @@
   "repos": {
     "mugsun-pc": {
       "path": "../mugsun-pc",
-      "lastSyncedSha": "29c02ed7c4ce53600a3ce139af0d075b2c428157"
+      "lastSyncedSha": "2c7e1004c5dbdec41ffeb61239dfc96c0c57c003"
     },
     "mugsun-boot": {
       "path": "../mugsun-boot",
-      "lastSyncedSha": "5ac31bca72ec81aad7e426dca5734045a4555efc"
+      "lastSyncedSha": "662fffed6914fcf25429b1c254db19238acb799b"
     },
     "mugsun-cloud": {
       "path": "../mugsun-cloud",
@@ -17,7 +17,7 @@
     },
     "mugsun-app": {
       "path": "../mugsun-app",
-      "lastSyncedSha": "f81e23600801f11db2f99adf08a9691cba7b7030"
+      "lastSyncedSha": "654627013fd5c4fff7aa901c6f58a42dbe3c1ca2"
     },
     "mugsun-start": {
       "path": "../mugsun-start",
@@ -25,7 +25,7 @@
     },
     "mugsun-uniappx-ui": {
       "path": "../mugsun-uniappx-ui",
-      "lastSyncedSha": "83e464fbefca777f6dbc4b5bb201aabfa042c02c"
+      "lastSyncedSha": "4931f129920350a59ca98444eb9d60767939e606"
     },
     "mugsun-track": {
       "path": "../mugsun-track",
@@ -37,7 +37,7 @@
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "659b221a56c9749988bc01d92304e2d066847564"
+      "lastSyncedSha": "b70c5b7f345caa065e1b5018e90aac4a727c2393"
     }
   },
   "rules": [
@@ -57,17 +57,50 @@
       "screenshots": []
     },
     {
+      "id": "pc-harness",
+      "repo": "mugsun-pc",
+      "globs": [
+        "eslint.config.mjs",
+        ".stylelintrc.cjs",
+        "scripts/eslint-plugin-mugsun/**",
+        "scripts/stylelint-plugin-mugsun/**",
+        "scripts/gen-module.mjs",
+        "scripts/gen-module/**",
+        "tests/unit/harness/**",
+        "scripts/ai-visual-verify.mjs",
+        "package.json"
+      ],
+      "docs": [
+        "pc/development.md",
+        "en/pc/development.md",
+        "guide/ai-workflow.md",
+        "en/guide/ai-workflow.md",
+        ".vitepress/config/llms.ts"
+      ],
+      "homepageSections": [],
+      "screenshots": []
+    },
+    {
       "id": "boot-contracts",
       "repo": "mugsun-boot",
       "globs": [
         "**/LoginPublicPaths.java",
         "**/common/mask/**",
         "**/Sm4GcmTypeHandler.java",
-        "**/NoUnboundedCacheMapTest.java"
+        "**/NoUnboundedCacheMapTest.java",
+        "**/ArchUnitArchitectureGuardTest.java",
+        "**/SqlAstMigrationGuardTest.java",
+        "pom.xml",
+        "scripts/ai-stack-status.sh"
       ],
       "docs": [
         "guide/boot-cloud-parity.md",
-        "en/guide/boot-cloud-parity.md"
+        "en/guide/boot-cloud-parity.md",
+        "boot/index.md",
+        "en/boot/index.md",
+        "guide/ai-workflow.md",
+        "en/guide/ai-workflow.md",
+        ".vitepress/config/llms.ts"
       ],
       "homepageSections": [],
       "screenshots": []
@@ -309,7 +342,13 @@
         "scripts/e2e/boot-cloud-parity.mjs",
         "tools/mcp-server.mjs",
         "subpackages/**",
-        "README*.md"
+        "README*.md",
+        "uni_modules/ms-ui/package.json",
+        "scripts/check-skills.mjs",
+        "scripts/sync-skills.mjs",
+        "scripts/gen-module.mjs",
+        "scripts/check-vapor.mjs",
+        "uni_modules/ms-ui/styles/**/*.scss"
       ],
       "docs": [
         "app/*.md",
@@ -321,7 +360,10 @@
         "guide/introduction.md",
         "en/guide/introduction.md",
         "README.md",
-        "README_EN.md"
+        "README_EN.md",
+        "guide/ai-workflow.md",
+        "en/guide/ai-workflow.md",
+        ".vitepress/config/llms.ts"
       ],
       "homepageSections": [
         "products"
@@ -370,7 +412,9 @@
         "package.json",
         "uni_modules/ms-ui/package.json",
         "CHANGELOG.md",
-        "README*.md"
+        "README*.md",
+        "uni_modules/ms-ui/common/diagnostics.ts",
+        "uni_modules/ms-ui/components/ms-devtool/**"
       ],
       "docs": [
         "index.md",
@@ -379,7 +423,15 @@
         "en/uniappx/index.md",
         "app/index.md",
         "en/app/index.md",
-        ".vitepress/theme/components/InlinePhoneDemo.vue"
+        ".vitepress/theme/components/InlinePhoneDemo.vue",
+        "uniappx/components/devtool.md",
+        "en/uniappx/components/devtool.md",
+        "guide/faq.md",
+        "en/guide/faq.md",
+        "guide/upgrade/index.md",
+        "en/guide/upgrade/index.md",
+        "README.md",
+        "README_EN.md"
       ],
       "homepageSections": [
         "facts",
@@ -456,7 +508,11 @@
         "start/index.md",
         "en/start/index.md",
         "index.md",
-        "en/index.md"
+        "en/index.md",
+        "guide/ai-workflow.md",
+        "en/guide/ai-workflow.md",
+        "README.md",
+        "README_EN.md"
       ],
       "homepageSections": [
         "products"
@@ -468,7 +524,14 @@
       "repo": "mugsun-skills",
       "globs": [
         "skills/*/SKILL.md",
-        "README*.md"
+        "README*.md",
+        "mcp/*.mjs",
+        "scripts/install.sh",
+        "scripts/install-harness.mjs",
+        "scripts/post-edit-guard.mjs",
+        "hooks/hooks.json",
+        "AGENTS.md",
+        "llms.txt"
       ],
       "docs": [
         "README.md",
@@ -480,7 +543,10 @@
         "guide/changelog.md",
         "en/guide/changelog.md",
         "uniappx/index.md",
-        "en/uniappx/index.md"
+        "en/uniappx/index.md",
+        "guide/ai-workflow.md",
+        "en/guide/ai-workflow.md",
+        ".vitepress/config/llms.ts"
       ],
       "homepageSections": [],
       "screenshots": []
@@ -509,10 +575,6 @@
         "en/index.md",
         "uniappx/index.md",
         "en/uniappx/index.md",
-        "app/index.md",
-        "en/app/index.md",
-        "app/getting-started.md",
-        "en/app/getting-started.md",
         "guide/introduction.md",
         "en/guide/introduction.md",
         "guide/faq.md",
@@ -525,6 +587,22 @@
         ".vitepress/theme/components/InlinePhoneDemo.vue"
       ],
       "pattern": "(?:\\b(?:ms-ui|mugsun-uniappx-ui)\\b(?:(?!\\bms-).){0,110}?|(?:仓库|repo(?:sitory)?(?: release)?|移动端(?:组件库)?|Mobile(?: UI)?)\\s+(?:·\\s+)?`?v?|`[）)] \\| `v)(\\d+\\.\\d+\\.\\d+)",
+      "snapshot": {
+        "msUiVersion": "1.1.5"
+      }
+    },
+    {
+      "id": "app-ms-ui-version",
+      "sourceType": "json",
+      "sourceFile": "../mugsun-app/uni_modules/ms-ui/package.json",
+      "jsonKey": "version",
+      "docs": [
+        "app/index.md",
+        "en/app/index.md",
+        "app/getting-started.md",
+        "en/app/getting-started.md"
+      ],
+      "pattern": "\\bms-ui\\b[\\s`v]*(\\d+\\.\\d+\\.\\d+)",
       "snapshot": {
         "msUiVersion": "1.1.4"
       }
@@ -566,6 +644,28 @@
           "test"
         ]
       }
+    },
+    {
+      "id": "boot-java",
+      "sourceType": "maven-java",
+      "sourceFile": "../mugsun-boot/pom.xml",
+      "expected": "25",
+      "docs": [
+        "boot/index.md",
+        "en/boot/index.md",
+        "guide/ai-workflow.md",
+        "en/guide/ai-workflow.md"
+      ]
+    },
+    {
+      "id": "core-java",
+      "sourceType": "maven-java",
+      "sourceFile": "../mugsun-core/pom.xml",
+      "expected": "25",
+      "docs": [
+        "core/index.md",
+        "en/core/index.md"
+      ]
     }
   ],
   "countAssertions": {
@@ -597,17 +697,18 @@
       }
     ],
     "app": {
-      "sourceCommit": "f81e23600801f11db2f99adf08a9691cba7b7030",
+      "sourceCommit": "8e562184d8789b83cda93d8e0527335f9d890027",
       "businessPages": 12,
       "tabs": 2,
       "prompts": 4,
       "staticChecks": 9,
-      "testFiles": 27,
+      "testFiles": 28,
       "tools": [
         "get_routes",
         "get_components",
         "get_apis",
         "get_tokens",
+        "get_ui_craft_spec",
         "verify_vapor",
         "check_page_contract",
         "inspect_component",
@@ -633,7 +734,8 @@
         "mugsun-app-ship",
         "mugsun-app-ui-craft",
         "mugsun-app-vapor-redlines"
-      ]
+      ],
+      "toolSource": "mugsun-app/tools/mcp-server.mjs (working tree, including get_ui_craft_spec)"
     }
   },
   "homepageParityKeys": [

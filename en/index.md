@@ -117,7 +117,7 @@ landing:
     - value: 5 databases
       label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
     - value: 137 components
-      label: ms-ui v1.1.4 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
+      label: ms-ui v1.1.5 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
     - value: 100%
       label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
@@ -180,7 +180,7 @@ landing:
         label: Low-code / Code generation
         link: /en/boot/codegen/
       - title: Mobile components (Live H5)
-        text: Explore ms-ui v1.1.4 components and try the H5 demo with light and dark theme sync.
+        text: Explore ms-ui v1.1.5 components and try the H5 demo with light and dark theme sync.
         src: /readme/uniappx-demo.png
         alt: Live ms-ui mobile component demo
         label: ms-ui live H5 demo
@@ -328,7 +328,7 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.1.4
+        role: Mobile UI · v1.1.5
         text: uni-app x Vapor-mode library with 137 core components, 151 live H5 docs pages, and 9 scene templates.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
@@ -339,7 +339,7 @@ landing:
         tags: [uni-app x, ms-ui, TypeScript]
         link: /en/app/
       - name: mugsun-core
-        role: Shared library · 1.1.0
+        role: Shared library · 2.0.0
         text: Published on Maven Central with a BOM, utilities, and 17 Starters (incl. read/write split).
         tags: [BOM, Spring Boot 4 Starter]
         link: /en/core/
@@ -479,13 +479,13 @@ landing:
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.1.4
+            note: Mobile v1.1.5
             link: /en/uniappx/
           - text: mugsun-app
             note: App Starter 1.1.0
             link: /en/app/
           - text: mugsun-core
-            note: Shared 1.1.0
+            note: Shared 2.0.0
             link: /en/core/
       - title: Docs & Proof
         links:

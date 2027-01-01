@@ -73,7 +73,7 @@ Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend 
 | `pnpm dev` / `pnpm serve` | Start the Vite dev server / preview the `dist/` bundle |
 | `pnpm build` / `pnpm typecheck` | Type-check and build / type-check only |
 | `pnpm gen:api` | Generate `src/types/api/openapi.d.ts` from `/v3/api-docs` |
-| `pnpm test` | Run 3083 unit tests (215 test files) with Vitest, including property tests |
+| `pnpm test` | Run Vitest and property tests (3083 unit tests in the last reported run, 218 test files now) |
 | `pnpm test:mutation` | Run StrykerJS mutation tests (90% threshold on HTTP error & i18n) |
 | `pnpm test:ui-check` | Run backend-free [UI self-check](/en/pc/ui-check) (ZH/EN × light/dark) |
 | `pnpm test:smoke` | Live golden smoke test (zero mock: login, WS handshake, core pages) |
@@ -82,6 +82,23 @@ Whenever you change the frontend port, update `MUGSUN_FRONT_URL` on the backend 
 | `pnpm check:cdc` / `pnpm check:wild-buttons` | Cross-stack contract check / AST button-action guard |
 | `pnpm check:dist-eval` / `pnpm check:dist-budget` | Enforce zero `eval` and bundle size budgets in `dist/` |
 | `pnpm lint` / `pnpm fix` | ESLint check / auto-fix |
+
+## Preview a business module {#scaffold}
+
+Run this command from the PC root. The preview lists the API, views, unit test and both locale files.
+
+```bash
+pnpm run gen:module -- --name purchase-order --domain biz \
+  --title 采购单 --en "Purchase orders" --layout crud --dry-run
+```
+
+Choose `crud`, `tree-table`, `master-detail` or `cockpit` for the layout. Review the paths and remove `--dry-run` to write the files.
+
+Six ESLint rules inspect Vue and script ASTs for issues including route roots, dialog dismissal and permissions on destructive actions.
+
+Two Stylelint rules flag literal hex colors and unscoped `:deep()` selectors. Use the [full-stack guide](/en/guide/ai-workflow#checks) to run `--fix` on changed files.
+
+The dialog backdrop policy supports automatic fixes. Review permission codes and theme colors against your requirements.
 
 ## Add a page
 

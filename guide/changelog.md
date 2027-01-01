@@ -8,6 +8,13 @@ description: mugsun-skills 2.0.0 与 mugsun 全栈版本的发布摘要及各仓
 
 本页汇总各公开仓库正式发布的重要变更。各仓库详细记录请查阅根目录的 `CHANGELOG.md`，见[各仓库完整记录](#repos)。
 
+## ms-ui 1.1.5 与 AI 全栈开发（2027-01-01）
+
+- [ms-ui](/uniappx/) 加强五端空值处理，新增可选的运行期诊断和调试面板。
+- [AI 全栈开发指南](/guide/ai-workflow) 演示 Harness v3.0 的 9 个 MCP 工具与编辑后检查。
+- Boot 用 ArchUnit 和 JSqlParser 检查代码与迁移，PC 新增页面生成器和样式检查。
+- App 内置的组件包仍为 `ms-ui 1.1.4`，技能同步只管理 `mugsun-app-*`。
+
 ## mugsun-core 2.0.0 与全栈 JDK 25 LTS（2027-01-01）
 
 全栈 Java 仓库统一升级至 JDK 25 LTS，与 `mugsun-cloud` 编译和运行基线对齐。

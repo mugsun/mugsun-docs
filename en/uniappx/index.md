@@ -2,9 +2,9 @@
 
 A five-platform UI library built from the ground up for uni-app x Vapor mode in standard TypeScript, with every component tag prefixed by `ms-`.
 
-Repository release `v1.1.4` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
+Repository release `v1.1.5` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
 
-`ms-ui` `1.1.4` fixes rendering issues and a crash caused by null properties in `ms-footer` on Android in Vapor mode.
+`ms-ui` `1.1.5` handles null props and arrays with null entries and shows runtime diagnostics in the [debug panel](/en/uniappx/components/devtool).
 
 Browse 151 component guides and 9 scene templates, and try the H5 demo in the embedded phone.
 
@@ -242,13 +242,13 @@ Requires HBuilderX `5.38` or later; `5.39+` is recommended to unlock iOS 26 nati
 
 ## Repository packages and extension overview
 
-Repository release `v1.1.4` ships core `ms-ui` (137 components), `ms-kits` (6 compliance components), and 8 optional feature packs (1 each)—151 components total.
+Repository release `v1.1.5` ships core `ms-ui` (137 components), `ms-kits` (6 compliance components), and 8 optional feature packs (1 each)—151 components total.
 
 The core package requests zero sensitive permissions. Heavy or store-compliance features live in optional packs that declare `ms-ui` as an automatic dependency.
 
 | Package | Version | Components | Scope |
 | --- | --- | --- | --- |
-| `ms-ui` (Core) | `1.1.4` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
+| `ms-ui` (Core) | `1.1.5` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
 | `ms-kits` (Compliance) | `1.1.3` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
 | `ms-blur` | `1.1.3` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
 | `ms-camera` | `1.1.3` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |

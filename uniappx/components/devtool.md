@@ -85,6 +85,18 @@ function onClearFold(_payload: Record<string, any>) : void {
 ```
 <!-- demo-snippets:end -->
 
+## 查看运行期诊断 {#diagnostics}
+
+诊断默认关闭。获得用户同意后，用 `configureMsDiagnostics` 启用记录，在诊断页按级别筛选事件。
+
+```ts
+import { configureMsDiagnostics } from '@/uni_modules/ms-ui/common/diagnostics'
+
+configureMsDiagnostics({ enabled: true })
+```
+
+撤回同意后会清空记录。开发时用 `getMsDiagnostics()` 读取当前事件，避免在生产页面暴露调试面板。
+
 ## Props
 
 | 属性 | 类型 | 默认 | 说明 |

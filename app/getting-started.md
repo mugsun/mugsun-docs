@@ -18,7 +18,7 @@ npm run check:all
 
 `npm run check:all` 零第三方依赖，无需执行 `npm install`。
 
-它会依次执行 9 项静态检查，再运行 `tests/*.test.mjs` 匹配的 27 个测试文件。
+它会依次执行 9 项静态检查，再运行 `tests/*.test.mjs` 匹配的 28 个测试文件。
 
 用 HBuilderX 打开仓库根目录，直接运行到 Web、微信小程序或 iOS/Android 基座即可体验。
 
@@ -111,6 +111,6 @@ node scripts/e2e/native-vapor-e2e.mjs --platform ios --port <devtoolsPort>
 
 - [核心能力与后端对接](/app/core-and-backend) 查看常用 Hooks、离线队列与 `mugsun-boot` 接口契约。
 - [生产能力与上架过审](/app/production-compliance) 查看合规配置、安全模块与四商店提审门禁。
-- [AI 工厂与脚手架](/app/ai-factory) 使用 20 个 MCP 工具与代码生成器。
+- [AI 工厂与脚手架](/app/ai-factory) 使用 21 个 MCP 工具与代码生成器。
 
 </div>
