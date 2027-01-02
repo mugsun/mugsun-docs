@@ -72,9 +72,9 @@ npm run init:app -- \
 
 ## 同步上游组件库与校验锁文件
 
-模板锁定版本 `1.1.4`，建议同步到 `ms-ui` `1.1.6`。请先核对 `uni_modules/ms-ui/package.json`。
+模板锁定版本 `1.1.6`，请核对 `uni_modules/ms-ui/package.json`。
 
-`uni_modules/.ms-ui-sync.json` 记录了 385 个文件的 SHA-256 哈希，防止误改组件源码。
+`uni_modules/.ms-ui-sync.json` 记录了 392 个文件的 SHA-256 哈希，防止误改组件源码。
 
 ```bash
 # 离线核对 SHA-256 哈希，已纳入 check:all

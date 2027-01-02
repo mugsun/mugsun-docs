@@ -72,9 +72,9 @@ Updates are scoped to `PROD_CONFIG`, `STAGING_CONFIG` and `DEV_CONFIG` without o
 
 ## Sync UI library and verify integrity lock
 
-Template pin `1.1.4`. Target `ms-ui` `1.1.6` when syncing. Check `uni_modules/ms-ui/package.json` first. A generated archive may bundle an earlier release.
+Template pin `1.1.6` (`ms-ui`, `ms-kits` and `ms-webview` at `1.1.6`). Check `uni_modules/ms-ui/package.json` first. A generated archive may bundle an earlier release.
 
-`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 385 files to prevent unintended edits.
+`uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 392 files to prevent unintended edits.
 
 ```bash
 # Check SHA-256 hashes offline (included in check:all)
