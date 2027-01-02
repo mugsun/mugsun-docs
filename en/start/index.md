@@ -1,68 +1,23 @@
 ---
 title: Project generator
-description: "mugsun-start 2.0.0 project generator (start.mugsun.com): Swiss editorial spec sheet, full-canvas source inspector, four project types, 7 database dialects, optional local containers, and CLI."
+description: mugsun-start 2.0.0 Generate a project with the five-step wizard or expert sheet, check database impacts and download the ZIP.
 ---
 
 # Project generator
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) is the official Mugsun scaffold generator (catalog `v2.0.0`), live at [start.mugsun.com](https://start.mugsun.com).
+Open [Mugsun Start](https://start.mugsun.com) to generate a project without installing the generator. **New to Mugsun?** Use the five-step smart wizard. Choose **Expert** for a single-page specification sheet.
 
-Configure project type, coordinates, database, modules, and optional local containers on a single-screen Swiss spec sheet, then inspect code and steps on demand.
+## Your first project in one minute
 
-The generator service runs on JDK 25, Spring Boot 4, and Jackson 3 with zero database or session state, usable online or self-hosted.
+1. For a full-stack project, follow **Business goal → Scale and team → Domestic technology and cryptography → Database → Business extensions**. Keep PostgreSQL if unsure.
+2. Switch between the 7 databases to see live impact cards for tracking, GIS and AI. Review any fallback before downloading.
+3. Inspect the source and startup instructions, then download and unzip the project. The optional **Mugsun Skills** card offers setup guidance and a first prompt for your project type.
 
-![mugsun-start English Swiss spec sheet showing project type, coordinates, database, modules, local containers, and bottom action dock](/readme/start-wizard-en.png)
+<img class="start-wizard light-only" src="/readme/start-wizard-en.png" alt="Mugsun Start v2.0.0 five-step wizard, JDK 25 and Spring Boot 4.1.4" width="2880" height="1800" />
 
-## Online usage and CLI
+<img class="start-wizard dark-only" src="/readme/start-wizard-en-dark.png" alt="Mugsun Start v2.0.0 five-step wizard, JDK 25 and Spring Boot 4.1.4" width="2880" height="1800" />
 
-Open [start.mugsun.com](https://start.mugsun.com) directly to generate all four active project types, or call the hosted service from `curl` and the CLI.
-
-::: code-group
-
-```bash [cURL (hosted)]
-# Download a standalone service with selected starters
-curl -fSL -o demo-service.zip \
-  'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
-
-# Download a full-stack workspace (PG 16 + AI + RustFS object storage + PowerJob)
-curl -fSL -o acme-erp.zip \
-  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai&infraServices=minio,powerjob'
-
-# Unzip, generate random local secrets, and start containers
-unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up -d
-
-# Check live service and upstream archive readiness
-curl -fsS https://start.mugsun.com/healthz
-```
-
-```bash [Run from source (GitHub)]
-git clone https://github.com/mugsun/mugsun-start.git
-
-# 1. Start the generator service (JDK 25, default :8090)
-cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. Start the web wizard in another terminal (Node.js 22 + pnpm 11, default :3093)
-cd mugsun-start/web && pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
-```
-
-```bash [Run from source (Gitee CN mirror)]
-git clone https://gitee.com/mugsun/mugsun-start.git
-
-# 1. Start the generator service with Aliyun Maven Wrapper mirror
-export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. Start the web wizard with npmmirror
-cd mugsun-start/web
-pnpm config set registry https://registry.npmmirror.com
-pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
-```
-
-:::
+[mugsun-start](https://github.com/mugsun/mugsun-start) (catalog `v2.0.0`) runs on JDK 25 and Spring Boot 4.1.4. The stateless service needs no database.
 
 ## Four project types
 
@@ -122,9 +77,9 @@ Instead, it adds a dedicated `<artifactId>-biz` Maven module using your custom `
 
 The module registers components via `AutoConfiguration.imports` and includes a `@SaCheckLogin` `/biz/info` sample endpoint plus a Jackson 3 unit test.
 
-### Seven database dialects and compatibility guards
+### Live impact cards for 7 databases
 
-Seven database dialects are supported out of the box, generating matching JDBC dependencies, `mugsun-dialect.yml`, JDBC URL templates, and Docker Compose files.
+The generator selects JDBC dependencies, `mugsun-dialect.yml`, JDBC templates and Compose settings. Check the impact cards when you change database.
 
 | Dialect ID | Database | Default port | Migration mode | Analytics DB |
 | --- | --- | ---: | --- | --- |
@@ -182,43 +137,30 @@ Click "Inspect Source & Steps" in the bottom dock to open the full-canvas inspec
 
 ## Local development
 
-The current open-source repository contains `server/` and `web/`, ready for local backend and wizard development.
+::: details Self-host the generator and run the web UI locally
 
-::: code-group
+Use JDK 25, Node.js 22 and pnpm 11. From the same parent directory, run the server and UI in separate terminals. [Gitee mirror](https://gitee.com/mugsun/mugsun-start).
 
-```bash [GitHub]
+```bash
 git clone https://github.com/mugsun/mugsun-start.git
-
-# 1. Start the generator service (JDK 25, default :8090)
 cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. Start the web UI (Node.js 22 + pnpm 11, default :3093)
-cd ../web && pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
 ```
 
-```bash [Gitee (CN mirror)]
-git clone https://gitee.com/mugsun/mugsun-start.git
+In the second terminal, start the wizard and open the local URL printed by Vite.
 
-# 1. Start the generator service (JDK 25, default :8090)
-export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. Start the web UI (Node.js 22 + pnpm 11, default :3093)
-cd ../web && pnpm config set registry https://registry.npmmirror.com
+```bash
+cd mugsun-start/web
 pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
+VITE_API_BASE=http://localhost:8090 pnpm dev
 ```
-
-:::
 
 The Docker service binds `127.0.0.1:8090` as a non-root read-only container (`512m` limit), shipping security headers and static cache rules.
 
 Behind Nginx or Caddy, overwrite `X-Mugsun-Client-IP` on the reverse proxy and set `MUGSUN_START_PUBLIC_URL` to your public URL.
 
 Without mounted upstream archives, `/healthz` reports `DEGRADED` (HTTP `200`) while `starter-service` remains fully operational offline.
+
+:::
 
 ::: details Source modes, rate-limit settings, and web build variables
 `server/` selects upstream template sources via `MUGSUN_START_SOURCES_MODE` (`local-dir`, `archive-dir`, or `remote-url`):
@@ -238,6 +180,24 @@ Production `pnpm build` requires setting either `VITE_API_BASE` (`/` for same-or
 
 ## HTTP API and CLI options
 
+::: details HTTP API, hosted cURL examples and all CLI options
+
+```bash
+# Download a standalone service with selected starters
+curl -fSL -o demo-service.zip \
+  'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
+
+# Download a full-stack workspace (PG 16 + AI + RustFS object storage + PowerJob)
+curl -fSL -o acme-erp.zip \
+  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai&infraServices=minio,powerjob'
+
+# Unzip, generate random local secrets, and start containers
+unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up -d
+
+# Check live service and upstream archive readiness
+curl -fsS https://start.mugsun.com/healthz
+```
+
 ### Endpoints
 
 | Endpoint | Description |
@@ -255,7 +215,7 @@ Every response carries a 26-char ULID `X-Request-Id` and security headers; rate-
 
 ### Common CLI flags
 
-These flags apply to the hosted service and upcoming CLI; the current open-source repo contains `server/` and `web/`.
+Build the CLI from `cli/` in the source tree. Use these flags to reproduce your web selections.
 
 The CLI connects to `https://start.mugsun.com` by default; override with `--endpoint` (alias `--server`) or `MUGSUN_START_ENDPOINT`:
 
@@ -274,6 +234,8 @@ The CLI connects to `https://start.mugsun.com` by default; override with `--endp
 
 See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local setup and endpoint details.
 
+:::
+
 ## Current status and limitations
 
 - Check `sourcesReady` in the response to `GET /api/v1/metadata` to see which archives are ready on your instance.
@@ -291,3 +253,14 @@ See the [mugsun-start README](https://github.com/mugsun/mugsun-start) for local 
 - [Backend overview](/en/boot/) Inspect `mugsun-boot` module layout and development conventions.
 
 </div>
+
+<style>
+html.dark .start-wizard.light-only,
+html:not(.dark) .start-wizard.dark-only {
+  display: none;
+}
+.start-wizard {
+  width: 100%;
+  height: auto;
+}
+</style>

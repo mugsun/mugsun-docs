@@ -14,10 +14,10 @@
 
 已发布的 `V1__baseline.sql` 不可修改。
 
-主库当前最高版本是 Java 迁移 `V17__gis_feature_wrap_index`，新增业务表从 `V18` 起递增：
+先检查目标数据库的迁移目录和 Java 迁移，按最大版本号顺延。若最高为 `V21`，可用 `V22__demo_note.sql`。
 
 ```sql
--- V18__demo_note.sql
+-- V22__demo_note.sql
 CREATE TABLE demo_note (
     id          BIGINT PRIMARY KEY,
     title       VARCHAR(100) NOT NULL,

@@ -5,6 +5,14 @@ description: What mugsun 2.0.0 is, how it differs from typical admin starters, w
 
 # Introduction
 
+## Pick your path in 30 seconds
+
+- **Try it now.** Open the [live demo](/en/demo) or [run locally](/en/guide/getting-started) with Git + Docker Compose.
+- **Create a project.** Use the [project generator](/en/start/) or [run from source](/en/guide/getting-started#local-development).
+- **Develop with AI.** Install [Mugsun Skills](/en/guide/ai-workflow) and approve a plan before any code changes.
+
+## What Mugsun provides
+
 Most enterprise admin projects lose weeks stitching together RBAC, multi-tenancy, workflows, analytics, and compliant encryption before writing any domain code.
 
 mugsun 2.0.0 delivers the backend and admin console together under one 100% MIT-licensed stack, with product analytics, GIS, and AI built as optional modules you can omit or toggle off.
@@ -33,7 +41,7 @@ Explore the full evidence in [Performance benchmarks](/en/guide/benchmark), [Sec
 | [mugsun-cloud](/en/cloud/) | Autonomous microservices (6 core + 4 optional, 8 DBs) | `main` | Spring Cloud, Nacos 3, Outbox, K8s |
 | [mugsun-pc](/en/pc/) | Admin console (103 verified pages + cloud dashboard) | `2.0.0` | Vue 3, Vite 7, Element Plus |
 | [@mugsun/track-web](/en/track/) | Browser analytics SDK (npm) | `1.0.0` | TypeScript, IndexedDB, rrweb |
-| [ms-ui](/en/uniappx/) | uni-app x UI library (137 core + 6 compliance + 8 addons, 151 total) | `v1.1.5` | uni-app x Vapor mode, uvue, TypeScript |
+| [ms-ui](/en/uniappx/) | 151 public components (140 main, 8 companion subcomponents, 3 compatibility components) | `v1.1.6` | uni-app x Vapor mode, uvue, TypeScript |
 | [mugsun-app](/en/app/) | Cross-platform mobile starter (12 app pages including 2 tabs) | `2.0.0` | uni-app x Vapor mode, `ms-ui`, TypeScript |
 | [mugsun-core](/en/core/) | Shared BOM and 17 Starters (incl. read/write split) | `2.0.0` | Maven Central (`com.mugsun`, JDK 25) |
 | [mugsun-start](/en/start/) | Project generator (Spec Sheet & CLI) | `2.0.0` | JDK 25, Spring Boot 4, Vue 3 |
@@ -54,13 +62,10 @@ Every repository is MIT-licensed. Adopt the complete platform, or import `mugsun
 
 See [Architecture](/en/guide/architecture) for repository boundaries and two-layer module switches.
 
-## Pick your path in 30 seconds
+## More evaluation and development paths
 
 | Your goal right now | Start here | Est. time |
 | --- | --- | --- |
-| Explore the live console with zero local SDKs | [Getting started (Docker)](/en/guide/getting-started) | 5 min |
-| Preview purchase order APIs and pages with AI | [AI-first full-stack development](/en/guide/ai-workflow) | 1 min to install |
-| Run from source and ship your first API | [Getting started (from source)](/en/guide/getting-started#local-development) | 10 min |
 | Review 10M-row multi-DB proof for architecture sign-off | [Performance benchmarks](/en/guide/benchmark) | 3 min |
 | Verify domestic DBs, ARM64, and GM/T compliance | [Xinchuang & multi-DB](/en/guide/xinchuang) · [Security & quality](/en/guide/security) | 5 min |
 | Try the mobile UI library right in your browser | [Live demo](/en/demo#ms-ui) | 1 min |

@@ -1,18 +1,16 @@
 # 升级指南
 
-本页说明 `mugsun-boot` `1.1.0` 的增量迁移，并保留 `1.0.0` 正式版的变更和早期预览版迁入步骤。
+升级到 `mugsun-boot` `v2.0.0` 时，构建和运行环境都用 JDK 25。已有 `V1` 基线的库保留原数据卷。
 
-## 从 1.0.0 升级到 1.1.0
+## 升级到 v2.0.0
 
-六种主库方言新增 `V18` 性能索引与 `V19` 租户审计链。PostgreSQL 和 MySQL 埋点库新增 `T5` 性能索引。
+1. 备份主库和埋点库，验证可恢复，再逐库对照迁移历史和目标版本脚本。
+2. 主库 SQL 主线为 `V1 → V18 → V19 → V20 → V21`，依次为基线、索引、租户审计链、GIS 摘要及安全与 AI 更新。
+3. 启用 Flyway 时，启动新版本自动执行待应用的 SQL 和 `V17` 等 Java 迁移。openGauss [手工执行增量](#baseline-opengauss)。
+4. 启用埋点时，单独检查 `mugsun_track`。PG 和 MySQL 的 `T5`、`T6`、`T7` 分别增加索引、回放分片和应用级身份隔离。
+5. 确认主库迁移到 `V21`，启用埋点时确认埋点库到 `T7`。验证登录与业务读写，再恢复流量。
 
-Flyway 在启动时执行待应用的迁移。openGauss 需用 `gsql` 按版本顺序手工执行。
-
-### 部署 main 分支时的后续迁移
-
-`main` 在 `v1.1.0` 之后追加了主库 `V20` 和 `V21`，分别更新 GIS 图层摘要和安全与 AI 相关字段。
-
-埋点库追加 `T6` 回放分片和 `T7` 应用级身份隔离。升级时使用目标版本随附的迁移，保留已发布脚本。
+从已完成 `V19` 的 `v1.1.0` 升级时，主库 SQL 只需补 `V20` 和 `V21`。保留已发布的脚本原文。
 
 ## 1.0.0 关键变更一览
 
@@ -28,9 +26,7 @@ Flyway 在启动时执行待应用的迁移。openGauss 需用 `gsql` 按版本�
 
 ## 单基线迁移 `V1__baseline.sql` {#baseline}
 
-`1.0.0` 将碎片脚本合并为单基线：主库六方言均为 `V1__baseline.sql`，埋点库为 `T1__baseline.sql`。
-
-主库另含 Java 迁移 `V17` 及六方言增量 `V18` 索引与 `V19` 分链审计，埋点库含 `T4` 与 `T5`。
+从 `1.0.0` 起，6 套主库 SQL 迁移共用基线文件名 `V1__baseline.sql`，埋点库基线为 `T1__baseline.sql`。
 
 从 `1.0.0` 起已发布基线保持冻结，后续表结构演进均按更高版本号增量脚本递增。
 
@@ -43,33 +39,35 @@ Flyway 在启动时执行待应用的迁移。openGauss 需用 `gsql` 按版本�
 | Oracle 23c | `db/migration-oracle/V1__baseline.sql` | `-Poracle`，Flyway 自动迁移 |
 | SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` | `-Psqlserver`，Flyway 自动迁移 |
 
-::: warning 早期未合并基线的开发库须重建
-合并基线前初始化的旧库记录了逐条旧版本号，直接启动会触发 Flyway 校验失败（`Migration checksum mismatch`）。
+::: details 仅限合并基线前的开发库 · 危险重建
+合并基线前的旧库可能报 `Migration checksum mismatch`。先导出并验证数据。长期使用的库请另建空库迁入，保留旧库以便回退。
 
-升级步骤：备份业务数据后重建空库（本地 Docker 可 `docker compose down -v && up -d`）。
+**危险操作**。`down -v` 会删除项目数据卷，包括数据库数据。核对项目和备份后，仅可在允许丢弃的本地 Compose 环境执行。生产和常规升级禁用。
 
-随后清空 Redis 缓存，并在仓库根目录执行 `./mvnw clean` 清理 `target/` 残留再启动。
+```bash
+docker compose down -v && docker compose up -d
+```
+
+在仓库根目录运行 `./mvnw clean` 清理旧迁移。启动服务初始化表结构，导回业务数据并核对行数。
 :::
 
 ### openGauss {#baseline-opengauss}
 
 社区版 Flyway 会发送 openGauss 拒绝的 `SET ROLE`，因此须手工导入基线。
 
-以下示例在空的 `DBCOMPATIBILITY 'PG'` 数据库中安装 `v1.1.0`。已有基线的库只执行尚未应用的增量脚本。
+以下示例在空的 `DBCOMPATIBILITY 'PG'` 数据库中安装 `v2.0.0`。已有基线的库只执行尚未应用的增量脚本。
+
+先将 `DB_USER` 设为数据库用户名。
 
 ```bash
 for f in V1__baseline.sql V18__dba_perf_indexes.sql \
-         V19__tenant_audit_chain.sql; do
-  gsql -d mugsun -U <用户名> \
+         V19__tenant_audit_chain.sql V20__gis_feature_digest.sql \
+         V21__phase4_security_ai_hardening.sql; do
+  gsql -d mugsun -U "${DB_USER:?Set DB_USER}" \
     -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
-    -1 -v ON_ERROR_STOP=1
+    -1 -v ON_ERROR_STOP=1 || exit 1
 done
 ```
-
-部署 `main` 时，按顺序继续执行以下脚本。
-
-1. `V20__gis_feature_digest.sql` 增加 GIS 图层摘要。
-2. `V21__phase4_security_ai_hardening.sql` 更新安全与 AI 相关字段。
 
 内置 PG 驱动连 openGauss 6.0 会触发 SCRAM 认证失败。
 

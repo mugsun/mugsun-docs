@@ -2,6 +2,8 @@
 
 mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模板。一套标准 TypeScript 代码同时面向五个平台。
 
+打开 [Mugsun Start](https://start.mugsun.com)，选全栈平台或单体后端，勾选「附带移动端」。下载解压后进入 `mobile/`。只需移动端可选 `mobile-app`。
+
 应用有 12 个业务页，包括主包的 2 个底部标签页和 10 个分包页。主包另注册 1 个反馈弹窗 `ms-feedback-dialog`。
 
 ## 从哪里开始
@@ -20,7 +22,7 @@ mugsun-app 是基于 uni-app x 蒸汽模式和 `ms-ui` 的跨端移动应用模�
 | 项目 | 说明 |
 | --- | --- |
 | 引擎与语言 | uni-app x 蒸汽模式（Vapor Mode + Bytecode）、纯标准 TypeScript |
-| 组件库 | 内置 `ms-ui` `1.1.4`，`ms-kits` 和 `ms-webview` 均为 `1.1.3`，见 [组件文档](/uniappx/) |
+| 组件库 | 模板锁定版本 `1.1.4`，推荐同步到 `ms-ui` `1.1.6`，先[核对内置版本](/app/getting-started)，见 [组件文档](/uniappx/) |
 | 覆盖平台 | iOS、Android、HarmonyOS NEXT（待真机实测）、微信小程序、Web（H5） |
 | 后端适配器 | 内置 `mock`、`rest`、`mugsun-boot` 三态切换，零后端即可运行 |
 | 工具链依赖 | 全部 CLI 脚手架、门禁脚本与 MCP 服务基于 Node.js 22.15+，零第三方 npm 依赖 |

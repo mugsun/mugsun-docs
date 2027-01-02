@@ -19,7 +19,17 @@
 
 SDK `1.0.0` 的隐私默认口径与严格遮罩预设见[隐私与合规](/track/privacy#strict-masking)。
 
+## 浏览器队列升级与上报边界
+
+IndexedDB（IDB）v3 用 `app_key` 和 `seq` 索引保序迁移。受阻时关闭旧标签页。清除站点存储会丢失待发事件。
+
+默认队列最多保留 **500 条事件，最长 24 小时**。超量淘汰最早的事件，过期事件会被丢弃。
+
+回放默认最多缓冲 **5 分钟或 10 MB**，以先达到的上限为准。关页时回放尾部超出 **44 KB** 的部分会被丢弃。
+
 ## 1.0.0 单基线与连接要求
+
+服务端须使用独立埋点库 `mugsun_track`，仅支持 **PostgreSQL 或 MySQL 8**。主库用其他产品时，先单独配置兼容的埋点数据源。
 
 后端启动时，`TrackFlywayConfig` 会自动检查并创建独立的 `mugsun_track` 库，然后按数据源方言执行单基线迁移：
 
@@ -27,6 +37,8 @@ SDK `1.0.0` 的隐私默认口径与严格遮罩预设见[隐私与合规](/trac
 | --- | --- | --- |
 | PostgreSQL（主路线） | `db/track/migration/T1__baseline.sql` + Java 迁移 `T4__track_event_timeline_index_partitions` | `track_event` 按月分区；T4 在非事务模式为空分区挂时间线索引 |
 | MySQL 8 | `db/track/migration-mysql/T1__baseline.sql` | 17 张等价非分区表，直接创建复合索引，自动跳过 PG 分区维护与 T4 |
+
+使用 Boot `v2.0.0` 时，还需核对 `T5` 索引、`T6` 回放分片和 `T7` 应用级身份隔离。保留已有基线。
 
 - PostgreSQL 埋点库须直连或经 PgBouncer 的 **session 模式**。多节点并发启动时后到者自动等锁，最多约 10 分钟。
 - 设 `mugsun.track.flyway-enabled=false` 时须手工建库并执行对应方言 `T1__baseline.sql`。

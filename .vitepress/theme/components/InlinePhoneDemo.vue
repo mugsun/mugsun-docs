@@ -25,14 +25,14 @@ const isEn = computed(() => (lang.value || '').toLowerCase().startsWith('en'))
 const presets = computed(() =>
   isEn.value
     ? [
-        { label: 'Home', path: 'pages/index/index', note: '137 core components (151 docs pages) & 9 scenes' },
+        { label: 'Home', path: 'pages/index/index', note: '140 main components · 9 scenes' },
         { label: 'Button', path: 'pages/demo/basic/button', note: 'Themes, variants, sizes & loading' },
         { label: 'Form', path: 'pages/demo/form/form', note: 'Validation, inputs & submit bar' },
         { label: 'Chart', path: 'pages/demo/media/chart', note: 'Line, bar, pie & radar charts' },
         { label: 'Settings', path: 'pages/scene/settings', note: 'Real enterprise scene template' },
       ]
     : [
-        { label: '演示首页', path: 'pages/index/index', note: '按分组浏览全部组件与场景模板' },
+        { label: '演示首页', path: 'pages/index/index', note: '140 个主组件 · 9 套场景' },
         { label: 'Button 按钮', path: 'pages/demo/basic/button', note: '主题色、描边、尺寸与加载态' },
         { label: 'Form 表单', path: 'pages/demo/form/form', note: '表单校验、输入控件与提交栏' },
         { label: 'Chart 图表', path: 'pages/demo/media/chart', note: '折线、柱状、饼图与雷达图' },
@@ -216,8 +216,8 @@ onBeforeUnmount(() => {
         <p class="ms-ipd-lead">
           {{
             isEn
-              ? 'The ms-ui 1.1.5 docs cover 151 components and 9 scenes. Switch pages or toggle dark mode in the demo.'
-              : 'ms-ui 1.1.5 文档收录 151 个组件与 9 套场景。可在演示中切换页面与深浅色主题。'
+              ? 'ms-ui v1.1.6 has 151 public components (140 main components + 8 companion subcomponents + 3 compatibility components). The H5 home screen counts only the 140 main components. Explore 9 scenes or switch themes.'
+              : 'ms-ui v1.1.6 收录 151 个公开组件（140 个主组件 + 8 个伴生子组件 + 3 个兼容组件）。H5 首页只统计主组件，另可体验 9 套场景和深浅色主题。'
           }}
         </p>
 

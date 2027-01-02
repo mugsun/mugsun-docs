@@ -17,12 +17,12 @@ All telemetry flows straight to your own `mugsun-boot` backend with zero third-p
 
 </div>
 
-| Highlight | Built-in guarantee |
+| Highlight | Behavior and limits |
 | --- | --- |
 | Zero third-party SaaS | Stores everything in your own isolated `mugsun_track` database (PostgreSQL or MySQL 8) |
-| Strict bundle budgets | `./core` `<= 8 KB` gzip zero-DOM engine; `./replay` `<= 6 KB` gzip with lazy `rrweb` import |
+| Strict bundle budgets | `./core` `≤ 7.68 KB gzip` zero-DOM engine; `./replay` `<= 6 KB` gzip with lazy `rrweb` import |
 | Privacy by default | Respects DNT, redacts credential URLs & response keys, and masks all replay inputs (`maskAllInputs: true`) |
-| Offline-safe delivery | IndexedDB queue with exponential backoff, `sendBeacon` on unload, and `event_id` idempotent dedup |
+| Offline retries | IndexedDB with exponential backoff and server-side deduplication by `event_id`. Delivery can fail. |
 
 ## Add the SDK
 
@@ -59,10 +59,10 @@ The package ships four entry points, with CI gzip size gates on the core and rep
 
 | Entry | Contents | CI gzip budget / measured |
 | --- | --- | --- |
-| `@mugsun/track-web` | Full bundle: `createTracker`, non-replay plugins, and `selfCheck` | ~20 KB |
+| `@mugsun/track-web` | Full bundle: `createTracker`, non-replay plugins, and `selfCheck` | 20.16 KB |
 | `@mugsun/track-web/vue` | Vue 3 plugin, `v-track` directive, route template pairing, and error handler | ~15 KB |
 | `@mugsun/track-web/replay` | Standalone replay entry; lazy-loads `rrweb` dynamically | `<= 6 KB` gate (~5.5 KB) |
-| `@mugsun/track-web/core` | Zero-DOM core engine with injectable storage and transport | `<= 8 KB` gate (~7.4 KB) |
+| `@mugsun/track-web/core` | Zero-DOM core engine with injectable storage and transport | `≤ 7.68 KB gzip` gate (7.40 KB measured) |
 
 ## How the data flows
 
@@ -76,7 +76,7 @@ The package ships four entry points, with CI gzip size gates on the core and rep
 
 </div>
 
-Analytics data is stored in an isolated `mugsun_track` database, physically separated from the business database.
+The server requires a separate `mugsun_track` database on **PostgreSQL or MySQL 8**. For other primary databases, configure a supported tracking data source separately before enabling tracking.
 
 PostgreSQL is the primary path with monthly partitioning via `db/track/migration/T1__baseline.sql`.
 
@@ -131,7 +131,10 @@ You can override the time zone per tenant with `mugsun.track.timezone.tenants`.
 
 - Events are saved to IndexedDB first and retried with exponential backoff after offline periods or reloads.
 - Normal batches use `fetch` with an XHR fallback; when the page hides or closes, `sendBeacon` is preferred.
-- Batches handed to `sendBeacon` remain in local storage until confirmed and replay on next startup with `event_id` idempotent deduplication.
+- `sendBeacon` cannot confirm receipt. Retained events can be retried at the next startup. The server deduplicates by `event_id`.
+- The default queue holds at most **500 events for up to 24 hours**. Overflow evicts the oldest events. Expired events are discarded.
+- The replay buffer defaults to **5 minutes or 10 MB**, whichever comes first. On page close, the SDK discards replay data beyond the **44 KB** tail budget.
+- IndexedDB (IDB) v3 keeps queued events in sequence by indexing `app_key` and `seq`. Close tabs running the old SDK if the upgrade is blocked. Clearing site storage deletes pending events.
 
 ## Server endpoints
 

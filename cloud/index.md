@@ -13,6 +13,15 @@ Cloud 使用 JDK 25 构建、Java 25 运行。默认拆分为 6 个核心服务�
 
 默认开启 8 个领域独立物理库与 Transactional Outbox 异步解耦，配合 Cell 单元化网关支撑千万级多租户场景。
 
+## 选哪种架构
+
+| 场景 | 建议选择 | 部署方式 |
+| --- | --- | --- |
+| 中小项目或单团队 | 默认选 [mugsun-boot](/boot/) 单体 | 一个应用，统一构建和发布 |
+| 多团队按领域独立发布 | mugsun-cloud Split | 按领域拆分服务与数据库 |
+| 不同租户需要独立的服务组 | mugsun-cloud Cell | 网关按租户路由到指定单元 |
+| 已有业务模型，单独开发服务 | [mugsun-core](/core/) 独立服务 | 导入 BOM，按需选 Starter |
+
 ## 从哪里开始
 
 <div class="ms-cards">
@@ -58,7 +67,7 @@ mugsun-cloud-contracts (107 类，纯 JDK 契约 / SPI / 领域事件，0 框架
         ↑
 mugsun-cloud-config    (Nacos Config / 脱敏 / CIDR / Demo 闸门，无 Web 栈)
         ↑
-mugsun-cloud-rpc       (Zero-Trust OpenFeign HMAC 验签 / mTLS / 泳道 / 舱壁)
+mugsun-cloud-rpc       (Spring 7 @HttpExchange / HttpServiceProxyFactory / HMAC 验签 / mTLS / 泳道 / 舱壁)
         ↑
 mugsun-cloud-api/*     (8 个跨服务契约模块，仅依赖 contracts + rpc)
         ↑
@@ -79,7 +88,7 @@ mugsun-cloud-services/* (自治领域服务，各自持有实体、Mapper 与六
 - `mugsun-track` 在 `db/track/` 两方言目录下维护 `T1__baseline.sql` 与 `T5` 性能索引。
 - 表归属登记在 `scripts/split-db-ownership.json`，由隔离脚本校验零跨库直访。
 
-跨服务清理不再在本地事务内发起同步 Feign 调用，统一改用 Transactional Outbox 最终一致模式：
+跨服务清理不再在本地事务内发起同步远程调用，统一改用 Transactional Outbox 最终一致模式：
 
 | 领域事件 | 发布方 | 消费方 | 容错与幂等机制 |
 | --- | --- | --- | --- |

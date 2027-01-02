@@ -13,6 +13,15 @@ Every service owns its domain code under `src/main/` with zero `src/boot/` mirro
 
 Eight isolated domain databases and Transactional Outbox event decoupling are enabled by default, paired with Cell-Based gateway routing for 10M-row multi-tenant scale.
 
+## Choose a deployment model
+
+| Situation | Start with | Deployment |
+| --- | --- | --- |
+| Small or midsize project, or a single team | [mugsun-boot](/en/boot/) by default | Build and deploy one application |
+| Multiple teams releasing domains separately | mugsun-cloud Split | Separate services and databases by domain |
+| Tenants need isolated groups of services | mugsun-cloud Cell | Route each tenant to its assigned cell |
+| An independent service with its own domain model | [mugsun-core](/en/core/) | Import the BOM and select Starters |
+
 ## Where to start
 
 <div class="ms-cards">
@@ -58,7 +67,7 @@ mugsun-cloud-contracts (107 classes, pure JDK SPI / DTO / events, 0 framework de
         ↑
 mugsun-cloud-config    (Nacos Config / log redaction / CIDR / demo gate, no web stack)
         ↑
-mugsun-cloud-rpc       (Zero-Trust OpenFeign HMAC / mTLS / lane / bulkhead)
+mugsun-cloud-rpc       (Spring 7 @HttpExchange / HttpServiceProxyFactory / HMAC / mTLS / lane / bulkhead)
         ↑
 mugsun-cloud-api/*     (8 cross-service API modules depending only on contracts + rpc)
         ↑
@@ -79,7 +88,7 @@ Each domain connects exclusively to its own physical database with autonomous si
 - `mugsun-track` owns `T1__baseline.sql` and `T5__track_perf_indexes.sql` under `db/track/migration{,-mysql}/`.
 - Table ownership is declared in `scripts/split-db-ownership.json` and verified by `check_domain_db_isolation.py --all-dialects`.
 
-Cross-service cleanup no longer performs synchronous Feign calls inside database transactions. Instead, it uses Transactional Outbox with idempotent consumers:
+Cross-service cleanup no longer performs synchronous remote calls inside database transactions. Instead, it uses Transactional Outbox with idempotent consumers:
 
 | Domain Event | Publisher | Consumers | Reliability & Idempotency |
 | --- | --- | --- | --- |

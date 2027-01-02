@@ -2,11 +2,11 @@
 
 A five-platform UI library built from the ground up for uni-app x Vapor mode in standard TypeScript, with every component tag prefixed by `ms-`.
 
-Repository release `v1.1.5` ships 151 components, 9 full-page scene templates, and 388 offline icons under the MIT License—zero obfuscated code, zero commercial paywalls.
+The 10 packages in `v1.1.6` ship under MIT with 9 full-page scene templates and 388 offline icons. All source is open, with no paywall.
 
-`ms-ui` `1.1.5` handles null props and arrays with null entries and shows runtime diagnostics in the [debug panel](/en/uniappx/components/devtool).
+Since `v1.1.5`, `ms-ui` has supported null props, arrays with null entries and runtime diagnostics in the [debug panel](/en/uniappx/components/devtool).
 
-Browse 151 component guides and 9 scene templates, and try the H5 demo in the embedded phone.
+The guides cover 151 public components (140 main components + 8 companion subcomponents + 3 compatibility components). The H5 home screen counts only the main components.
 
 ## Try it live
 
@@ -105,6 +105,8 @@ onLaunch(() => {
 
 Components under `uni_modules` register automatically via easycom—wrap your page in `<ms-page>` to enable dark mode, brand presets, and large-font scaling by default:
 
+::: details View the complete page example
+
 ```vue
 <template>
   <ms-page title="Home">
@@ -129,6 +131,8 @@ function save(): void {
 </script>
 ```
 
+:::
+
 If you skip `<ms-page>`, bind `:class="msThemeClass('page')"` on the root `<view>`.
 
 Run `node uni_modules/ms-ui/scripts/ms-ui-doctor.mjs . --print-snippets` for copy-pasteable `theme.json`, `ms-feedback-dialog`, and WeChat MP `usingComponents`, or open [Setup & Troubleshooting](/en/uniappx/troubleshooting).
@@ -146,6 +150,8 @@ Even if you skip `setupMsUI()`, `<ms-icon>` lazily triggers `ensureMsIconFontLoa
 :::
 
 ## Calling component methods {#methods}
+
+::: details Method examples and localization
 
 Components with a Methods section expose imperative APIs through a template `ref`. Derive the instance type by PascalCasing the tag and appending `ComponentPublicInstance`:
 
@@ -170,6 +176,8 @@ All components include built-in Simplified Chinese (`zh-CN`) and English (`en-US
 
 Register additional locales via `registerMsMessages()`, or override individual labels per instance through props like `confirmText` and `emptyText`.
 
+:::
+
 ## Theme and dark mode {#theme}
 
 Every component reads CSS variables across three surface tiers: page canvas (`--ms-color-bg-page`), elevated cards (`--ms-color-bg`), and muted control fills (`--ms-color-bg-muted`).
@@ -180,7 +188,7 @@ Theme tokens include `--ms-color-primary-text`, and `ms-page` syncs the theme au
 
 App Vapor enforces two platform rules: a CSS variable cannot reference another `var()`, and light/dark values of the same variable must use the same color format.
 
-### Global dark mode and native bar sync
+::: details Global dark mode and native bar sync
 
 Initialize once with `setupMsUI()` in `App.uvue`, bind `msThemeClass()` on each page root, and call `syncMsNavBar()` inside `onPageShow` to keep native bars synchronized:
 
@@ -221,6 +229,8 @@ page { --ms-color-primary: #5050d0; }
 | `syncMsNavBar()` | Sync native navigation bar background and status bar text color |
 | `msThemeMode` / `msThemeDark` | Read-only refs for selected theme mode and effective dark state |
 
+:::
+
 ::: details System-only appearance and scoped brand theming
 - To follow OS appearance exclusively without manual switching, import `styles/theme-auto.scss` and call `uni.setAppTheme({ theme: 'auto' })` in `onLaunch`. Do not mix with `common/theme.ts`.
 - Enable `"darkmode": true` under `mp-weixin` and `web` in `manifest.json`, and pair `pages.json` with `theme.json` to avoid white flashes on cold launch.
@@ -232,6 +242,8 @@ page { --ms-color-primary: #5050d0; }
 
 Requires HBuilderX `5.38` or later; `5.39+` is recommended to unlock iOS 26 native liquid glass and the latest Vapor compiler optimizations.
 
+::: details Check platform support and minimum versions
+
 | Target platform | Minimum version | Rendering and platform features |
 | --- | --- | --- |
 | Web (H5) | Modern desktop & mobile browsers | Runs the same source; `ms-chart` supports full Apache ECharts 6 `:option` |
@@ -240,30 +252,36 @@ Requires HBuilderX `5.38` or later; `5.39+` is recommended to unlock iOS 26 nati
 | iOS | iOS 15.0+ | Native Vapor rendering; iOS 26+ enables `<glass-effect-view>` in `ms-blur` |
 | HarmonyOS | HarmonyOS 6.0+ | Native Vapor rendering with ArkUI button width locking and progressive lists |
 
+:::
+
 ## Repository packages and extension overview
 
-Repository release `v1.1.5` ships core `ms-ui` (137 components), `ms-kits` (6 compliance components), and 8 optional feature packs (1 each)—151 components total.
+By package, the 151 public components in `v1.1.6` span `ms-ui` (137), `ms-kits` (6) and 8 extensions (1 each).
 
 The core package requests zero sensitive permissions. Heavy or store-compliance features live in optional packs that declare `ms-ui` as an automatic dependency.
 
+::: details Compare the 10 packages and their versions
+
 | Package | Version | Components | Scope |
 | --- | --- | --- | --- |
-| `ms-ui` (Core) | `1.1.5` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
-| `ms-kits` (Compliance) | `1.1.3` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
-| `ms-blur` | `1.1.3` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
-| `ms-camera` | `1.1.3` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
-| `ms-chart` | `1.1.3` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; zero-dep 2D Canvas on all 5 platforms with optional ECharts 6 on Web |
-| `ms-editor` | `1.1.3` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
-| `ms-graph` | `1.1.3` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
-| `ms-markdown` | `1.1.3` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
-| `ms-svg` | `1.1.3` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
-| `ms-webview` | `1.1.3` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
+| `ms-ui` (Core) | `1.1.6` | 137 | Basic, Form, Navigation, Display, Feedback, AI chat kit, and page shells (all 137 documented below) |
+| `ms-kits` (Compliance) | `1.1.6` | 6 | Privacy consent modal, Android permission banner, CN ID/plate input, pay sheet, login auth bar, share sheet |
+| `ms-blur` | `1.1.6` | 1 | [Blur](/en/uniappx/components/blur) · Native iOS 26+ liquid glass, `backdrop-filter` on Web/MP, graceful fallback elsewhere |
+| `ms-camera` | `1.1.6` | 1 | [Camera](/en/uniappx/components/camera) · Native `<camera>` viewfinder for photos, video recording, and live scanning |
+| `ms-chart` | `1.1.6` | 1 | [Chart](/en/uniappx/components/chart) · 8 shorthand chart types; zero-dep 2D Canvas on all 5 platforms with optional ECharts 6 on Web |
+| `ms-editor` | `1.1.6` | 1 | [Editor](/en/uniappx/components/editor) · Markdown editor with formatting toolbar, word count, and live preview |
+| `ms-graph` | `1.1.6` | 1 | [Graph](/en/uniappx/components/graph) · Native 2D Canvas graph canvas with tree, force-directed, and layered DAG layouts |
+| `ms-markdown` | `1.1.6` | 1 | [Markdown](/en/uniappx/components/markdown) · Native rendering without `<web-view>`, streaming cursor, and fast long-doc mode |
+| `ms-svg` | `1.1.6` | 1 | [Svg](/en/uniappx/components/svg) · Local SVG files and inline markup with dynamic tinting and HarmonyOS decode cache |
+| `ms-webview` | `1.1.6` | 1 | [Webview](/en/uniappx/components/webview) · Managed `<web-view>` with navigation bar, loading bar, and default-deny host allowlist |
+
+:::
 
 ## Complete component index (151 pages)
 
 All 151 interactive component pages are indexed below. You can also launch the <a href="/demo/index.html" target="_blank">full H5 demo app</a> in a new tab.
 
-### Basic (19)
+::: details Basic (19)
 
 | Component | Tag |
 | --- | --- |
@@ -287,7 +305,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Safe Area](/en/uniappx/components/safe-area) | `ms-safe-area` |
 | [Space](/en/uniappx/components/space) | `ms-space` |
 
-### Form (30)
+::: details Form (30)
 
 | Component | Tag |
 | --- | --- |
@@ -322,7 +340,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [OTP Input](/en/uniappx/components/otp-input) | `ms-otp-input` |
 | [Verify Code](/en/uniappx/components/verify-code) | `ms-verify-code` |
 
-### Navigation & Layout (21)
+::: details Navigation & Layout (21)
 
 | Component | Tag |
 | --- | --- |
@@ -348,7 +366,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Footer Bar](/en/uniappx/components/footer-bar) | `ms-footer-bar` |
 | [Page](/en/uniappx/components/page) | `ms-page` |
 
-### Display (34)
+::: details Display (34)
 
 | Component | Tag |
 | --- | --- |
@@ -387,7 +405,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Read More](/en/uniappx/components/read-more) | `ms-read-more` |
 | [Timeline](/en/uniappx/components/timeline) | `ms-timeline` |
 
-### Feedback (18)
+::: details Feedback (18)
 
 | Component | Tag |
 | --- | --- |
@@ -410,7 +428,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Feedback Host](/en/uniappx/components/feedback-host) | `ms-feedback-host` |
 | [Floating Panel](/en/uniappx/components/floating-panel) | `ms-floating-panel` |
 
-### Media & Advanced (15)
+::: details Media & Advanced (15)
 
 | Component | Tag |
 | --- | --- |
@@ -430,7 +448,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Thinking](/en/uniappx/components/thinking) | `ms-thinking` |
 | [Voice Input](/en/uniappx/components/voice-input) | `ms-voice-input` |
 
-### Compliance Kits (6)
+::: details Compliance Kits (6)
 
 | Component | Tag |
 | --- | --- |
@@ -441,7 +459,7 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Privacy Modal](/en/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
 | [Share Sheet](/en/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
 
-### Optional extension packs (8)
+::: details Optional extension packs (8)
 
 | Component | Tag |
 | --- | --- |
@@ -453,3 +471,19 @@ All 151 interactive component pages are indexed below. You can also launch the <
 | [Markdown](/en/uniappx/components/markdown) | `ms-markdown` · optional pack |
 | [Svg](/en/uniappx/components/svg) | `ms-svg` · optional pack |
 | [Webview](/en/uniappx/components/webview) | `ms-webview` · optional pack |
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::

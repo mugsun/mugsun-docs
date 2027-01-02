@@ -9,6 +9,13 @@ landing:
     copy: 复制
     copied: 已复制
     copyFailed: 没复制成
+    expandRepos: 展开全部项目
+    collapseRepos: 收起项目列表
+    showDemos: 展开功能演示
+    hideDemos: 收起功能演示
+    loadError: 预览加载失败，请选择其他页面。
+    pause: 暂停轮播
+    resume: 继续轮播
     replay: 重播
     demo: 演示数据
     facts: 实测指标
@@ -35,7 +42,7 @@ landing:
       - text: 在线体验 ms-ui
         link: /demo#ms-ui
         theme: alt
-    note: 只需 Docker，拉取 GHCR 多架构镜像，三条命令约 60 秒在本机打开完整管理后台。
+    note: 准备 Git + Docker Compose，拉取 GHCR 多架构镜像，在本机启动完整管理后台。
     # 首屏右侧的地球和它下面的面板。数字取自本地演示环境。
     globe:
       hint: 拖动可以转动地球
@@ -110,13 +117,19 @@ landing:
           - intent: pages
             q: 热门页面
             a: "{/} 1,178 次，{/item} 678 次，{/cart} 251 次"
+  skills:
+    title: Mugsun Skills · 让 AI 懂你的 Mugsun 项目
+    stats: 20 套技能 · 10 个本地工具 · 8 套配方
+    note: AI 编程用户强烈推荐，传统开发完全可选
+    link: /guide/ai-workflow
+    command: npx skills add mugsun/mugsun-skills
   facts:
     - value: 19.99 ms
       label: PG 16 在 1,007 万行全 103 页下实测 P50 延迟，业务码 100% 通过
     - value: 5 大数据库
       label: PG、MySQL、openGauss、达梦与金仓千万级压测零报错，另含 Oracle 与 SQL Server 方言
-    - value: 137 个组件
-      label: ms-ui v1.1.5 核心跨端组件（含套装与扩展共 151 篇实时 H5 交互文档页）
+    - value: 151 个公开组件
+      label: ms-ui v1.1.6 · 140 个主组件 + 8 个伴生子组件 + 3 个兼容组件
     - value: 100%
       label: 13 个核心安全类 PITest 变异测试通过率，0 严重 CVE 与 103 页真 UI E2E
   showcase:
@@ -150,6 +163,14 @@ landing:
         alt: 埋点分析的数据概览页
         label: 埋点分析 / 数据概览
         link: /track/
+      - title: 移动端组件（实时 H5）
+        text: ms-ui v1.1.6 共 151 个公开组件，H5 首页展示其中 140 个主组件。
+        src: /readme/uniappx-demo.png
+        alt: ms-ui 移动端组件库实时演示
+        label: ms-ui 实时 H5 演示
+        link: /uniappx/
+        fit: contain
+        liveDemo: true
       - title: 地图工作台
         text: 在地图上绘制点、线、面，保存场景并叠加业务图层，支持二维 OpenLayers 与三维 Cesium 切换。
         src: /screenshots/gis/gis-workspace.png
@@ -178,14 +199,6 @@ landing:
         alt: 代码生成的预览窗口
         label: 低代码 / 代码生成
         link: /boot/codegen/
-      - title: 移动端组件（实时 H5）
-        text: 查看 ms-ui v1.1.5 组件，在窗口内体验 H5 演示和亮暗主题同步。
-        src: /readme/uniappx-demo.png
-        alt: ms-ui 移动端组件库实时演示
-        label: ms-ui 实时 H5 演示
-        link: /uniappx/
-        fit: contain
-        liveDemo: true
   # 三个可选模块的开关。打包命令由页面按开关拼出来，这里只写说明文字。
   modules:
     title:
@@ -302,6 +315,12 @@ landing:
     lead: mugsun 2.0.0 由多个独立 MIT 仓库协同组成，每个仓库均可独立构建与查阅文档。
     docs: 阅读文档
     items:
+      - name: mugsun-skills
+        role: AI 自主交付
+        text: 一句话说清需求，AI 完成开发，走通 PC 和 App 流程，再逐像素检查并修复界面。
+        tags: [mugsun-autopilot, 20 套技能, 10 个 MCP 工具]
+        link: /guide/ai-workflow
+        repo: https://github.com/mugsun/mugsun-skills
       - name: mugsun-boot
         role: 后端 · 2.0.0
         text: 单体模块化 JAR，内置权限、多租户、读写分离、按租户分链审计、AppCDS 与三大可选模块。
@@ -327,8 +346,8 @@ landing:
         link: /track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: 移动端组件库 · v1.1.5
-        text: uni-app x 蒸汽模式组件库，含 137 核心组件、151 篇实时 H5 交互文档页与 9 套场景模板。
+        role: 移动端组件库 · v1.1.6
+        text: 151 个公开组件（140 个主组件 + 8 个伴生子组件 + 3 个兼容组件），另有 9 套场景模板。
         tags: [uni-app x, uvue, TypeScript]
         link: /uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
@@ -349,17 +368,11 @@ landing:
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /start/
         repo: https://github.com/mugsun/mugsun-start
-      - name: mugsun-skills
-        role: AI 自主交付
-        text: 一句话说清需求，AI 完成开发，走通 PC 和 App 流程，再逐像素检查并修复界面。
-        tags: [mugsun-autopilot, 20 套技能, 10 个 MCP 工具]
-        link: /guide/ai-workflow
-        repo: https://github.com/mugsun/mugsun-skills
   start:
     title:
       - 三条命令，
       - 60 秒在本机跑起来
-    lead: 无需装 JDK 或 Node，只需安装 Docker。默认拉取 GHCR 多架构预构建镜像，免本地编译。
+    lead: 准备 Git + Docker Compose，无需安装 JDK 或 Node。默认拉取 GHCR 多架构预构建镜像。
     steps:
       - title: 克隆并一键启动
         text: 直接拉取 GHCR 2.0.0 多架构镜像并完成数据库基线初始化；改源码可追加 --build 重建。
@@ -487,7 +500,7 @@ landing:
             note: 埋点 SDK 1.0.0
             link: /track/
           - text: ms-ui
-            note: 移动端 v1.1.5
+            note: 移动端 v1.1.6
             link: /uniappx/
           - text: mugsun-app
             note: 应用基座 2.0.0

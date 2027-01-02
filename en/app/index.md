@@ -2,6 +2,8 @@
 
 mugsun-app is a cross-platform mobile application starter built on uni-app x Vapor Mode and `ms-ui`. One standard TypeScript codebase targets five platforms.
 
+Open [Mugsun Start](https://start.mugsun.com), choose a full-stack or backend project and select **Include mobile app**. Download and unzip the project, then open `mobile/`. For a standalone app, choose `mobile-app`.
+
 The app has 12 pages, including 2 main-package tabs and 10 subpackage pages. The main package also registers one feedback dialog, `ms-feedback-dialog`, which is counted separately.
 
 ## Where to start
@@ -20,7 +22,7 @@ The app has 12 pages, including 2 main-package tabs and 10 subpackage pages. The
 | Item | Details |
 | --- | --- |
 | Engine & language | uni-app x Vapor Mode (Bytecode), standard TypeScript |
-| Component library | Bundles `ms-ui` `1.1.4` with `ms-kits` and `ms-webview` at `1.1.3`. See the [component docs](/en/uniappx/). |
+| Component library | Template pin `1.1.4`. Recommended target `ms-ui` `1.1.6`. Check the [bundled version and sync steps](/en/app/getting-started) before upgrading. See the [component docs](/en/uniappx/). |
 | Target platforms | iOS, Android, HarmonyOS NEXT (pending device QA), WeChat Mini Program, Web (H5) |
 | Backend adapters | Built-in `mock`, `rest` and `mugsun-boot` adapters; works without a backend |
 | Tooling runtime | Node.js 22.15+ for all CLI scaffolds, gates and the MCP server, zero npm dependencies |

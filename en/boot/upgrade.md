@@ -1,18 +1,16 @@
 # Upgrade guide
 
-This guide covers incremental migrations for `mugsun-boot` `1.1.0` and retains the `1.0.0` GA changes and instructions for early previews.
+Upgrade `mugsun-boot` to `v2.0.0` with JDK 25 for both builds and runtime. Keep existing volumes when upgrading a database that already has the `V1` baseline.
 
-## Upgrading from 1.0.0 to 1.1.0
+## Upgrade to v2.0.0
 
-All six primary database dialects add `V18` performance indexes and `V19` per-tenant audit chains. The PostgreSQL and MySQL tracking databases add `T5` performance indexes.
+1. Back up the primary and tracking databases, test a restore, and compare each migration history with the target release.
+2. Follow the primary SQL sequence `V1 → V18 → V19 → V20 → V21`. These scripts cover the baseline, indexes, per-tenant audit chains, GIS digests, and security and AI changes.
+3. With Flyway enabled, start the new build and let it apply pending migrations, including Java migrations such as `V17`. For openGauss, [run the pending SQL manually](#baseline-opengauss).
+4. If tracking is enabled, check `mugsun_track` separately. The PostgreSQL and MySQL scripts add indexes (`T5`), replay blocks (`T6`) and application-scoped identities (`T7`).
+5. Confirm successful migrations through `V21` and, if applicable, `T7`. Test sign-in and a read and write before resuming traffic.
 
-Flyway applies pending migrations on startup. On openGauss, run them manually in version order with `gsql`.
-
-### Additional migrations when deploying main
-
-After `v1.1.0`, the `main` branch adds `V20` for GIS layer digests and `V21` for security and AI fields in the primary database.
-
-The tracking database adds `T6` for replay blocks and `T7` for application-scoped identities. Use the migrations shipped with the target version and leave released scripts unchanged.
+A `v1.1.0` database already at `V19` needs only `V20` and `V21` for the primary SQL schema. Keep released scripts unchanged.
 
 ## Key 1.0.0 changes at a glance
 
@@ -28,7 +26,7 @@ The tracking database adds `T6` for replay blocks and `T7` for application-scope
 
 ## Single baseline `V1__baseline.sql` {#baseline}
 
-`1.0.0` uses `V1__baseline.sql` for all six primary database dialects and `T1__baseline.sql` for tracking. Java migrations include `V17` and `T4`. The `1.1.0` release adds `V18`, `V19`, and `T5`.
+Since `1.0.0`, all six primary SQL migration sets use `V1__baseline.sql`. The tracking baseline is `T1__baseline.sql`.
 
 From `1.0.0` onward, released baselines are frozen and all future schema changes ship as higher-numbered incremental migrations.
 
@@ -41,29 +39,33 @@ From `1.0.0` onward, released baselines are frozen and all future schema changes
 | Oracle 23c | `db/migration-oracle/V1__baseline.sql` | `-Poracle`, Flyway auto |
 | SQL Server 2022 | `db/migration-sqlserver/V1__baseline.sql` | `-Psqlserver`, Flyway auto |
 
-::: warning Pre-baseline development databases must be rebuilt
-Databases created before the baseline merge record legacy incremental versions and will fail Flyway validation (`Migration checksum mismatch`).
+::: details Pre-baseline development databases only · destructive reset
+A database created before the baseline merge can fail with `Migration checksum mismatch`. Export and verify the data first. For persistent deployments, migrate into a separate empty database and keep the original for rollback.
 
-Upgrade steps: back up data → recreate empty main and tracking DBs (for local Docker: `docker compose down -v && up -d`) → flush Redis → run `./mvnw clean` to remove stale scripts in `target/` before starting.
+**Danger** — `down -v` deletes project volumes, including database data. Run this only in a disposable local Compose project after checking the project and backups. Never run it in production or during a routine upgrade.
+
+```bash
+docker compose down -v && docker compose up -d
+```
+
+Run `./mvnw clean` from the repository root to remove stale migrations. Start the service to initialize the schema, restore the exported business data and verify row counts.
 :::
 
 ### openGauss {#baseline-opengauss}
 
-Community Flyway's PostgreSQL driver issues `SET ROLE` which openGauss rejects. This example installs `v1.1.0` in an empty `DBCOMPATIBILITY 'PG'` database. For an existing baseline, run only pending migrations.
+Community Flyway's PostgreSQL driver issues `SET ROLE` which openGauss rejects. This example installs `v2.0.0` in an empty `DBCOMPATIBILITY 'PG'` database. For an existing baseline, run only pending migrations.
+
+Set `DB_USER` to your database user first.
 
 ```bash
 for f in V1__baseline.sql V18__dba_perf_indexes.sql \
-         V19__tenant_audit_chain.sql; do
-  gsql -d mugsun -U <user> \
+         V19__tenant_audit_chain.sql V20__gis_feature_digest.sql \
+         V21__phase4_security_ai_hardening.sql; do
+  gsql -d mugsun -U "${DB_USER:?Set DB_USER}" \
     -f "mugsun-boot-core/src/main/resources/db/migration-og/${f}" \
-    -1 -v ON_ERROR_STOP=1
+    -1 -v ON_ERROR_STOP=1 || exit 1
 done
 ```
-
-When deploying `main`, run the following scripts next, in order.
-
-1. `V20__gis_feature_digest.sql` adds GIS layer digests.
-2. `V21__phase4_security_ai_hardening.sql` updates security and AI fields.
 
 The bundled PostgreSQL driver fails SCRAM auth on openGauss 6.0. Prepend `opengauss-jdbc:6.0.0` ahead of the default JAR while keeping a `jdbc:postgresql://...` URL:
 

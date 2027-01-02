@@ -87,7 +87,9 @@ export const tracker = createTracker({
 <section data-track-mask>Verified identity and payout account details</section>
 ```
 
-Set "Replay sample rate" to `0` in Integration to upload replays only when a session hits an `$error`, saving storage while preserving failure context.
+At a replay sample rate of `0`, only an error can trigger a replay upload. Earlier activity may already have left the buffer.
+
+The replay buffer defaults to **5 minutes or 10 MB**, whichever comes first. On page close, the SDK discards replay data beyond the **44 KB** tail budget.
 
 ## Default plugins
 
@@ -183,7 +185,7 @@ On true page unload (`pagehide`), there is no time to gzip: the remaining tail i
 
 Browsers budget roughly 64 KB total for unload requests and ordinary event flushing shares that quota, so replay caps its tail at 44 KB.
 
-Replays stay playable even when chunks are dropped: a full snapshot is taken every 3 minutes by default, and the player skips to the next snapshot after a gap (losing at most ~3 minutes).
+The player can resume at the next full snapshot after a missing chunk. Snapshots default to every 3 minutes. If later snapshots are also missing, the gap may be longer.
 
 The player header displays how many blocks are missing; missing opening chunks warn that the initial snapshot is absent, and gaps with no later snapshot warn that the tail is incomplete.
 

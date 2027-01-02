@@ -27,7 +27,7 @@ Data comes from `GET /api/system/workbench/overview`, organized across the conte
 
 ## Changelog card
 
-The header displays the current version from `package.json` `version` at build time (`1.0.0` in the GA release).
+The header displays the current version from `package.json` `version` at build time (`2.0.0` in the GA release).
 
 Below it are the latest 6 release entries ordered newest first with date, type, version, and title.
 
@@ -38,7 +38,7 @@ Below it are the latest 6 release entries ordered newest first with date, type, 
 | "View changelog ↗" | Opens `CHANGELOG.md` of `mugsun-pc` in a new tab |
 | Error message + "Retry" | API fetch failed; the current build version still displays normally |
 
-- Only three-part SemVer versions (such as `1.0.0`, optional `v` prefix) are compared; shorthand forms like `1.x` are skipped.
+- Only three-part SemVer versions (such as `2.0.0`, optional `v` prefix) are compared; shorthand forms like `2.x` are skipped.
 - The error ID shown on failure is the `X-Trace-Id` response header for backend log lookup; offline failures have no backend log entry.
 - Entries are maintained under "System Settings → Changelog" (`sys:changelog:manage`).
 - The card reads `GET /system/changelog/recent`, accessible to any signed-in user regardless of menu permissions or tenant plans.

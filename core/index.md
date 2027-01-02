@@ -8,6 +8,8 @@
 
 引入 `mugsun-bom` 后按需挑 Starter，所有默认 Bean 都支持同名覆盖；完整可运行后端见 [mugsun-boot](/boot/)。
 
+`mugsun-starter-web` **仅适用于 Spring MVC**。WebFlux 服务跳过它，按需选用 `trace` 和 `i18n`。
+
 ## 安装
 
 `2.0.0` 已发布到 Maven Central，需 JDK 25 LTS、Spring Boot `4.1.4` 与 Jackson `3.1.9`。
@@ -94,7 +96,7 @@ public class BookController {
 }
 ```
 
-超出 JavaScript 安全整数范围（±2^53）的 `Long` 与 `BigInteger` 会自动转为字符串，防止前端丢精度。
+超出 JavaScript 安全整数范围（`±(2^53 - 1)`）的 `Long` 与 `BigInteger` 会自动转为字符串，防止前端丢精度。
 
 常见异常由全局处理器统一拦截，无需在控制器重复捕获：
 
@@ -110,6 +112,19 @@ public class BookController {
 | 其他未捕获异常 | 500 | 500 |
 
 未捕获异常还会回调 `ErrorLogListener`。注册一个自定义 Bean 实现该接口，即可把异常落库。
+
+## 6 套 Starter 推荐组合
+
+先导入 `mugsun-bom`，再给下表中的短名加上 `mugsun-starter-` 前缀。
+
+| 场景 | 推荐组合 | 用途 |
+| --- | --- | --- |
+| Spring MVC 接口 | `web` + `doc` | 统一异常处理，生成 OpenAPI 文档 |
+| 读写分离的增删改查 | `mybatis` + `datasource` | 复用实体基类，按读写路由 |
+| 缓存定时任务结果 | `cache` + `lock` | 配合 Redis 缓存结果并跨节点互斥 |
+| 多语言 MVC 应用 | `web` + `i18n` | 按请求语言翻译提示 |
+| 服务间调用 | `http` + `trace` | 声明式客户端与链路追踪 |
+| 异步写入 | `tx` + `mq` | 按需开启 Outbox 并配置消息投递 |
 
 ## 19 个模块总览
 
@@ -252,7 +267,7 @@ boolean ran = lockTemplate.tryRun("job:log-clean", this::clean);
 
 ```properties
 用户不存在=User not found
-用户 {0} 不存在=User {0} does not exist
+用户\ {0}\ 不存在=User {0} does not exist
 ```
 
 控制器和校验注解照常写中文，带变量时用 `I18n.get`：

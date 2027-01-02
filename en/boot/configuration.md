@@ -2,6 +2,22 @@
 
 `mugsun-boot` `2.0.0` layers configuration across three files: fail-closed defaults in `application.yml`, profile overrides, and gitignored local overrides in `application-local.yml`.
 
+Boot supports **7 database products**, maintains **6 sets of primary SQL migrations**, and maps them to **4 dialect families**. [Choose a database in Mugsun Start](https://start.mugsun.com).
+
+## Minimal local configuration in 5 lines
+
+::: details Minimal local configuration in 5 lines parameters and examples
+
+For a local PostgreSQL instance with the default development account, run these in the shell where you start Boot. Adjust the database name and address as needed.
+
+```bash
+export SPRING_PROFILES_ACTIVE=dev
+export MUGSUN_DB_HOST=localhost
+export MUGSUN_DB_PORT=5432
+export MUGSUN_DB_NAME=mugsun
+export MUGSUN_REDIS_HOST=localhost
+```
+
 Later files override earlier ones, and environment variables or CLI flags always take top precedence:
 
 | File | Role |
@@ -11,6 +27,8 @@ Later files override earlier ones, and environment variables or CLI flags always
 | `config/application-local.yml` | Machine-local overrides (gitignored, loaded last so it overrides module defaults) |
 
 For keys not listed here, consult `mugsun-boot-core/src/main/resources/application*.yml`.
+
+:::
 
 ## Find settings by task
 
@@ -27,6 +45,8 @@ For keys not listed here, consult `mugsun-boot-core/src/main/resources/applicati
 | Minimal production launch | [Production](#production) |
 
 ## Local development
+
+::: details Local development parameters and examples
 
 Copy the example file to `config/application-local.yml` and edit as needed:
 
@@ -45,7 +65,11 @@ Run from the repository root. `mvn spring-boot:run` activates `dev` automaticall
 
 Under `dev`, an omitted `MUGSUN_SM4_KEY` persists to a local key file; see [Local development keys](/en/boot/crypto-keys#local-development).
 
+:::
+
 ## Data sources and cache
+
+::: details Data sources and cache parameters and examples
 
 Infrastructure and observability variables read under `prod`:
 
@@ -64,7 +88,11 @@ Infrastructure and observability variables read under `prod`:
 
 When overriding `jetcache.remote.default`, keep `type: redis.lettuce` and `broadcastChannel: mugsun` at the same YAML level—never write an empty map.
 
+:::
+
 ## Security and keys
+
+::: details Security and keys parameters and examples
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -93,13 +121,19 @@ See [Keys and encryption](/en/boot/crypto-keys) for formats and offline rotation
 
 Disabling GM/T in production triggers a startup guard; keep it enabled for compliance deployments.
 
+:::
+
 ## Audit log
+
+::: details Audit log parameters and examples
 
 | Property | Default | Description |
 | --- | --- | --- |
 | `mugsun.audit.anonymous-max-pending` | `64` | Max queued audit logs for unauthenticated requests; overflow drops with rate-limited WARN |
 
 Authenticated audit writes are never capped by the anonymous queue. Multi-instance hash-chain writes serialize on the chain-head row lock with a unique index preventing forks.
+
+:::
 
 ## Local file access
 
@@ -150,6 +184,8 @@ Overriding this list replaces all four defaults, so keep them when appending pat
 
 ## Optional modules
 
+::: details Optional modules parameters and examples
+
 | Variable | Default | Description |
 | --- | --- | --- |
 | `MUGSUN_GIS_ENABLED` | `true` | GIS module switch |
@@ -159,6 +195,8 @@ Overriding this list replaces all four defaults, so keep them when appending pat
 | `MUGSUN_IP2REGION_ENABLED` | `false` | Offline IP geolocation; see [IP location](#ip-location) |
 
 The three module flags accept only `true` or `false` (case-insensitive, no spaces); invalid values abort startup. See [Two layers of module switches](/en/guide/architecture#two-layers-of-module-switches).
+
+:::
 
 ## Knowledge base upload limits
 
@@ -202,6 +240,8 @@ mugsun:
 
 ## Self-registration
 
+::: details Self-registration parameters and examples
+
 | Property | Values & default | Description |
 | --- | --- | --- |
 | `mugsun.auth.register.mode` | `OFF` / `OPEN` / `APPROVAL` (prod `OFF`, dev `OPEN`) | `APPROVAL` is reserved and blocks startup |
@@ -214,7 +254,11 @@ When `OFF`, `POST /auth/register` returns 404 and the login page hides the link 
 
 The role assigned on registration is controlled by system parameter `security.register.register-role-code` (seeded as `user` in `V1__baseline.sql`).
 
+:::
+
 ## Human verification (behavioral captcha)
+
+::: details Human verification (behavioral captcha) parameters and examples
 
 Login, registration, forgot-password, and SMS code flows require the built-in 5-type behavioral captcha by default. See [Behavioral captcha](/en/boot/captcha) for full tuning:
 
@@ -223,6 +267,8 @@ Login, registration, forgot-password, and SMS code flows require the built-in 5-
 | `mugsun.captcha.enabled` | `true` | Global captcha switch |
 | `mugsun.captcha.store` | `redis` | `memory` is single-node dev only and fails startup in `prod` |
 | `mugsun.captcha.default-types` | All 5 types | Pool of challenge types when a tenant has no custom override |
+
+:::
 
 ## Social login
 
@@ -244,6 +290,8 @@ The admin console requires binding from a signed-in account, whereas mobile `cli
 
 ## IP location
 
+::: details IP location parameters and examples
+
 Offline IP geolocation for login logs is off by default. Download `ip2region_v4.xdb` from `lionsoul2014/ip2region` to a local server path before enabling:
 
 | Property | Environment variable | Default | Description |
@@ -253,14 +301,22 @@ Offline IP geolocation for login logs is off by default. Download `ip2region_v4.
 
 If the file is missing or unreadable, the backend logs an error and disables lookups without blocking startup.
 
+:::
+
 ## Serial numbers and default schema
+
+::: details Serial numbers and default schema parameters and examples
 
 | Property | Default | Description |
 | --- | --- | --- |
 | `mugsun.serial-number.provider` | `redis` | Generator engine: `redis` (atomic increment on shared Redis) or `db` (row lock) |
 | `mugsun.db.default-schema` | Empty | Dedicated business schema for KingbaseES, openGauss, or PostgreSQL (excludes `track_*`) |
 
+:::
+
 ## Startup guards and exemption switches
+
+::: details Startup guards and exemption switches parameters and examples
 
 Dangerous settings in production fail fast during startup.
 
@@ -282,6 +338,8 @@ Evaluated strictly from explicit `spring.profiles.active` (trimmed, lowercased):
 | `mugsun.crypto.gm-enabled` | `false` | `mugsun.crypto.i-understand-plaintext-passwords-rely-on-tls=true` |
 
 Even with the GM/T exemption enabled, `PlaintextPasswordTlsGate` still requires HTTPS (`request.isSecure()`) on login, register, password change, and reset endpoints (behind a proxy, pass `X-Forwarded-Proto` and set `server.forward-headers-strategy=native`).
+
+:::
 
 ## Production
 

@@ -1,17 +1,18 @@
 # 快速开始与项目初始化
 
-克隆 `mugsun-app` 后默认使用 `mock` 适配器，无需启动后端即可运行完整流程。
+默认使用 `mock` 适配器，无需启动后端即可运行完整流程。
+
+打开 [Mugsun Start](https://start.mugsun.com)，选全栈平台或单体后端，勾选「附带移动端」。下载解压后进入 `mobile/`。只需移动端可选 `mobile-app`。
 
 ## 准备环境
 
 - 安装 Node.js 22.15 或更高版本（用于门禁脚本、单测、脚手架与 MCP 服务）。
 - 安装 HBuilderX 5.38 或更高版本（建议 5.39+，用于编译运行蒸汽模式工程）。
 
-## 克隆并运行体检
+## 运行体检
 
 ```bash
-# mugsun-app 仓库暂未公开，获取工程后进入目录执行体检
-cd mugsun-app
+# 在移动端工程根目录执行
 npm run doctor
 npm run check:all
 ```
@@ -71,7 +72,7 @@ npm run init:app -- \
 
 ## 同步上游组件库与校验锁文件
 
-仓库内置 `ms-ui` `1.1.4`，`ms-kits` 和 `ms-webview` 均为 `1.1.3`。
+模板锁定版本 `1.1.4`，建议同步到 `ms-ui` `1.1.6`。请先核对 `uni_modules/ms-ui/package.json`。
 
 `uni_modules/.ms-ui-sync.json` 记录了 385 个文件的 SHA-256 哈希，防止误改组件源码。
 

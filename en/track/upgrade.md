@@ -19,7 +19,17 @@ A freshly created `1.0.0` database is ready on startup and needs no backfill or 
 
 For SDK `1.0.0` privacy defaults and strict masking presets, see [Privacy](/en/track/privacy#strict-masking).
 
+## Browser queue upgrade and delivery limits
+
+IndexedDB (IDB) v3 keeps queued events in sequence by indexing `app_key` and `seq`. Close tabs running the old SDK if the upgrade is blocked. Clearing site storage deletes pending events.
+
+The default queue holds at most **500 events for up to 24 hours**. Overflow evicts the oldest events. Expired events are discarded.
+
+The replay buffer defaults to **5 minutes or 10 MB**, whichever comes first. On page close, the SDK discards replay data beyond the **44 KB** tail budget.
+
 ## 1.0.0 single baseline and connection requirements
+
+The server requires a separate `mugsun_track` database on **PostgreSQL or MySQL 8**. For other primary databases, configure a supported tracking data source separately before enabling tracking.
 
 At startup, `TrackFlywayConfig` automatically ensures the isolated `mugsun_track` database exists and runs the single-baseline migration for its dialect:
 
@@ -27,6 +37,8 @@ At startup, `TrackFlywayConfig` automatically ensures the isolated `mugsun_track
 | --- | --- | --- |
 | PostgreSQL (primary) | `db/track/migration/T1__baseline.sql` + Java migration `T4__track_event_timeline_index_partitions` | `track_event` partitioned monthly; T4 attaches timeline indexes on empty partitions outside a transaction |
 | MySQL 8 | `db/track/migration-mysql/T1__baseline.sql` | 17 equivalent non-partitioned tables with composite indexes; PG partition DDL and T4 are skipped automatically |
+
+With Boot `v2.0.0`, verify that migrations also reach `T5` (indexes), `T6` (replay blocks) and `T7` (application-scoped identities). Keep the existing baseline.
 
 - PostgreSQL tracking connections must connect directly or via PgBouncer in **session mode**. Concurrent multi-node startups wait on the Flyway lock for up to ~10 minutes.
 - Setting `mugsun.track.flyway-enabled=false` skips auto-creation and migration; pre-create the database and run the matching `T1__baseline.sql` manually.

@@ -5,6 +5,14 @@ description: 了解 mugsun 2.0.0 的定位、对比常见后台模板的工程�
 
 # 介绍
 
+## 30 秒选路 {#30-秒选定你的上手路线}
+
+- **马上体验**。打开[在线演示](/demo)，或用 Git + Docker Compose [在本机启动](/guide/getting-started)。
+- **创建工程**。用[项目生成器](/start/)创建工程，或[从源码启动](/guide/getting-started#本地开发)。
+- **AI 辅助开发**。安装 [Mugsun Skills](/guide/ai-workflow)，让 AI 先给方案，确认后再改代码。
+
+## Mugsun 能帮你做什么
+
 大多数中后台项目启动前都要花几周拼装权限、多租户、工作流、埋点与国密加密。
 
 mugsun 2.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与管理后台配套交付。
@@ -35,7 +43,7 @@ mugsun 2.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 | [mugsun-cloud](/cloud/) | 自治领域微服务版（6 核心 + 4 可选，8 物理分库） | `main` | Spring Cloud、Nacos 3、Outbox、K8s |
 | [mugsun-pc](/pc/) | 管理后台（103 个实测页面，含云治理驾驶舱） | `2.0.0` | Vue 3、Vite 7、Element Plus |
 | [@mugsun/track-web](/track/) | 浏览器埋点 SDK（npm） | `1.0.0` | TypeScript、IndexedDB、rrweb |
-| [ms-ui](/uniappx/) | uni-app x 组件库（137 核心 + 6 合规 + 8 扩展，共 151） | `v1.1.5` | uni-app x 蒸汽模式、uvue、TypeScript |
+| [ms-ui](/uniappx/) | 151 个公开组件（140 个主组件 + 8 个伴生子组件 + 3 个兼容组件） | `v1.1.6` | uni-app x 蒸汽模式、uvue、TypeScript |
 | [mugsun-app](/app/) | 跨端移动应用基座（12 个业务页，含 2 个 Tab） | `2.0.0` | uni-app x 蒸汽模式、`ms-ui`、TypeScript |
 | [mugsun-core](/core/) | 后端公共 BOM 与 17 套 Starter（含读写分离） | `2.0.0` | Maven Central（`com.mugsun`，JDK 25） |
 | [mugsun-start](/start/) | 项目生成器（规格单与 CLI） | `2.0.0` | JDK 25、Spring Boot 4、Vue 3 |
@@ -56,13 +64,10 @@ mugsun 2.0.0 把这些刚需收口到同一套 MIT 开源仓库里，后端与�
 
 各仓库职责与开关细节见[架构](/guide/architecture)。
 
-## 30 秒选定你的上手路线
+## 更多评估与开发路线
 
 | 你现在的目标 | 直接走这里 | 预计耗时 |
 | --- | --- | --- |
-| 不装 JDK/Node，先看完整管理后台 | [快速开始（Docker）](/guide/getting-started) | 5 分钟 |
-| 让 AI 预览采购单接口和页面 | [AI 优先的全栈开发](/guide/ai-workflow) | 安装约 1 分钟 |
-| 本地跑起源码并写第一个业务接口 | [快速开始（源码启动）](/guide/getting-started#本地开发) | 10 分钟 |
 | 做技术选型评审、看千万级压测实证 | [性能压测基准](/guide/benchmark) | 3 分钟 |
 | 确认国产库、ARM64 与等保合规细节 | [信创与多数据库](/guide/xinchuang) · [安全与工程质量](/guide/security) | 5 分钟 |
 | 零安装体验跨端移动端组件库 | [在线演示](/demo#ms-ui) | 1 分钟 |

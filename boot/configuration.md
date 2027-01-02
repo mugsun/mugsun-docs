@@ -2,6 +2,22 @@
 
 `mugsun-boot` `2.0.0` 按三层叠加配置：默认走安全闭环，环境按 profile，本机放 `application-local.yml`。
 
+Boot 支持 **7 种数据库产品**，维护 **6 套主库 SQL 迁移体系**，适配 **4 个方言族**。[在 Mugsun Start 选型](https://start.mugsun.com)。
+
+## 5 行最小可用配置
+
+::: details 5 行最小可用配置参数与示例
+
+本机已启动 PostgreSQL 且使用默认开发账号时，在启动 Boot 的终端执行以下配置。按实际情况调整库名和地址。
+
+```bash
+export SPRING_PROFILES_ACTIVE=dev
+export MUGSUN_DB_HOST=localhost
+export MUGSUN_DB_PORT=5432
+export MUGSUN_DB_NAME=mugsun
+export MUGSUN_REDIS_HOST=localhost
+```
+
 记住优先级即可快速定位任何配置项（后加载覆盖前者，环境变量与命令行参数最高）：
 
 | 文件 | 作用 |
@@ -11,6 +27,8 @@
 | `config/application-local.yml` | 本机覆盖文件（不入库、排在 import 最后，可覆盖模块配置） |
 
 未列出的细节键以 `mugsun-boot-core/src/main/resources/application*.yml` 为准。
+
+:::
 
 ## 按场景找配置
 
@@ -27,6 +45,8 @@
 | 生产部署最小环境变量 | [生产环境](#生产环境) |
 
 ## 本地开发
+
+::: details 本地开发参数与示例
 
 复制示例文件到 `config/application-local.yml` 后按需调整：
 
@@ -47,7 +67,11 @@ cp config/application-local.yml.example config/application-local.yml
 
 `dev` 下缺 `MUGSUN_SM4_KEY` 会自动写入本地密钥文件，详见[本地开发密钥](/boot/crypto-keys#本地开发)。
 
+:::
+
 ## 数据源与缓存
+
+::: details 数据源与缓存参数与示例
 
 下表为 `prod` profile 读取的基础设施与可观测环境变量：
 
@@ -68,7 +92,11 @@ cp config/application-local.yml.example config/application-local.yml
 
 同级还须保留 `broadcastChannel: mugsun`，切勿写入空映射。
 
+:::
+
 ## 安全与密钥
+
+::: details 安全与密钥参数与示例
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
@@ -97,13 +125,19 @@ cp config/application-local.yml.example config/application-local.yml
 
 生产环境关闭国密会触发启动守卫拒绝启动，等保与密评场景务必保持开启。
 
+:::
+
 ## 审计日志
+
+::: details 审计日志参数与示例
 
 | 配置项 | 默认 | 说明 |
 | --- | --- | --- |
 | `mugsun.audit.anonymous-max-pending` | `64` | 未登录请求操作日志最大排队数，超出丢弃并限频告警 |
 
 已登录请求的操作日志不受匿名队列限制。多实例写入哈希链时通过链头行锁与唯一索引防分叉，无需额外配置。
+
+:::
 
 ## 本地文件访问
 
@@ -162,6 +196,8 @@ mugsun:
 
 ## 可选模块
 
+::: details 可选模块参数与示例
+
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `MUGSUN_GIS_ENABLED` | `true` | GIS 模块开关 |
@@ -171,6 +207,8 @@ mugsun:
 | `MUGSUN_IP2REGION_ENABLED` | `false` | 离线 IP 归属地解析，见 [IP 归属地](#ip-归属地) |
 
 三个业务模块变量仅接受 `true` 或 `false`（不区分大小写且无空格），非法值直接阻断启动，详见[可选模块](/guide/architecture#可选模块)。
+
+:::
 
 ## 知识库资料上传上限
 
@@ -219,6 +257,8 @@ mugsun:
 
 ## 自助注册
 
+::: details 自助注册参数与示例
+
 | 配置项 | 取值与默认 | 说明 |
 | --- | --- | --- |
 | `mugsun.auth.register.mode` | `OFF` / `OPEN` / `APPROVAL`（生产默认 `OFF`，开发默认 `OPEN`） | `APPROVAL` 为预留值，设为它拒绝启动 |
@@ -233,7 +273,11 @@ mugsun:
 
 注册赋予的角色由参数 `security.register.register-role-code` 决定（基线默认 `user`）。
 
+:::
+
 ## 安全验证（行为验证码）
+
+::: details 安全验证（行为验证码）参数与示例
 
 登录、注册、忘记密码与发送短信验证码默认启用内置五题型行为验证码，常用配置如下，完整说明见[行为验证码](/boot/captcha)：
 
@@ -242,6 +286,8 @@ mugsun:
 | `mugsun.captcha.enabled` | `true` | 全局行为验证码开关 |
 | `mugsun.captcha.store` | `redis` | `memory` 仅限单机开发，`prod` 下启动失败 |
 | `mugsun.captcha.default-types` | 五题型全开 | 租户未单独设定时随机抽题的范围 |
+
+:::
 
 ## 社交登录
 
@@ -265,6 +311,8 @@ mugsun:
 
 ## IP 归属地
 
+::: details IP 归属地参数与示例
+
 登录日志的离线 IP 归属地默认关闭。
 
 开启前先从 `lionsoul2014/ip2region` 下载 `ip2region_v4.xdb` 放至服务器本地目录：
@@ -276,14 +324,22 @@ mugsun:
 
 文件缺失或损坏时仅记错误日志并停用解析，不阻塞应用启动。
 
+:::
+
 ## 单号与默认 Schema
+
+::: details 单号与默认 Schema参数与示例
 
 | 配置项 | 默认 | 说明 |
 | --- | --- | --- |
 | `mugsun.serial-number.provider` | `redis` | 单号引擎：`redis`（原子自增、多实例共用同 Redis）或 `db`（行锁） |
 | `mugsun.db.default-schema` | 空 | 为金仓、openGauss、PostgreSQL 业务表统一指定独立 schema（`track_*` 除外） |
 
+:::
+
 ## 启动守卫与豁免开关
+
+::: details 启动守卫与豁免开关参数与示例
 
 生产环境检测到高危配置时，启动阶段 fail-fast 直接拒绝启动。
 
@@ -307,6 +363,8 @@ mugsun:
 关闭国密并启用豁免后，`PlaintextPasswordTlsGate` 仍强制登录、注册、改密走 HTTPS。
 
 反代场景需传 `X-Forwarded-Proto` 并配 `server.forward-headers-strategy=native`。
+
+:::
 
 ## 生产环境
 

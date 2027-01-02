@@ -86,7 +86,7 @@ Filter all 103 application routes by database engine, scale, module, or keyword 
 
 <BenchmarkExplorer lang="en" />
 
-The L3 (10M-row) median P95 heatmap across all 11 business modules is shown below.
+The L3 (10M-row) upper-median P95 heatmap across all 14 business modules is shown below.
 
 <BenchmarkCharts section="heatmap" />
 
@@ -144,7 +144,7 @@ A `10.28`-minute soak run on L3 PostgreSQL 16 with `-Djdk.tracePinnedThreads=ful
 <BenchmarkCharts section="soak" />
 
 - Completed `61,806` requests at `100.47 QPS` (`P50 16.69 ms`, `P95 228.52 ms`, `0%` errors).
-- Across 39 samples, JVM heap recycled in a clean `150.80–733.24 MB` sawtooth with no leak and `0` pinned virtual threads.
+- Across 39 samples, JVM heap recycled in a `150.80–733.24 MB` sawtooth with no leak observed and no pinned virtual threads recorded.
 - Headless Chrome inspected 6 large tables across L1, L2, and L3 with `0` console errors and `0` page errors.
 - Warm route-switch TTI remained `17–46 ms` with JS Heap steady at `40.55–53.70 MB`.
 

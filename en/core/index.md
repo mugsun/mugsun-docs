@@ -6,6 +6,8 @@ Instead of copy-pasting response wrappers, global error handlers, 64-bit safe JS
 
 Every auto-configured bean can be overridden with your own bean. For the complete runnable backend built on top of it, see [Backend overview](/en/boot/).
 
+`mugsun-starter-web` requires **Spring MVC**. For WebFlux, omit it and select `trace` and `i18n` as needed.
+
 ## Installation
 
 The `2.0.0` GA release is published on Maven Central for Spring Boot `4.1.4` and Jackson `3.1.9`, requiring JDK 25 LTS and Maven 3.9+.
@@ -92,7 +94,7 @@ A successful response uses the unified `R<T>` envelope:
 }
 ```
 
-`Long` and `BigInteger` values outside JavaScript's safe integer range (±2^53) serialize as strings so IDs never lose precision in the browser.
+`Long` and `BigInteger` values outside JavaScript's safe integer range (`±(2^53 - 1)`) serialize as strings so IDs never lose precision in the browser.
 
 Common failures are handled globally without boilerplate in controllers:
 
@@ -108,6 +110,19 @@ Common failures are handled globally without boilerplate in controllers:
 | Any other uncaught exception | 500 | 500 |
 
 Uncaught exceptions also notify `ErrorLogListener`. Register a bean implementing this interface to persist error logs in your own store.
+
+## Six Starter combinations
+
+Import `mugsun-bom` first. Add the `mugsun-starter-` prefix to each short name below.
+
+| Scenario | Starters | What you get |
+| --- | --- | --- |
+| Spring MVC API | `web` + `doc` | Exception handling and OpenAPI |
+| CRUD with read replicas | `mybatis` + `datasource` | Entity base class and read routing |
+| Cached jobs | `cache` + `lock` | Cached results and mutual exclusion across nodes with Redis |
+| Multilingual MVC application | `web` + `i18n` | Messages selected by request language |
+| Remote calls | `http` + `trace` | Declarative clients and trace propagation |
+| Asynchronous writes | `tx` + `mq` | Enable the outbox and configure message delivery explicitly |
 
 ## All 19 modules
 
@@ -248,7 +263,7 @@ Create `src/main/resources/i18n/messages_en.properties` mapping source phrases t
 
 ```properties
 用户不存在=User not found
-用户 {0} 不存在=User {0} does not exist
+用户\ {0}\ 不存在=User {0} does not exist
 ```
 
 Controllers and validation annotations stay readable, and parameterized messages use `I18n.get`:

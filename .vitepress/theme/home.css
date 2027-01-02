@@ -1349,9 +1349,15 @@ html:not(.dark) .ms-home .hud-pos {
     padding: 0 9px;
   }
 
-  .ms-home .con-tab .no,
-  .ms-home .con-demo {
+  .ms-home .con-tab .no {
     display: none;
+  }
+
+  .ms-home .con-demo {
+    flex: none;
+    padding-right: 6px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .ms-home .con-body {
@@ -1405,9 +1411,90 @@ html:not(.dark) .ms-home .hud-pos {
   }
 }
 
+.ms-home .skills-band {
+  border-block: 1px solid var(--line);
+  background: linear-gradient(105deg, rgba(249, 144, 31, 0.1), transparent 70%);
+}
+
+.ms-home .skills-inner,
+.ms-home .skills-install,
+.ms-home .win-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ms-home .skills-inner {
+  flex-wrap: wrap;
+  padding-block: 20px;
+}
+
+.ms-home #skills-title {
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+}
+
+.ms-home #skills-title span,
+.ms-home .list-toggle span {
+  color: var(--sun);
+}
+
+.ms-home .skills-inner p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.ms-home .skills-inner p span {
+  display: inline-block;
+  color: var(--faint);
+}
+
+.ms-home .skills-install {
+  min-width: 0;
+  padding: 8px 12px;
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
+
+.ms-home .skills-install code {
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.ms-home .skills-install button,
+.ms-home #win-pause {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ms-home #win-error:not(:empty) {
+  position: absolute;
+  inset: auto 12px 12px;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.ms-home .list-toggle {
+  margin-top: 8px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ms-home .list-toggle span {
+  margin-left: 6px;
+}
+
+.ms-home .feat-grid:not(.show-demos) .fx {
+  display: none;
+}
+
 .ms-home .sec {
   position: relative;
-  padding: 136px 0;
+  padding: 44px 0;
   scroll-margin-top: 20px;
 }
 
@@ -1488,7 +1575,7 @@ html:not(.dark) .ms-home .hud-pos {
 }
 
 .ms-home .facts-row li {
-  padding: 38px 28px 46px 0;
+  padding: 24px 28px 28px 0;
 }
 
 .ms-home .facts-row li + li {
@@ -1580,7 +1667,7 @@ html:not(.dark) .ms-home .hud-pos {
 /* ---------- the product, in a window ---------- */
 
 .ms-home .win {
-  padding-top: 128px;
+  padding-top: 44px;
   overflow: hidden;
 }
 
@@ -1592,7 +1679,7 @@ html:not(.dark) .ms-home .hud-pos {
 }
 
 .ms-home .win-list {
-  margin-top: 36px;
+  margin-top: 20px;
   border-top: 1px solid var(--line);
 }
 
@@ -1605,7 +1692,7 @@ html:not(.dark) .ms-home .hud-pos {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
   width: 100%;
-  padding: 13px 0;
+  padding: 9px 0;
   border: 0;
   text-align: left;
   cursor: pointer;
@@ -1654,7 +1741,7 @@ html:not(.dark) .ms-home .hud-pos {
 }
 
 .ms-home .win-tab[aria-selected='true'] {
-  padding: 17px 0 19px;
+  padding: 12px 0 14px;
 }
 
 .ms-home .win-tab[aria-selected='true'] .tx {
@@ -1823,7 +1910,7 @@ html:not(.dark) .ms-home .hud-pos {
   background: var(--well);
 }
 
-.ms-home .win-view img {
+.ms-home #win-images img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1837,12 +1924,12 @@ html:not(.dark) .ms-home .hud-pos {
     transform 0.9s var(--ease);
 }
 
-.ms-home .win-view img.on {
+.ms-home #win-images img.on {
   opacity: 1;
   transform: none;
 }
 
-.ms-home .win-view img.leave {
+.ms-home #win-images img.leave {
   transform: none;
 }
 
@@ -1891,7 +1978,7 @@ html:not(.dark) .ms-home .hud-pos {
   background: var(--surface);
 }
 
-.ms-home .win-view img.contain {
+.ms-home #win-images img.contain {
   padding: 3.4%;
   object-fit: contain;
   object-position: center;
@@ -2392,7 +2479,7 @@ html:not(.dark) .ms-home .hud-pos {
 
 .ms-home .cta-band {
   position: relative;
-  padding: 150px 0 330px;
+  padding: 54px 0 126px;
   overflow: hidden;
   text-align: center;
   color: var(--ink);
@@ -2421,7 +2508,7 @@ html:not(.dark) .ms-home .hud-pos {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 300px;
+  height: 114px;
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image: radial-gradient(58% 150% at var(--sx) 100%, #000 18%, transparent 76%);
@@ -2431,7 +2518,7 @@ html:not(.dark) .ms-home .hud-pos {
 
 .ms-home .horizon i {
   position: absolute;
-  top: 150px;
+  top: 62px;
   left: 50%;
   width: 4200px;
   height: 4200px;
@@ -2449,7 +2536,7 @@ html:not(.dark) .ms-home .hud-pos {
 
 .ms-home .foot {
   position: relative;
-  padding-top: 56px;
+  padding-top: 36px;
   overflow: hidden;
   color: var(--ink);
   background: var(--bg);
@@ -2506,7 +2593,7 @@ html:not(.dark) .ms-home .hud-pos {
 .ms-home .foot-legal {
   display: flex;
   justify-content: space-between;
-  margin-top: 64px;
+  margin-top: 28px;
   font-size: 13px;
   color: var(--faint);
 }
@@ -2563,7 +2650,7 @@ html:not(.dark) .ms-home .hud-pos {
 
 @media (max-width: 1180px) {
   .ms-home .sec {
-    padding: 96px 0;
+    padding: 36px 0;
   }
 
   .ms-home .facts-row {
@@ -2597,7 +2684,7 @@ html:not(.dark) .ms-home .hud-pos {
 
 @media (max-width: 640px) {
   .ms-home .sec {
-    padding: 72px 0;
+    padding: 28px 0;
   }
 
   .ms-home .fact-v b {
@@ -2642,7 +2729,7 @@ html:not(.dark) .ms-home .hud-pos {
   }
 
   .ms-home .cta-band {
-    padding: 96px 0 220px;
+    padding: 40px 0 116px;
   }
 
   .ms-home .foot-grid {
@@ -2705,7 +2792,7 @@ html:not(.dark) .ms-home .hud-pos {
 .ms-home .feat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 64px;
+  margin-top: 26px;
   border-top: 1px solid var(--line);
 }
 
@@ -2722,7 +2809,7 @@ html:not(.dark) .ms-home .hud-pos {
   position: relative;
   display: block;
   height: 100%;
-  padding: 34px 32px 40px;
+  padding: 18px 32px 22px;
 }
 
 .ms-home .feat-grid > li:nth-child(3n + 1) .feat {
@@ -3253,7 +3340,7 @@ html:not(.dark) .ms-home .hud-pos {
 /* ---------- the repositories, as an index ---------- */
 
 .ms-home .repo-list {
-  margin-top: 64px;
+  margin-top: 26px;
   border-top: 1px solid var(--line);
 }
 
@@ -3263,7 +3350,7 @@ html:not(.dark) .ms-home .hud-pos {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.2fr) 148px;
   gap: 8px 40px;
   align-items: center;
-  padding: 26px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -3387,7 +3474,7 @@ html:not(.dark) .ms-home .hud-pos {
 /* ---------- where to start reading: pick a route, get three stops ---------- */
 
 .ms-home .route {
-  margin-top: 64px;
+  margin-top: 26px;
 }
 
 .ms-home .route-tabs {
@@ -3438,7 +3525,7 @@ html:not(.dark) .ms-home .hud-pos {
 }
 
 .ms-home .route-panel {
-  padding-top: 40px;
+  padding-top: 22px;
 }
 
 .ms-home .route-text {
@@ -3452,7 +3539,7 @@ html:not(.dark) .ms-home .hud-pos {
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--stops, 3), minmax(0, 1fr));
-  margin-top: 40px;
+  margin-top: 22px;
 }
 
 /* the track, and the light that runs along it when a route is picked */
@@ -3611,7 +3698,7 @@ html:not(.dark) .ms-home .hud-pos {
 @media (max-width: 700px) {
   .ms-home .feat-grid {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 44px;
+    margin-top: 20px;
   }
 
   .ms-home .feat-grid > li:nth-child(n) {
@@ -3619,7 +3706,7 @@ html:not(.dark) .ms-home .hud-pos {
   }
 
   .ms-home .feat-grid > li:nth-child(n) .feat {
-    padding: 28px 0 32px;
+    padding: 14px 0 18px;
   }
 
   .ms-home .fx {
@@ -3629,7 +3716,7 @@ html:not(.dark) .ms-home .hud-pos {
 
   .ms-home .repo-list,
   .ms-home .route {
-    margin-top: 44px;
+    margin-top: 20px;
   }
 
   .ms-home .repo-name {

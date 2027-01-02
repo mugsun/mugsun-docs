@@ -39,7 +39,7 @@ const WIN_SECONDS = 7
  * @param {HTMLElement} root the .ms-home element
  * @param {{
  *   dark: boolean,
- *   ui: { copy: string, copied: string, copyFailed: string },
+ *   ui: { copy: string, copied: string, copyFailed: string, pause: string, resume: string, loadError: string },
  *   shots: { path: string, light: string, dark?: string, alt: string, contain?: boolean, link?: string }[],
  *   mods: { names: Record<string, string>, cmd: string, cmdRun: string, notes: Record<string, string>, comments: Record<string, string> },
  *   term: { c?: string, cmd?: string, step: number }[]
@@ -162,14 +162,16 @@ export function mountSections(root, opts) {
   const tabs = $$('.win-tab', win)
   const winMain = $('.win-main')
   const frame = $('#win-frame')
-  const layers = $$('#win-view img')
+  const images = $('#win-images')
+  const error = $('#win-error')
+  const pause = $('#win-pause')
   const pathEl = $('#win-path')
   const docEl = $('#win-doc')
   const themeBtns = $$('#win-theme button')
 
   let cur = 0
   let theme = opts.dark ? 'dark' : 'light'
-  let front = 0
+  let front = null
   let swapNo = 0
   let winVisible = false
   let winHover = false
@@ -177,6 +179,22 @@ export function mountSections(root, opts) {
   let winElapsed = 0
   let winLast = 0
   let winLivePaused = false
+  let winPaused = reduced
+
+  function updatePauseLabel() {
+    pause.textContent = winPaused || winLivePaused ? opts.ui.resume : opts.ui.pause
+  }
+
+  pause.addEventListener('click', () => {
+    winPaused = !(winPaused || winLivePaused)
+    if (!winPaused) {
+      winHold = 0
+      winElapsed = 0
+      if (winLivePaused) show(cur + 1, false)
+    }
+    updatePauseLabel()
+  })
+  updatePauseLabel()
 
   // a shot without a dark version is shown light (unless it is a live H5 demo supporting both)
   const toneOf = (i) => (theme === 'dark' && (shots[i].dark || shots[i].liveDemo) ? 'dark' : 'light')
@@ -186,28 +204,44 @@ export function mountSections(root, opts) {
     const shot = shots[i]
     const src = srcOf(i)
     const no = ++swapNo
-    const probe = new Image()
+    error.textContent = ''
+    const onError = () => {
+      if (dead || no !== swapNo) return
+      error.textContent = opts.ui.loadError
+    }
+    if (!src) return onError()
+    if (front?.getAttribute('src') === src) return
+
+    // Mount the decoded image itself. A failed or superseded request never replaces the front image.
+    const probe = new Image(2880, 1800)
+    probe.alt = shot.alt
+    probe.decoding = 'async'
+    probe.classList.toggle('contain', !!shot.contain)
     const done = () => {
       if (dead || no !== swapNo) return
-      const old = layers[front]
-      const next = layers[1 - front]
-      if (old.getAttribute('src') === src) return
-      next.classList.remove('leave')
-      next.src = src
-      next.alt = shot.alt
-      next.classList.toggle('contain', !!shot.contain)
+      images.append(probe)
       requestAnimationFrame(() => {
-        if (no !== swapNo) return
-        old.classList.add('leave')
-        old.classList.remove('on')
-        next.classList.add('on')
-        front = 1 - front
-        setTimeout(() => old.classList.remove('leave'), 620)
+        if (dead || no !== swapNo) {
+          probe.remove()
+          return
+        }
+        const old = front
+        if (old) {
+          old.classList.add('leave')
+          old.classList.remove('on')
+          old.alt = ''
+          setTimeout(() => old.remove(), 620)
+        }
+        probe.classList.add('on')
+        front = probe
       })
     }
+    if (!probe.decode) {
+      probe.onload = done
+      probe.onerror = onError
+    }
     probe.src = src
-    if (probe.decode) probe.decode().then(done, done)
-    else probe.onload = done
+    if (probe.decode) probe.decode().then(done, onError)
   }
 
   function show(i, byUser) {
@@ -233,7 +267,8 @@ export function mountSections(root, opts) {
     swap(cur)
     winElapsed = 0
     if (byUser) winHold = performance.now() + 12000
-    new Image().src = srcOf((cur + 1) % shots.length)
+    const nextSrc = srcOf((cur + 1) % shots.length)
+    if (nextSrc) new Image().src = nextSrc
   }
 
   tabs.forEach((t, k) => t.addEventListener('click', () => show(k, true)))
@@ -260,7 +295,7 @@ export function mountSections(root, opts) {
     const dt = Math.min(0.1, (t - winLast) / 1000)
     winLast = t
     if (dead || !winVisible) return
-    if (!winHover && !winLivePaused && !reduced && t > winHold) {
+    if (!winHover && !winLivePaused && !winPaused && t > winHold) {
       winElapsed += dt
       if (winElapsed >= WIN_SECONDS) show(cur + 1, false)
     }
@@ -270,6 +305,7 @@ export function mountSections(root, opts) {
 
   function setLivePaused(on) {
     winLivePaused = Boolean(on)
+    updatePauseLabel()
     frame.classList.toggle('is-live', winLivePaused)
     if (winLivePaused) {
       frame.style.setProperty('--rx', '0deg')
@@ -427,7 +463,7 @@ export function mountSections(root, opts) {
     renderMods(true)
   })
 
-  $$('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText($(`#${b.dataset.copy}`).dataset.copy, b)))
+  $$('button[data-copy]').forEach((b) => b.addEventListener('click', () => copyText($(`#${b.dataset.copy}`).dataset.copy, b)))
 
   /* ----- three commands, typed out ----- */
 

@@ -2,7 +2,7 @@
 
 The admin console ships an OpenLayers 2D map and Cesium 3D globe workspace for sketching, layer management, ellipsoidal spatial analysis and reusable Vue map components.
 
-This page covers the module pages, your first map workflow, Vue component reuse, ellipsoidal meter accuracy and module switches.
+In `mugsun-pc` `2.0.0`, start by [drawing and saving a scene](#draw-your-first-map). For distance and area calculations, check [accuracy](#metric-accuracy) and [geographic limits](#metric-limits).
 
 ![The Map page, with drawing tools on the left and the scene, search and basemap controls on top](/screenshots/gis/gis-workspace.png)
 
@@ -157,6 +157,8 @@ Buffer, distance, area and length are all measured in meters on the ground, on t
 - Only the platform super admin can use `engine=java`. For anyone else the request returns 403.
 - With `engine=java`, the analysis API does not hand off to the layer query and analyzes the whole input in memory.
 
+:::: details Java calculations, error tables and earlier versions
+
 ### How the Java path computes
 
 The Java path is built on GeographicLib and JTS. The edge between two vertices is treated as a geodesic on the WGS84 ellipsoid.
@@ -210,9 +212,13 @@ Earlier versions computed meters on the Web Mercator plane without a latitude co
 A 500 m buffer in Beijing was really about 383 m, and at 72°N only about 31%. See the table above for accuracy after upgrading.
 :::
 
+::::
+
 ## Special cases and limits {#metric-limits}
 
 The polar regions and the area around the 180° meridian are computed as usual, with no latitude limit. Only two kinds of features cannot be computed, and the page then says that n features were skipped.
+
+::: details Skipped features, antimeridian crossings, polar regions and geodesic edges
 
 ### The two kinds of features that cannot be computed {#skipped}
 
@@ -301,6 +307,8 @@ RFC 7946 treats the edge between two vertices as a straight line in longitude/la
 - Nearest neighbor on the PostGIS path is approximate. It takes candidates by planar longitude/latitude distance, then re-sorts them by `geography` distance.
 - The number of candidates is 10 times the result count, at least 100 and at most 10,000.
 - At high latitudes and in dense layers, the truly nearest feature may fall outside the candidates.
+
+:::
 
 ### The column and index in the database {#migration}
 

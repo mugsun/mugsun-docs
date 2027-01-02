@@ -2,6 +2,16 @@
 
 Send your first event from any frontend project in five minutes and confirm live ingestion and privacy masking. If nothing arrives, diagnose it with the second half of this page.
 
+## Install the SDK
+
+From the frontend project root, run the following command. See [Installation and initialization](/en/track/install) for other package managers and entry points.
+
+```bash
+pnpm add @mugsun/track-web
+```
+
+The server requires a separate `mugsun_track` database on **PostgreSQL or MySQL 8**. For other primary databases, configure a supported tracking data source separately before enabling tracking.
+
 ## Before you start
 
 - The backend is running with tracking enabled (on by default unless `MUGSUN_TRACK_ENABLED=false`).

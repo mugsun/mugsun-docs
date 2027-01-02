@@ -53,7 +53,7 @@ export default {
     // D1: legacy /ms-ui/* (and /en/ms-ui/*) → /uniappx/* (GitHub Pages has no server 301s)
     const legacy = (p: string) =>
       p.replace(
-        /^(\/(?:en\/)?)ms-ui(\/|\.html|$)/,
+        /^(\/(?:en\/)?)ms-ui(\/|(?:\.html)?(?=[?#]|$))/,
         (_m, pre, rest) => `${pre}uniappx${rest === '.html' ? '/' : rest || '/'}`,
       )
     if (typeof window !== 'undefined') {
@@ -116,10 +116,10 @@ export default {
       }
     }
     router.onBeforeRouteChange = (to) => {
-      const [path, rest = ''] = to.split(/(?=[?#])/)
-      const next = legacy(path)
-      if (next !== path) {
-        router.go(next + rest)
+      // Replace only the legacy prefix. Leave the full query and fragment intact.
+      const next = legacy(to)
+      if (next !== to) {
+        router.go(next)
         return false
       }
     }

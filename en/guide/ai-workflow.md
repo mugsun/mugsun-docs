@@ -5,11 +5,23 @@ description: Describe purchase order approval in one sentence and let AI start t
 
 # AI-First Full-Stack Development Guide
 
-## Zero-Jargon One-Sentence Prompt {#prompt}
+## New here? Describe what you want to build {#prompt}
 
-::: tip Just say what you need
-Start my local system and add purchase order approvals that look good and feel easy to use in the phone app and desktop admin console, then try the whole process as a real user, check both interfaces pixel by pixel and fix any issues before handing it over.
-:::
+> Plan purchase order approvals so employees can submit orders, managers can approve or return them, and both can track progress on mobile and desktop. Only propose a plan. Do not edit files or run commands.
+
+### Get started in three steps
+
+1. **Install the skills.** With Node.js 22.15+ in your project, run `npx skills add mugsun/mugsun-skills` and reload your assistant.
+2. **Review the plan.** Send the example above and check the roles, screens, permissions and acceptance steps.
+3. **Approve implementation.** Once the scope is clear, reply “Implement the agreed plan. List the changes, actual test results and anything left unverified.”
+
+## Delivery and manual reference
+
+::: details AI Autonomous 6-Stage Loop
+
+After approving the plan, you can request the full workflow.
+
+> Start my local system and add purchase order approvals that look good and feel easy to use in the phone app and desktop admin console, then try the whole process as a real user, check both interfaces pixel by pixel and fix any issues before handing it over.
 
 ## AI Autonomous 6-Stage Loop {#autopilot}
 
@@ -27,6 +39,10 @@ In stage 5, run `pnpm run verify:visual --interactive` in the PC checkout and `n
 The startup and audit playbooks only return plans. The assistant runs the steps and reports outcomes, including any checks blocked by a missing account, device or project.
 
 The technical details below let you review the results or reproduce the steps yourself.
+
+:::
+
+:::: details Install skills in one minute
 
 ## Install skills in one minute {#install}
 
@@ -59,6 +75,10 @@ The assistant reads the project's `mugsun-skills/AGENTS.md` and `mugsun-skills/l
 Call `mugsun_inspect_workspace` followed by `mugsun_boot_playbook` with the same `workspaceRoot`.
 
 If `ready` is `false`, address `blockers` before executing the plan. With skills alone, follow the manual startup and preview steps below.
+
+::::
+
+::: details Start the local stack
 
 ## Start the local stack {#boot}
 
@@ -145,6 +165,10 @@ Point `bootBaseUrl` to `http://localhost:8080`, restart H5 and inspect the netwo
 
 </div>
 
+:::
+
+::: details Preview the purchase order module
+
 ## Preview the purchase order module {#scaffold}
 
 All full-stack MCP tool names start with `mugsun_`. This example previews the list and form only, so implement approval rules, state transitions and permissions separately.
@@ -176,6 +200,10 @@ pnpm run gen:module -- --name purchase-order --domain biz \
   --title 采购单 --en "Purchase orders" --layout crud --dry-run
 ```
 
+:::
+
+::: details Run local checks
+
 ## Run local checks {#checks}
 
 A regex can find text but struggles to distinguish commented SQL from a real table definition. These checks inspect compiled code or abstract syntax trees (ASTs).
@@ -206,6 +234,10 @@ Resolve remaining errors and confirm both test classes ran. Check the parent men
 Follow the [page development guide](/en/pc/development) to wire up menus and permissions, then rebuild and restart Boot. Prepare separate test accounts for the requester and approver.
 
 Validate the role and current order status on the server. Test that requesters cannot approve their own orders and that repeated clicks create only one approval record.
+
+:::
+
+::: details Generate the mobile pages
 
 ## Generate the mobile pages {#app}
 
@@ -241,6 +273,10 @@ Remove `--dry-run` after review. With the `mock` adapter, the list, detail and f
 
 Run `npm run check:vapor` to validate `<ms-*>` tags. Check spelling for unknown components and use `list_addons` to identify missing extensions.
 
+:::
+
+::: details Walk through approval as each user
+
 ## Walk through approval as each user {#walkthrough}
 
 Connect both clients to the same test backend with two accounts in one tenant. Use test orders for the following steps.
@@ -249,6 +285,10 @@ Connect both clients to the same test backend with two accounts in one tenant. U
 2. Return it with a reason. As the requester, reopen the details, check the reason, edit the title and resubmit.
 3. As the approver, check the new title and approve on PC. Refresh both clients and verify matching status, complete history and a disabled or absent approval button.
 4. Test empty lists, load failures and retries. Switch back to the requester and confirm approval actions are hidden.
+
+:::
+
+::: details Inspect PC and App pixel by pixel
 
 ## Inspect PC and App pixel by pixel {#verify}
 
@@ -292,6 +332,8 @@ Enter a return reason on a physical device and check that the keyboard leaves Su
 Record the role, route, viewport and steps that reproduce each issue. Fix the issue, rebuild and rerun the audit and approval flow under the same conditions.
 
 Deliver redacted screenshots, observed test results and a list of unverified checks. Keep fixing and retesting any defect you can still reproduce.
+
+:::
 
 ## Next steps
 

@@ -2,11 +2,11 @@
 
 从零面向 uni-app x 蒸汽模式编写的五端 UI 组件库，采用标准 TypeScript，所有组件标签统一以 `ms-` 开头。
 
-仓库 `v1.1.5` 以 MIT 许可开源 151 个组件、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
+仓库 `v1.1.6` 以 MIT 许可开源 10 个包、9 套整页场景模板与 388 个离线图标，无加密源码，无收费墙。
 
-`ms-ui` `1.1.5` 可处理空属性和含空元素的数组，支持在 [调试面板](/uniappx/components/devtool) 查看运行期诊断。
+自 `v1.1.5` 起，`ms-ui` 支持空属性和含空元素的数组，可在[调试面板](/uniappx/components/devtool)查看运行期诊断。
 
-本站已完整收录全部 151 篇组件文档与 9 套场景模板，可在手机框内体验 H5 演示。
+文档收录 151 个公开组件（140 个主组件 + 8 个伴生子组件 + 3 个兼容组件）。H5 演示首页只统计主组件。
 
 ## 实时交互体验
 
@@ -107,6 +107,8 @@ onLaunch(() => {
 
 用 `<ms-page>` 包裹页面即可默认开启暗黑、品牌预设与适老化大字：
 
+::: details 查看完整页面示例
+
 ```vue
 <template>
   <ms-page title="首页">
@@ -131,6 +133,8 @@ function save(): void {
 </script>
 ```
 
+:::
+
 未使用 `<ms-page>` 时，请在页面根 `<view>` 绑定 `:class="msThemeClass('page')"`。
 
 装完可运行 `ms-ui-doctor.mjs . --print-snippets` 获取完整配置片段。
@@ -152,6 +156,8 @@ function save(): void {
 :::
 
 ## 调用组件的方法 {#methods}
+
+::: details 组件调用示例与中英双语设置
 
 带「方法」一节的组件通过 `ref` 调用实例方法，实例类型名为标签大驼峰加 `ComponentPublicInstance`：
 
@@ -176,6 +182,8 @@ function onStart(): void {
 
 如需接入更多语种可调用 `registerMsMessages()`，单个组件也支持通过 `confirmText`、`emptyText` 等属性覆盖。
 
+:::
+
 ## 主题与暗色模式 {#theme}
 
 组件全部由 CSS 变量驱动，按页底、卡片表面与控件填充划分三层视觉层次。
@@ -190,7 +198,7 @@ function onStart(): void {
 
 App 蒸汽端有两条约束：CSS 变量不可嵌套引用另一条 `var()`，同一变量的明暗取值须保持相同颜色格式。
 
-### 全局明暗切换与导航栏同步
+::: details 全局明暗切换与导航栏同步
 
 在 `App.uvue` 调 `setupMsUI()`，根节点绑 `msThemeClass()`，并在 `onPageShow` 同步顶栏：
 
@@ -231,6 +239,8 @@ page { --ms-color-primary: #5050d0; }
 | `syncMsNavBar()` | 同步原生导航栏底色与状态栏文字颜色 |
 | `msThemeMode` / `msThemeDark` | 只读响应式状态，分别表示选中模式与当前实际暗色态 |
 
+:::
+
 ::: details 仅跟随系统与局部动态换色说明
 - 仅跟随系统亮暗时，改引 `theme-auto.scss`，App 端调用 `uni.setAppTheme({ theme: 'auto' })`。
 - 微信小程序与 Web 须在 `manifest.json` 开启 `darkmode: true`，并配 `theme.json` 防冷启闪白。
@@ -242,6 +252,8 @@ page { --ms-color-primary: #5050d0; }
 
 需使用 HBuilderX `5.38` 或更高版本，推荐 `5.39+` 以解锁 iOS 26 原生液态玻璃与最新蒸汽编译优化。
 
+::: details 展开各平台支持范围与最低版本
+
 | 目标平台 | 最低要求 | 渲染与平台特性 |
 | --- | --- | --- |
 | Web（H5） | 现代桌面与移动浏览器 | 同套源码直接运行，`ms-chart` 支持完整 Apache ECharts 6 `:option` |
@@ -250,30 +262,36 @@ page { --ms-color-primary: #5050d0; }
 | iOS | iOS 15.0+ | 蒸汽模式原生渲染；iOS 26+ 支持 `ms-blur` 原生 `<glass-effect-view>` 液态玻璃 |
 | HarmonyOS | HarmonyOS 6.0+ | 蒸汽模式原生渲染，内置 ArkUI 按钮稳宽与长列表渐进加载适配 |
 
+:::
+
 ## 仓库组成与扩展包总览
 
-仓库 `v1.1.5` 含核心包 `ms-ui`（137 组件）、`ms-kits`（6 组件）与 8 个扩展包，共 151 组件。
+按包划分，`v1.1.6` 的 151 个公开组件分布在核心包 `ms-ui`（137）、`ms-kits`（6）和 8 个扩展包（各 1）。
 
 核心包不引入相机、网页容器等敏感权限；按需导入任意扩展包时，HBuilderX 会自动安装 `ms-ui`。
 
+::: details 展开 10 个包的版本与用途对照表
+
 | 模块 | 版本 | 组件数 | 定位与覆盖范围 |
 | --- | --- | --- | --- |
-| `ms-ui`（核心包） | `1.1.5` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已全量收录 137 篇） |
-| `ms-kits`（业务合规） | `1.1.3` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
-| `ms-blur` | `1.1.3` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
-| `ms-camera` | `1.1.3` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
-| `ms-chart` | `1.1.3` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，五端零依赖原生 2D Canvas，Web 可选 ECharts 6 |
-| `ms-editor` | `1.1.3` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
-| `ms-graph` | `1.1.3` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
-| `ms-markdown` | `1.1.3` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
-| `ms-svg` | `1.1.3` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
-| `ms-webview` | `1.1.3` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
+| `ms-ui`（核心包） | `1.1.6` | 137 | 基础、表单、导航、展示、反馈、AI 对话套件与页面壳（本站已全量收录 137 篇） |
+| `ms-kits`（业务合规） | `1.1.6` | 6 | 隐私合规弹窗、Android 权限用途浮层、国内证件与车牌输入、收银台、登录协议栏、分享海报 |
+| `ms-blur` | `1.1.6` | 1 | [Blur 磨砂](/uniappx/components/blur) · iOS 26+ 原生液态玻璃，Web 与小程序 `backdrop-filter`，其余端自动降级 |
+| `ms-camera` | `1.1.6` | 1 | [Camera 相机](/uniappx/components/camera) · 封装原生 `<camera>` 取景、拍照、录像与实时扫码 |
+| `ms-chart` | `1.1.6` | 1 | [Chart 图表](/uniappx/components/chart) · 8 种常用图表简写，五端零依赖原生 2D Canvas，Web 可选 ECharts 6 |
+| `ms-editor` | `1.1.6` | 1 | [Editor 编辑器](/uniappx/components/editor) · 带格式工具条、字数统计与实时预览的 Markdown 编辑器 |
+| `ms-graph` | `1.1.6` | 1 | [Graph 关系图](/uniappx/components/graph) · 原生 2D Canvas 树状、力导向与分层 DAG 关系图画布 |
+| `ms-markdown` | `1.1.6` | 1 | [Markdown](/uniappx/components/markdown) · 免 `<web-view>` 原生渲染，支持 AI 流式光标与长文档快速模式 |
+| `ms-svg` | `1.1.6` | 1 | [Svg 矢量](/uniappx/components/svg) · 支持本地路径与内联源码动态着色，内置鸿蒙解码缓存 |
+| `ms-webview` | `1.1.6` | 1 | [Webview 网页](/uniappx/components/webview) · 带导航工具条、加载态与默认拒绝主机白名单的安全容器 |
+
+:::
 
 ## 全部组件索引（151 篇）
 
 下表收录全部 151 篇组件文档，也可打开<a href="/demo/index.html" target="_blank">完整演示</a>。
 
-### 基础（19）
+::: details 基础（19）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -297,7 +315,7 @@ page { --ms-color-primary: #5050d0; }
 | [Safe Area 安全区](/uniappx/components/safe-area) | `ms-safe-area` |
 | [Space 间距](/uniappx/components/space) | `ms-space` |
 
-### 表单（30）
+::: details 表单（30）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -332,7 +350,7 @@ page { --ms-color-primary: #5050d0; }
 | [OTP Input 分格验证码](/uniappx/components/otp-input) | `ms-otp-input` |
 | [Verify Code 获取验证码](/uniappx/components/verify-code) | `ms-verify-code` |
 
-### 导航布局（21）
+::: details 导航布局（21）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -358,7 +376,7 @@ page { --ms-color-primary: #5050d0; }
 | [Footer Bar 吸底栏](/uniappx/components/footer-bar) | `ms-footer-bar` |
 | [Page 页面容器](/uniappx/components/page) | `ms-page` |
 
-### 展示（34）
+::: details 展示（34）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -397,7 +415,7 @@ page { --ms-color-primary: #5050d0; }
 | [Read More 展开全文](/uniappx/components/read-more) | `ms-read-more` |
 | [Timeline 时间轴](/uniappx/components/timeline) | `ms-timeline` |
 
-### 反馈（18）
+::: details 反馈（18）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -420,7 +438,7 @@ page { --ms-color-primary: #5050d0; }
 | [Feedback Host 反馈宿主](/uniappx/components/feedback-host) | `ms-feedback-host` |
 | [Floating Panel 浮动面板](/uniappx/components/floating-panel) | `ms-floating-panel` |
 
-### 媒体与高级交互（15）
+::: details 媒体与高级交互（15）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -440,7 +458,7 @@ page { --ms-color-primary: #5050d0; }
 | [Thinking 深度思考](/uniappx/components/thinking) | `ms-thinking` |
 | [Voice Input 语音输入](/uniappx/components/voice-input) | `ms-voice-input` |
 
-### 业务合规套件（6）
+::: details 业务合规套件（6）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -451,7 +469,7 @@ page { --ms-color-primary: #5050d0; }
 | [Privacy Modal 隐私弹窗](/uniappx/components/privacy-modal) | `ms-privacy-modal` · ms-kits |
 | [Share Sheet 分享海报面板](/uniappx/components/share-sheet) | `ms-share-sheet` · ms-kits |
 
-### 可选扩展包（8）
+::: details 可选扩展包（8）
 
 | 组件 | 标签 |
 | --- | --- |
@@ -463,3 +481,19 @@ page { --ms-color-primary: #5050d0; }
 | [Markdown](/uniappx/components/markdown) | `ms-markdown` · 可选扩展包 |
 | [Svg 矢量](/uniappx/components/svg) | `ms-svg` · 可选扩展包 |
 | [Webview 网页](/uniappx/components/webview) | `ms-webview` · 可选扩展包 |
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::

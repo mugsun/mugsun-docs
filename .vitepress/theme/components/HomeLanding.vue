@@ -15,6 +15,8 @@ const g = computed<any>(() => d.value.hero?.globe ?? {})
 const root = ref<HTMLElement | null>(null)
 
 const activeShotIdx = ref(0)
+const showAllRepos = ref(false)
+const featureDemos = ref(false)
 const windowTone = ref<'dark' | 'light'>(isDark.value ? 'dark' : 'light')
 const liveMounted = ref(false)
 const liveActive = ref(false)
@@ -130,7 +132,7 @@ onMounted(async () => {
       ui: data.ui,
       shots: shots.value.map((s) => ({
         path: s.label,
-        light: withBase(s.src),
+        light: s.src ? withBase(s.src) : '',
         dark: s.dark ? withBase(s.dark) : undefined,
         alt: s.alt,
         contain: s.fit === 'contain',
@@ -376,6 +378,19 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
+    <aside v-if="d.skills" class="skills-band" aria-labelledby="skills-title">
+      <div class="sec-in skills-inner">
+        <div>
+          <a id="skills-title" :href="href(d.skills.link)">{{ d.skills.title }} <span aria-hidden="true">→</span></a>
+          <p>{{ d.skills.stats }} <span>{{ d.skills.note }}</span></p>
+        </div>
+        <div class="skills-install">
+          <code id="skills-cmd" :data-copy="d.skills.command">{{ d.skills.command }}</code>
+          <button type="button" class="mini" data-copy="skills-cmd" aria-live="polite">{{ d.ui.copy }}</button>
+        </div>
+      </div>
+    </aside>
+
     <!-- four facts + 10M-row benchmark proof band (unified Section 2) -->
     <section v-if="facts.length" class="facts" :aria-label="d.ui.facts">
       <div class="sec-in">
@@ -399,7 +414,10 @@ onBeforeUnmount(() => {
     <section v-if="d.showcase" id="window" class="sec win">
       <div class="sec-in win-grid">
         <div class="win-side">
-          <h2 data-rv>{{ d.showcase.title }}</h2>
+          <div class="win-heading" data-rv>
+            <h2>{{ d.showcase.title }}</h2>
+            <button id="win-pause" class="mini" type="button" aria-controls="win-view">{{ d.ui.pause }}</button>
+          </div>
           <p class="sec-lead" data-rv>{{ d.showcase.lead }}</p>
           <ol id="win-list" class="win-list" role="tablist" :aria-label="d.showcase.list" data-rv>
             <li v-for="(s, i) in shots" :key="s.title" role="presentation">
@@ -437,8 +455,8 @@ onBeforeUnmount(() => {
               </span>
             </div>
             <div id="win-view" class="win-view">
-              <img alt="" width="2880" height="1800" decoding="async" />
-              <img alt="" width="2880" height="1800" decoding="async" />
+              <div id="win-images"></div>
+              <span id="win-error" role="status"></span>
               <button
                 v-if="isLiveCapable && !liveActive"
                 type="button"
@@ -538,9 +556,15 @@ onBeforeUnmount(() => {
           <h2 data-rv>
             <template v-for="(line, i) in lines(d.features.title)" :key="i"><br v-if="i" />{{ line }}</template>
           </h2>
-          <p class="sec-lead" data-rv>{{ d.features.lead }}</p>
+          <div data-rv>
+            <p class="sec-lead">{{ d.features.lead }}</p>
+            <button class="list-toggle" type="button" aria-controls="feats" :aria-expanded="featureDemos" @click="featureDemos = !featureDemos">
+              {{ featureDemos ? d.ui.hideDemos : d.ui.showDemos }}
+              <span aria-hidden="true">{{ featureDemos ? '−' : '+' }}</span>
+            </button>
+          </div>
         </div>
-        <ul id="feats" class="feat-grid" data-rv>
+        <ul id="feats" class="feat-grid" :class="{ 'show-demos': featureDemos }" data-rv>
           <li v-for="f in d.features.items" :key="f.title">
             <a class="feat" :href="href(f.link)">
               <div class="fx" :class="`fx-${f.kind}`" data-v="0" aria-hidden="true">
@@ -648,8 +672,8 @@ onBeforeUnmount(() => {
           </h2>
           <p class="sec-lead" data-rv>{{ d.products.lead }}</p>
         </div>
-        <ul class="repo-list">
-          <li v-for="p in d.products.items" :key="p.name" class="repo" data-rv>
+        <ul id="repo-list" class="repo-list">
+          <li v-for="(p, i) in d.products.items" v-show="i < 3 || showAllRepos" :key="p.name" class="repo" data-rv>
             <div class="repo-id">
               <a class="repo-name" :href="href(p.link)">{{ p.name }}</a>
               <span class="repo-role">{{ p.role }}</span>
@@ -667,6 +691,10 @@ onBeforeUnmount(() => {
             </div>
           </li>
         </ul>
+        <button class="list-toggle" type="button" aria-controls="repo-list" :aria-expanded="showAllRepos" @click="showAllRepos = !showAllRepos">
+          {{ showAllRepos ? d.ui.collapseRepos : d.ui.expandRepos }}
+          <span aria-hidden="true">{{ showAllRepos ? '−' : '+' }}</span>
+        </button>
       </div>
     </section>
 

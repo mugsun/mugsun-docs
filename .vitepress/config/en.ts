@@ -348,6 +348,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: 'Code generation',
+          collapsed: true,
           items: [
             { text: 'Overview', link: '/en/boot/codegen/' },
             { text: 'AI-assisted modeling', link: '/en/boot/codegen/ai-modeling' },
@@ -357,6 +358,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: 'Permissions',
+          collapsed: true,
           items: [
             { text: 'Permissions & attachments', link: '/en/boot/permissions' },
             { text: 'Data permissions', link: '/en/boot/datascope/' },
@@ -367,6 +369,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: 'Multi-tenancy',
+          collapsed: true,
           items: [
             { text: 'Overview', link: '/en/boot/tenant/' },
             { text: 'Tenants and plans', link: '/en/boot/tenant/manage' },
@@ -375,6 +378,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: 'Features',
+          collapsed: true,
           items: [
             { text: 'Overview', link: '/en/boot/features/' },
             { text: 'Workflow', link: '/en/boot/features/workflow' },
@@ -397,6 +401,7 @@ export const en: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: 'Going live',
+          collapsed: true,
           items: [
             { text: 'Configuration', link: '/en/boot/configuration' },
             { text: 'Keys and encryption', link: '/en/boot/crypto-keys' },

@@ -117,6 +117,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: '代码生成',
+          collapsed: true,
           items: [
             { text: '概述', link: '/boot/codegen/' },
             { text: 'AI 辅助建模', link: '/boot/codegen/ai-modeling' },
@@ -126,6 +127,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: '权限',
+          collapsed: true,
           items: [
             { text: '权限与附件', link: '/boot/permissions' },
             { text: '数据权限', link: '/boot/datascope/' },
@@ -136,6 +138,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: '多租户',
+          collapsed: true,
           items: [
             { text: '概述', link: '/boot/tenant/' },
             { text: '租户与套餐', link: '/boot/tenant/manage' },
@@ -144,6 +147,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: '功能',
+          collapsed: true,
           items: [
             { text: '概览', link: '/boot/features/' },
             { text: '工作流', link: '/boot/features/workflow' },
@@ -166,6 +170,7 @@ export const zh: LocaleSpecificConfig<DefaultTheme.Config> = {
         },
         {
           text: '上线与运维',
+          collapsed: true,
           items: [
             { text: '配置参考', link: '/boot/configuration' },
             { text: '密钥与加密', link: '/boot/crypto-keys' },

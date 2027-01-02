@@ -27,8 +27,13 @@ export const shared = defineConfig({
   },
   transformHead({ pageData }) {
     const url = canonicalUrl(pageData.relativePath)
-    if (!url) return
+    const llms = pageData.relativePath.startsWith('en/') ? 'en/llms.txt' : 'llms.txt'
+    const alternate: ['link', Record<string, string>] = [
+      'link', { rel: 'alternate', type: 'text/plain', href: `${base}${llms}`, title: 'LLMs.txt' },
+    ]
+    if (!url) return [alternate]
     return [
+      alternate,
       ['link', { rel: 'canonical', href: url }],
       ['meta', { property: 'og:url', content: url }],
     ]
@@ -90,7 +95,6 @@ export default await response.text()`,
     ['link', { rel: 'icon', href: `${base}favicon.ico`, sizes: 'any' }],
     ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }],
     ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
-    ['link', { rel: 'alternate', type: 'text/plain', href: `${base}llms.txt`, title: 'LLMs.txt' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'mugsun' }],
     // Social cards require an absolute image URL

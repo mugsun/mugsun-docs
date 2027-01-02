@@ -17,12 +17,12 @@
 
 </div>
 
-| 特点 | 实测与默认保障 |
+| 特点 | 默认行为与限制 |
 | --- | --- |
 | 零第三方依赖 | 独立 `mugsun_track` 库自建落盘，支持 PostgreSQL 与 MySQL 8 |
-| 极低体积开销 | `./core` 门禁 `<= 8 KB` gzip，`./replay` 门禁 `<= 6 KB` 按需懒加载 `rrweb` |
+| 极低体积开销 | `./core` 门禁 `≤ 7.68 KB gzip`，`./replay` 门禁 `<= 6 KB` 按需懒加载 `rrweb` |
 | 默认隐私优先 | 尊重 DNT、URL 与响应体凭证自动脱敏，回放输入框默认全遮罩（`maskAllInputs: true`） |
-| 断网不丢不重 | IndexedDB 离线队列加指数退避重试，页面关闭 `sendBeacon` 兜底，按 `event_id` 幂等去重 |
+| 离线重试 | IndexedDB 队列按指数退避重试，服务端按 `event_id` 去重。事件可能丢失。 |
 
 ## 接入
 
@@ -59,10 +59,10 @@ tracker.track('button_click', { name: 'buy' })
 
 | 入口 | 内容 | gzip 门禁 / 实测 |
 | --- | --- | --- |
-| `@mugsun/track-web` | 完整入口：`createTracker`、非回放插件与 `selfCheck` | 约 20 KB |
+| `@mugsun/track-web` | 完整入口：`createTracker`、非回放插件与 `selfCheck` | 20.16 KB |
 | `@mugsun/track-web/vue` | Vue 3 插件、`v-track` 指令、路由模板配对与错误接管 | 约 15 KB |
 | `@mugsun/track-web/replay` | 会话回放独立入口，启用后才动态加载 `rrweb` | 门禁 `<= 6 KB`（约 5.5 KB） |
-| `@mugsun/track-web/core` | 零 DOM 依赖纯逻辑内核，存储与传输均可注入 | 门禁 `<= 8 KB`（约 7.4 KB） |
+| `@mugsun/track-web/core` | 零 DOM 依赖纯逻辑内核，存储与传输均可注入 | 门禁 `≤ 7.68 KB gzip`（实测 7.40 KB） |
 
 ## 数据怎么流动
 
@@ -76,7 +76,7 @@ tracker.track('button_click', { name: 'buy' })
 
 </div>
 
-埋点数据单独存放在 `mugsun_track` 库，与业务库物理隔离。
+服务端须使用独立埋点库 `mugsun_track`，仅支持 **PostgreSQL 或 MySQL 8**。主库用其他产品时，先单独配置兼容的埋点数据源。
 
 PostgreSQL 为主路线，按月自动分区，执行 `db/track/migration/T1__baseline.sql`。
 
@@ -131,7 +131,10 @@ MySQL 8 提供等价非分区单基线 `db/track/migration-mysql/T1__baseline.sq
 
 - 事件先写入 IndexedDB，断网或刷新后自动按指数退避补发。
 - 平时优先 `fetch`，失败降级 XHR；页面隐藏或关闭时优先 `sendBeacon`。
-- `sendBeacon` 发出的批次暂留本地，下次启动凭 `event_id` 幂等补发，不重不漏。
+- `sendBeacon` 无法确认收件。下次启动可补发仍在队列中的事件，服务端按 `event_id` 去重。
+- 默认队列最多保留 **500 条事件，最长 24 小时**。超量淘汰最早的事件，过期事件会被丢弃。
+- 回放默认最多缓冲 **5 分钟或 10 MB**，以先达到的上限为准。关页时回放尾部超出 **44 KB** 的部分会被丢弃。
+- IndexedDB（IDB）v3 用 `app_key` 和 `seq` 索引保序迁移。受阻时关闭旧标签页。清除站点存储会丢失待发事件。
 
 ## 服务端接口
 

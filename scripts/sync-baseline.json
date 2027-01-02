@@ -1,43 +1,43 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "note": "9-repo upstream baseline synced to origin/main with zero drift.",
   "repos": {
     "mugsun-pc": {
       "path": "../mugsun-pc",
-      "lastSyncedSha": "f6f01372a822bad1b7a8772658315eeb0c23f343"
+      "lastSyncedSha": "c74fcfbe18dc68c4eaf8c44ca52630065d0e29b7"
     },
     "mugsun-boot": {
       "path": "../mugsun-boot",
-      "lastSyncedSha": "3bc6594919ba65cb9d5f3cc7daa3e164bc341233"
+      "lastSyncedSha": "6c8a0c1929ab17dd52c7eea6f936f0e423e8ace2"
     },
     "mugsun-cloud": {
       "path": "../mugsun-cloud",
-      "lastSyncedSha": "e70b69649135b1e50a3c19d5df03678cdda12b96"
+      "lastSyncedSha": "b32a19b7c3a224b185a61ba514efb60f5ae00cab"
     },
     "mugsun-app": {
       "path": "../mugsun-app",
-      "lastSyncedSha": "7e1c1bfaac352257a91a68c7af3643f07b4c87ab"
+      "lastSyncedSha": "3a33f722e0400a469645d101489d3aca98f1f6d3"
     },
     "mugsun-start": {
       "path": "../mugsun-start",
-      "lastSyncedSha": "d1212e1f6faa68e8f3388bfc321fcbb6a73a16d6"
+      "lastSyncedSha": "265db55000445ebbc71662e442acbe96900faeef"
     },
     "mugsun-uniappx-ui": {
       "path": "../mugsun-uniappx-ui",
-      "lastSyncedSha": "4931f129920350a59ca98444eb9d60767939e606"
+      "lastSyncedSha": "c64f0636b3dada5e5e9bddaa159724124df5f27d"
     },
     "mugsun-track": {
       "path": "../mugsun-track",
-      "lastSyncedSha": "3b690e5f2555177f392c8d8f1f58958152b1b6c1"
+      "lastSyncedSha": "565e30f8c2c192658de14dda54a50497a413b46b"
     },
     "mugsun-core": {
       "path": "../mugsun-core",
-      "lastSyncedSha": "769bcc14016e4b28d29d449077a968169ce0f9af"
+      "lastSyncedSha": "38c12858bb7e3a7c44dff77e76ccd41a7f02acab"
     },
     "mugsun-skills": {
       "path": "../mugsun-skills",
-      "lastSyncedSha": "a5b67dbab4407c2889da3b16334b6f9ef72edde4"
+      "lastSyncedSha": "5ae06fd1a8e9b5c2204736bb881961310cd7f7d6"
     }
   },
   "rules": [
@@ -393,7 +393,12 @@
         "en/start/index.md"
       ],
       "homepageSections": [],
-      "screenshots": []
+      "screenshots": [
+        "start-wizard",
+        "start-wizard-dark",
+        "start-wizard-en",
+        "start-wizard-en-dark"
+      ]
     },
     {
       "id": "start-web",
@@ -411,7 +416,12 @@
       "homepageSections": [
         "products"
       ],
-      "screenshots": []
+      "screenshots": [
+        "start-wizard",
+        "start-wizard-dark",
+        "start-wizard-en",
+        "start-wizard-en-dark"
+      ]
     },
     {
       "id": "uniappx-version",
@@ -439,7 +449,9 @@
         "guide/upgrade/index.md",
         "en/guide/upgrade/index.md",
         "README.md",
-        "README_EN.md"
+        "README_EN.md",
+        "app/getting-started.md",
+        "en/app/getting-started.md"
       ],
       "homepageSections": [
         "facts",
@@ -603,9 +615,9 @@
         "docs/STYLE.md",
         ".vitepress/theme/components/InlinePhoneDemo.vue"
       ],
-      "pattern": "(?:\\b(?:ms-ui|mugsun-uniappx-ui)\\b(?:(?!\\bms-).){0,110}?|(?:仓库|repo(?:sitory)?(?: release)?|移动端(?:组件库)?|Mobile(?: UI)?)\\s+(?:·\\s+)?`?v?|`[）)] \\| `v)(\\d+\\.\\d+\\.\\d+)",
+      "pattern": "(?:^\\|\\s*`ms-(?:kits|blur|camera|chart|editor|graph|markdown|svg|webview)`[^|]*\\|\\s*`|(?:按包划分，|(?:packages|public components) in )\\s*`v|\\b(?:ms-ui|mugsun-uniappx-ui)\\b(?:(?!\\bms-).){0,110}?|(?:仓库|repo(?:sitory)?(?: release)?|移动端(?:组件库)?|Mobile(?: UI)?)\\s+(?:·\\s+)?`?v?|`[）)] \\| `v)(\\d+\\.\\d+\\.\\d+)",
       "snapshot": {
-        "msUiVersion": "1.1.5"
+        "msUiVersion": "1.1.6"
       }
     },
     {
@@ -619,7 +631,7 @@
         "app/getting-started.md",
         "en/app/getting-started.md"
       ],
-      "pattern": "\\bms-ui\\b[\\s`v]*(\\d+\\.\\d+\\.\\d+)",
+      "pattern": "(?:模板锁定版本|Template pin)\\s+`?(\\d+\\.\\d+\\.\\d+)",
       "snapshot": {
         "msUiVersion": "1.1.4"
       }

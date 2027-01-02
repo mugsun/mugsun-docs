@@ -1,11 +1,11 @@
 ---
 title: Getting started
-description: Launch mugsun 2.0.0 locally in 5 minutes with three Docker commands, or run from source to build your first module.
+description: Start mugsun 2.0.0 locally with Git and Docker Compose, or run from source to build your first module.
 ---
 
 # Getting started
 
-With Docker (Compose v2.17+), three commands launch the complete backend, admin console, PostgreSQL, and Redis in 5 minutes.
+Install **Git + Docker Compose** (v2.17+). Allow about five minutes to start the backend, admin console, PostgreSQL and Redis locally.
 
 <div class="ms-steps">
 
@@ -52,9 +52,21 @@ Before going public, follow [Production & go-live](/en/guide/production) to inje
 | Common need | How |
 | --- | --- |
 | Change port or allow LAN access | Set `MUGSUN_HTTP_PORT` (default `8088`) and `MUGSUN_HTTP_BIND=0.0.0.0` |
-| Change timezone or wipe local data | Set `MUGSUN_TZ`; run `docker compose -f docker-compose.full.yml down -v` |
+| Change time zone | Set `MUGSUN_TZ` and rerun the original Compose startup command. Keep the data volumes. |
 | Switch to MySQL or a domestic DB | Add the target Maven profile from [Xinchuang & multi-DB](/en/guide/xinchuang) |
 | Try the mobile library first | Open the [Live demo](/en/demo#ms-ui) directly in your browser |
+
+::: details Danger — reset the local database and delete volumes
+
+**Back up first. Only proceed if you intend to erase local data.** This stops services and deletes project volumes. Skip this step when changing the time zone.
+
+Run in the `mugsun-boot` root, then use the original startup command to start again.
+
+```bash
+docker compose -f docker-compose.full.yml down -v
+```
+
+:::
 
 ::: details Stuck on startup? Check these three items first
 - Slow or failing pulls in China mainland: `daemon.json` registry mirrors do not accelerate `ghcr.io`; see [China mainland mirror setup](#cn-mirrors).
@@ -64,30 +76,42 @@ Before going public, follow [Production & go-live](/en/guide/production) to inje
 
 ## China mainland mirror setup {#cn-mirrors}
 
-When running inside mainland China without a proxy, configure domestic mirrors before running Docker, Maven, or pnpm.
+Choose only what you need. Run the first two options in the `mugsun-boot` root and the third in your frontend project.
+
+::: details Docker · build from the mugsun-boot root
 
 Note: Docker `daemon.json` `registry-mirrors` only accelerates Docker Hub and does **not** accelerate `ghcr.io`.
 
 Before pulling an Aliyun ACR image, verify the organization image is published and public; otherwise layer `docker-compose.cn.yml` to build locally with domestic mirrors.
 
-- **Docker & `ghcr.io` database image**: layer `docker-compose.cn.yml` or override `MUGSUN_PG_IMAGE` with a domestic mirror.
-- **Maven & Wrapper**: copy `.mvn/settings-cn.xml.example` to `~/.m2/settings.xml` and export `MVNW_REPOURL`.
-- **pnpm & Playwright**: switch npm registry to `npmmirror` and point Playwright downloads to the domestic mirror.
-
 ```bash
-# 1. Docker / ghcr.io acceleration (layer docker-compose.cn.yml to build with domestic mirrors)
 docker compose -f docker-compose.full.yml -f docker-compose.cn.yml up -d --build
 # If the organization Aliyun ACR image is published and public, you can also pull it directly:
 # export MUGSUN_PG_IMAGE=registry.cn-beijing.aliyuncs.com/mugsun/postgis-pgvector:16-3.4
+```
 
-# 2. Maven Wrapper & Aliyun Maven Central mirror
+:::
+
+::: details Maven · configure the wrapper from the mugsun-boot root
+
+If you already have `~/.m2/settings.xml`, merge the mirrors manually. These commands keep your existing file.
+
+```bash
 export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-mkdir -p ~/.m2 && cp mugsun-boot/.mvn/settings-cn.xml.example ~/.m2/settings.xml
+mkdir -p ~/.m2
+cp -n .mvn/settings-cn.xml.example ~/.m2/settings.xml
+```
 
-# 3. pnpm & Playwright domestic mirrors
+:::
+
+::: details pnpm · configure dependencies and Playwright in the mugsun-pc root
+
+```bash
 pnpm config set registry https://registry.npmmirror.com
 export PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright
 ```
+
+:::
 
 ## Start from source {#local-development}
 
@@ -177,3 +201,15 @@ tracker.track('hello_mugsun')
 - [Xinchuang & multi-DB](/en/guide/xinchuang) Switch cleanly to MySQL, openGauss, DM8, or KingbaseES.
 
 </div>
+
+## Optional — plan your first feature with Mugsun Skills in 30 seconds
+
+Skip this section if you prefer to develop manually. Install the skills in your project with Node.js 22.15+.
+
+```bash
+npx skills add mugsun/mugsun-skills
+```
+
+Reload your assistant and send this prompt. After approving the plan, follow the [AI workflow](/en/guide/ai-workflow).
+
+> Plan purchase order approvals so employees can submit orders, managers can approve or return them, and both can track progress on mobile and desktop. Only propose a plan. Do not edit files or run commands.

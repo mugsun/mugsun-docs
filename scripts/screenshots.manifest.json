@@ -808,13 +808,33 @@
       "id": "start-wizard",
       "output": "public/readme/start-wizard.png",
       "category": "OTHER_REPO_IMAGE",
-      "skipReason": "Captured from mugsun-start (start.mugsun.com), not mugsun-pc"
+      "lang": "zh",
+      "theme": "light",
+      "skipReason": "Captured from mugsun-start v2.0.0 at start.mugsun.com"
+    },
+    {
+      "id": "start-wizard-dark",
+      "output": "public/readme/start-wizard-dark.png",
+      "category": "OTHER_REPO_IMAGE",
+      "lang": "zh",
+      "theme": "dark",
+      "skipReason": "Captured from mugsun-start v2.0.0 at start.mugsun.com"
     },
     {
       "id": "start-wizard-en",
       "output": "public/readme/start-wizard-en.png",
       "category": "OTHER_REPO_IMAGE",
-      "skipReason": "Captured from mugsun-start (start.mugsun.com), not mugsun-pc"
+      "lang": "en",
+      "theme": "light",
+      "skipReason": "Captured from mugsun-start v2.0.0 at start.mugsun.com"
+    },
+    {
+      "id": "start-wizard-en-dark",
+      "output": "public/readme/start-wizard-en-dark.png",
+      "category": "OTHER_REPO_IMAGE",
+      "lang": "en",
+      "theme": "dark",
+      "skipReason": "Captured from mugsun-start v2.0.0 at start.mugsun.com"
     }
   ]
 }

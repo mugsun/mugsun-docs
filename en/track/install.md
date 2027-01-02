@@ -4,6 +4,8 @@
 
 Install it, pass `endpoint` and `appKey`, and page views, clicks, Web Vitals, and frontend errors start reporting right away.
 
+The server requires a separate `mugsun_track` database on **PostgreSQL or MySQL 8**. For other primary databases, configure a supported tracking data source separately before enabling tracking.
+
 ## Install
 
 ::: code-group
@@ -26,10 +28,10 @@ Pick the entry that fits your runtime: root for standard web apps, `./vue` for V
 
 | Entry | Contents | CI gzip budget / measured |
 | --- | --- | --- |
-| `@mugsun/track-web` | `createTracker`, all non-replay plugins, and `selfCheck` | ~20 KB |
+| `@mugsun/track-web` | `createTracker`, all non-replay plugins, and `selfCheck` | 20.16 KB |
 | `@mugsun/track-web/vue` | Vue 3 plugin, `v-track` directive, route template pairing, and error handler | ~15 KB |
 | `@mugsun/track-web/replay` | Session replay plugin; dynamically lazy-loads `rrweb` when enabled | `<= 6 KB` gate (~5.5 KB) |
-| `@mugsun/track-web/core` | Zero-DOM core engine; storage and transport injected by the caller | `<= 8 KB` gate (~7.4 KB) |
+| `@mugsun/track-web/core` | Zero-DOM core engine; storage and transport injected by the caller | `≤ 7.68 KB gzip` gate (7.40 KB measured) |
 
 ## Initialize
 
@@ -141,6 +143,10 @@ Always call `reset()` on logout on shared computers so the next user never inher
 | `getDistinctId()` / `getUserId()` / `getSessionId()` | Returns the anonymous ID, user ID, and session ID |
 | `selfCheck()` | Runs diagnostics; see [Self-check](/en/track/first-event#self-check) |
 | `destroy()` | Stops collection, clears timers, and tears down all plugins |
+
+The default queue holds at most **500 events for up to 24 hours**. Overflow evicts the oldest events. Expired events are discarded.
+
+IndexedDB (IDB) v3 keeps queued events in sequence by indexing `app_key` and `seq`. Close tabs running the old SDK if the upgrade is blocked. Clearing site storage deletes pending events.
 
 ## Options
 

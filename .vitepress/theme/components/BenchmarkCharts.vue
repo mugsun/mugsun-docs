@@ -189,7 +189,7 @@ const heatmapRows = computed(() => {
     if (!vals.length) return null
     const s = [...vals].sort((a, b) => a - b)
     const m = Math.floor(s.length / 2)
-    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
+    return s[m]
   }
   return modules.map(([mod, count]) => {
     const cells = DB_IDS.map((dbId) => {
@@ -515,8 +515,8 @@ const soakChart = computed(() => {
           <h4 class="ms-bc-title">
             {{
               isEn
-                ? 'L3 (10M-Row) Median P95 Heatmap by Business Module × Database'
-                : '全系统 103 页按业务模块 × 五大数据库 L3 千万级 P95 中位数热力图'
+                ? 'L3 (10M-Row) Upper-Median P95 Heatmap across 14 Business Modules × 5 Databases'
+                : '全系统 103 页按 14 个业务模块 × 五大数据库 L3 千万级 P95 上中位数热力图'
             }}
           </h4>
           <p class="ms-bc-sub">

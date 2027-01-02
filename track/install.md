@@ -4,6 +4,8 @@
 
 只需 `endpoint` 和 `appKey` 两项必填参数，页面浏览、点击、性能与错误即刻开始上报。
 
+服务端须使用独立埋点库 `mugsun_track`，仅支持 **PostgreSQL 或 MySQL 8**。主库用其他产品时，先单独配置兼容的埋点数据源。
+
 ## 安装
 
 ::: code-group
@@ -28,10 +30,10 @@ CI 对 `./core` 与 `./replay` 强制执行 gzip 体积门禁：
 
 | 入口 | 内容 | gzip 门禁 / 实测 |
 | --- | --- | --- |
-| `@mugsun/track-web` | `createTracker`、非回放插件与 `selfCheck` | 约 20 KB |
+| `@mugsun/track-web` | `createTracker`、非回放插件与 `selfCheck` | 20.16 KB |
 | `@mugsun/track-web/vue` | Vue 3 插件、`v-track` 指令、路由模板配对与错误接管 | 约 15 KB |
 | `@mugsun/track-web/replay` | 会话回放插件，开启回放后才动态加载 `rrweb` | 门禁 `<= 6 KB`（约 5.5 KB） |
-| `@mugsun/track-web/core` | 零 DOM 依赖纯逻辑内核，存储与传输由调用方注入 | 门禁 `<= 8 KB`（约 7.4 KB） |
+| `@mugsun/track-web/core` | 零 DOM 依赖纯逻辑内核，存储与传输由调用方注入 | 门禁 `≤ 7.68 KB gzip`（实测 7.40 KB） |
 
 ## 初始化
 
@@ -143,6 +145,10 @@ tracker.reset()
 | `getDistinctId()` / `getUserId()` / `getSessionId()` | 读取匿名 ID、当前用户 ID 和会话 ID |
 | `selfCheck()` | 运行接入自检，见[接入自检](/track/first-event#接入自检) |
 | `destroy()` | 停止采集、清理定时器并卸载全部插件 |
+
+默认队列最多保留 **500 条事件，最长 24 小时**。超量淘汰最早的事件，过期事件会被丢弃。
+
+IndexedDB（IDB）v3 用 `app_key` 和 `seq` 索引保序迁移。受阻时关闭旧标签页。清除站点存储会丢失待发事件。
 
 ## 配置项
 

@@ -1,72 +1,27 @@
 ---
 title: 项目生成器
-description: mugsun-start 2.0.0 四形态工程生成器指南：start.mugsun.com 瑞士规格单、全画幅源码检视器、七库方言、可选本地容器与 CLI。
+description: mugsun-start 2.0.0 通过五步智能向导或专家单页规格单生成项目，查看 7 种数据库的功能影响，下载工程并接入 Mugsun Skills。
 ---
 
 # 项目生成器
 
-[mugsun-start](https://github.com/mugsun/mugsun-start) 是 mugsun 官方项目生成器（元数据 `v2.0.0`），入口为 [start.mugsun.com](https://start.mugsun.com)。
+打开 [Mugsun Start](https://start.mugsun.com) 即可生成工程。新手推荐用**五步智能选型向导**，熟悉配置后可切换到「专家直配」，在单页规格单上一次填完。
 
-页面采用瑞士规格单版式，一屏完成形态、数据库、模块与本地容器配置，并随时检视源码与步骤。
+## 一分钟生成第一个工程
 
-生成服务基于 JDK 25、Spring Boot 4 与 Jackson 3，无状态且零数据库依赖，支持线上直连或内网自托管。
+1. 以全栈平台为例，依次选择「业务目标 → 规模与团队 → 信创与国密 → 数据库 → 业务扩展」。不确定时保留 PostgreSQL。
+2. 切换 7 种数据库时，实时功能影响卡会提示埋点、GIS 与 AI 的可用性。先看清降级项，再决定是否切换。
+3. 检视源码与启动步骤，下载并解压 ZIP。生成后的 **Mugsun Skills** 引导卡提供可选安装说明和适合当前工程的首条提示词。
 
-![mugsun-start 中文规格单：工程形态、项目坐标、数据库、模块与本地容器及底部操作坞](/readme/start-wizard.png)
+<img class="start-wizard light-only" src="/readme/start-wizard.png" alt="Mugsun Start v2.0.0 五步智能向导，JDK 25 与 Spring Boot 4.1.4" width="2880" height="1800" />
 
-## 在线使用与命令行
+<img class="start-wizard dark-only" src="/readme/start-wizard-dark.png" alt="Mugsun Start v2.0.0 五步智能向导，JDK 25 与 Spring Boot 4.1.4" width="2880" height="1800" />
 
-直接打开 [start.mugsun.com](https://start.mugsun.com) 即可在线生成四种工程形态，也可用 `curl` 或 CLI 直连线上服务。
-
-::: code-group
-
-```bash [cURL 直连线上]
-# 下载独立业务服务（按需勾选 Starter）
-curl -fSL -o demo-service.zip \
-  'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
-
-# 下载全栈平台（PG 16 + AI + RustFS 对象存储 + PowerJob）
-curl -fSL -o acme-erp.zip \
-  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai&infraServices=minio,powerjob'
-
-# 解压后生成随机口令并启动本地依赖容器
-unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up -d
-
-# 检查线上服务与上游归档状态
-curl -fsS https://start.mugsun.com/healthz
-```
-
-```bash [本地源码启动（Gitee 国内推荐）]
-git clone https://gitee.com/mugsun/mugsun-start.git
-
-# 1. 启动后端生成服务（配置 Maven Wrapper 国内源）
-export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. 另开终端启动 Web 向导（配置 npmmirror）
-cd mugsun-start/web
-pnpm config set registry https://registry.npmmirror.com
-pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
-```
-
-```bash [本地源码启动（GitHub）]
-git clone https://github.com/mugsun/mugsun-start.git
-
-# 1. 启动后端生成服务（JDK 25，默认 :8090）
-cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. 另开终端启动 Web 向导（Node.js 22 + pnpm 11，默认 :3093）
-cd mugsun-start/web && pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
-```
-
-:::
+[mugsun-start](https://github.com/mugsun/mugsun-start) （元数据 `v2.0.0`）使用 JDK 25 和 Spring Boot 4.1.4。生成服务无需数据库。
 
 ## 四个工程形态
 
-工程形态、版本号、裁剪规则与本地容器清单统一声明在 `catalog/catalog.json`，三端共用同一真源。
+工程形态、版本号、裁剪规则与本地容器清单来自 `catalog.json`（`v2.0.0`），由三端共用。
 
 | 形态 ID | 名称 | 说明 | 上游源码依赖 |
 | --- | --- | --- | --- |
@@ -122,9 +77,9 @@ pnpm dev
 
 该模块通过 `AutoConfiguration.imports` 自动扫描，自带 `/biz/info` 示例与单测。
 
-### 七大数据库方言与冲突提示
+### 7 种数据库的实时功能影响卡
 
-生成器内置 7 套数据库方言，自动写入驱动坐标、`mugsun-dialect.yml`、JDBC 模板与 Compose 配置。
+切换数据库时先核对影响卡。生成器会写入驱动依赖、`mugsun-dialect.yml`、JDBC 模板与 Compose 配置。
 
 | 方言 ID | 数据库 | 默认端口 | 迁移方式 | 埋点主库 |
 | --- | --- | ---: | --- | --- |
@@ -182,43 +137,30 @@ pnpm dev
 
 ## 本地运行与联调
 
-当前公开仓库仅包含 `server/` 与 `web/` 两个目录，可直接在本地启动后端与向导页面联调。
+::: details 自托管生成器与本地联调
 
-::: code-group
+准备 JDK 25、Node.js 22 和 pnpm 11。两个终端从同一父目录启动，也可使用 [Gitee 镜像](https://gitee.com/mugsun/mugsun-start)。
 
-```bash [Gitee（国内推荐）]
-git clone https://gitee.com/mugsun/mugsun-start.git
-
-# 1. 启动生成服务（JDK 25，默认 :8090）
-export MVNW_REPOURL=https://maven.aliyun.com/repository/public
-cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. 启动 Web 前端（Node.js 22 + pnpm 11，默认 :3093）
-cd ../web && pnpm config set registry https://registry.npmmirror.com
-pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
-```
-
-```bash [GitHub]
+```bash
 git clone https://github.com/mugsun/mugsun-start.git
-
-# 1. 启动生成服务（JDK 25，默认 :8090）
 cd mugsun-start/server && ./mvnw spring-boot:run
-
-# 2. 启动 Web 前端（Node.js 22 + pnpm 11，默认 :3093）
-cd ../web && pnpm install
-echo 'VITE_API_BASE=http://localhost:8090' > .env.local
-pnpm dev
 ```
 
-:::
+另开终端启动向导，打开 Vite 输出的本地地址。
+
+```bash
+cd mugsun-start/web
+pnpm install
+VITE_API_BASE=http://localhost:8090 pnpm dev
+```
 
 单容器默认绑定 `127.0.0.1:8090`，以非 root 只读运行（`512m` 内存上限），内置安全头与静态缓存控制。
 
 前置 Nginx 或 Caddy 反代时须覆盖写入 `X-Mugsun-Client-IP`，并按需设置 `MUGSUN_START_PUBLIC_URL`。
 
 未挂载归档时 `/healthz` 返回 `DEGRADED`（`200`），`starter-service` 仍可离线生成。
+
+:::
 
 ::: details 源码模式、频控参数与 Web 构建变量
 `server/` 用 `MUGSUN_START_SOURCES_MODE` 切换模板源（支持本地、归档与远端）：
@@ -238,6 +180,24 @@ pnpm dev
 
 ## HTTP API 与 CLI 参数
 
+::: details HTTP API、在线 cURL 示例与完整 CLI 参数
+
+```bash
+# 下载独立业务服务（按需勾选 Starter）
+curl -fSL -o demo-service.zip \
+  'https://start.mugsun.com/starter.zip?type=starter-service&artifactId=demo-service&starters=web,i18n,trace,doc'
+
+# 下载全栈平台（PG 16 + AI + RustFS 对象存储 + PowerJob）
+curl -fSL -o acme-erp.zip \
+  'https://start.mugsun.com/starter.zip?type=fullstack&groupId=com.acme&artifactId=acme-erp&database=postgresql&modules=ai&infraServices=minio,powerjob'
+
+# 解压后生成随机口令并启动本地依赖容器
+unzip acme-erp.zip && cd acme-erp && ./scripts/init-env.sh && docker compose up -d
+
+# 检查线上服务与上游归档状态
+curl -fsS https://start.mugsun.com/healthz
+```
+
 ### 接口清单
 
 | 接口 | 说明 |
@@ -255,7 +215,7 @@ pnpm dev
 
 ### 常用 CLI 参数
 
-以下参数适用于线上版与后续 CLI，当前开源仓仅含 `server/` 与 `web/`。
+在源码仓的 `cli/` 目录构建 CLI，以下参数可用于复现网页选项。
 
 CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--server`）或 `MUGSUN_START_ENDPOINT` 覆盖：
 
@@ -274,6 +234,8 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 
 完整接口说明与本地运行约定见 [mugsun-start README](https://github.com/mugsun/mugsun-start)。
 
+:::
+
 ## 当前状态与限制
 
 - 访问 `GET /api/v1/metadata`，查看 `sourcesReady`，确认当前实例的上游归档是否就绪。
@@ -291,3 +253,14 @@ CLI 默认直连 `https://start.mugsun.com`，可用 `--endpoint`（别名 `--se
 - [后端概述](/boot/) 了解 `mugsun-boot` 的目录结构与业务开发规范。
 
 </div>
+
+<style>
+html.dark .start-wizard.light-only,
+html:not(.dark) .start-wizard.dark-only {
+  display: none;
+}
+.start-wizard {
+  width: 100%;
+  height: auto;
+}
+</style>

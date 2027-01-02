@@ -1,17 +1,18 @@
 # Getting started & initialization
 
-After cloning `mugsun-app`, the default `mock` adapter runs the full flow without starting a backend.
+The default `mock` adapter lets you run the app without a backend.
+
+Open [Mugsun Start](https://start.mugsun.com), choose a full-stack or backend project and select **Include mobile app**. Download and unzip the project, then open `mobile/`. For a standalone app, choose `mobile-app`.
 
 ## Prerequisites
 
 - Node.js 22.15 or newer (for gates, unit tests, scaffolds and the MCP server).
 - HBuilderX 5.38 or newer (5.39+ recommended to compile and run Vapor Mode projects).
 
-## Clone and run self-checks
+## Run self-checks
 
 ```bash
-# mugsun-app is currently private; after obtaining the project, run checks inside it
-cd mugsun-app
+# Run from the mobile project root
 npm run doctor
 npm run check:all
 ```
@@ -71,7 +72,7 @@ Updates are scoped to `PROD_CONFIG`, `STAGING_CONFIG` and `DEV_CONFIG` without o
 
 ## Sync UI library and verify integrity lock
 
-The repository bundles `ms-ui` `1.1.4` with `ms-kits` and `ms-webview` at `1.1.3`.
+Template pin `1.1.4`. Target `ms-ui` `1.1.6` when syncing. Check `uni_modules/ms-ui/package.json` first. A generated archive may bundle an earlier release.
 
 `uni_modules/.ms-ui-sync.json` tracks SHA-256 hashes for 385 files to prevent unintended edits.
 

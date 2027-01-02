@@ -5,11 +5,23 @@ description: 用一句话描述采购单审批，让 AI 启动本地系统、开
 
 # AI 优先的全栈开发指南
 
-## 零术语一句话提示词 {#prompt}
+## 不用背命令，直接告诉 AI 你想做什么 {#prompt}
 
-::: tip 傻子只需说人话
-帮我把本地系统跑起来，加个采购单审批功能，让手机 App 和 PC 后台都好看好用，做完像真实用户一样从头点一遍，逐像素检查界面，修好再交给我。
-:::
+> 帮我规划采购单审批。员工提交，主管通过或退回，手机和后台都能查看进度。只给方案，不改代码，不执行命令。
+
+### 三步上手
+
+1. **安装技能**。准备 Node.js 22.15+，在项目目录运行 `npx skills add mugsun/mugsun-skills`，重载助手。
+2. **只看方案**。把上面的话发给 AI，先核对角色、页面、权限和验收步骤。
+3. **确认后实施**。确认范围后再回复「按确认的方案实施，完成后列出改动、实测结果和未验证项」。
+
+## 交付流程与手工参考
+
+::: details AI 自主交付的六个阶段
+
+确认方案后，可以这样交代完整任务：
+
+> 帮我把本地系统跑起来，加个采购单审批功能，让手机 App 和 PC 后台都好看好用，做完像真实用户一样从头点一遍，逐像素检查界面，修好再交给我。
 
 ## AI 自主交付的六个阶段 {#autopilot}
 
@@ -27,6 +39,10 @@ PC 运行 `pnpm run verify:visual --interactive`，App 运行 `npm run verify:na
 启动和审查手册只提供计划。助手要实际执行并汇报结果，缺少账号、设备或项目时，列出受阻步骤和未验证项。
 
 以下是助手执行时的技术细节，方便你核对结果或手动复现。
+
+:::
+
+:::: details 用一分钟安装技能
 
 ## 用一分钟安装技能 {#install}
 
@@ -59,6 +75,10 @@ node mugsun-skills/mcp/mugsun-mcp-server.mjs
 用相同的 `workspaceRoot` 调用 `mugsun_inspect_workspace` 和 `mugsun_boot_playbook`。
 
 若 `ready` 为 `false`，先处理 `blockers`，再执行启动计划。只装技能时，可按下文手动启动和预览。
+
+::::
+
+::: details 启动本地全栈
 
 ## 启动本地全栈 {#boot}
 
@@ -145,6 +165,10 @@ npm run doctor && cli launch web --project "$PWD" --browser Chrome
 
 </div>
 
+:::
+
+::: details 预览采购单模块
+
 ## 预览采购单模块 {#scaffold}
 
 全栈 MCP 工具名都以 `mugsun_` 开头。以下示例只预览列表和表单，审批规则、状态流转与权限还要单独实现。
@@ -176,6 +200,10 @@ pnpm run gen:module -- --name purchase-order --domain biz \
   --title 采购单 --en "Purchase orders" --layout crud --dry-run
 ```
 
+:::
+
+::: details 运行本地检查
+
 ## 运行本地检查 {#checks}
 
 正则能找出文本，难以区分注释里的 SQL 和真正的建表语句。以下检查分别读取编译结果或抽象语法树（AST）。
@@ -206,6 +234,10 @@ node mugsun-skills/scripts/post-edit-guard.mjs --strict --file "mugsun-pc/$view/
 按[页面开发说明](/pc/development)接入菜单和权限，重新打包并启动 Boot。分别给申请人和审批人准备测试账号。
 
 服务端要校验角色和单据当前状态。测试申请人无法自行审批，重复点击通过也只产生一次审批记录。
+
+:::
+
+::: details 生成移动端页面
 
 ## 生成移动端页面 {#app}
 
@@ -241,6 +273,10 @@ npm run gen:module -- --subpkg orders --entity purchase-order \
 
 运行 `npm run check:vapor` 校验 `<ms-*>` 标签。未知组件先核对拼写，缺少扩展时用 `list_addons` 查安装状态。
 
+:::
+
+::: details 按真实角色走通审批
+
 ## 按真实角色走通审批 {#walkthrough}
 
 两端连接同一个测试后端，使用同一租户下的两个账号。用测试单据验证以下路径。
@@ -249,6 +285,10 @@ npm run gen:module -- --subpkg orders --entity purchase-order \
 2. 审批人退回并填写原因。申请人重新打开详情，核对原因，修改标题后再次提交。
 3. 审批人在 PC 核对新标题并通过。刷新两端，确认状态一致，历史记录完整，审批按钮不再可用。
 4. 再检查空列表、加载失败和重试。切回申请人账号，确认看不到审批操作。
+
+:::
+
+::: details 逐像素检查 PC 和 App
 
 ## 逐像素检查 PC 和 App {#verify}
 
@@ -292,6 +332,8 @@ npm run verify:native
 记录复现问题的角色、路由、屏幕尺寸和操作。修复并重新构建，再用同一条件重跑审查和审批流程。
 
 交付时附上脱敏截图、实际测试结果和未验证项。若有缺陷仍能复现，继续修复并复验。
+
+:::
 
 ## 下一步
 

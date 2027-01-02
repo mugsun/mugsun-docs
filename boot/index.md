@@ -4,11 +4,13 @@
 
 基于 Spring Boot 4.1、JDK 25、Jackson 3 与虚拟线程，最终打包为单个可执行 JAR。
 
-相比只搭个空壳的脚手架，它开箱提供 RBAC、三模式多租户、国密安全、8 类存储、7 库支持与等保三级自检。
+相比只搭个空壳的脚手架，它开箱提供 RBAC、三模式多租户、国密安全、8 类存储与等保三级自检。
 
 GIS、埋点分析与 AI（含 Spring AI `2.0.3` 与鉴权 MCP Server）作为三个可选模块，用不到可直接裁剪出 JAR。
 
 ![系统管理里的菜单管理页](/readme/system-menu.png)
+
+Boot 支持 **7 种数据库产品**，维护 **6 套主库 SQL 迁移体系**，适配 **4 个方言族**。[在 Mugsun Start 选型](https://start.mugsun.com)。
 
 ## 从哪里开始
 
@@ -138,9 +140,9 @@ python3 scripts/customize.py \
 
 ## 七种数据库支持矩阵
 
-在 `v1.1.0` 中，主库六种方言的 SQL 迁移包括 `V1` 基线、`V18` 性能索引和 `V19` 租户审计链。埋点库含 `T1` 和 `T5`。
+PG 和金仓共用脚本，与 openGauss 同属 PG 族。达梦和 Oracle 同族，MySQL 和 SQL Server 各成一族。
 
-`main` 分支追加主库 `V20`、`V21` 和埋点库 `T6`、`T7`，详见[升级指南](/boot/upgrade)。
+`v2.0.0` 主库 SQL 为 `V1 → V18 → V19 → V20 → V21`，埋点库到 `T7`。详见[升级指南](/boot/upgrade)。
 
 下表区分实测与方言支持。
 

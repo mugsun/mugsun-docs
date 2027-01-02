@@ -12,10 +12,10 @@ Continuing in `com.mugsun.boot.note` from [Your first API](./first-api), with en
 
 Place schema changes in `mugsun-boot-core/src/main/resources/db/migration/`. Never edit the released `V1__baseline.sql`.
 
-The highest built-in main-DB migration is Java migration `V17__gis_feature_wrap_index`, so new tables start at `V18`:
+Check the target database's migration directory and any Java migrations first. Use the next number after the highest version. If the latest is `V21`, name this script `V22__demo_note.sql`.
 
 ```sql
--- V18__demo_note.sql
+-- V22__demo_note.sql
 CREATE TABLE demo_note (
     id          BIGINT PRIMARY KEY,
     title       VARCHAR(100) NOT NULL,

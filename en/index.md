@@ -9,6 +9,13 @@ landing:
     copy: Copy
     copied: Copied
     copyFailed: Not copied
+    expandRepos: Show all projects
+    collapseRepos: Show fewer projects
+    showDemos: Show feature previews
+    hideDemos: Hide feature previews
+    loadError: Preview unavailable. Choose another slide.
+    pause: Pause slideshow
+    resume: Resume slideshow
     replay: Replay
     demo: Demo data
     facts: Verified numbers
@@ -36,7 +43,7 @@ landing:
       - text: Try ms-ui live
         link: /en/demo#ms-ui
         theme: alt
-    note: Only Docker is required. Pull prebuilt GHCR multi-arch images and launch the full console in ~60 seconds.
+    note: Use Git + Docker Compose to pull the GHCR images and start the full admin console locally.
     # The globe on the right of the first screen and the panel under it. The numbers come from a local demo environment.
     globe:
       hint: Drag to turn the globe
@@ -111,13 +118,19 @@ landing:
           - intent: pages
             q: Top pages
             a: "{/} 1,178 views · {/item} 678 · {/cart} 251"
+  skills:
+    title: Mugsun Skills · Give AI context for your Mugsun project
+    stats: 20 skills · 10 local tools · 8 recipes
+    note: Highly recommended for AI coding, entirely optional for manual development
+    link: /en/guide/ai-workflow
+    command: npx skills add mugsun/mugsun-skills
   facts:
     - value: 19.99 ms
       label: Median P50 latency across all 103 routes on 10.07M-row PostgreSQL 16 with 100% pass rate
     - value: 5 databases
       label: PostgreSQL, MySQL, openGauss, DM8, and KingbaseES verified at 10M rows, plus Oracle & SQL Server DDL
-    - value: 137 components
-      label: ms-ui v1.1.5 core cross-platform components (151 interactive H5 docs pages incl. kits & templates)
+    - value: 151 public components
+      label: ms-ui v1.1.6 · 140 main components + 8 companion subcomponents + 3 compatibility components
     - value: 100%
       label: PITest mutation coverage across 13 core security classes, 0 Critical CVEs, and 103/103 real-UI E2E
   showcase:
@@ -151,6 +164,14 @@ landing:
         alt: The analytics overview page
         label: Analytics / Overview
         link: /en/track/
+      - title: Mobile components (Live H5)
+        text: Try ms-ui v1.1.6. The H5 home screen lists 140 of the 151 public components, counting main components only.
+        src: /readme/uniappx-demo.png
+        alt: Live ms-ui mobile component demo
+        label: ms-ui live H5 demo
+        link: /en/uniappx/
+        fit: contain
+        liveDemo: true
       - title: Map workspace
         text: Draw points, lines, and polygons, save scenes, and switch between 2D OpenLayers and 3D Cesium backed by PostGIS.
         src: /screenshots/gis/gis-workspace.png
@@ -179,14 +200,6 @@ landing:
         alt: The code generation preview dialog
         label: Low-code / Code generation
         link: /en/boot/codegen/
-      - title: Mobile components (Live H5)
-        text: Explore ms-ui v1.1.5 components and try the H5 demo with light and dark theme sync.
-        src: /readme/uniappx-demo.png
-        alt: Live ms-ui mobile component demo
-        label: ms-ui live H5 demo
-        link: /en/uniappx/
-        fit: contain
-        liveDemo: true
   # The switches for the three optional modules. The page builds the command from the switches; only the words are here.
   modules:
     title:
@@ -303,6 +316,12 @@ landing:
     lead: mugsun 2.0.0 is built from independent MIT repositories, each documented and usable on its own.
     docs: Read the docs
     items:
+      - name: mugsun-skills
+        role: Autonomous delivery
+        text: Describe a feature in one sentence and let AI build it, try it on PC and App and fix visual issues.
+        tags: [mugsun-autopilot, 20 skills, 10 MCP tools]
+        link: /en/guide/ai-workflow
+        repo: https://github.com/mugsun/mugsun-skills
       - name: mugsun-boot
         role: Backend · 2.0.0
         text: Single executable JAR with RBAC, 3-mode tenancy, read/write split, tenant audit chains, AppCDS, and 3 optional modules.
@@ -328,8 +347,8 @@ landing:
         link: /en/track/
         repo: https://github.com/mugsun/mugsun-track
       - name: ms-ui
-        role: Mobile UI · v1.1.5
-        text: uni-app x Vapor-mode library with 137 core components, 151 live H5 docs pages, and 9 scene templates.
+        role: Mobile UI · v1.1.6
+        text: 151 public components (140 main components + 8 companion subcomponents + 3 compatibility components), plus 9 scene templates.
         tags: [uni-app x, uvue, TypeScript]
         link: /en/uniappx/
         repo: https://github.com/mugsun/mugsun-uniappx-ui
@@ -350,17 +369,11 @@ landing:
         tags: [Spring Boot 4, Vue 3, CLI, Docker]
         link: /en/start/
         repo: https://github.com/mugsun/mugsun-start
-      - name: mugsun-skills
-        role: Autonomous delivery
-        text: Describe a feature in one sentence and let AI build it, try it on PC and App and fix visual issues.
-        tags: [mugsun-autopilot, 20 skills, 10 MCP tools]
-        link: /en/guide/ai-workflow
-        repo: https://github.com/mugsun/mugsun-skills
   start:
     title:
       - Three commands,
       - running locally in 60 seconds
-    lead: No JDK or Node required — only Docker. Pulls prebuilt GHCR multi-arch images by default with zero local compile.
+    lead: Use Git + Docker Compose to pull prebuilt GHCR images. You can skip JDK and Node installation.
     steps:
       - title: Clone and launch
         text: Pulls GHCR 2.0.0 multi-arch images and initializes the baseline schema automatically; add --build to rebuild from source.
@@ -487,7 +500,7 @@ landing:
             note: SDK 1.0.0
             link: /en/track/
           - text: ms-ui
-            note: Mobile v1.1.5
+            note: Mobile v1.1.6
             link: /en/uniappx/
           - text: mugsun-app
             note: App Starter 2.0.0

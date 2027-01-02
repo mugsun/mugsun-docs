@@ -2,11 +2,13 @@
 
 [mugsun-boot](https://github.com/mugsun/mugsun-boot) is the mugsun backend, built directly on `mugsun-core` `2.0.0` from Maven Central and packaged as a single executable JAR on Spring Boot 4.1, JDK 25, Jackson 3, and virtual threads.
 
-Rather than a bare-bones CRUD starter, it ships production-ready RBAC, three multi-tenant isolation modes, GM/T cryptography, 8 object-storage providers, 7-database dialect coverage, and live MLPS 2.0 Level 3 self-checks out of the box.
+Rather than a bare-bones CRUD starter, it ships production-ready RBAC, three multi-tenant isolation modes, GM/T cryptography, 8 object-storage providers, and live MLPS 2.0 Level 3 self-checks out of the box.
 
 GIS, product analytics, and AI (Spring AI `2.0.3` plus an authenticated MCP Server) live in three optional modules that trim cleanly out of the JAR via Maven profiles when unused.
 
 ![Menu management page in the admin console](/readme/system-menu.png)
+
+Boot supports **7 database products**, maintains **6 sets of primary SQL migrations**, and maps them to **4 dialect families**. [Choose a database in Mugsun Start](https://start.mugsun.com).
 
 ## Where to start
 
@@ -134,9 +136,9 @@ Maven Enforcer still blocks unauthenticated Spring AI MCP auto-configuration and
 
 ## Seven-database support matrix
 
-In `v1.1.0`, SQL migrations for all six primary database dialects include the `V1` baseline, `V18` performance indexes, and `V19` per-tenant audit chains. The tracking database includes `T1` and `T5`.
+PostgreSQL and KingbaseES share SQL scripts. They belong to the PostgreSQL family with openGauss. DM and Oracle form the Oracle family. MySQL and SQL Server each have their own family.
 
-The `main` branch adds `V20` and `V21` for the primary database and `T6` and `T7` for the tracking database. See the [upgrade guide](/en/boot/upgrade).
+For `v2.0.0`, the primary SQL sequence is `V1 → V18 → V19 → V20 → V21`. The tracking database advances to `T7`. See the [upgrade guide](/en/boot/upgrade).
 
 The table distinguishes tested databases from dialect support.
 
